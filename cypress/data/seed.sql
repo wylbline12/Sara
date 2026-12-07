@@ -196,6 +196,16 @@ INSERT INTO `config_cfg` (`cfg_name`, `cfg_value`) VALUES ('bAllowPrereleaseUpgr
 ('sSMTPUser',''),
 ('sTaxSigner','Elder Joe Smith'),
 ('sTimeZone','America/Detroit'),
+('sLanguage','en_US'),
+('sDistanceUnit','miles'),
+('sPhoneFormat','(999) 999-9999'),
+('sPhoneFormatWithExt','(999) 999-9999 x99999'),
+('sPhoneFormatCell','(999) 999-9999'),
+('sCurrencySymbol','$'),
+('sDateFormatLong','m/d/Y'),
+('sDateFormatNoYear','m/d'),
+('sDateTimeFormat','m/d/Y g:i a'),
+('sDatePickerFormat','Y-m-d'),
 ('sTwoFASecretKey','ChangeThisToASecureRandomStringBeforeUse');
 
 INSERT INTO `deposit_dep` (`dep_ID`, `dep_Date`, `dep_Comment`, `dep_EnteredBy`, `dep_Closed`, `dep_Type`) VALUES (1,'2025-12-13','Updated Test Deposit',NULL,0,'Bank'),
