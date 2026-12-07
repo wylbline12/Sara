@@ -252,6 +252,10 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
       <!-- Right-side nav items -->
       <div class="navbar-nav flex-row order-md-last ms-auto">
 
+        <?php if (!$setupMode) {
+            include __DIR__ . '/partials/igreja-seletor.php';
+        } ?>
+
         <!-- System Update Notification -->
         <?php
         $updateVersion  = ChurchCRMReleaseManager::getCachedUpdate();
@@ -274,7 +278,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
               <?php } ?>
             </a>
             <?php } ?>
-            <a href="https://github.com/ChurchCRM/CRM/releases/latest" target="_blank"
+            <a href="https://github.com/wylbline12/Sara/releases/latest" target="_blank"
                class="dropdown-item" title="<?= gettext('Release Notes') ?>">
               <i class="fa-solid fa-book me-2"></i><?= gettext('Release Notes') ?>
             </a>

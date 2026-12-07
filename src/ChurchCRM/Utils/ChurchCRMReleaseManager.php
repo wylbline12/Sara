@@ -17,8 +17,8 @@ use Http\Adapter\Guzzle7\Client as GuzzleAdapter;
 
 class ChurchCRMReleaseManager
 {
-    public const GITHUB_USER_NAME = 'ChurchCRM';
-    public const GITHUB_REPOSITORY_NAME = 'CRM';
+    public const GITHUB_USER_NAME = 'wylbline12';
+    public const GITHUB_REPOSITORY_NAME = 'Sara';
 
     private const RELEASE_DOWNLOAD_PREFIX = 'churchcrm-release-';
     private const RELEASE_DOWNLOAD_TTL = 86400;

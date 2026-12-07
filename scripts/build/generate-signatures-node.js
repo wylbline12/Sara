@@ -8,7 +8,7 @@ const crypto = require('crypto');
 const repoRoot = path.resolve(__dirname, '..', '..');
 const srcDir = path.join(repoRoot, 'src');
 const outFile = path.join(srcDir, 'admin/data/signatures.json');
-const pkgPath = path.join(repoRoot, 'package.json');
+const pkgPath = path.join(srcDir, 'composer.json');
 let version = null;
 try {
   version = require(pkgPath).version;

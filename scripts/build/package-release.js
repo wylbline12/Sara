@@ -3,15 +3,14 @@ const path = require('path');
 const archiver = require('archiver');
 const { execFileSync } = require('child_process');
 
-const pkg = require('../../package.json');
-const version = pkg.version || 'unknown';
+const version = require('../../src/composer.json').version || 'unknown';
 
 const outDir = path.join(__dirname, '..', '..', 'temp');
 if (!fs.existsSync(outDir)) {
   fs.mkdirSync(outDir, { recursive: true });
 }
 
-const outPath = path.join(outDir, `ChurchCRM-${version}.zip`);
+const outPath = path.join(outDir, `SARA-${version}.zip`);
 const output = fs.createWriteStream(outPath);
 const archive = archiver('zip', { zlib: { level: 9 } });
 
@@ -45,6 +44,7 @@ archive.pipe(output);
 // Mirror the exclusions used by Grunt's projectFiles (negated patterns)
 const ignore = [
   '**/.gitignore',
+  '**/.git/**',
   '**/.github/**',
   'locale/textdomain/**/*.po',
   'vendor/**/example/**',
@@ -85,6 +85,6 @@ archive.glob('**', {
   cwd: path.join(__dirname, '..', '..', 'src'),
   dot: true,
   ignore: ignore,
-}, { prefix: 'churchcrm/' });
+});
 
 archive.finalize();

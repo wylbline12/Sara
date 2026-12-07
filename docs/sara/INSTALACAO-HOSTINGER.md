@@ -1,0 +1,56 @@
+# Instalação na Hostinger (hospedagem compartilhada)
+
+## 1. Pegar o pacote
+
+O pacote pronto é gerado pelo CI do GitHub; o servidor não precisa de Node nem de Composer.
+
+- **Versão publicada:** em *Releases* do repositório, baixe `SARA-<versão>.zip`.
+- **Versão de teste:** em *Actions* → execução do CI → artefato `sara-pacote`.
+
+## 2. Preparar a hospedagem (hPanel)
+
+1. **PHP:** *Avançado → Configuração do PHP* → versão **8.4**. Na aba *Extensões do PHP*, confirme: `bcmath`, `curl`, `fileinfo`, `gd`, `gettext`, `iconv`, `intl`, `mbstring`, `pdo_mysql`, `zip`.
+2. **Opções do PHP:** `memory_limit` 256M ou mais, `upload_max_filesize` e `post_max_size` 64M, `max_execution_time` 120.
+3. **Banco de dados:** *Bancos de dados → MySQL* → crie banco, usuário e senha. Anote os três e o servidor (normalmente `localhost`).
+4. **SSL:** ative o certificado gratuito do domínio.
+
+## 3. Enviar os arquivos
+
+1. *Arquivos → Gerenciador de arquivos* → abra `public_html` (ou a pasta do domínio/subdomínio).
+2. Envie o `SARA-<versão>.zip` e use **Extrair** ali mesmo. O `index.php` deve ficar direto na pasta do domínio.
+3. Apague o `.zip` depois de extrair.
+
+Para usar numa subpasta (ex.: `seudominio.com.br/painel`), extraia dentro dela.
+
+## 4. Assistente de instalação
+
+Abra o domínio no navegador. O assistente pede os dados do banco do passo 2, cria as tabelas e o primeiro administrador.
+Idioma, fuso horário (America/Sao_Paulo), moeda (R$) e formatos de data já vêm no padrão brasileiro.
+
+Depois de entrar, cadastre as igrejas da rede em **Admin → Igrejas** (ou no seletor de igreja no topo → *Gerenciar igrejas*).
+
+## 5. Tarefas agendadas (cron)
+
+Lembretes de escala, e-mails de aniversário e outras rotinas rodam pelo agendador.
+
+hPanel → *Avançado → Cron Jobs* → **Personalizado**:
+
+- Comando: `/usr/bin/php /home/SEU_USUARIO/domains/SEU_DOMINIO/public_html/cli/timerjobs.php`
+- Frequência: a cada 5 minutos (`*/5 * * * *`)
+
+Troque `SEU_USUARIO` e `SEU_DOMINIO` pelo caminho mostrado no Gerenciador de arquivos.
+Sem o cron, as rotinas ainda rodam quando alguém usa o sistema, mas sem horário garantido.
+
+## 6. E-mail
+
+*Admin → Configurações → E-mail*: use a conta de e-mail da própria Hostinger (servidor `smtp.hostinger.com`, porta 465, SSL) ou um provedor externo. A Hostinger limita a quantidade de envios por dia.
+
+## Atualizar para uma versão nova
+
+1. Faça um backup pelo próprio sistema (*Admin → Backup*) e baixe-o.
+2. Extraia o pacote novo **por cima** da pasta atual. `Include/Config.php`, fotos e logos ficam preservados porque não vêm no pacote.
+3. Entre no sistema: as mudanças de banco de dados são aplicadas automaticamente no primeiro acesso.
+
+## Vários domínios (uma igreja por site)
+
+Cada igreja pode ter domínio próprio apontando para a mesma instalação (*Domínios → Domínio adicional* apontando para a mesma pasta). A separação dos sites por igreja chega na Fase 3 (site/CMS).
