@@ -1,0 +1,22 @@
+{% extends "layout.html.twig" %}
+{#
+  Public privacy policy (LGPD) at GET /portal/privacidade.
+  Variables: `pageTitle`, `secoes` [{titulo, paragrafos[]}].
+#}
+{% block nav %}{% endblock %}
+{% block content %}
+<div class="portal-register">
+    <div class="portal-signin-welcome">
+        <h1 class="portal-signin-title">{{ pageTitle }}</h1>
+        {% include 'partials/church-contact.html.twig' %}
+    </div>
+    <article class="portal-card portal-privacidade">
+        {% for secao in secoes %}
+            {% if secao.titulo %}<h2 class="portal-card-title">{{ secao.titulo }}</h2>{% endif %}
+            {% for paragrafo in secao.paragrafos %}
+                <p class="portal-card-text">{{ paragrafo }}</p>
+            {% endfor %}
+        {% endfor %}
+    </article>
+</div>
+{% endblock %}

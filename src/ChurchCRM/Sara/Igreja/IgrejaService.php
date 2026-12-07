@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\Sara\Igreja;
 
+use ChurchCRM\Sara\Brasil\Cep;
 use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\Igreja;
@@ -66,7 +67,7 @@ class IgrejaService
         $nome = trim((string) ($dados['nome'] ?? ''));
         $tipo = (string) ($dados['tipo'] ?? 'congregacao');
         $uf = strtoupper(trim((string) ($dados['uf'] ?? '')));
-        $cep = preg_replace('/\D/', '', (string) ($dados['cep'] ?? ''));
+        $cep = Cep::digitos((string) ($dados['cep'] ?? ''));
         $email = trim((string) ($dados['email'] ?? ''));
         $ativa = !empty($dados['ativa']);
 
@@ -80,7 +81,7 @@ class IgrejaService
         if ($uf !== '' && preg_match('/^[A-Z]{2}$/', $uf) !== 1) {
             $erros[] = gettext('A UF deve ter duas letras, como SP ou MG.');
         }
-        if ($cep !== '' && strlen($cep) !== 8) {
+        if ($cep !== '' && !Cep::valido($cep)) {
             $erros[] = gettext('O CEP deve ter 8 dígitos.');
         }
         if ($email !== '' && !EmailAddress::isValid($email)) {
@@ -98,7 +99,7 @@ class IgrejaService
             ->setEndereco(self::textoOuNulo($dados['endereco'] ?? '', 150))
             ->setCidade(self::textoOuNulo($dados['cidade'] ?? '', 80))
             ->setUf($uf !== '' ? $uf : null)
-            ->setCep($cep !== '' ? substr($cep, 0, 5) . '-' . substr($cep, 5) : null)
+            ->setCep($cep !== '' ? Cep::formatar($cep) : null)
             ->setTelefone(self::textoOuNulo($dados['telefone'] ?? '', 20))
             ->setEmail($email !== '' ? $email : null)
             ->setOrdem((int) ($dados['ordem'] ?? 0))

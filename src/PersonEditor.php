@@ -22,6 +22,7 @@ use ChurchCRM\model\ChurchCRM\PersonSigninQuery;
 use ChurchCRM\Portal\Auth\EmailChangeChannel;
 use ChurchCRM\Portal\Auth\SignInEmailPolicy;
 use ChurchCRM\Sara\Igreja\IgrejaService;
+use ChurchCRM\Sara\Pessoa\DadosPessoaisService;
 use ChurchCRM\Service\FamilyStatusService;
 use ChurchCRM\Service\FlashService;
 use ChurchCRM\Service\DashboardLandingService;
@@ -119,6 +120,7 @@ $sMiddleNameError = '';
 $sLastNameError = '';
 $sEmailError = '';
 $sWorkEmailError = '';
+$sCpfError = '';
 $sBirthDateError = '';
 $sBirthYearError = '';
 $sFriendDateError = '';
@@ -154,6 +156,9 @@ $sWorkPhone = '';
 $sCellPhone = '';
 $sEmail = '';
 $sWorkEmail = '';
+$sCpf = '';
+$bLgpdConsentimento = false;
+$sLgpdConsentimentoResumo = '';
 $iBirthMonth = 0;
 $iBirthDay = 0;
 $iBirthYear = 0;
@@ -323,6 +328,8 @@ if (isset($_POST['PersonSubmit']) || isset($_POST['PersonSubmitAndAdd'])) {
     $sCellPhone = InputUtils::sanitizeText($_POST['CellPhone']);
     $sEmail = InputUtils::sanitizeText($_POST['Email']);
     $sWorkEmail = InputUtils::sanitizeText($_POST['WorkEmail']);
+    $sCpf = InputUtils::sanitizeText($_POST['Cpf'] ?? '');
+    $bLgpdConsentimento = isset($_POST['LgpdConsentimento']);
     $iBirthMonth = InputUtils::legacyFilterInput($_POST['BirthMonth'], 'int');
     $iBirthDay = InputUtils::legacyFilterInput($_POST['BirthDay'], 'int');
     $iBirthYear = InputUtils::legacyFilterInput($_POST['BirthYear'], 'int');
@@ -463,6 +470,11 @@ if (isset($_POST['PersonSubmit']) || isset($_POST['PersonSubmitAndAdd'])) {
         }
     }
 
+    $sCpfError = DadosPessoaisService::erroNoCpf($sCpf, $iPersonID) ?? '';
+    if ($sCpfError !== '') {
+        $bErrorFlag = true;
+    }
+
     // Validate all the custom fields
     $aCustomData = [];
     foreach ($customFields as $customField) {
@@ -545,6 +557,7 @@ if (isset($_POST['PersonSubmit']) || isset($_POST['PersonSubmitAndAdd'])) {
             ->setCellPhone($sCellPhone)
             ->setEmail($sEmail)
             ->setWorkEmail($sWorkEmail)
+            ->setCpf(DadosPessoaisService::cpfParaGravar($sCpf))
             ->setBirthYear($iBirthYear)
             ->setBirthMonth($iBirthMonth)
             ->setBirthDay($iBirthDay)
@@ -579,6 +592,8 @@ if (isset($_POST['PersonSubmit']) || isset($_POST['PersonSubmitAndAdd'])) {
         if (AuthenticationManager::getCurrentUser()->isFinanceEnabled()) {
             $person->setEnvelope($iEnvelope);
         }
+
+        DadosPessoaisService::registrarConsentimento($person, $bLgpdConsentimento, DadosPessoaisService::ORIGEM_SECRETARIA);
 
         // The save and the sign-in changes it causes commit together, against the
         // address on record when the row is locked, not when the form was read.
@@ -688,6 +703,8 @@ if (isset($_POST['PersonSubmit']) || isset($_POST['PersonSubmitAndAdd'])) {
         $sCountry = $person->getCountry() ?? '';
         $sEmail = $person->getEmail() ?? '';
         $sWorkEmail = $person->getWorkEmail() ?? '';
+        $sCpf = $person->getCpf() ?? '';
+        $bLgpdConsentimento = $person->getLgpdConsentimentoEm() !== null;
         $iBirthMonth = is_numeric($person->getBirthMonth()) ? (int) $person->getBirthMonth() : null;
         $iBirthDay = is_numeric($person->getBirthDay()) ? (int) $person->getBirthDay() : null;
         $iBirthYear = is_numeric($person->getBirthYear()) ? (int) $person->getBirthYear() : null;
@@ -903,6 +920,16 @@ require_once __DIR__ . '/Include/Header.php';
                     </select>
                 </div>
             </div>
+            <div class="row">
+                <div class="mb-3 col-12 col-sm-6 col-md-3">
+                    <label for="Cpf"><?= gettext('CPF') ?>:</label>
+                    <input type="text" name="Cpf" id="Cpf" inputmode="numeric" autocomplete="off"
+                        value="<?= InputUtils::escapeAttribute($sCpf) ?>"
+                        class="form-control<?= $sCpfError !== '' ? ' is-invalid' : '' ?>" placeholder="000.000.000-00"
+                        data-sara-cpf data-sara-cpf-invalido="<?= InputUtils::escapeAttribute(gettext('CPF inválido. Confira os números.')) ?>">
+                    <div class="invalid-feedback"><?= InputUtils::escapeHTML($sCpfError) ?></div>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -1112,7 +1139,7 @@ require_once __DIR__ . '/Include/Header.php';
                         </label>
                         <input type="text" name="Zip" id="Zip" class="form-control<?= SystemConfig::getBooleanValue('bForceUppercaseZip') ? ' text-uppercase' : '' ?>"
                             value="<?= InputUtils::escapeAttribute(stripslashes($sZip)) ?>"
-                            maxlength="10">
+                            maxlength="10" data-sara-cep data-sara-endereco="#Address1" data-sara-bairro="#Address2" data-sara-cidade="#City" data-sara-uf="#State" data-sara-pais="#Country">
                     </div>
                     <div class="mb-3 col-12 col-sm-6 col-md-3">
                         <label for="Country">
@@ -1248,6 +1275,31 @@ require_once __DIR__ . '/Include/Header.php';
                         <?php } ?>
                     </div>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <?php
+    $lgpdEm = $person instanceof Person ? $person->getLgpdConsentimentoEm() : null;
+    ?>
+    <div class="card clearfix">
+        <div class="card-header d-flex align-items-center">
+            <h3 class="card-title"><?= gettext('Privacidade (LGPD)') ?></h3>
+        </div>
+        <div class="card-body">
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="LgpdConsentimento" id="LgpdConsentimento" value="1" <?= $bLgpdConsentimento ? 'checked' : '' ?>>
+                <label class="form-check-label" for="LgpdConsentimento">
+                    <?= gettext('A pessoa autorizou a igreja a guardar e usar estes dados') ?>
+                </label>
+            </div>
+            <div class="form-text">
+                <?php if ($lgpdEm instanceof \DateTimeInterface) { ?>
+                    <?= InputUtils::escapeHTML(DadosPessoaisService::resumoDoConsentimento($person)) ?>
+                <?php } else { ?>
+                    <?= gettext('Sem autorização registrada. Marque somente com a concordância da pessoa ou do responsável.') ?>
+                <?php } ?>
+                <a href="<?= SystemURLs::getRootPath() ?>/portal/privacidade" target="_blank" rel="noopener"><?= gettext('Política de Privacidade') ?></a>
             </div>
         </div>
     </div>
@@ -1479,6 +1531,7 @@ require_once __DIR__ . '/Include/Header.php';
 
 <script src="<?= SystemURLs::assetVersioned('/skin/js/DropdownManager.js') ?>"></script>
 <script src="<?= SystemURLs::assetVersioned('/skin/js/PersonEditor.js') ?>"></script>
+<script src="<?= SystemURLs::assetVersioned('/skin/v2/sara-brasil.min.js') ?>"></script>
 
 <?php
 require_once __DIR__ . '/Include/Footer.php';

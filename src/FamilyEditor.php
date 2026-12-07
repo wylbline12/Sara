@@ -722,7 +722,7 @@ require_once __DIR__ . '/Include/Header.php';
                 <div class="mb-3 col-12 col-sm-6 col-md-2">
                     <label for="Zip"><?= gettext('ZIP Code') ?>:</label>
                     <input type="text" id="Zip" name="Zip" class="form-control<?= SystemConfig::getBooleanValue('bForceUppercaseZip') ? ' text-uppercase' : '' ?>" <?php
-                    echo 'value="' . InputUtils::escapeAttribute($sZip) . '" '; ?> maxlength="10">
+                    echo 'value="' . InputUtils::escapeAttribute($sZip) . '" '; ?> maxlength="10" data-sara-cep data-sara-endereco="#Address1" data-sara-bairro="#Address2" data-sara-cidade="#City" data-sara-uf="#State" data-sara-pais="#Country">
                 </div>
                 <div class="mb-3 col-12 col-sm-6 col-md-3">
                     <label for="Country"><?= gettext('Country') ?>:</label>
@@ -1165,5 +1165,6 @@ require_once __DIR__ . '/Include/Header.php';
 <?php } ?>
 <script src="<?= SystemURLs::assetVersioned('/skin/js/DropdownManager.js') ?>"></script>
 <script src="<?= SystemURLs::assetVersioned('/skin/js/FamilyEditor.js') ?>"></script>
+<script src="<?= SystemURLs::assetVersioned('/skin/v2/sara-brasil.min.js') ?>"></script>
 <?php
 require_once __DIR__ . '/Include/Footer.php';

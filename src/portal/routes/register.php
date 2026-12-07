@@ -25,6 +25,7 @@ $app->get('/register', function (Request $request, Response $response): Response
         'familyRoles' => $familyRoles,
         'phoneFormat' => SystemConfig::getValue('sPhoneFormat'),
         'phoneFormatCell' => SystemConfig::getValue('sPhoneFormatCell'),
+        'lgpd' => ['exigir' => SystemConfig::getBooleanValue('bLgpdExigirConsentimento')],
         'defaults' => [
             'city' => AddressDefaults::city(),
             'state' => AddressDefaults::state(),
