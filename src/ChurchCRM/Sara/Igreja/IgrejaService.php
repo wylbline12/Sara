@@ -179,6 +179,28 @@ class IgrejaService
     /**
      * Leva todos os membros da família para a igreja da família.
      */
+    /**
+     * Famílias da igreja ativa, mais a família atual da pessoa quando ela é de outra igreja:
+     * sem isso, salvar a pessoa a desligaria da família.
+     *
+     * @return Family[]
+     */
+    public static function familiasParaEscolha(?int $familiaAtual): array
+    {
+        $familias = iterator_to_array(FamilyQuery::create()->orderByName()->find());
+        if ($familiaAtual !== null && $familiaAtual > 0) {
+            $ids = array_map(static fn (Family $familia): int => $familia->getId(), $familias);
+            if (!in_array($familiaAtual, $ids, true)) {
+                $atual = FamilyQuery::create()->findPk($familiaAtual);
+                if ($atual !== null) {
+                    array_unshift($familias, $atual);
+                }
+            }
+        }
+
+        return $familias;
+    }
+
     public static function alinharMembrosDaFamilia(Family $familia): void
     {
         IgrejaContexto::semFiltro(function () use ($familia): void {
