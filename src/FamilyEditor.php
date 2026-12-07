@@ -31,6 +31,8 @@ use ChurchCRM\Utils\RedirectUtils;
 use ChurchCRM\view\PageHeader;
 use ChurchCRM\Utils\AddressDefaults;
 use ChurchCRM\Service\CustomFieldService;
+use ChurchCRM\Sara\Igreja\IgrejaContexto;
+use ChurchCRM\Sara\Igreja\IgrejaService;
 
 $sPageTitle = gettext('Family Editor');
 $sPageSubtitle = gettext('Create and edit family information and relationships');
@@ -71,6 +73,8 @@ $sExternalIdError = '';
 
 $sName = '';
 $sExternalId = '';
+$aIgrejas = IgrejaService::opcoesDoUsuario();
+$iIgrejaId = IgrejaContexto::igrejaParaNovoRegistro();
 
 $UpdateBirthYear = 0;
 
@@ -86,6 +90,11 @@ if (isset($_POST['FamilySubmit']) || isset($_POST['FamilySubmitAndAdd'])) {
     }
     //Assign everything locally
     $sName = InputUtils::sanitizeText($_POST['Name']);
+    if (isset($_POST['Igreja']) && array_key_exists((int) $_POST['Igreja'], $aIgrejas)) {
+        $iIgrejaId = (int) $_POST['Igreja'];
+    } elseif ($iFamilyID >= 1 && ($familiaAtual = FamilyQuery::create()->findPk($iFamilyID)) !== null) {
+        $iIgrejaId = (int) $familiaAtual->getIgrejaId();
+    }
     $sExternalId = InputUtils::sanitizeText($_POST['ExternalID'] ?? '');
     // Strip commas out of address fields because they are problematic when
     // exporting addresses to CSV file
@@ -314,6 +323,9 @@ if (isset($_POST['FamilySubmit']) || isset($_POST['FamilySubmitAndAdd'])) {
             ->setLatitude($nLatitude)
             ->setLongitude($nLongitude)
             ->setExternalId($sExternalId !== '' ? $sExternalId : null);
+        if ($iIgrejaId !== null) {
+            $family->setIgrejaId($iIgrejaId);
+        }
 
         // Capture address-changed flag BEFORE save() clears isColumnModified() flags
         $addressChanged = $family->isColumnModified(FamilyTableMap::COL_FAM_ADDRESS1)
@@ -325,6 +337,7 @@ if (isset($_POST['FamilySubmit']) || isset($_POST['FamilySubmitAndAdd'])) {
 
         $family->save();
         $family->reload();
+        IgrejaService::alinharMembrosDaFamilia($family);
 
         // Auto-geocode family if address was modified (use pre-save flag — isColumnModified is cleared after save)
         if ($addressChanged && empty($family->getLatitude())) {
@@ -457,6 +470,7 @@ if (isset($_POST['FamilySubmit']) || isset($_POST['FamilySubmitAndAdd'])) {
         $iFamilyID = $family->getId();
         $fam_Envelope = $family->getEnvelope() ?? '';
         $sName = $family->getName();
+        $iIgrejaId = (int) $family->getIgrejaId();
         $sExternalId = $family->getExternalId() ?? '';
         $sAddress1 = $family->getAddress1();
         $sAddress2 = $family->getAddress2();
@@ -627,6 +641,20 @@ require_once __DIR__ . '/Include/Header.php';
                         <span class="text-danger small"><?= $sNameError ?></span>
                     <?php } ?>
                 </div>
+                <?php if (count($aIgrejas) > 1) { ?>
+                <div class="mb-3 col-12 col-md-6">
+                    <label for="Igreja"><?= gettext('Igreja') ?>:</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fa-solid fa-church"></i></span>
+                        <select name="Igreja" id="Igreja" class="form-select">
+                            <?php foreach ($aIgrejas as $igrejaId => $igrejaNome) { ?>
+                            <option value="<?= $igrejaId ?>"<?= $igrejaId === $iIgrejaId ? ' selected' : '' ?>><?= InputUtils::escapeHTML($igrejaNome) ?></option>
+                            <?php } ?>
+                        </select>
+                    </div>
+                    <span class="form-text"><?= gettext('Os membros da família acompanham a igreja escolhida.') ?></span>
+                </div>
+                <?php } ?>
                 <?php if (!SystemConfig::getBooleanValue('bHideWeddingDate')) { /* Wedding Date can be hidden - General Settings */
                     if (empty($dWeddingDate)) {
                         $dWeddingDate = '';

@@ -5,6 +5,7 @@ namespace ChurchCRM\model\ChurchCRM;
 use ChurchCRM\model\ChurchCRM\Base\DepositQuery as BaseDepositQuery;
 use ChurchCRM\model\ChurchCRM\Map\PledgeTableMap;
 use Propel\Runtime\Connection\ConnectionInterface;
+use ChurchCRM\Sara\Igreja\FiltroPorIgreja;
 
 /**
  * Skeleton subclass for performing query and update operations on the 'deposit_dep' table.
@@ -17,12 +18,15 @@ use Propel\Runtime\Connection\ConnectionInterface;
  */
 class DepositQuery extends BaseDepositQuery
 {
+    use FiltroPorIgreja;
+
     public function preSelect(ConnectionInterface $con): void
     {
         $this->joinPledge();
         $this->addJoinCondition('Pledge', PledgeTableMap::COL_PLG_PLEDGEORPAYMENT . ' = ?', Pledge::TYPE_PAYMENT, null, \PDO::PARAM_STR);
         $this->groupBy('Deposit.Id');
         $this->addAsColumn('totalAmount', 'SUM(' . PledgeTableMap::COL_PLG_AMOUNT . ')');
+        $this->filtrarPorIgrejaAtiva();
         parent::preSelect($con);
     }
 }

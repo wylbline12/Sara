@@ -5,6 +5,7 @@ namespace ChurchCRM\model\ChurchCRM;
 use ChurchCRM\model\ChurchCRM\Base\PersonQuery as BasePersonQuery;
 use ChurchCRM\Service\ClassificationService;
 use Propel\Runtime\ActiveQuery\Criteria;
+use ChurchCRM\Sara\Igreja\FiltroPorIgreja;
 
 /**
  * Skeleton subclass for performing query and update operations on the 'person_per' table.
@@ -17,6 +18,8 @@ use Propel\Runtime\ActiveQuery\Criteria;
  */
 class PersonQuery extends BasePersonQuery
 {
+    use FiltroPorIgreja;
+
     /**
      * Active people: not deactivated, not awaiting review, outside the Inactive classifications.
      */

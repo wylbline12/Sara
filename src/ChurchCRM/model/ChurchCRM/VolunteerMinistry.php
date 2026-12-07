@@ -5,6 +5,8 @@ namespace ChurchCRM\model\ChurchCRM;
 use ChurchCRM\model\ChurchCRM\Base\VolunteerMinistry as BaseVolunteerMinistry;
 use ChurchCRM\Volunteer\Service\VolunteerClassLinkService;
 use Propel\Runtime\Connection\ConnectionInterface;
+use ChurchCRM\Sara\Igreja\PertenceAIgreja;
+use ChurchCRM\model\ChurchCRM\Map\VolunteerMinistryTableMap;
 
 /**
  * Skeleton subclass for representing a row from the 'volunteer_ministry_vmin' table.
@@ -19,6 +21,17 @@ use Propel\Runtime\Connection\ConnectionInterface;
  */
 class VolunteerMinistry extends BaseVolunteerMinistry
 {
+    use PertenceAIgreja;
+
+    public const COLUNA_IGREJA = VolunteerMinistryTableMap::COL_VMIN_IGR_ID;
+
+    public function preInsert(?ConnectionInterface $con = null): bool
+    {
+        $this->atribuirIgrejaAtiva();
+
+        return parent::preInsert($con);
+    }
+
     public function postDelete(?ConnectionInterface $con = null): void
     {
         VolunteerClassLinkService::forgetLinkedTeams();

@@ -1,0 +1,114 @@
+<?php
+
+use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Sara\Igreja\IgrejaService;
+use ChurchCRM\Utils\CSRFUtils;
+use ChurchCRM\Utils\InputUtils;
+
+include SystemURLs::getDocumentRoot() . '/Include/Header.php';
+
+$valor = function (string $campo, ?string $atual) use ($enviado): string {
+    return InputUtils::escapeAttribute((string) ($enviado !== [] ? ($enviado[$campo] ?? '') : ($atual ?? '')));
+};
+$tipoAtual = $enviado !== [] ? (string) ($enviado['tipo'] ?? '') : $igreja->getTipo();
+$ativa = $enviado !== [] ? !empty($enviado['ativa']) : ($igreja->isNew() || $igreja->getAtiva());
+$acao = SystemURLs::getRootPath() . '/admin/igrejas/' . ($igreja->isNew() ? 'nova' : (int) $igreja->getId());
+?>
+
+<?php if ($erros !== []): ?>
+<div class="alert alert-danger" role="alert">
+  <ul class="mb-0">
+    <?php foreach ($erros as $erro): ?>
+    <li><?= InputUtils::escapeHTML($erro) ?></li>
+    <?php endforeach; ?>
+  </ul>
+</div>
+<?php endif; ?>
+
+<form method="post" action="<?= $acao ?>" id="formIgreja">
+  <?= CSRFUtils::getTokenInputField() ?>
+  <div class="row row-cards">
+    <div class="col-lg-7">
+      <div class="card">
+        <div class="card-header"><h3 class="card-title"><?= gettext('Dados da igreja') ?></h3></div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-8">
+              <label class="form-label required" for="nome"><?= gettext('Nome') ?></label>
+              <input type="text" class="form-control" id="nome" name="nome" maxlength="100" required value="<?= $valor('nome', $igreja->getNome()) ?>">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="tipo"><?= gettext('Tipo') ?></label>
+              <select class="form-select" id="tipo" name="tipo">
+                <?php foreach (IgrejaService::TIPOS as $tipo): ?>
+                <option value="<?= $tipo ?>"<?= $tipo === $tipoAtual ? ' selected' : '' ?>><?= InputUtils::escapeHTML(IgrejaService::nomeDoTipo($tipo)) ?></option>
+                <?php endforeach; ?>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="endereco"><?= gettext('Endereço') ?></label>
+              <input type="text" class="form-control" id="endereco" name="endereco" maxlength="150" value="<?= $valor('endereco', $igreja->getEndereco()) ?>">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="cidade"><?= gettext('Cidade') ?></label>
+              <input type="text" class="form-control" id="cidade" name="cidade" maxlength="80" value="<?= $valor('cidade', $igreja->getCidade()) ?>">
+            </div>
+            <div class="col-md-2">
+              <label class="form-label" for="uf"><?= gettext('UF') ?></label>
+              <input type="text" class="form-control text-uppercase" id="uf" name="uf" maxlength="2" value="<?= $valor('uf', $igreja->getUf()) ?>">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="cep"><?= gettext('CEP') ?></label>
+              <input type="text" class="form-control" id="cep" name="cep" maxlength="9" inputmode="numeric" placeholder="00000-000" value="<?= $valor('cep', $igreja->getCep()) ?>">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="telefone"><?= gettext('Telefone') ?></label>
+              <input type="tel" class="form-control" id="telefone" name="telefone" maxlength="20" value="<?= $valor('telefone', $igreja->getTelefone()) ?>">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="email"><?= gettext('E-mail') ?></label>
+              <input type="email" class="form-control" id="email" name="email" maxlength="100" value="<?= $valor('email', $igreja->getEmail()) ?>">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="ordem"><?= gettext('Ordem na lista') ?></label>
+              <input type="number" class="form-control" id="ordem" name="ordem" min="0" value="<?= $valor('ordem', (string) $igreja->getOrdem()) ?>">
+            </div>
+            <div class="col-md-8 d-flex align-items-end">
+              <label class="form-check form-switch mb-2">
+                <input class="form-check-input" type="checkbox" name="ativa" value="1"<?= $ativa ? ' checked' : '' ?>>
+                <span class="form-check-label"><?= gettext('Igreja ativa') ?></span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="card">
+        <div class="card-header"><h3 class="card-title"><?= gettext('Acesso da equipe') ?></h3></div>
+        <div class="card-body">
+          <p class="text-secondary small"><?= gettext('Marque quem pode ver e editar os dados desta igreja. Administradores sempre têm acesso a todas.') ?></p>
+          <div class="list-group list-group-flush overflow-auto igreja-usuarios-lista">
+            <?php foreach ($usuarios as $usuario): ?>
+            <label class="list-group-item d-flex align-items-center gap-2">
+              <input class="form-check-input m-0" type="checkbox" name="usuarios[]" value="<?= $usuario['id'] ?>"<?= $usuario['acessa'] ? ' checked' : '' ?>>
+              <span class="flex-fill"><?= InputUtils::escapeHTML($usuario['nome']) ?></span>
+              <?php if ($usuario['admin']): ?>
+              <span class="badge bg-primary-lt"><?= gettext('Administrador') ?></span>
+              <?php endif; ?>
+            </label>
+            <?php endforeach; ?>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex gap-2 mt-3">
+    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk me-1" aria-hidden="true"></i><?= gettext('Salvar') ?></button>
+    <a href="<?= SystemURLs::getRootPath() ?>/admin/igrejas" class="btn btn-outline-secondary"><?= gettext('Cancelar') ?></a>
+  </div>
+</form>
+
+<?php include SystemURLs::getDocumentRoot() . '/Include/Footer.php'; ?>

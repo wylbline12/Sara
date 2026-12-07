@@ -35,6 +35,7 @@ use Symfony\Component\Validator\Constraints\Callback;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 use Symfony\Component\Validator\Mapping\ClassMetadata;
 use Propel\Runtime\Propel;
+use ChurchCRM\Sara\Igreja\PertenceAIgreja;
 
 /**
  * Skeleton subclass for representing a row from the 'person_per' table.
@@ -45,6 +46,17 @@ use Propel\Runtime\Propel;
  */
 class Person extends BasePerson implements PhotoInterface
 {
+    use PertenceAIgreja;
+
+    public const COLUNA_IGREJA = PersonTableMap::COL_PER_IGR_ID;
+
+    public function preInsert(?ConnectionInterface $con = null): bool
+    {
+        $this->atribuirIgrejaAtiva();
+
+        return parent::preInsert($con);
+    }
+
     use GeocodedAddress;
     use HasRecordGuid;
 

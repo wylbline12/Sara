@@ -12,6 +12,8 @@ use ChurchCRM\Volunteer\Service\VolunteerClassLinkService;
 use ChurchCRM\Volunteer\Service\VolunteerPoolWriter;
 use Exception;
 use Propel\Runtime\Connection\ConnectionInterface;
+use ChurchCRM\Sara\Igreja\PertenceAIgreja;
+use ChurchCRM\model\ChurchCRM\Map\GroupTableMap;
 
 /**
  * Skeleton subclass for representing a row from the 'group_grp' table.
@@ -24,6 +26,10 @@ use Propel\Runtime\Connection\ConnectionInterface;
  */
 class Group extends BaseGroup
 {
+    use PertenceAIgreja;
+
+    public const COLUNA_IGREJA = GroupTableMap::COL_GRP_IGR_ID;
+
     protected $typeSundaySchool = 4;
 
     public function isSundaySchool(): bool
@@ -115,6 +121,7 @@ class Group extends BaseGroup
 
     public function preInsert(?ConnectionInterface $con = null): bool
     {
+        $this->atribuirIgrejaAtiva();
         $this->assertGroupWritable();
         $defaultRole = 1;
         if ($this->isSundaySchool()) {

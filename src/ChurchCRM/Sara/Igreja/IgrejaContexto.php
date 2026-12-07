@@ -1,0 +1,234 @@
+<?php
+
+namespace ChurchCRM\Sara\Igreja;
+
+use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\model\ChurchCRM\IgrejaQuery;
+use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\model\ChurchCRM\User;
+use ChurchCRM\model\ChurchCRM\UsuarioIgrejaQuery;
+use ChurchCRM\Portal\Auth\PortalMemberUser;
+
+/**
+ * Qual igreja da rede o usuário logado está vendo, e quais ele pode ver.
+ *
+ * Sem usuário logado (instalação, CLI, páginas públicas) não há restrição.
+ */
+final class IgrejaContexto
+{
+    public const SESSAO = 'sara_igreja_ativa';
+    public const TODAS = 0;
+    public const SEDE = 1;
+
+    /** @var int[]|null */
+    private static ?array $acessiveis = null;
+    private static ?int $usuarioCache = null;
+    private static bool $resolvendo = false;
+    private static int $semFiltro = 0;
+
+    /**
+     * Igrejas que filtram as consultas agora; null quando nada deve ser filtrado.
+     *
+     * @return int[]|null
+     */
+    public static function filtro(): ?array
+    {
+        if (self::$semFiltro > 0 || self::$resolvendo) {
+            return null;
+        }
+        $acessiveis = self::idsAcessiveis();
+        if ($acessiveis === null) {
+            return null;
+        }
+        $ativa = self::ativaId();
+
+        return $ativa === self::TODAS ? $acessiveis : [$ativa];
+    }
+
+    public static function podeVer(?int $igrejaId): bool
+    {
+        if ($igrejaId === null) {
+            return true;
+        }
+        $filtro = self::filtro();
+
+        return $filtro === null || in_array($igrejaId, $filtro, true);
+    }
+
+    /**
+     * Igreja ativa na sessão: o id de uma igreja ou TODAS. Null sem usuário logado.
+     */
+    public static function ativaId(): ?int
+    {
+        $acessiveis = self::idsAcessiveis();
+        if ($acessiveis === null) {
+            return null;
+        }
+        $naSessao = isset($_SESSION[self::SESSAO]) ? (int) $_SESSION[self::SESSAO] : null;
+
+        return self::escolherAtiva($naSessao, $acessiveis);
+    }
+
+    /**
+     * A igreja guardada na sessão quando ela ainda é acessível; senão a primeira acessível.
+     * TODAS só vale para quem acessa mais de uma igreja.
+     *
+     * @param int[] $acessiveis não vazio
+     */
+    public static function escolherAtiva(?int $naSessao, array $acessiveis): int
+    {
+        if ($naSessao === self::TODAS && count($acessiveis) > 1) {
+            return self::TODAS;
+        }
+        if ($naSessao !== null && in_array($naSessao, $acessiveis, true)) {
+            return $naSessao;
+        }
+
+        return $acessiveis[0];
+    }
+
+    /**
+     * Caminho para onde voltar depois de trocar de igreja: só páginas do próprio sistema.
+     */
+    public static function caminhoDeRetorno(string $voltar, string $raiz): string
+    {
+        $caminho = (string) parse_url($voltar, PHP_URL_PATH);
+        $consulta = (string) parse_url($voltar, PHP_URL_QUERY);
+        $valido = parse_url($voltar, PHP_URL_HOST) === null
+            && parse_url($voltar, PHP_URL_SCHEME) === null
+            && str_starts_with($caminho, $raiz . '/')
+            && !str_starts_with($caminho, '//')
+            && !str_contains($caminho, '\\');
+
+        if (!$valido) {
+            return $raiz . '/';
+        }
+
+        return $caminho . ($consulta !== '' ? '?' . $consulta : '');
+    }
+
+    /**
+     * Igreja onde um registro novo é criado: a ativa, ou a primeira acessível quando a visão é "todas".
+     */
+    public static function igrejaParaNovoRegistro(): ?int
+    {
+        $ativa = self::ativaId();
+        if ($ativa === self::TODAS) {
+            return self::idsAcessiveis()[0];
+        }
+
+        return $ativa;
+    }
+
+    public static function trocar(int $igrejaId): bool
+    {
+        $acessiveis = self::idsAcessiveis();
+        if ($acessiveis === null) {
+            return false;
+        }
+        $permitido = self::escolherAtiva($igrejaId, $acessiveis) === $igrejaId;
+        if ($permitido) {
+            $_SESSION[self::SESSAO] = $igrejaId;
+        }
+
+        return $permitido;
+    }
+
+    /**
+     * Ids das igrejas que o usuário logado pode ver, em ordem de exibição; null sem usuário logado.
+     *
+     * @return int[]|null
+     */
+    public static function idsAcessiveis(): ?array
+    {
+        $usuario = self::usuarioLogado();
+        if ($usuario === null) {
+            self::$acessiveis = null;
+            self::$usuarioCache = null;
+
+            return null;
+        }
+        if (self::$acessiveis !== null && self::$usuarioCache === $usuario->getPersonId()) {
+            return self::$acessiveis;
+        }
+
+        self::$resolvendo = true;
+        try {
+            $ids = self::resolverAcesso($usuario);
+        } catch (\Throwable) {
+            // Banco ainda sem as tabelas de igreja (atualização pendente): nada é filtrado até ela rodar.
+            return null;
+        } finally {
+            self::$resolvendo = false;
+        }
+        self::$acessiveis = $ids === [] ? [self::SEDE] : $ids;
+        self::$usuarioCache = $usuario->getPersonId();
+
+        return self::$acessiveis;
+    }
+
+    /**
+     * Executa sem o filtro por igreja (ex.: verificação de conflitos de escala entre igrejas).
+     *
+     * @template T
+     *
+     * @param callable(): T $fn
+     *
+     * @return T
+     */
+    public static function semFiltro(callable $fn): mixed
+    {
+        self::$semFiltro++;
+        try {
+            return $fn();
+        } finally {
+            self::$semFiltro--;
+        }
+    }
+
+    public static function limparCache(): void
+    {
+        self::$acessiveis = null;
+        self::$usuarioCache = null;
+    }
+
+    /** @return int[] */
+    private static function resolverAcesso(User $usuario): array
+    {
+        if ($usuario instanceof PortalMemberUser) {
+            $pessoa = PersonQuery::create()->findPk($usuario->getPersonId());
+
+            return $pessoa === null ? [] : [(int) $pessoa->getIgrejaId()];
+        }
+
+        $consulta = IgrejaQuery::create()->orderByOrdem()->orderById();
+        if (!$usuario->isAdmin()) {
+            $permitidas = UsuarioIgrejaQuery::create()
+                ->filterByUsuarioId($usuario->getPersonId())
+                ->select(['IgrejaId'])
+                ->find()
+                ->toArray();
+            if ($permitidas === []) {
+                return [];
+            }
+            $consulta->filterById(array_map('intval', $permitidas))->filterByAtiva(true);
+        }
+
+        return array_map('intval', $consulta->select(['Id'])->find()->toArray());
+    }
+
+    private static function usuarioLogado(): ?User
+    {
+        if (self::$resolvendo) {
+            return null;
+        }
+        self::$resolvendo = true;
+        try {
+            return AuthenticationManager::isUserAuthenticated() ? AuthenticationManager::getCurrentUser() : null;
+        } catch (\Throwable) {
+            return null;
+        } finally {
+            self::$resolvendo = false;
+        }
+    }
+}

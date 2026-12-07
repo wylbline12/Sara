@@ -3,6 +3,7 @@
 namespace ChurchCRM\model\ChurchCRM;
 
 use ChurchCRM\model\ChurchCRM\Base\VolunteerMinistryQuery as BaseVolunteerMinistryQuery;
+use ChurchCRM\Sara\Igreja\FiltroPorIgreja;
 
 /**
  * Skeleton subclass for performing query and update operations on the 'volunteer_ministry_vmin' table.
@@ -11,4 +12,6 @@ use ChurchCRM\model\ChurchCRM\Base\VolunteerMinistryQuery as BaseVolunteerMinist
  */
 class VolunteerMinistryQuery extends BaseVolunteerMinistryQuery
 {
+    use FiltroPorIgreja;
+
 }

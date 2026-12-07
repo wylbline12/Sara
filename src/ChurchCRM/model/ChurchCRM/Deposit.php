@@ -12,6 +12,8 @@ use ChurchCRM\Service\FinanceAuditService;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Collection\Collection;
 use Propel\Runtime\Connection\ConnectionInterface;
+use ChurchCRM\Sara\Igreja\PertenceAIgreja;
+use ChurchCRM\model\ChurchCRM\Map\DepositTableMap;
 
 /**
  * Skeleton subclass for representing a row from the 'deposit_dep' table.
@@ -24,6 +26,17 @@ use Propel\Runtime\Connection\ConnectionInterface;
  */
 class Deposit extends BaseDeposit
 {
+    use PertenceAIgreja;
+
+    public const COLUNA_IGREJA = DepositTableMap::COL_DEP_IGR_ID;
+
+    public function preInsert(?ConnectionInterface $con = null): bool
+    {
+        $this->atribuirIgrejaAtiva();
+
+        return parent::preInsert($con);
+    }
+
     public function preDelete(?ConnectionInterface $con = null): bool
     {
         $payments = PledgeQuery::create()

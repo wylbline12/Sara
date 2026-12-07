@@ -8,6 +8,7 @@ use ChurchCRM\model\ChurchCRM\Map\Person2group2roleP2g2rTableMap;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\ActiveQuery\Join;
 use Propel\Runtime\Connection\ConnectionInterface;
+use ChurchCRM\Sara\Igreja\FiltroPorIgreja;
 
 /**
  * Skeleton subclass for performing query and update operations on the 'group_grp' table.
@@ -20,6 +21,8 @@ use Propel\Runtime\Connection\ConnectionInterface;
  */
 class GroupQuery extends BaseGroupQuery
 {
+    use FiltroPorIgreja;
+
     public function preSelect(ConnectionInterface $con): void
     {
         $this->leftJoinPerson2group2roleP2g2r();

@@ -16,6 +16,8 @@ use ChurchCRM\Volunteer\Service\VolunteerScheduleService;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Map\TableMap;
+use ChurchCRM\Sara\Igreja\PertenceAIgreja;
+use ChurchCRM\model\ChurchCRM\Map\EventTableMap;
 
 /**
  * Skeleton subclass for representing a row from the 'events_event' table.
@@ -28,6 +30,17 @@ use Propel\Runtime\Map\TableMap;
  */
 class Event extends BaseEvent
 {
+    use PertenceAIgreja;
+
+    public const COLUNA_IGREJA = EventTableMap::COL_EVENT_IGR_ID;
+
+    public function preInsert(?ConnectionInterface $con = null): bool
+    {
+        $this->atribuirIgrejaAtiva();
+
+        return parent::preInsert($con);
+    }
+
     private bool $editable = true;
 
     /**
