@@ -37,13 +37,11 @@ jobs:
       - name: Build (Composer, webpack, traduções, assinaturas)
         run: npm run build
 
-      - name: Lint
-        run: npm run lint
+      - name: Dependências dos testes PHP
+        run: npm run test:php:install
 
-      - name: Testes PHP (unitários)
-        run: |
-          npm run test:php:install
-          npm run test:php
+      - name: Lint e testes PHP
+        run: npm run lint
 
       - name: Pacote para a Hostinger
         run: node scripts/build/package-release.js
