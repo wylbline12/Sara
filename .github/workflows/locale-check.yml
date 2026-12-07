@@ -1,0 +1,46 @@
+name: "Locale: check translations"
+
+# The merge gate for locale PRs, which the quick gate path-ignores today.
+# Every locale PR: the locale script tests pass and the checked-in queue
+# (locale/terms) is exactly what locale:missing generates from the PR's own
+# JSON + messages.po — a term left untranslated, or a queue edited by hand,
+# fails here. The generated .po/.mo are not committed, so the gate also
+# compiles them (locale:compile): a locale PR whose JSON does not build
+# into catalogs fails here instead of at packaging time.
+
+on:
+  pull_request:
+    paths:
+      - 'src/locale/i18n/**'
+      - 'locale/terms/**'
+      - 'locale/scripts/**'
+      - 'locale/messages.po'
+      - '.github/workflows/locale-check.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    timeout-minutes: 15
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout the PR
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js and install dependencies
+        uses: ./.github/actions/checkout-node-npm
+
+      - name: Run the locale script tests
+        run: npm run locale:test
+
+      - name: Check the queue is in sync (npm run locale:missing leaves no diff)
+        run: |
+          npm run locale:missing
+          if ! git diff --exit-code -- locale/terms; then
+            echo "::error::locale/terms is out of sync with the locale JSON and locale/messages.po. Run 'npm run locale:missing' and commit the result (a term may be left untranslated)."
+            exit 1
+          fi
+
+      - name: Check the JSON compiles to .po/.mo (npm run locale:compile)
+        run: npm run locale:compile

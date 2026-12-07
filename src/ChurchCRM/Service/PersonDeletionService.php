@@ -1,0 +1,172 @@
+<?php
+
+namespace ChurchCRM\Service;
+
+use ChurchCRM\Exceptions\PersonDeletionBlockedException;
+use ChurchCRM\model\ChurchCRM\EventAttendQuery;
+use ChurchCRM\model\ChurchCRM\FamilyQuery;
+use ChurchCRM\model\ChurchCRM\NoteQuery;
+use ChurchCRM\model\ChurchCRM\MultibuyQuery;
+use ChurchCRM\model\ChurchCRM\PaddleNumQuery;
+use ChurchCRM\model\ChurchCRM\Person;
+use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\model\ChurchCRM\PledgeQuery;
+use ChurchCRM\model\ChurchCRM\VolunteerAssignmentQuery;
+use ChurchCRM\model\ChurchCRM\VolunteerResponseQuery;
+use ChurchCRM\model\ChurchCRM\VolunteerSwapQuery;
+use Propel\Runtime\ActiveQuery\Criteria;
+use Propel\Runtime\Connection\ConnectionInterface;
+
+final class PersonDeletionService
+{
+    public static function assertCanDelete(Person $person, ?ConnectionInterface $connection = null): void
+    {
+        $blockedReason = $person->getLoginDeletionBlockedReason();
+        if ($blockedReason !== null) {
+            throw new PersonDeletionBlockedException($blockedReason . ' ' . gettext('Set the person inactive instead of deleting them.'));
+        }
+        $personId = (int) $person->getId();
+        $familyId = (int) $person->getFamId();
+        $categories = [];
+
+        // Note writes lock the same family and person rows, in this order
+        // (Note::preSave), so a note saved while this deletion runs waits for
+        // it instead of being read as absent here and then deleted with the
+        // person. The family lock also makes two removals from one family see
+        // each other before the last-member giving check below.
+        self::lockFamily($familyId, $connection);
+        self::lockPeople([$personId], $connection);
+
+        $givingReason = GivingAttributionService::deletionBlockedReason($personId, $connection);
+        if ($givingReason !== null) {
+            throw new PersonDeletionBlockedException($givingReason);
+        }
+
+        if (EventAttendQuery::create()->filterByPersonId($personId)->exists($connection)) {
+            $categories[] = gettext('attendance');
+        }
+
+        $hasFamilyGiving = $familyId > 0
+            && self::countFamilyMembers($familyId, $connection) === 1
+            && PledgeQuery::create()->filterByFamId($familyId)->exists($connection);
+        $editedFinancialRecords = PledgeQuery::create()->filterByEditedBy($personId)->exists($connection);
+        if ($hasFamilyGiving || $editedFinancialRecords) {
+            $categories[] = gettext('financial history');
+        }
+
+        if (self::hasSubstantiveNotes(NoteQuery::create()->filterByPerId($personId), $connection)
+            || self::hasSubstantiveNotes(NoteQuery::create()->filterByEnteredBy($personId), $connection)
+            || self::hasSubstantiveNotes(NoteQuery::create()->filterByEditedBy($personId), $connection)
+        ) {
+            $categories[] = gettext('notes');
+        }
+
+        if (MultibuyQuery::create()->filterByMbPerId($personId)->exists($connection)
+            || PaddleNumQuery::create()->filterByPnPerId($personId)->exists($connection)
+        ) {
+            $categories[] = gettext('recorded activities');
+        }
+
+        // A coordinator may have recorded the append-only response for a
+        // volunteer's declined assignment. Deleting the volunteer would
+        // cascade that response even though the responder is someone else.
+        // Response writers lock the assignment row inside their transaction
+        // before appending audit history. Lock those same rows here and keep
+        // the locks until the deletion commits, so a response cannot arrive
+        // between the history check and the assignment's FK cascade.
+        // Locking reads also see committed rows despite an earlier RR snapshot.
+        $assignmentIds = VolunteerAssignmentQuery::create()
+            ->filterByPersonId($personId)
+            ->orderById()
+            ->lockForUpdate()
+            ->select(['Id'])
+            ->find($connection)
+            ->toArray();
+
+        if (VolunteerAssignmentQuery::create()->filterByPersonId($personId)
+            ->filterByStatus(['accepted', 'substituted', 'completed'], Criteria::IN)->exists($connection)
+            || ($assignmentIds !== [] && VolunteerResponseQuery::create()
+                ->filterByAssignmentId($assignmentIds, Criteria::IN)
+                ->lockForUpdate()->findOne($connection) !== null)
+            || VolunteerResponseQuery::create()->filterByPersonId($personId)->exists($connection)
+            || VolunteerSwapQuery::create()
+                ->filterByProposedByPersonId($personId)
+                ->_or()->filterByProposedPersonId($personId)
+                ->exists($connection)
+        ) {
+            $categories[] = gettext('volunteer service history');
+        }
+
+        if ($categories !== []) {
+            $message = gettext("This person can't be deleted because they have recorded activities. Set the person inactive instead to preserve their history.");
+            $message .= ' ' . sprintf(gettext('Recorded history: %s.'), implode(', ', array_unique($categories)));
+            throw new PersonDeletionBlockedException($message);
+        }
+    }
+
+    /**
+     * Refuses deleting a family's notes with the family when any of them is a
+     * substantive note (not an automatic create or edit entry).
+     */
+    public static function assertFamilyNotesCanBeDeleted(int $familyId, ?ConnectionInterface $connection = null): void
+    {
+        if (self::hasSubstantiveNotes(NoteQuery::create()->filterByFamId($familyId), $connection)) {
+            throw new PersonDeletionBlockedException(gettext("This family can't be deleted because it has notes. Set the family inactive instead to preserve its history."));
+        }
+    }
+
+    /**
+     * Family note writers and family deletion use this same row lock before
+     * reading protected history, avoiding stale REPEATABLE READ snapshots.
+     */
+    public static function lockFamily(int $familyId, ?ConnectionInterface $connection = null): void
+    {
+        if ($familyId <= 0 || $connection === null || !$connection->inTransaction()) {
+            return;
+        }
+        FamilyQuery::create()->filterById($familyId)->lockForUpdate()->select(['Id'])->find($connection);
+    }
+
+    /**
+     * Locks person rows for the rest of the current transaction, in id order
+     * so two writers never wait on each other.
+     *
+     * @param int[] $personIds
+     */
+    public static function lockPeople(array $personIds, ?ConnectionInterface $connection = null): void
+    {
+        $personIds = array_values(array_unique(array_filter(array_map('intval', $personIds), fn (int $id): bool => $id > 0)));
+        if ($personIds === [] || $connection === null || !$connection->inTransaction()) {
+            return;
+        }
+        sort($personIds);
+        PersonQuery::create()
+            ->filterById($personIds, Criteria::IN)
+            ->orderById()
+            ->lockForUpdate()
+            ->select(['Id'])
+            ->find($connection);
+    }
+
+    /**
+     * Members of a family, counted with a locking read so the count sees a member removed by
+     * another transaction that has committed, whatever this transaction read before.
+     */
+    public static function countFamilyMembers(int $familyId, ?ConnectionInterface $connection = null): int
+    {
+        return count(PersonQuery::create()->filterByFamId($familyId)->lockForUpdate()->select(['Id'])->find($connection));
+    }
+
+    private static function hasSubstantiveNotes(NoteQuery $query, ?ConnectionInterface $connection): bool
+    {
+        // Every note type except the automatic 'create'/'edit' entries is
+        // recorded history; legacy rows with no type predate the taxonomy and
+        // count too.
+        $typedNotes = clone $query;
+        if ($typedNotes->filterByType(['create', 'edit'], Criteria::NOT_IN)->exists($connection)) {
+            return true;
+        }
+
+        return $query->filterByType(null, Criteria::ISNULL)->exists($connection);
+    }
+}

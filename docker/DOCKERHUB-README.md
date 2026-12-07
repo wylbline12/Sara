@@ -1,0 +1,43 @@
+# ChurchCRM
+
+[ChurchCRM](https://churchcrm.io) is free, open-source church management software: people and families, groups, events and attendance, giving and financial tracking, volunteers, and reports. It runs in 49 languages.
+
+ChurchCRM publishes this image from [ChurchCRM/CRM](https://github.com/ChurchCRM/CRM) on every stable release. The Apache image and production Compose stack are the official Docker installation path for VPS and managed container hosting.
+
+## Tags
+
+| Tag | Contents |
+| --- | --- |
+| `latest`, `latest-php8-apache` | Current release, PHP 8 + Apache |
+| `latest-php8-fpm` | Current release, PHP 8 + PHP-FPM |
+| `<version>-php8-apache`, `<version>-php8-fpm` | A pinned release (e.g. `7.8.4-php8-apache`) |
+
+Use `churchcrm/crm:latest-php8-apache` in production. ChurchCRM supports the latest stable Apache build. Your church or hosting provider maintains the host OS, reverse proxy, and TLS.
+
+## Quick start
+
+The supported way to run it is the compose stack in the CRM repo:
+
+1. Copy `docker/production/` from [ChurchCRM/CRM](https://github.com/ChurchCRM/CRM) somewhere of your own.
+2. Copy `.env.example` to `.env` and fill it in.
+3. `docker compose up -d`, then open `http://127.0.0.1:8080` and complete the setup wizard.
+
+That stack runs MariaDB 11.4.5 in its own container (reachable only on the compose network, never from the host) and ChurchCRM on Apache, which listens on port **8080** inside the image — not 80.
+
+Full instructions, backup and upgrade procedure: https://docs.churchcrm.io/installation/docker
+
+## Notes
+
+- The image ships no database — bring MariaDB/MySQL, as the compose stack does.
+- Keep `Include/Config.php` across container replacements (see the comments in `docker/production/compose.yaml`) so a rebuild doesn't send you back to setup.
+- Hosting platforms can skip the setup wizard: set `CHURCHCRM_DB_HOST`, `CHURCHCRM_DB_NAME`, `CHURCHCRM_DB_USER`, `CHURCHCRM_DB_PASSWORD` and `CHURCHCRM_URL` (optional `CHURCHCRM_DB_PORT`), and the Apache image writes `Include/Config.php` from them on every start, for an install at the site root.
+- `CHURCHCRM_INSTALL_SOURCE` names the install channel shown under Admin → System → Debug. The images set `docker`; a hosting provider can set its own name before the first start. The first recorded value is kept.
+- The Compose stack binds to loopback by default. For remote access, put a TLS reverse proxy in front of it.
+- `CHURCHCRM_ADMIN_PASSWORD` becomes the password of the `Admin` account each time the schema is installed (first start or a system reset), replacing the default `changeme` that the setup and reset screens show.
+
+## Links
+
+- Website: https://churchcrm.io
+- Documentation: https://docs.churchcrm.io
+- Source & issues: https://github.com/ChurchCRM/CRM
+- Docker install guide: https://docs.churchcrm.io/installation/docker

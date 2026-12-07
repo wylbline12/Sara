@@ -1,0 +1,543 @@
+/**
+ * CSV Import — drag-and-drop upload + auto-detected column mapping
+ */
+
+import Uppy from "@uppy/core";
+import XHRUpload from "@uppy/xhr-upload";
+import { buildAdminAPIUrl } from "./api-utils";
+import { notifyError } from "./common/notify";
+import { initPersonSelect } from "./common/person-select";
+import { escapeHtml } from "./utils/escape-html";
+
+$(document).ready(() => {
+  const $dropzone = $("#dropzone");
+  const $fileInput = $("#csvFile");
+  const $fileInfo = $("#fileInfo");
+  const $fileName = $("#fileName");
+  const $fileSize = $("#fileSize");
+  const $form = $("#csv-import-form");
+  const $source = $("#import-source");
+  const mode = $form.data("import-mode");
+  const isRoster = mode === "roster";
+  const headers = { "X-CSRF-Token": $form.data("csrf") };
+
+  // --- Uppy ---
+  const uppy = new Uppy({
+    id: "csv-import",
+    autoProceed: false,
+    restrictions: { maxNumberOfFiles: 1, allowedFileTypes: [".csv", "text/csv"] },
+  }).use(XHRUpload, {
+    endpoint: buildAdminAPIUrl(`import/${mode}/upload`),
+    fieldName: "csvFile",
+    withCredentials: true,
+    headers,
+  });
+
+  uppy.on("upload-success", (_file, response) => {
+    // Uppy v5 auto-parses JSON responses into response.body
+    const data = response.body;
+    if (!data || !Array.isArray(data.headers) || data.headers.length === 0) {
+      setStatus("error", i18next.t("Server returned an unexpected response. Please try again."));
+      return;
+    }
+    setStatus("idle");
+    showMappingStep(data.token, data.headers, data.mappings, data.fields, data.sample);
+    const $groupType = $("#import-group-type").val("").find("option:not(:first)").remove().end();
+    for (const [id, name] of Object.entries(data.groupTypes ?? {})) {
+      $groupType.append($("<option>").val(id).text(name));
+    }
+    updateGroupMapping();
+  });
+
+  uppy.on("upload-error", (_file, error, response) => {
+    // Uppy v5 wraps every non-2xx response in a NetworkError whose message is
+    // hardcoded to "This looks like a network error…" regardless of the real
+    // HTTP status. The raw xhr is passed as the third arg, so parse the server
+    // JSON body ourselves to surface messages like "Your CSV has duplicate
+    // column names…" to the user.
+    let msg = null;
+    const responseText = response?.responseText;
+    if (responseText) {
+      try {
+        const parsed = JSON.parse(responseText);
+        if (parsed && typeof parsed.message === "string" && parsed.message.length > 0) {
+          msg = parsed.message;
+        }
+      } catch (_e) {
+        // not JSON — fall through
+      }
+    }
+    if (!msg && error && !error.isNetworkError && typeof error.message === "string") {
+      msg = error.message;
+    }
+    setStatus("error", msg || i18next.t("Upload failed. Please check the file and try again."));
+  });
+
+  // --- Dropzone ---
+  $dropzone.on("click", (e) => {
+    if (e.target !== $fileInput[0]) $fileInput[0].click();
+  });
+  $fileInput.on("click", (e) => e.stopPropagation());
+  $fileInput.on("change", function () {
+    if (this.files[0]) setFile(this.files[0]);
+  });
+
+  $dropzone.on("dragover dragenter", function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    $(this).addClass("dragover");
+  });
+  $dropzone.on("dragleave dragend", function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    $(this).removeClass("dragover");
+  });
+  $dropzone.on("drop", function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    $(this).removeClass("dragover");
+    const files = e.originalEvent.dataTransfer.files;
+    if (files.length > 0) {
+      const dt = new DataTransfer();
+      dt.items.add(files[0]);
+      $fileInput[0].files = dt.files;
+      setFile(files[0]);
+    }
+  });
+
+  function setFile(file) {
+    $fileName.text(file.name);
+    $fileSize.text(formatSize(file.size));
+    $fileInfo.removeClass("d-none");
+    $dropzone.addClass("has-file");
+  }
+
+  // --- Submit ---
+  $("#csv-import-form").on("submit", (e) => {
+    e.preventDefault();
+    const file = $fileInput[0].files[0];
+    if (!file) {
+      window.CRM.notify(i18next.t("Please select a CSV file"), { type: "error", delay: 3000 });
+      return;
+    }
+    uppy.cancelAll();
+    $("#people-import-source-name").text($source.find(":selected").text());
+    uppy.addFile({
+      name: file.name,
+      type: file.type || "text/csv",
+      data: file,
+      meta: isRoster ? {} : { source: $source.val() },
+    });
+    setStatus("running");
+    uppy.upload();
+  });
+
+  const mappingSelects = "#mapping-tbody .mapping-select";
+  function updateGroupMapping() {
+    const withGroups = $(mappingSelects)
+      .toArray()
+      .some((select) => select.value === "Group");
+    $("#group-mapping, #preview-import").toggleClass("d-none", !withGroups && !isRoster);
+    $("#execute-import").toggleClass("d-none", withGroups || isRoster);
+  }
+  $("#mapping-tbody").on("change", ".mapping-select", updateGroupMapping);
+
+  function importRequest(action, reviewUnmatched = false) {
+    const token = $("#mapping-token").val();
+    const mapping = Object.fromEntries(
+      $(mappingSelects)
+        .toArray()
+        .filter((select) => select.value)
+        .map((select) => [select.dataset.header, select.value]),
+    );
+    const groupType = $("#import-group-type").val();
+    const resolutions = Object.fromEntries(
+      $("#roster-match-rows select")
+        .toArray()
+        .filter((select) => select.value)
+        .map((select) => [select.dataset.line, select.value]),
+    );
+
+    const duplicateDecisions = Object.fromEntries(
+      $("#duplicate-review-rows select")
+        .toArray()
+        .filter((select) => select.value)
+        .map((select) => [select.dataset.line, select.value === "both" ? "both" : Number(select.value)]),
+    );
+
+    return $.ajax({
+      url: buildAdminAPIUrl(`import/${mode}/${action}`),
+      type: "POST",
+      contentType: "application/json",
+      headers,
+      data: JSON.stringify({ token, mapping, groupType, resolutions, reviewUnmatched, duplicateDecisions }),
+    });
+  }
+
+  function clearRosterMatches() {
+    for (const select of $("#roster-match-rows select")) {
+      select.tomselect?.destroy();
+    }
+    $("#roster-match-rows").empty();
+  }
+
+  function showRosterMatches(unmatched) {
+    const $rows = $("#roster-match-rows");
+    for (const { line, person, group } of unmatched) {
+      const $row = $("<tr>");
+      for (const value of [line, person, group]) {
+        $row.append($("<td>").addClass("text-break").text(value));
+      }
+      const $select = $('<select class="form-select">')
+        .attr("data-line", line)
+        .attr("aria-label", i18next.t("Select a person for row {{row}}", { row: line }));
+      $row.append($("<td>").append($select));
+      $rows.append($row);
+      initPersonSelect($select[0], { placeholder: i18next.t("Search by name"), plugins: ["clear_button"] });
+    }
+    $("#mapping-card").addClass("d-none");
+    $("#roster-match-card").removeClass("d-none");
+  }
+
+  function showPeopleReview({ reusedPeople, ambiguousPeople }) {
+    const $rows = $("#preview-people-review-rows").empty();
+    const ambiguousMatch = i18next.t("Ambiguous match. Row will be skipped.");
+    const people = [
+      ...reusedPeople.map(({ line, name, matchedName, personId, matchedLine }) => ({
+        line,
+        name,
+        match:
+          matchedLine === null
+            ? i18next.t("{{name}} (person ID {{id}})", { name: matchedName, id: personId })
+            : i18next.t("{{name}} (CSV row {{row}})", { name: matchedName, row: matchedLine }),
+      })),
+      ...ambiguousPeople.map(({ line, name }) => ({ line, name, match: ambiguousMatch })),
+    ];
+    for (const { line, name, match } of people.sort((first, second) => first.line - second.line)) {
+      const $row = $("<tr>");
+      for (const text of [line, name, match]) {
+        $row.append($("<td>").addClass("text-break").text(text));
+      }
+      $rows.append($row);
+    }
+    $("#preview-people-review").toggleClass("d-none", people.length === 0);
+    $("#preview-ambiguous-people-help").toggleClass("d-none", ambiguousPeople.length === 0);
+  }
+
+  function showBlockedTeachers(selector, blockedTeachers = []) {
+    const $rows = $(`${selector} tbody`).empty();
+    for (const { line, name, group, ministryName, teamName } of blockedTeachers) {
+      const $row = $("<tr>");
+      for (const text of [line, name, group, ministryName, teamName]) {
+        $row.append($("<td>").addClass("text-break").text(text));
+      }
+      $rows.append($row);
+    }
+    $(selector).toggleClass("d-none", blockedTeachers.length === 0);
+  }
+
+  function updateDuplicateReview() {
+    const incomplete = $("#duplicate-review-rows select")
+      .toArray()
+      .some((select) => !select.value);
+    $("#execute-group-import").prop("disabled", incomplete);
+  }
+
+  function showDuplicateReview(duplicates) {
+    const $rows = $("#duplicate-review-rows").empty();
+    for (const { line, name, exact, candidates } of duplicates) {
+      const $row = $("<tr>");
+      for (const value of [line, name]) {
+        $row.append($("<td>").addClass("text-break").text(value));
+      }
+      const $matches = $("<ul>").addClass("list-unstyled mb-0");
+      const recommendation = candidates.length === 1 ? String(candidates[0].id) : "both";
+      const $select = $('<select class="form-select">')
+        .attr("data-line", line)
+        .attr("data-recommendation", recommendation)
+        .attr("aria-label", i18next.t("Choose an action for row {{row}}", { row: line }))
+        .append($("<option>").val("").text(i18next.t("Select an Action")));
+      const actions = [];
+      for (const { id, name: matchedName, evidence } of candidates) {
+        const person = i18next.t("{{name}} (person ID {{id}})", { name: matchedName, id });
+        $matches.append($("<li>").addClass("text-break").text(`${person} · ${evidence}`));
+        actions.push([
+          String(id),
+          exact ? i18next.t("Update Existing Record") : i18next.t("Use existing record (person ID {{id}})", { id }),
+        ]);
+      }
+      actions.push(["both", i18next.t("Keep Both")]);
+      for (const [value, action] of actions) {
+        const label = value === recommendation ? i18next.t("{{action}} (recommended)", { action }) : action;
+        $select.append($("<option>").val(value).text(label));
+      }
+      $row.append($("<td>").append($matches), $("<td>").append($select));
+      $rows.append($row);
+    }
+    $("#duplicate-review").toggleClass("d-none", duplicates.length === 0);
+    updateDuplicateReview();
+  }
+
+  $("#duplicate-review-rows").on("change", "select", updateDuplicateReview);
+  $("#accept-duplicate-recommendations").on("click", () => {
+    for (const select of $("#duplicate-review-rows select")) {
+      select.value = select.dataset.recommendation;
+    }
+    updateDuplicateReview();
+  });
+
+  function showGroupPreview(data) {
+    const newGroups = data.newGroups ?? [];
+    const unresolved = data.unresolved ?? [];
+    showBlockedTeachers("#preview-blocked-teachers", data.blockedTeachers);
+    const $names = $("#preview-group-names").empty();
+    for (const name of newGroups) {
+      $names.append($("<li>").text(name));
+    }
+    $("#preview-new-groups").toggleClass("d-none", newGroups.length === 0);
+    $("#preview-existing-groups").toggleClass("d-none", !data.newGroups || newGroups.length > 0);
+    $("#preview-unresolved-groups")
+      .toggleClass("d-none", unresolved.length === 0)
+      .text(i18next.t("Rows with unresolved groups: {{rows}}", { rows: unresolved.join(", ") }));
+    if (isRoster) {
+      const $rows = $("#preview-roster-groups").empty();
+      for (const group of data.groups) {
+        const $row = $("<tr>");
+        const status = group.id === null ? i18next.t("Create Group") : i18next.t("Existing Group");
+        for (const text of [group.name, status, group.membershipsAdded, group.membershipsSkipped]) {
+          $row.append($("<td>").addClass("text-break").text(text));
+        }
+        $rows.append($row);
+      }
+      $("#preview-unmatched-people")
+        .toggleClass("d-none", data.unmatched.length === 0)
+        .text(
+          i18next.t("Rows to skip because no person was matched: {{rows}}", {
+            rows: data.unmatched.map(({ line }) => line).join(", "),
+          }),
+        );
+      $("#edit-roster-matches").toggleClass("d-none", $("#roster-match-rows").children().length === 0);
+    } else {
+      const duplicates = data.duplicates ?? [];
+      const exactLines = new Set(duplicates.filter(({ exact }) => exact).map(({ line }) => line));
+      showPeopleReview({
+        reusedPeople: (data.reusedPeople ?? []).filter(({ line }) => !exactLines.has(line)),
+        ambiguousPeople: data.ambiguousPeople ?? [],
+      });
+      showDuplicateReview(duplicates);
+    }
+    $("#mapping-card, #roster-match-card").addClass("d-none");
+    $("#group-preview-card").removeClass("d-none");
+    if (data.duplicates?.length) $("#duplicate-review-title").trigger("focus");
+  }
+
+  $("#preview-import, #preview-resolved-roster").on("click", function () {
+    const $button = $(this).prop("disabled", true);
+    const resolved = this.id === "preview-resolved-roster";
+    if (!resolved) clearRosterMatches();
+    importRequest(isRoster ? "preview" : "preview-groups", resolved)
+      .done((data) => {
+        if (isRoster && !resolved && data.unmatched.length > 0) {
+          showRosterMatches(data.unmatched);
+        } else {
+          showGroupPreview(data);
+        }
+      })
+      .fail(showImportError)
+      .always(() => $button.prop("disabled", false));
+  });
+  $(".edit-import-mapping").on("click", () => {
+    clearRosterMatches();
+    $("#duplicate-review-rows").empty();
+    $("#group-preview-card, #roster-match-card").addClass("d-none");
+    $("#mapping-card").removeClass("d-none");
+  });
+  $("#edit-roster-matches").on("click", () => {
+    $("#group-preview-card").addClass("d-none");
+    $("#roster-match-card").removeClass("d-none");
+  });
+
+  $("#execute-import, #execute-group-import").on("click", function () {
+    if (
+      !$(mappingSelects)
+        .toArray()
+        .some((select) => select.value)
+    ) {
+      notifyError(i18next.t("Please map at least one column before importing"));
+      return;
+    }
+
+    const $button = $(this).prop("disabled", true);
+    if (this.id === "execute-import") {
+      importRequest("preview-groups")
+        .done((data) => {
+          if (data.duplicates?.length) {
+            showGroupPreview(data);
+            $button.prop("disabled", false);
+          } else {
+            executeImport($button);
+          }
+        })
+        .fail((xhr) => {
+          showImportError(xhr);
+          $button.prop("disabled", false);
+        });
+      return;
+    }
+    executeImport($button);
+  });
+
+  function executeImport($button) {
+    importRequest("execute")
+      .done((data) => {
+        $("#mapping-card, #group-preview-card").addClass("d-none");
+        setStatus("idle");
+        $("#summary-imported").text(data.imported);
+        $("#summary-updated").text(data.updated ?? 0);
+        $("#summary-families").text(data.families);
+        $("#summary-skipped").text(data.skipped ?? 0);
+        $("#group-summary").toggleClass("d-none", data.membershipsAdded === undefined);
+        $("#summary-memberships-added").text(data.membershipsAdded);
+        $("#summary-memberships-skipped").text(data.membershipsSkipped);
+        $("#summary-groups-created").text(data.groupsCreated);
+        $("#summary-unresolved-groups").text(data.unresolvedGroupRows);
+        $("#summary-unmatched-people").text(data.unmatchedPeopleRows?.length);
+        showBlockedTeachers("#summary-blocked-teachers", data.blockedTeachers);
+        $("#duplicate-summary").toggleClass("d-none", data.duplicatesFound === undefined);
+        $("#summary-duplicates-found").text(data.duplicatesFound);
+        $("#summary-duplicates-existing").text(data.duplicatesUsedExisting);
+        $("#summary-duplicates-kept").text(data.duplicatesKeptBoth);
+        $("#summary-card").removeClass("d-none");
+      })
+      .fail((xhr) => {
+        if (Array.isArray(xhr.responseJSON?.rowErrors) && xhr.responseJSON.rowErrors.length > 0) {
+          // The file has to be corrected and uploaded again, so keep the row list
+          // on screen until it is dismissed and return to the upload step.
+          const msg = xhr.responseJSON?.message || i18next.t("Import failed. Please try again.");
+          window.CRM.notify(escapeHtml(msg), { type: "error", delay: 0 });
+          resetImport();
+          return;
+        }
+        showImportError(xhr);
+      })
+      .always(() => $button.prop("disabled", false));
+  }
+
+  // --- Start Over ---
+  function resetImport() {
+    uppy.cancelAll();
+    clearRosterMatches();
+    $("#duplicate-review-rows").empty();
+    $fileInput.val("");
+    $fileInfo.addClass("d-none");
+    $dropzone.removeClass("has-file");
+    $("#mapping-card, #summary-card, #group-preview-card, #roster-match-card").addClass("d-none");
+    $("#upload-card").removeClass("d-none");
+    setStatus("idle");
+  }
+  $("#restart-import").on("click", resetImport);
+  $("#restart-import-summary").on("click", resetImport);
+});
+
+function showImportError(xhr) {
+  notifyError(window.CRM.escapeHtml(xhr.responseJSON?.message || i18next.t("Import failed. Please try again.")));
+}
+
+// --- Mapping step ---
+function showMappingStep(token, headers, mappings, fields, sample) {
+  $("#upload-card").addClass("d-none");
+  $("#mapping-card").removeClass("d-none");
+
+  const $tbody = $("#mapping-tbody").empty();
+
+  // Normalize fields: backend may send either a flat string[] (older) or {key,label,group}[].
+  // Group entries by `group` so we can render <optgroup>s while preserving source order.
+  const normalized = fields.map((f) => (typeof f === "string" ? { key: f, label: f, group: i18next.t("Fields") } : f));
+  const grouped = [];
+  const groupIndex = new Map();
+  normalized.forEach((f) => {
+    if (!groupIndex.has(f.group)) {
+      groupIndex.set(f.group, grouped.length);
+      grouped.push({ group: f.group, items: [] });
+    }
+    grouped[groupIndex.get(f.group)].items.push(f);
+  });
+
+  headers.forEach((header) => {
+    const mapped = mappings[header] || null;
+    const sampleValue = sample ? (sample[header] ?? "") : "";
+    const rowClass = mapped ? "bg-success-lt" : "bg-warning-lt";
+    const badge = mapped
+      ? `<span class="badge bg-success-lt text-success"><i class="fa-solid fa-check me-1"></i>${i18next.t("Auto-mapped")}</span>`
+      : `<span class="badge bg-warning-lt text-warning"><i class="fa-solid fa-triangle-exclamation me-1"></i>${i18next.t("Unmapped")}</span>`;
+
+    const $select = $('<select class="form-control form-control-sm mapping-select">').attr("data-header", header);
+    $select.append(
+      $("<option>")
+        .val("")
+        .text(`— ${i18next.t("Ignore")} —`),
+    );
+    grouped.forEach(({ group, items }) => {
+      const $group = $("<optgroup>").attr("label", group);
+      items.forEach((f) => {
+        $group.append(
+          $("<option>")
+            .val(f.key)
+            .text(f.label)
+            .prop("selected", f.key === mapped),
+        );
+      });
+      $select.append($group);
+    });
+
+    const $row = $(`<tr class="${rowClass}">`);
+    $("<td>").append($("<code>").text(header)).appendTo($row);
+    $("<td>").append($("<small>").addClass("text-muted").text(sampleValue)).appendTo($row);
+    $("<td>").html(badge).appendTo($row);
+    $("<td>").append($select).appendTo($row);
+
+    $tbody.append($row);
+  });
+
+  // Manual override styling
+  $("#mapping-tbody")
+    .off("change.mappingStatus", ".mapping-select")
+    .on("change.mappingStatus", ".mapping-select", function () {
+      const $row = $(this).closest("tr");
+      $row.removeClass("bg-success-lt bg-warning-lt bg-secondary-lt");
+      const val = $(this).val();
+      if (val) {
+        $row.addClass("bg-success-lt");
+        $row
+          .find(".badge")
+          .replaceWith(
+            `<span class="badge bg-primary-lt text-primary"><i class="fa-solid fa-pen me-1"></i>${i18next.t("Manual")}</span>`,
+          );
+      } else {
+        $row.addClass("bg-secondary-lt");
+        $row
+          .find(".badge")
+          .replaceWith(`<span class="badge bg-secondary-lt text-secondary">${i18next.t("Ignored")}</span>`);
+      }
+    });
+
+  $("#mapping-token").val(token);
+}
+
+function formatSize(bytes) {
+  if (bytes === 0) return "0 Bytes";
+  const k = 1024;
+  const sizes = ["Bytes", "KB", "MB", "GB"];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return `${parseFloat((bytes / k ** i).toFixed(2))} ${sizes[i]}`;
+}
+
+function setStatus(status, errorMessage) {
+  $("#status-card").toggleClass("d-none", status === "idle");
+  $("#statusRunning, #statusError").addClass("d-none");
+  if (status === "running") $("#statusRunning").removeClass("d-none");
+  if (status === "error") {
+    if (errorMessage) $("#errorMessage").text(errorMessage);
+    $("#statusError").removeClass("d-none");
+  }
+}
