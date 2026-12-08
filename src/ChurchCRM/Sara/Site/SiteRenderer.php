@@ -31,7 +31,7 @@ final class SiteRenderer
                 'seoTitulo' => (string) ($pagina->getSeoTitulo() ?: ''),
                 'seoDescricao' => (string) ($pagina->getSeoDescricao() ?: $site->getDescricao() ?: ''),
             ],
-            'blocos' => $this->site->blocosDa($pagina),
+            'blocos' => (new ConteudoDoSite())->preencher((int) $igreja->getId(), $this->site->blocosDa($pagina)),
         ]);
     }
 

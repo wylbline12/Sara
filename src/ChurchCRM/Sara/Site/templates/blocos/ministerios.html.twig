@@ -1,0 +1,28 @@
+{% if b.ministerios is not empty or previa %}
+<section class="site-bloco site-ministerios">
+    <div class="site-largura">
+        {% if b.titulo or b.texto %}
+        <div class="site-secao-topo">
+            {% if b.titulo %}<h2>{{ b.titulo }}</h2>{% endif %}
+            {% if b.texto %}{{ b.texto|paragrafos }}{% endif %}
+        </div>
+        {% endif %}
+        {% if b.ministerios is empty %}
+            <p class="site-vazio">{{ gettext('Nenhum ministério ativo cadastrado. Este bloco não aparece no site enquanto estiver vazio.') }}</p>
+        {% else %}
+        <ul class="site-ministerios-grade">
+            {% for m in b.ministerios %}
+            <li class="site-ministerio">
+                <h3>{{ m.nome }}</h3>
+                {% if m.descricao %}<p>{{ m.descricao }}</p>{% endif %}
+                {% if m.precisa %}
+                    <p class="site-ministerio-pedido"><strong>{{ gettext('Precisa de voluntários') }}</strong>{% if m.pedido %}<span>{{ m.pedido }}</span>{% endif %}</p>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+        {% if b.botaoTexto and b.botaoLink %}<p class="site-secao-acao"><a class="site-botao" href="{{ b.botaoLink }}">{{ b.botaoTexto }}</a></p>{% endif %}
+    </div>
+</section>
+{% endif %}

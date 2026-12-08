@@ -19,7 +19,7 @@ final class Blocos
     /**
      * Tipos de bloco na ordem do menu "Adicionar bloco".
      *
-     * @return array<string, array{nome: string, campos: array<string, array{rotulo: string, tipo: string}>}>
+     * @return array<string, array{nome: string, ajuda?: string, campos: array<string, array{rotulo: string, tipo: string}>}>
      */
     public static function catalogo(): array
     {
@@ -71,6 +71,24 @@ final class Blocos
                     'titulo' => ['rotulo' => gettext('Título'), 'tipo' => 'texto'],
                     'texto' => ['rotulo' => gettext('Texto'), 'tipo' => 'area'],
                     'mapa' => ['rotulo' => gettext('Mostrar link para o mapa'), 'tipo' => 'sim'],
+                ],
+            ],
+            'eventos' => [
+                'nome' => gettext('Próximos eventos'),
+                'ajuda' => gettext('Mostra os próximos eventos das agendas públicas (as que têm link de compartilhamento). Eventos de agendas internas não aparecem.'),
+                'campos' => [
+                    'titulo' => ['rotulo' => gettext('Título'), 'tipo' => 'texto'],
+                    'texto' => ['rotulo' => gettext('Texto'), 'tipo' => 'area'],
+                ],
+            ],
+            'ministerios' => [
+                'nome' => gettext('Ministérios'),
+                'ajuda' => gettext('Lista os ministérios ativos com a descrição do cadastro. Os que pedem voluntários aparecem marcados.'),
+                'campos' => [
+                    'titulo' => ['rotulo' => gettext('Título'), 'tipo' => 'texto'],
+                    'texto' => ['rotulo' => gettext('Texto'), 'tipo' => 'area'],
+                    'botaoTexto' => ['rotulo' => gettext('Texto do botão'), 'tipo' => 'texto'],
+                    'botaoLink' => ['rotulo' => gettext('Link do botão'), 'tipo' => 'url'],
                 ],
             ],
         ];

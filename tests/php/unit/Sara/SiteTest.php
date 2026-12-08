@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use ChurchCRM\Sara\Site\Aparencia;
 use ChurchCRM\Sara\Site\Blocos;
+use ChurchCRM\Sara\Site\ConteudoDoSite;
 use ChurchCRM\Sara\Site\MidiaService;
 use ChurchCRM\Sara\Site\Paleta;
 use ChurchCRM\Sara\Site\SiteService;
@@ -124,3 +125,14 @@ Assert::same([
 Assert::same([], Aparencia::redes('nada'));
 Assert::same([], Aparencia::redes(['whatsapp' => '123']));
 Assert::same(['whatsapp' => 'https://wa.me/5511912345678'], Aparencia::redes(['whatsapp' => 'https://wa.me/5511912345678']));
+
+// Eventos: o dia da semana vem por extenso, a hora sem ":00", e eventos de vários dias mostram o intervalo.
+$d = static fn (string $s): \DateTimeImmutable => new \DateTimeImmutable($s);
+Assert::same('domingo, 10h às 12h30', ConteudoDoSite::quando($d('2026-12-13 10:00'), $d('2026-12-13 12:30')));
+Assert::same('quinta, 19h', ConteudoDoSite::quando($d('2026-12-24 19:00'), $d('2026-12-24 19:00')));
+Assert::same('de 15 a 17 de jan', ConteudoDoSite::quando($d('2027-01-15 18:00'), $d('2027-01-17 16:00')));
+Assert::same('de 30 de dez a 2 de jan', ConteudoDoSite::quando($d('2026-12-30 18:00'), $d('2027-01-02 12:00')));
+Assert::same('', ConteudoDoSite::quando(null, null));
+
+// Os blocos dinâmicos passam pelo mesmo filtro: só título, texto e botão ficam guardados.
+Assert::same(['tipo' => 'eventos', 'titulo' => 'Agenda', 'texto' => ''], Blocos::normalizar([['tipo' => 'eventos', 'titulo' => 'Agenda', 'eventos' => [['titulo' => 'injetado']]]])[0]);

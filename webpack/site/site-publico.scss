@@ -319,7 +319,7 @@ main:focus {
 }
 
 // Blocos seguidos no mesmo fundo não dobram o espaço entre eles.
-:is(.site-texto, .site-imagem, .site-contato) + :is(.site-texto, .site-imagem, .site-contato) {
+:is(.site-texto, .site-imagem, .site-contato, .site-eventos, .site-ministerios) + :is(.site-texto, .site-imagem, .site-contato, .site-eventos, .site-ministerios) {
     padding-top: 0;
 }
 
@@ -436,6 +436,155 @@ main:focus {
 
     .site-destaque-com-foto .site-destaque-texto {
         padding: 1.5rem 1.25rem 0 0;
+    }
+}
+
+// Eventos e ministérios: dados do sistema, com título e texto opcionais em cima.
+.site-secao-topo {
+    max-width: 44rem;
+    margin-bottom: 2rem;
+}
+
+.site-secao-topo > :last-child {
+    margin-bottom: 0;
+}
+
+.site h3 {
+    font-family: var(--titulo);
+    font-weight: var(--titulo-peso);
+    font-size: 1.375rem;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    margin: 0 0 0.35em;
+}
+
+.site h3 a {
+    color: inherit;
+    text-decoration-color: var(--link);
+}
+
+.site-vazio {
+    padding: 1.25rem 1.5rem;
+    border: 1px dashed var(--linha);
+    border-radius: 0.5rem;
+    color: var(--suave);
+    font-family: var(--grotesca);
+    font-size: 1rem;
+}
+
+.site-eventos-lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 2px solid var(--tinta);
+}
+
+.site-evento {
+    display: grid;
+    grid-template-columns: 5.5rem 1fr;
+    gap: clamp(1rem, 3vw, 2.5rem);
+    align-items: start;
+    padding-block: 1.5rem;
+    border-bottom: 1px solid var(--linha);
+}
+
+.site-evento-data {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    font-family: var(--grotesca);
+    line-height: 1;
+}
+
+.site-evento-dia {
+    font-weight: 700;
+    font-stretch: 75%;
+    font-size: 3.5rem;
+    letter-spacing: -0.02em;
+    color: var(--link);
+    font-variant-numeric: lining-nums;
+}
+
+.site-evento-mes {
+    margin-top: 0.3rem;
+    font-weight: 600;
+    font-size: 0.875rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--suave);
+}
+
+.site .site-evento-quando {
+    margin: 0 0 0.5rem;
+    font-family: var(--grotesca);
+    font-size: 1rem;
+    color: var(--suave);
+}
+
+.site-evento-quando::first-letter {
+    text-transform: uppercase;
+}
+
+.site .site-evento-desc {
+    margin: 0;
+    max-width: 40rem;
+}
+
+.site-ministerios-grade {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: 1px;
+    background: var(--linha);
+    border: 1px solid var(--linha);
+}
+
+.site-ministerio {
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem 1.5rem 1.75rem;
+    background: var(--papel);
+}
+
+.site-ministerio p {
+    font-size: 1.0625rem;
+    color: var(--suave);
+}
+
+.site .site-ministerio-pedido {
+    margin: auto 0 0;
+    padding-top: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-family: var(--grotesca);
+    font-size: 0.9375rem;
+    color: var(--tinta);
+}
+
+.site-ministerio-pedido strong {
+    align-self: flex-start;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    background: var(--site-cor-forte);
+    color: #fff;
+    font-weight: 600;
+    font-size: 0.8125rem;
+}
+
+.site .site-secao-acao {
+    margin: 2rem 0 0;
+}
+
+@media (max-width: 640px) {
+    .site-evento {
+        grid-template-columns: 3.75rem 1fr;
+    }
+
+    .site-evento-dia {
+        font-size: 2.5rem;
     }
 }
 

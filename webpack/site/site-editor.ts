@@ -212,7 +212,7 @@ class EditorDePagina {
             <button type="button" class="btn btn-ghost-danger" data-acao="remover" title="${escapeAttribute(t("Remover bloco"))}" aria-label="${escapeAttribute(t("Remover bloco"))}"><i class="fa-solid fa-trash"></i></button>
           </div>
         </div>
-        <div class="card-body">${campos}</div>
+        <div class="card-body">${def?.ajuda ? `<p class="form-text mt-0 mb-3">${escapeHtml(def.ajuda)}</p>` : ""}${campos}</div>
       </div>`;
   }
 

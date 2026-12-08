@@ -1,0 +1,28 @@
+{% if b.eventos is not empty or previa %}
+<section class="site-bloco site-eventos">
+    <div class="site-largura">
+        {% if b.titulo or b.texto %}
+        <div class="site-secao-topo">
+            {% if b.titulo %}<h2>{{ b.titulo }}</h2>{% endif %}
+            {% if b.texto %}{{ b.texto|paragrafos }}{% endif %}
+        </div>
+        {% endif %}
+        {% if b.eventos is empty %}
+            <p class="site-vazio">{{ gettext('Nenhum evento nas agendas públicas por enquanto. Este bloco não aparece no site enquanto estiver vazio.') }}</p>
+        {% else %}
+        <ol class="site-eventos-lista">
+            {% for e in b.eventos %}
+            <li class="site-evento">
+                <time class="site-evento-data" datetime="{{ e.iso }}"><span class="site-evento-dia">{{ e.dia }}</span><span class="site-evento-mes">{{ e.mes }}</span></time>
+                <div class="site-evento-corpo">
+                    <h3>{% if e.link %}<a href="{{ e.link }}">{{ e.titulo }}</a>{% else %}{{ e.titulo }}{% endif %}</h3>
+                    <p class="site-evento-quando">{{ e.quando }}{% if e.local %} · {{ e.local }}{% endif %}</p>
+                    {% if e.descricao %}<p class="site-evento-desc">{{ e.descricao }}</p>{% endif %}
+                </div>
+            </li>
+            {% endfor %}
+        </ol>
+        {% endif %}
+    </div>
+</section>
+{% endif %}
