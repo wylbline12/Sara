@@ -59,7 +59,7 @@ final class ConteudoDoSite
                 $blocos[$i]['formulario'] = substr($bloco['tipo'], strlen('formulario-'));
                 $blocos[$i]['acao'] = SystemURLs::getRootPath() . '/formulario';
                 $blocos[$i]['token'] = FormularioService::token();
-                $blocos[$i]['privacidade'] = SystemURLs::getRootPath() . '/portal/privacidade';
+                $blocos[$i]['privacidade'] = SystemURLs::getRootPath() . '/privacidade';
                 if ($bloco['tipo'] === 'formulario-ministerio') {
                     $blocos[$i]['ministerios'] = $ministerios ??= $this->ministerios($igrejaId);
                 }

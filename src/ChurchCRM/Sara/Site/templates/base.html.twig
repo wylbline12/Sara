@@ -71,7 +71,10 @@
         {% endif %}
         <div class="site-rodape-fim">
             <span>© {{ ano }} {{ igreja.nome }}</span>
-            <a href="{{ raiz }}/session/">{{ gettext('Entrar') }}</a>
+            <span class="site-rodape-links">
+                <a href="{{ raiz }}/privacidade">{{ gettext('Privacidade') }}</a>
+                <a href="{{ raiz }}/session/">{{ gettext('Entrar') }}</a>
+            </span>
         </div>
     </div>
 </footer>
