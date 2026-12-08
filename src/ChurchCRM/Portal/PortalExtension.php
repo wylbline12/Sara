@@ -22,6 +22,7 @@ use ChurchCRM\Portal\Permissions\CorePortalCapabilities;
 use ChurchCRM\Portal\Permissions\PortalAuthorizationService;
 use ChurchCRM\Portal\Permissions\PortalCapabilityRegistry;
 use ChurchCRM\Sara\Aplicativo\AplicativoDoMembro;
+use ChurchCRM\Sara\Aplicativo\NotificacoesPush;
 use ChurchCRM\Service\PasskeyService;
 use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\InputUtils;
@@ -304,7 +305,7 @@ class PortalExtension extends AbstractExtension implements GlobalsInterface
     /**
      * @return array<string, mixed>
      */
-    /** @return array{igreja: int, cor: string} */
+    /** @return array{igreja: int, cor: string, chavePush: string} */
     private function getApp(): array
     {
         $aplicativo = new AplicativoDoMembro();
@@ -313,7 +314,7 @@ class PortalExtension extends AbstractExtension implements GlobalsInterface
             ? (int) $person->getIgrejaId()
             : $aplicativo->igrejaDoEndereco((string) ($_SERVER['HTTP_HOST'] ?? ''));
 
-        return ['igreja' => $igreja, 'cor' => $aplicativo->cor($igreja)];
+        return ['igreja' => $igreja, 'cor' => $aplicativo->cor($igreja), 'chavePush' => $person instanceof Person ? NotificacoesPush::chavePublica() : ''];
     }
 
     private function getChurch(): array

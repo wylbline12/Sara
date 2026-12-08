@@ -2461,6 +2461,27 @@
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
     </table>
+    <table name="push_inscricao_pin" idMethod="native" phpName="InscricaoPush" description="Um aparelho em que a pessoa aceitou receber notificações do portal">
+        <column name="pin_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="pin_igr_ID" phpName="IgrejaId" type="INTEGER" required="true"/>
+        <column name="pin_per_ID" phpName="PessoaId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="pin_Endpoint" phpName="Endpoint" type="VARCHAR" size="1000" required="true" description="Endereço do serviço de push do navegador"/>
+        <column name="pin_EndpointHash" phpName="EndpointHash" type="CHAR" size="64" required="true" description="SHA-256 do endereço, para achar o aparelho sem indexar o endereço inteiro"/>
+        <column name="pin_P256dh" phpName="P256dh" type="VARCHAR" size="150" required="true"/>
+        <column name="pin_Auth" phpName="Auth" type="VARCHAR" size="50" required="true"/>
+        <column name="pin_Aparelho" phpName="Aparelho" type="VARCHAR" size="80" required="true" defaultValue=""/>
+        <column name="pin_CriadoEm" phpName="CriadoEm" type="TIMESTAMP" required="true"/>
+        <column name="pin_UltimoEnvioEm" phpName="UltimoEnvioEm" type="TIMESTAMP"/>
+        <unique name="pin_endpoint_unq">
+            <unique-column name="pin_EndpointHash"/>
+        </unique>
+        <index name="pin_pessoa_idx">
+            <index-column name="pin_per_ID"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
     <table name="midia_mid" idMethod="native" phpName="Midia" description="Imagem da biblioteca de mídia do site de uma igreja">
         <column name="mid_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
         <column name="mid_igr_ID" phpName="IgrejaId" type="INTEGER" required="true"/>

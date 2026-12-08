@@ -2,6 +2,7 @@
  * The installable portal: registers the service worker that the manifest link
  * points to, and runs the "install the app" card on the home page.
  */
+import { iniciarNotificacoes } from "./portal-notificacoes";
 
 interface PedidoDeInstalacao extends Event {
   readonly prompt: () => Promise<void>;
@@ -103,4 +104,5 @@ function iniciarCartao(): void {
 export function iniciarAplicativo(): void {
   registrarTrabalhador();
   iniciarCartao();
+  iniciarNotificacoes();
 }

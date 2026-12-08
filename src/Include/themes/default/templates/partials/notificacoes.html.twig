@@ -1,0 +1,37 @@
+{#
+  Notificações no celular. `modo` 'convite' é o cartão do início: fica escondido até
+  portal.min.js ver que este aparelho pode receber e ainda não recebe. 'ajuste' é a seção
+  de Aparelhos, sempre visível, com o estado deste aparelho e o botão de teste.
+#}
+<section class="portal-card portal-notificacoes" id="portal-notificacoes-{{ modo }}"
+         data-notificacoes="{{ modo }}"
+         data-chave="{{ portal.app.chavePush }}"
+         data-ligar="{{ url('/portal/notificacoes') }}"
+         data-desligar="{{ url('/portal/notificacoes/desligar') }}"
+         data-teste="{{ url('/portal/notificacoes/teste') }}"
+         data-texto-ligadas="{{ gettext('Ligadas neste aparelho. Os avisos das suas escalas chegam aqui.') }}"
+         data-texto-bloqueadas="{{ gettext('As notificações deste site estão bloqueadas. Libere nas configurações do navegador e volte aqui.') }}"
+         data-texto-sem-suporte="{{ gettext('Este navegador não recebe notificações. Os avisos continuam chegando por e-mail.') }}"
+         data-texto-iphone="{{ gettext('No iPhone, instale o portal na tela de início e abra por lá para ligar as notificações.') }}"
+         data-texto-ligou="{{ gettext('Notificações ligadas neste aparelho.') }}"
+         data-texto-desligou="{{ gettext('Notificações desligadas neste aparelho.') }}"
+         data-texto-teste="{{ gettext('Notificação de teste enviada.') }}"
+         data-texto-erro="{{ gettext('Não foi possível ligar as notificações. Tente de novo.') }}"
+         {% if modo == 'convite' %}hidden{% endif %}>
+    {{ csrf_field() }}
+    <h2 class="portal-card-title">
+        <i class="fa-regular fa-bell" aria-hidden="true"></i>
+        <span>{{ modo == 'convite' ? gettext('Receba os avisos das escalas no celular') : gettext('Notificações neste aparelho') }}</span>
+    </h2>
+    <p class="portal-card-text" data-notificacoes-estado>
+        {{ gettext('Escala nova, lembrete na véspera de servir e pedidos de troca aparecem no celular, mesmo com o portal fechado.') }}
+    </p>
+    <div class="portal-form-actions">
+        <button class="portal-button" type="button" data-notificacoes-ligar hidden>{{ gettext('Ativar notificações') }}</button>
+        <button class="portal-button portal-button-quiet" type="button" data-notificacoes-teste hidden>{{ gettext('Enviar uma de teste') }}</button>
+        <button class="portal-button portal-button-quiet" type="button" data-notificacoes-desligar hidden>{{ gettext('Desativar neste aparelho') }}</button>
+        {% if modo == 'convite' %}
+        <button class="portal-button portal-button-quiet" type="button" data-notificacoes-adiar>{{ gettext('Agora não') }}</button>
+        {% endif %}
+    </div>
+</section>

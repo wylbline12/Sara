@@ -25,6 +25,7 @@ use ChurchCRM\model\ChurchCRM\VolunteerScheduleQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerSwap;
 use ChurchCRM\model\ChurchCRM\VolunteerSwapQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerTeamQuery;
+use ChurchCRM\Sara\Aplicativo\AvisosDeEscala;
 use ChurchCRM\Service\EmailQueueService;
 use ChurchCRM\Service\PersonService;
 use ChurchCRM\Utils\DateTimeUtils;
@@ -961,7 +962,13 @@ class VolunteerNotificationService
                     continue;
                 }
 
-                $counts[$this->deliver($row, $emailEnabled, $doNotEmail)]++;
+                $firstTry = (int) $row->getAttempts() === 0;
+                $outcome = $this->deliver($row, $emailEnabled, $doNotEmail);
+                $counts[$outcome]++;
+                // SARA: the same news on the phone, once, whatever happened to the email.
+                if ($firstTry) {
+                    AvisosDeEscala::depoisDoEmail($row, $outcome, fn (): ?VolunteerEmailContext => $this->buildContext($row));
+                }
             } catch (\Throwable $e) {
                 // A throw from anywhere in the build or the send is a delivery
                 // failure like any other, and is counted against the retry cap so a

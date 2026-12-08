@@ -362,6 +362,9 @@ class   SystemConfig
             'sTelemetryLifecycleVersion'            => new ConfigItem('sTelemetryLifecycleVersion', 'text', ''),
             'sTelemetryHeartbeatDate'               => new ConfigItem('sTelemetryHeartbeatDate', 'text', ''),
             'sTelemetryUpgradeFailureKey'           => new ConfigItem('sTelemetryUpgradeFailureKey', 'text', ''),
+            // SARA: the VAPID key pair push notifications are signed with, made on first use.
+            'sPushChavePublica'                     => new ConfigItem('sPushChavePublica', 'text', ''),
+            'sPushChavePrivada'                     => new ConfigItem('sPushChavePrivada', 'password', ''),
         ];
     }
 
