@@ -1,0 +1,24 @@
+{% extends 'base.html.twig' %}
+{% block conteudo %}
+<section class="site-bloco site-blog">
+    <div class="site-largura">
+        <div class="site-secao-topo">
+            <h1 class="site-titulo-blog">{{ gettext('Blog') }}</h1>
+            {% if numero > 1 %}<p>{{ gettext('Página %d de %d')|format(numero, paginas) }}</p>{% endif %}
+        </div>
+        {% if posts is empty %}
+            <p class="site-vazio">{{ gettext('Nenhum post publicado ainda. Volte em breve.') }}</p>
+        {% else %}
+        <div class="site-grade-posts">
+            {% for p in posts %}{% include '_cartao-post.html.twig' with {p: p} only %}{% endfor %}
+        </div>
+        {% endif %}
+        {% if anterior or proxima %}
+        <nav class="site-paginacao" aria-label="{{ gettext('Páginas do blog') }}">
+            {% if anterior %}<a class="site-botao site-botao-contorno" href="{{ anterior }}" rel="prev">{{ gettext('Posts mais novos') }}</a>{% endif %}
+            {% if proxima %}<a class="site-botao site-botao-contorno" href="{{ proxima }}" rel="next">{{ gettext('Posts mais antigos') }}</a>{% endif %}
+        </nav>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

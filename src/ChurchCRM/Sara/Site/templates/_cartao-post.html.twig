@@ -1,0 +1,8 @@
+<article class="site-cartao-post">
+    {% if p.capa %}<img class="site-cartao-post-capa" src="{{ p.capa }}" {% if srcset(p.capa) %}srcset="{{ srcset(p.capa) }}" sizes="(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, 100vw" {% endif %}alt="" loading="lazy">{% endif %}
+    <div class="site-cartao-post-texto">
+        {% if p.data %}<time class="site-post-data" datetime="{{ p.iso }}">{{ p.data }}</time>{% endif %}
+        <h3><a href="{{ p.url }}">{{ p.titulo }}</a></h3>
+        {% if p.resumo %}<p>{{ p.resumo }}</p>{% endif %}
+    </div>
+</article>

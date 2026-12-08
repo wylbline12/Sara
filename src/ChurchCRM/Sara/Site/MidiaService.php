@@ -6,6 +6,7 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Midia;
 use ChurchCRM\model\ChurchCRM\MidiaQuery;
 use ChurchCRM\model\ChurchCRM\PaginaQuery;
+use ChurchCRM\model\ChurchCRM\SiteQuery;
 use ChurchCRM\Sara\Igreja\IgrejaContexto;
 use GdImage;
 use InvalidArgumentException;
@@ -141,14 +142,25 @@ final class MidiaService
      */
     public function usos(Midia $midia): array
     {
+        $trecho = '%/' . $midia->getArquivo() . '-%';
         $paginas = IgrejaContexto::semFiltro(fn () => PaginaQuery::create()
             ->filterByIgrejaId((int) $midia->getIgrejaId())
-            ->filterByBlocos('%/' . $midia->getArquivo() . '-%', Criteria::LIKE)
+            ->filterByBlocos($trecho, Criteria::LIKE)
+            ->_or()
+            ->filterByIgrejaId((int) $midia->getIgrejaId())
+            ->filterByCapa($trecho, Criteria::LIKE)
             ->orderByTitulo()
             ->find());
         $titulos = [];
         foreach ($paginas as $pagina) {
             $titulos[] = (string) $pagina->getTitulo();
+        }
+        $site = IgrejaContexto::semFiltro(fn () => SiteQuery::create()
+            ->filterByIgrejaId((int) $midia->getIgrejaId())
+            ->filterByLogo($trecho, Criteria::LIKE)
+            ->findOne());
+        if ($site !== null) {
+            $titulos[] = gettext('Logo do site');
         }
 
         return $titulos;

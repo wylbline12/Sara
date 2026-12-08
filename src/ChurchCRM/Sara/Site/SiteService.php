@@ -21,6 +21,9 @@ final class SiteService
 {
     public const RASCUNHO = 'rascunho';
     public const PUBLICADA = 'publicada';
+    public const PAGINA = 'pagina';
+    public const POST = 'post';
+    public const POSTS_POR_PAGINA = 9;
 
     private const MAX_ITENS_MENU = 20;
 
@@ -57,7 +60,7 @@ final class SiteService
     /** A página publicada nesse endereço; '' é a página inicial. */
     public function paginaPublicada(int $igrejaId, string $slug): ?Pagina
     {
-        $consulta = PaginaQuery::create()->filterByIgrejaId($igrejaId)->filterByStatus(self::PUBLICADA);
+        $consulta = PaginaQuery::create()->filterByIgrejaId($igrejaId)->filterByTipo(self::PAGINA)->filterByStatus(self::PUBLICADA);
         $slug === '' ? $consulta->filterByInicial(true) : $consulta->filterBySlug($slug);
 
         return IgrejaContexto::semFiltro(fn () => $consulta->findOne());
@@ -77,7 +80,7 @@ final class SiteService
             $menu[] = [
                 'titulo' => $item['titulo'],
                 'url' => $item['url'],
-                'slug' => $item['slug'],
+                'slug' => $item['tipo'] === 'link' && $item['url'] === SystemURLs::getRootPath() . '/blog' ? 'blog' : $item['slug'],
                 'externo' => $item['tipo'] === 'link' && preg_match('#^https?://#i', $item['url']) === 1,
             ];
         }
@@ -225,6 +228,10 @@ final class SiteService
 
     public function urlDa(Pagina $pagina): string
     {
+        if ($pagina->getTipo() === self::POST) {
+            return SystemURLs::getRootPath() . '/blog/' . $pagina->getSlug();
+        }
+
         return SystemURLs::getRootPath() . '/' . ($pagina->getInicial() ? '' : $pagina->getSlug());
     }
 
@@ -236,11 +243,71 @@ final class SiteService
         return Blocos::normalizar($blocos);
     }
 
+    /** O post publicado nesse endereço de /blog. */
+    public function postPublicado(int $igrejaId, string $slug): ?Pagina
+    {
+        return IgrejaContexto::semFiltro(fn () => PaginaQuery::create()
+            ->filterByIgrejaId($igrejaId)
+            ->filterByTipo(self::POST)
+            ->filterByStatus(self::PUBLICADA)
+            ->filterBySlug($slug)
+            ->findOne());
+    }
+
+    /**
+     * Posts publicados, do mais recente ao mais antigo.
+     *
+     * @return list<Pagina>
+     */
+    public function postsPublicados(int $igrejaId, int $limite, int $pular = 0, ?int $exceto = null): array
+    {
+        $consulta = PaginaQuery::create()
+            ->filterByIgrejaId($igrejaId)
+            ->filterByTipo(self::POST)
+            ->filterByStatus(self::PUBLICADA);
+        if ($exceto !== null) {
+            $consulta->filterById($exceto, Criteria::NOT_EQUAL);
+        }
+
+        return iterator_to_array(IgrejaContexto::semFiltro(fn () => $consulta
+            ->orderByPublicadoEm(Criteria::DESC)
+            ->orderById(Criteria::DESC)
+            ->offset($pular)
+            ->limit($limite)
+            ->find()));
+    }
+
+    public function totalDePostsPublicados(int $igrejaId): int
+    {
+        return IgrejaContexto::semFiltro(fn () => PaginaQuery::create()
+            ->filterByIgrejaId($igrejaId)
+            ->filterByTipo(self::POST)
+            ->filterByStatus(self::PUBLICADA)
+            ->count());
+    }
+
+    /**
+     * Todos os posts, para o painel: rascunhos primeiro, depois os publicados do mais novo ao mais antigo.
+     *
+     * @return list<Pagina>
+     */
+    public function posts(int $igrejaId): array
+    {
+        return iterator_to_array(IgrejaContexto::semFiltro(fn () => PaginaQuery::create()
+            ->filterByIgrejaId($igrejaId)
+            ->filterByTipo(self::POST)
+            ->orderByStatus()
+            ->orderByPublicadoEm(Criteria::DESC)
+            ->orderByAtualizadoEm(Criteria::DESC)
+            ->find()));
+    }
+
     /** @return list<Pagina> */
     public function paginas(int $igrejaId): array
     {
         return iterator_to_array(IgrejaContexto::semFiltro(fn () => PaginaQuery::create()
             ->filterByIgrejaId($igrejaId)
+            ->filterByTipo(self::PAGINA)
             ->orderByInicial(Criteria::DESC)
             ->orderByOrdem()
             ->orderByTitulo()
@@ -295,9 +362,10 @@ final class SiteService
     }
 
     /**
-     * Cria (id null) ou atualiza uma página.
+     * Cria (id null) ou atualiza uma página ou um post. O tipo vem de $dados['tipo'] na criação e
+     * não muda depois. O post ganha a data de publicação na primeira vez que é publicado.
      *
-     * @param array<string, mixed> $dados titulo, slug, blocos, status, inicial, noMenu, seoTitulo, seoDescricao
+     * @param array<string, mixed> $dados tipo, titulo, slug, blocos, status, inicial, noMenu, resumo, capa, seoTitulo, seoDescricao
      *
      * @throws InvalidArgumentException com a mensagem para quem edita
      */
@@ -305,34 +373,55 @@ final class SiteService
     {
         $agora = new \DateTimeImmutable();
         if ($id === null) {
-            $pagina = (new Pagina())->setIgrejaId($igrejaId)->setCriadoEm($agora);
+            $pagina = (new Pagina())
+                ->setIgrejaId($igrejaId)
+                ->setTipo(($dados['tipo'] ?? '') === self::POST ? self::POST : self::PAGINA)
+                ->setCriadoEm($agora);
         } else {
             $pagina = $this->pagina($igrejaId, $id) ?? throw new InvalidArgumentException(gettext('Página não encontrada.'));
         }
 
+        $post = $pagina->getTipo() === self::POST;
         $titulo = self::texto($dados['titulo'] ?? '', 150);
         if ($titulo === '') {
-            throw new InvalidArgumentException(gettext('Informe o título da página.'));
+            throw new InvalidArgumentException($post ? gettext('Informe o título do post.') : gettext('Informe o título da página.'));
         }
         $slug = self::slug(is_string($dados['slug'] ?? null) && trim($dados['slug']) !== '' ? $dados['slug'] : $titulo);
-        $this->validarSlug($slug);
+        if ($post) {
+            if ($slug === '') {
+                throw new InvalidArgumentException(gettext('Endereço inválido. Use letras, números e hífens.'));
+            }
+        } else {
+            $this->validarSlug($slug);
+        }
         $repetida = IgrejaContexto::semFiltro(fn () => PaginaQuery::create()
             ->filterByIgrejaId($igrejaId)
+            ->filterByTipo($pagina->getTipo())
             ->filterBySlug($slug)
             ->filterById((int) $pagina->getId(), Criteria::NOT_EQUAL)
             ->findOne());
         if ($repetida !== null) {
-            throw new InvalidArgumentException(sprintf(gettext('Já existe uma página com o endereço /%s.'), $slug));
+            throw new InvalidArgumentException($post
+                ? sprintf(gettext('Já existe um post com o endereço /blog/%s.'), $slug)
+                : sprintf(gettext('Já existe uma página com o endereço /%s.'), $slug));
         }
 
         $status = ($dados['status'] ?? self::RASCUNHO) === self::PUBLICADA ? self::PUBLICADA : self::RASCUNHO;
-        $inicial = filter_var($dados['inicial'] ?? false, FILTER_VALIDATE_BOOLEAN);
+        $inicial = !$post && filter_var($dados['inicial'] ?? false, FILTER_VALIDATE_BOOLEAN);
+        if ($post) {
+            $capa = Blocos::url($dados['capa'] ?? '');
+            $pagina->setResumo(self::texto($dados['resumo'] ?? '', 300) ?: null)
+                ->setCapa($capa !== '' ? $capa : null);
+            if ($status === self::PUBLICADA && $pagina->getPublicadoEm() === null) {
+                $pagina->setPublicadoEm($agora);
+            }
+        }
         $pagina->setTitulo($titulo)
             ->setSlug($slug)
             ->setBlocos((string) json_encode(Blocos::normalizar($dados['blocos'] ?? []), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES))
             ->setStatus($status)
             ->setInicial($inicial)
-            ->setNoMenu(filter_var($dados['noMenu'] ?? true, FILTER_VALIDATE_BOOLEAN))
+            ->setNoMenu(!$post && filter_var($dados['noMenu'] ?? true, FILTER_VALIDATE_BOOLEAN))
             ->setSeoTitulo(self::texto($dados['seoTitulo'] ?? '', 150) ?: null)
             ->setSeoDescricao(self::texto($dados['seoDescricao'] ?? '', 300) ?: null)
             ->setAtualizadoEm($agora)
@@ -342,6 +431,7 @@ final class SiteService
         if ($inicial) {
             IgrejaContexto::semFiltro(fn () => PaginaQuery::create()
                 ->filterByIgrejaId($igrejaId)
+                ->filterByTipo(self::PAGINA)
                 ->filterById((int) $pagina->getId(), Criteria::NOT_EQUAL)
                 ->filterByInicial(true)
                 ->update(['Inicial' => false]));

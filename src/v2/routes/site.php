@@ -15,6 +15,9 @@ $app->group('/site', function (RouteCollectorProxy $group): void {
     $group->get('/paginas/{id:[0-9]+}', 'editarPaginaDoSite');
     $group->get('/midia', 'verMidiaDoSite');
     $group->get('/aparencia', 'verAparenciaDoSite');
+    $group->get('/blog', 'verBlogDoSite');
+    $group->get('/posts/novo', 'editarPostDoSite');
+    $group->get('/posts/{id:[0-9]+}', 'editarPostDoSite');
 })->add(EditarSiteRoleAuthMiddleware::class);
 
 function verSiteDaIgreja(Request $request, Response $response): Response
@@ -59,6 +62,32 @@ function verAparenciaDoSite(Request $request, Response $response): Response
         'sPageTitle' => gettext('Aparência do site'),
         'sPageSubtitle' => gettext('Estilo, cor e logo do site público'),
         'aBreadcrumbs' => PageHeader::breadcrumbs([[gettext('Site da igreja'), '/v2/site'], [gettext('Aparência')]]),
+        'semIgreja'  => IgrejaContexto::ativaId() === IgrejaContexto::TODAS,
+    ]);
+}
+
+function verBlogDoSite(Request $request, Response $response): Response
+{
+    return (new PhpRenderer('templates/site/'))->render($response, 'blog.php', [
+        'sRootPath'  => SystemURLs::getRootPath(),
+        'sPageTitle' => gettext('Blog'),
+        'sPageSubtitle' => gettext('Notícias e reflexões publicadas em /blog'),
+        'aBreadcrumbs' => PageHeader::breadcrumbs([[gettext('Site da igreja'), '/v2/site'], [gettext('Blog')]]),
+        'semIgreja'  => IgrejaContexto::ativaId() === IgrejaContexto::TODAS,
+    ]);
+}
+
+function editarPostDoSite(Request $request, Response $response, array $args): Response
+{
+    $id = isset($args['id']) ? (int) $args['id'] : null;
+    $titulo = $id === null ? gettext('Novo post') : gettext('Editar post');
+
+    return (new PhpRenderer('templates/site/'))->render($response, 'pagina.php', [
+        'sRootPath'  => SystemURLs::getRootPath(),
+        'sPageTitle' => $titulo,
+        'aBreadcrumbs' => PageHeader::breadcrumbs([[gettext('Site da igreja'), '/v2/site'], [gettext('Blog'), '/v2/site/blog'], [$titulo]]),
+        'paginaId'   => $id,
+        'tipo'       => 'post',
         'semIgreja'  => IgrejaContexto::ativaId() === IgrejaContexto::TODAS,
     ]);
 }

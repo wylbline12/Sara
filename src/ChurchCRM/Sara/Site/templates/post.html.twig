@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+{% block conteudo %}
+<article class="site-post">
+    <header class="site-bloco site-post-topo">
+        <div class="site-largura site-coluna">
+            <a class="site-post-voltar" href="{{ blog }}">{{ gettext('Blog') }}</a>
+            <h1>{{ post.titulo }}</h1>
+            {% if post.resumo %}<p class="site-post-resumo">{{ post.resumo }}</p>{% endif %}
+            {% if post.rascunho %}<p class="site-post-data">{{ gettext('Ainda não publicado') }}</p>{% else %}<time class="site-post-data" datetime="{{ post.iso }}">{{ post.data }}</time>{% endif %}
+        </div>
+        {% if post.capa %}
+        <div class="site-largura">
+            <img class="site-post-capa" src="{{ post.capa }}" {% if srcset(post.capa) %}srcset="{{ srcset(post.capa) }}" sizes="(min-width: 80rem) 72rem, 100vw" {% endif %}alt="">
+        </div>
+        {% endif %}
+    </header>
+    {% for bloco in blocos %}
+        {% include 'blocos/' ~ bloco.tipo ~ '.html.twig' with {b: bloco, primeiro: false, igreja: igreja, previa: previa} only %}
+    {% endfor %}
+</article>
+{% if outros is not empty %}
+<section class="site-bloco site-posts site-post-mais">
+    <div class="site-largura">
+        <h2>{{ gettext('Leia também') }}</h2>
+        <div class="site-grade-posts">
+            {% for p in outros %}{% include '_cartao-post.html.twig' with {p: p} only %}{% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

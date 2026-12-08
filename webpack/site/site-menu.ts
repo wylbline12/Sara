@@ -61,6 +61,18 @@ export class EditorDeMenu {
       this.desenhar();
     });
     elemento("siteMenuPaginas").addEventListener("click", (evento) => {
+      if ((evento.target as HTMLElement).closest("[data-blog]")) {
+        this.itens.push({
+          tipo: "link",
+          id: 0,
+          titulo: t("Blog"),
+          url: this.enderecoDoBlog(),
+          slug: "",
+          publicada: true,
+        });
+        this.mudou();
+        return;
+      }
       const opcao = (evento.target as HTMLElement).closest<HTMLElement>("[data-pagina]");
       const pagina = this.paginas.find((p) => p.id === Number(opcao?.dataset.pagina));
       if (pagina) {
@@ -101,6 +113,10 @@ export class EditorDeMenu {
     this.alterado = false;
     elemento<HTMLElement>("siteMenu").classList.toggle("d-none", !resumo.site.existe);
     this.desenhar();
+  }
+
+  private enderecoDoBlog(): string {
+    return `${window.CRM?.root ?? ""}/blog`;
   }
 
   private incluirLink(): void {
@@ -183,15 +199,22 @@ export class EditorDeMenu {
             .join("");
     const noMenu = new Set(this.itens.filter((i) => i.tipo === "pagina").map((i) => i.id));
     const fora = this.paginas.filter((p) => !noMenu.has(p.id));
+    const temBlog = this.itens.some((i) => i.tipo === "link" && i.url === this.enderecoDoBlog());
+    const blog = temBlog
+      ? ""
+      : `<button type="button" class="dropdown-item" data-blog>${escapeHtml(t("Blog"))} <span class="text-body-secondary small">/blog</span></button>${fora.length > 0 ? '<div class="dropdown-divider"></div>' : ""}`;
     elemento("siteMenuPaginas").innerHTML =
-      fora.length === 0
-        ? `<span class="dropdown-item-text text-body-secondary">${escapeHtml(t("Todas as páginas já estão no menu."))}</span>`
+      blog +
+      (fora.length === 0
+        ? temBlog
+          ? `<span class="dropdown-item-text text-body-secondary">${escapeHtml(t("Todas as páginas já estão no menu."))}</span>`
+          : ""
         : fora
             .map(
               (p) =>
                 `<button type="button" class="dropdown-item" data-pagina="${p.id}">${escapeHtml(p.titulo)}${p.status === "publicada" ? "" : ` <span class="text-body-secondary small">(${escapeHtml(t("Rascunho"))})</span>`}</button>`,
             )
-            .join("");
+            .join(""));
     this.salvar.disabled = !this.alterado;
     this.estado.textContent = this.alterado ? t("Alterações não salvas") : "";
   }

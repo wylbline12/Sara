@@ -218,3 +218,21 @@
     max-height: 3rem;
     max-width: 100%;
 }
+
+// Lista de posts do blog no painel.
+
+.sara-site-blog-capa {
+    flex: 0 0 auto;
+    width: 4rem;
+    height: 2.75rem;
+    object-fit: cover;
+    border-radius: var(--tblr-border-radius);
+}
+
+.sara-site-blog-sem-capa {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--tblr-bg-surface-secondary);
+    color: var(--tblr-secondary);
+}

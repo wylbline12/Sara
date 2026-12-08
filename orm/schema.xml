@@ -2301,6 +2301,7 @@
     <table name="pagina_pag" idMethod="native" phpName="Pagina" description="Página do site público, montada por blocos">
         <column name="pag_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
         <column name="pag_igr_ID" phpName="IgrejaId" type="INTEGER" required="true"/>
+        <column name="pag_Tipo" phpName="Tipo" type="VARCHAR" size="10" required="true" defaultValue="pagina" description="pagina ou post (blog)"/>
         <column name="pag_Slug" phpName="Slug" type="VARCHAR" size="100" required="true" description="Endereço da página; vazio na página inicial"/>
         <column name="pag_Titulo" phpName="Titulo" type="VARCHAR" size="150" required="true"/>
         <column name="pag_Blocos" phpName="Blocos" type="LONGVARCHAR" sqlType="mediumtext" required="true" description="Lista de blocos em JSON"/>
@@ -2313,10 +2314,20 @@
         <column name="pag_CriadoEm" phpName="CriadoEm" type="TIMESTAMP" required="true"/>
         <column name="pag_AtualizadoEm" phpName="AtualizadoEm" type="TIMESTAMP" required="true"/>
         <column name="pag_AtualizadoPor" phpName="AtualizadoPor" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <column name="pag_Resumo" phpName="Resumo" type="VARCHAR" size="300" description="Resumo do post na lista do blog"/>
+        <column name="pag_Capa" phpName="Capa" type="VARCHAR" size="500" description="Imagem de capa do post"/>
+        <column name="pag_PublicadoEm" phpName="PublicadoEm" type="TIMESTAMP" description="Data mostrada no post; definida na primeira publicação"/>
         <unique name="pag_slug_unq">
             <unique-column name="pag_igr_ID"/>
+            <unique-column name="pag_Tipo"/>
             <unique-column name="pag_Slug"/>
         </unique>
+        <index name="pag_blog_idx">
+            <index-column name="pag_igr_ID"/>
+            <index-column name="pag_Tipo"/>
+            <index-column name="pag_Status"/>
+            <index-column name="pag_PublicadoEm"/>
+        </index>
         <vendor type="mysql">
             <parameter name="Engine" value="InnoDB"/>
         </vendor>

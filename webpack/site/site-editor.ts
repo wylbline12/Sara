@@ -18,6 +18,7 @@ import {
   ErroDoSite,
   excluirPagina,
   type Horario,
+  listarPosts,
   type PaginaResumo,
   previaDaPagina,
   resumoDoSite,
@@ -111,6 +112,48 @@ async function iniciarSite(): Promise<void> {
   });
 }
 
+// ---------- Blog ----------
+
+async function iniciarBlog(): Promise<void> {
+  const lista = document.getElementById("siteBlogLista") as HTMLElement;
+  try {
+    const { posts, site } = await listarPosts();
+    if (!site.existe) {
+      lista.innerHTML = `<div class="list-group-item">${escapeHtml(t("Salve a configuração do site antes de escrever posts."))} <a href="${escapeAttribute(`${raiz()}/v2/site`)}">${escapeHtml(t("Ir para o site da igreja"))}</a></div>`;
+      return;
+    }
+    lista.innerHTML =
+      posts.length === 0
+        ? `<div class="list-group-item text-body-secondary">${escapeHtml(t('Nenhum post ainda. Use "Novo post" para escrever o primeiro.'))}</div>`
+        : posts
+            .map((p) => {
+              const status =
+                p.status === "publicada"
+                  ? `<span class="badge bg-success-lt">${escapeHtml(t("Publicado"))}</span>`
+                  : `<span class="badge bg-secondary-lt">${escapeHtml(t("Rascunho"))}</span>`;
+              const data = p.publicadoEm
+                ? new Date(`${p.publicadoEm}T12:00:00`).toLocaleDateString("pt-BR", {
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric",
+                  })
+                : t("Não publicado");
+              return `
+                <a class="list-group-item list-group-item-action d-flex align-items-center gap-3" href="${escapeAttribute(`${raiz()}/v2/site/posts/${p.id}`)}">
+                  ${p.capa ? `<img src="${escapeAttribute(p.capa)}" alt="" class="sara-site-blog-capa">` : `<span class="sara-site-blog-capa sara-site-blog-sem-capa"><i class="fa-regular fa-newspaper" aria-hidden="true"></i></span>`}
+                  <span class="flex-grow-1 text-truncate">
+                    <span class="d-block fw-medium text-truncate">${escapeHtml(p.titulo)}</span>
+                    <span class="d-block text-body-secondary small text-truncate">${escapeHtml(data)} · /blog/${escapeHtml(p.slug)}</span>
+                  </span>
+                  ${status}
+                </a>`;
+            })
+            .join("");
+  } catch (erro) {
+    lista.innerHTML = `<div class="list-group-item text-danger">${escapeHtml(mensagemDe(erro))}</div>`;
+  }
+}
+
 // ---------- Editor de página ----------
 
 class EditorDePagina {
@@ -124,8 +167,28 @@ class EditorDePagina {
   private readonly area = document.getElementById("paginaBlocos") as HTMLElement;
   private readonly previa = document.getElementById("paginaPrevia") as HTMLIFrameElement;
 
-  constructor(id: number | null) {
+  private readonly post: boolean;
+  private capa = "";
+
+  constructor(id: number | null, tipo: "pagina" | "post") {
     this.id = id;
+    this.post = tipo === "post";
+  }
+
+  private get listagem(): string {
+    return `${raiz()}/v2/site${this.post ? "/blog" : ""}`;
+  }
+
+  private desenharCapa(): void {
+    const miniatura = document.getElementById("paginaCapaMiniatura") as HTMLImageElement | null;
+    if (!miniatura) {
+      return;
+    }
+    miniatura.classList.toggle("d-none", this.capa === "");
+    document.getElementById("paginaRemoverCapa")?.classList.toggle("d-none", this.capa === "");
+    if (this.capa !== "") {
+      miniatura.src = this.capa;
+    }
   }
 
   async iniciar(): Promise<void> {
@@ -136,14 +199,19 @@ class EditorDePagina {
         const { pagina } = await carregarPagina(this.id);
         campoDeTexto("paginaTitulo").value = pagina.titulo;
         campoDeTexto("paginaSlug").value = pagina.slug;
-        marcado("paginaInicial").checked = pagina.inicial;
-        marcado("paginaNoMenu").checked = pagina.noMenu;
+        if (this.post) {
+          campoDeTexto("paginaResumo").value = pagina.resumo;
+          this.capa = pagina.capa;
+        } else {
+          marcado("paginaInicial").checked = pagina.inicial;
+          marcado("paginaNoMenu").checked = pagina.noMenu;
+        }
         campoDeTexto("paginaSeoTitulo").value = pagina.seoTitulo;
         campoDeTexto("paginaSeoDescricao").value = pagina.seoDescricao;
         this.blocos = pagina.blocos;
         this.status = pagina.status;
         this.url = pagina.url;
-      } else if (resumo.paginas.length === 0) {
+      } else if (!this.post && resumo.paginas.length === 0) {
         marcado("paginaInicial").checked = true;
       }
     } catch (erro) {
@@ -151,6 +219,7 @@ class EditorDePagina {
       return;
     }
     this.montarMenuDeTipos();
+    this.desenharCapa();
     this.desenharBlocos();
     this.atualizarAcoes();
     this.ligarEventos();
@@ -269,6 +338,20 @@ class EditorDePagina {
     document.getElementById("paginaRascunho")?.addEventListener("click", () => void this.salvar("rascunho"));
     document.getElementById("paginaPublicar")?.addEventListener("click", () => void this.salvar("publicada"));
     document.getElementById("paginaExcluir")?.addEventListener("click", () => this.excluir());
+    document.getElementById("paginaEscolherCapa")?.addEventListener("click", () => {
+      void escolherImagem().then((midia) => {
+        if (midia) {
+          this.capa = midia.url;
+          this.desenharCapa();
+          this.mudou();
+        }
+      });
+    });
+    document.getElementById("paginaRemoverCapa")?.addEventListener("click", () => {
+      this.capa = "";
+      this.desenharCapa();
+      this.mudou();
+    });
     for (const botao of document.querySelectorAll<HTMLButtonElement>("[data-largura]")) {
       botao.addEventListener("click", () => {
         for (const outro of document.querySelectorAll<HTMLButtonElement>("[data-largura]")) {
@@ -366,11 +449,15 @@ class EditorDePagina {
 
   private dados(status: "rascunho" | "publicada"): DadosDaPagina {
     return {
+      tipo: this.post ? "post" : "pagina",
+      id: this.id,
+      resumo: this.post ? campoDeTexto("paginaResumo").value : "",
+      capa: this.capa,
       titulo: campoDeTexto("paginaTitulo").value,
       slug: campoDeTexto("paginaSlug").value,
       status,
-      inicial: marcado("paginaInicial").checked,
-      noMenu: marcado("paginaNoMenu").checked,
+      inicial: !this.post && marcado("paginaInicial").checked,
+      noMenu: !this.post && marcado("paginaNoMenu").checked,
       seoTitulo: campoDeTexto("paginaSeoTitulo").value,
       seoDescricao: campoDeTexto("paginaSeoDescricao").value,
       blocos: this.blocos,
@@ -397,10 +484,12 @@ class EditorDePagina {
 
   private atualizarAcoes(): void {
     const estado = document.getElementById("paginaEstado") as HTMLElement;
-    const situacao = this.status === "publicada" ? t("Publicada") : t("Rascunho");
+    const situacao = this.status === "publicada" ? (this.post ? t("Publicado") : t("Publicada")) : t("Rascunho");
     estado.textContent =
       this.id === null
-        ? t("Página nova, ainda não salva")
+        ? this.post
+          ? t("Post novo, ainda não salvo")
+          : t("Página nova, ainda não salva")
         : this.alterado
           ? `${situacao} · ${t("alterações não salvas")}`
           : situacao;
@@ -427,10 +516,12 @@ class EditorDePagina {
       campoDeTexto("paginaSlug").value = pagina.slug;
       this.alterado = false;
       if (nova) {
-        window.history.replaceState(null, "", `${raiz()}/v2/site/paginas/${pagina.id}`);
+        window.history.replaceState(null, "", `${raiz()}/v2/site/${this.post ? "posts" : "paginas"}/${pagina.id}`);
       }
       this.desenharBlocos();
-      notifySuccess(status === "publicada" ? t("Página publicada.") : t("Rascunho salvo."));
+      notifySuccess(
+        status === "publicada" ? (this.post ? t("Post publicado.") : t("Página publicada.")) : t("Rascunho salvo."),
+      );
     } catch (erro) {
       notifyError(mensagemDe(erro));
     } finally {
@@ -451,7 +542,7 @@ class EditorDePagina {
         try {
           await excluirPagina(id);
           this.alterado = false;
-          window.location.href = `${raiz()}/v2/site`;
+          window.location.href = this.listagem;
         } catch (erro) {
           notifyError(mensagemDe(erro));
         }
@@ -465,12 +556,16 @@ function iniciar(): void {
   if (document.getElementById("siteEditor")) {
     void iniciarSite();
   }
+  if (document.getElementById("siteBlog")) {
+    void iniciarBlog();
+  }
   if (document.getElementById("siteAparencia")) {
     void new EditorDeAparencia().iniciar();
   }
   if (document.getElementById("paginaEditor")) {
-    const id = (window.CRM as { sitePagina?: { id: number | null } } | undefined)?.sitePagina?.id ?? null;
-    void new EditorDePagina(id).iniciar();
+    const dados = (window.CRM as { sitePagina?: { id: number | null; tipo?: "pagina" | "post" } } | undefined)
+      ?.sitePagina;
+    void new EditorDePagina(dados?.id ?? null, dados?.tipo ?? "pagina").iniciar();
   }
 }
 

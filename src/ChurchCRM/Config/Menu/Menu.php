@@ -115,6 +115,7 @@ class Menu
     {
         $siteMenu = new MenuItem(gettext('Site da igreja'), '', $podeEditar, 'fa-globe');
         $siteMenu->addSubMenu(new MenuItem(gettext('Páginas'), 'v2/site', true, 'fa-file-lines'));
+        $siteMenu->addSubMenu(new MenuItem(gettext('Blog'), 'v2/site/blog', true, 'fa-newspaper'));
         $siteMenu->addSubMenu(new MenuItem(gettext('Biblioteca de mídia'), 'v2/site/midia', true, 'fa-images'));
         $siteMenu->addSubMenu(new MenuItem(gettext('Aparência'), 'v2/site/aparencia', true, 'fa-palette'));
 

@@ -2,8 +2,10 @@
 
 namespace ChurchCRM\Sara\Site;
 
+use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Event;
 use ChurchCRM\model\ChurchCRM\EventQuery;
+use ChurchCRM\model\ChurchCRM\Pagina;
 use ChurchCRM\model\ChurchCRM\VolunteerMinistry;
 use ChurchCRM\model\ChurchCRM\VolunteerMinistryQuery;
 use ChurchCRM\Sara\Igreja\IgrejaContexto;
@@ -18,6 +20,11 @@ use Propel\Runtime\ActiveQuery\Criteria;
 final class ConteudoDoSite
 {
     public const MAX_EVENTOS = 6;
+    public const ULTIMOS_POSTS = 3;
+
+    public function __construct(private readonly SiteService $site = new SiteService())
+    {
+    }
 
     private const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
     private const DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
@@ -33,11 +40,16 @@ final class ConteudoDoSite
     {
         $eventos = null;
         $ministerios = null;
+        $posts = null;
         foreach ($blocos as $i => $bloco) {
             if ($bloco['tipo'] === 'eventos') {
                 $blocos[$i]['eventos'] = $eventos ??= $this->eventos($igrejaId);
             } elseif ($bloco['tipo'] === 'ministerios') {
                 $blocos[$i]['ministerios'] = $ministerios ??= $this->ministerios($igrejaId);
+            } elseif ($bloco['tipo'] === 'posts') {
+                $posts ??= array_map($this->resumoDoPost(...), $this->site->postsPublicados($igrejaId, self::ULTIMOS_POSTS));
+                $blocos[$i]['posts'] = $posts;
+                $blocos[$i]['blog'] = SystemURLs::getRootPath() . '/blog';
             }
         }
 
@@ -100,6 +112,32 @@ final class ConteudoDoSite
         }
 
         return $lista;
+    }
+
+    /** @return array{titulo: string, url: string, resumo: string, capa: string, data: string, iso: string} */
+    public function resumoDoPost(Pagina $post): array
+    {
+        $data = $post->getPublicadoEm() ?? $post->getCriadoEm();
+
+        return [
+            'titulo' => (string) $post->getTitulo(),
+            'url' => $this->site->urlDa($post),
+            'resumo' => (string) ($post->getResumo() ?? ''),
+            'capa' => (string) ($post->getCapa() ?? ''),
+            'data' => $data instanceof \DateTimeInterface ? self::dataPorExtenso($data) : '',
+            'iso' => $data instanceof \DateTimeInterface ? $data->format('Y-m-d') : '',
+        ];
+    }
+
+    /** "8 de dezembro de 2026" */
+    public static function dataPorExtenso(\DateTimeInterface $data): string
+    {
+        $meses = [
+            gettext('janeiro'), gettext('fevereiro'), gettext('março'), gettext('abril'), gettext('maio'), gettext('junho'),
+            gettext('julho'), gettext('agosto'), gettext('setembro'), gettext('outubro'), gettext('novembro'), gettext('dezembro'),
+        ];
+
+        return sprintf(gettext('%s de %s de %s'), $data->format('j'), $meses[(int) $data->format('n') - 1], $data->format('Y'));
     }
 
     /** @return array{titulo: string, descricao: string, dia: string, mes: string, quando: string, iso: string, local: string, link: string} */

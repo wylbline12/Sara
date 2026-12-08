@@ -319,7 +319,7 @@ main:focus {
 }
 
 // Blocos seguidos no mesmo fundo não dobram o espaço entre eles.
-:is(.site-texto, .site-imagem, .site-contato, .site-eventos, .site-ministerios) + :is(.site-texto, .site-imagem, .site-contato, .site-eventos, .site-ministerios) {
+:is(.site-texto, .site-imagem, .site-contato, .site-eventos, .site-ministerios, .site-posts) + :is(.site-texto, .site-imagem, .site-contato, .site-eventos, .site-ministerios, .site-posts) {
     padding-top: 0;
 }
 
@@ -586,6 +586,132 @@ main:focus {
     .site-evento-dia {
         font-size: 2.5rem;
     }
+}
+
+// Blog: cartões na lista e no bloco "Últimos posts"; o post tem uma coluna de leitura.
+.site-secao-topo-linha {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    max-width: none;
+}
+
+.site-secao-topo-linha > div {
+    max-width: 44rem;
+}
+
+.site-secao-topo-linha > div > :last-child {
+    margin-bottom: 0;
+}
+
+.site-grade-posts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: clamp(2rem, 4vw, 3rem) clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.site-cartao-post {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.site .site-cartao-post-capa {
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    border-radius: 0.375rem;
+    background: var(--veu);
+}
+
+.site-cartao-post h3 {
+    margin-top: 0.35rem;
+}
+
+.site .site-cartao-post h3 a {
+    text-decoration: none;
+}
+
+.site .site-cartao-post h3 a:hover {
+    text-decoration: underline;
+}
+
+.site .site-cartao-post p {
+    margin: 0;
+    font-size: 1.0625rem;
+    color: var(--suave);
+}
+
+.site .site-post-data {
+    display: block;
+    margin: 0;
+    font-family: var(--grotesca);
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--suave);
+}
+
+.site-paginacao {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--linha);
+}
+
+.site-paginacao [rel="next"] {
+    margin-left: auto;
+}
+
+.site-post-topo {
+    padding-bottom: 0;
+}
+
+.site .site-post-voltar {
+    display: inline-block;
+    margin-bottom: 1.5rem;
+    font-family: var(--grotesca);
+    font-weight: 600;
+    font-size: 0.9375rem;
+    color: var(--link);
+    text-decoration: none;
+}
+
+.site-post-voltar::before {
+    content: "← ";
+}
+
+.site .site-post-topo h1 {
+    font-size: clamp(2.25rem, 5.5vw, 4rem);
+    max-width: 18ch;
+}
+
+.site .site-post-resumo {
+    font-size: clamp(1.1875rem, 2vw, 1.375rem);
+    line-height: 1.5;
+    color: var(--suave);
+}
+
+.site .site-post-capa {
+    display: block;
+    width: 100%;
+    max-height: 70vh;
+    object-fit: cover;
+    margin-top: clamp(2rem, 5vw, 3.5rem);
+    border-radius: 0.375rem;
+}
+
+.site-post .site-bloco:first-of-type {
+    padding-top: clamp(2.5rem, 6vw, 4rem);
+}
+
+.site-post-mais {
+    border-top: 1px solid var(--linha);
 }
 
 // Horários: a peça principal da página. Dia, hora grande e o que acontece, em linhas de uma tabela;

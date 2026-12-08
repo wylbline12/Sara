@@ -23,6 +23,10 @@ export interface PaginaResumo {
   seoTitulo: string;
   seoDescricao: string;
   atualizadoEm: string;
+  tipo: "pagina" | "post";
+  resumo: string;
+  capa: string;
+  publicadoEm: string | null;
 }
 
 export interface Pagina extends PaginaResumo {
@@ -30,6 +34,10 @@ export interface Pagina extends PaginaResumo {
 }
 
 export interface DadosDaPagina {
+  tipo: "pagina" | "post";
+  id?: number | null;
+  resumo: string;
+  capa: string;
   titulo: string;
   slug: string;
   status: "rascunho" | "publicada";
@@ -127,6 +135,8 @@ export const salvarAparencia = (dados: DadosDaAparencia): Promise<ResumoDoSite> 
 
 export const previaDaAparencia = (dados: DadosDaAparencia): Promise<{ html: string }> =>
   pedir("/previa-aparencia", "POST", dados);
+
+export const listarPosts = (): Promise<{ posts: PaginaResumo[]; site: { existe: boolean } }> => pedir("/posts");
 
 export const carregarPagina = (id: number): Promise<{ pagina: Pagina }> => pedir(`/paginas/${id}`);
 
