@@ -64,7 +64,7 @@ final class MapaDoSite
     public static function robots(Site $site): string
     {
         $raiz = SystemURLs::getRootPath();
-        $fechadas = ['/api/', '/v2/', '/session/', '/portal/', '/external/', '/formulario'];
+        $fechadas = ['/api/', '/v2/', '/session/', '/portal/', '/external/', '/formulario', '/busca'];
 
         return "User-agent: *\n"
             . implode('', array_map(static fn (string $p): string => 'Disallow: ' . $raiz . $p . "\n", $fechadas))

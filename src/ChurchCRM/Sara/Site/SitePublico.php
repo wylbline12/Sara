@@ -43,7 +43,7 @@ final class SitePublico
             if ($site === null || !$site->getPublicado() || $igreja === null) {
                 return false;
             }
-            $chave = $visitante && !$arquivo ? CacheDoSite::chave('/' . $slug, $_GET) : null;
+            $chave = $visitante && !$arquivo && $slug !== 'busca' ? CacheDoSite::chave('/' . $slug, $_GET) : null;
             if ($chave !== null && ($guardada = CacheDoSite::ler($igrejaId, $chave)) !== null) {
                 header('X-Cache: HIT');
                 self::enviar($guardada, $visitante);
@@ -72,6 +72,11 @@ final class SitePublico
                 return true;
             }
             $renderer = new SiteRenderer($servico);
+            if ($slug === 'busca') {
+                self::enviar($renderer->busca($site, $igreja, is_string($_GET['q'] ?? null) ? $_GET['q'] : ''), $visitante);
+
+                return true;
+            }
             if ($secao !== null || $slug === 'ao-vivo') {
                 $item = $partes[2] ?? '';
                 $numero = max(1, (int) ($_GET['p'] ?? 1));

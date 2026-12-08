@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use ChurchCRM\Sara\Busca\ProvedoresDeBusca;
 use ChurchCRM\Sara\Busca\TermosDeBusca;
+use ChurchCRM\Sara\Site\BuscaDoSite;
 use Tester\Assert;
 
 require dirname(__DIR__, 2) . '/bootstrap.php';
@@ -27,3 +28,7 @@ $chaves = array_map(static function ($provedor): string {
 }, ProvedoresDeBusca::todos());
 Assert::same([], array_values(array_diff($chaves, array_keys(ProvedoresDeBusca::ICONES))));
 Assert::same('fa-magnifying-glass', ProvedoresDeBusca::icone('Outro'));
+
+Assert::same(['culto', 'de', 'natal'], BuscaDoSite::palavras('culto de natal'));
+Assert::same(['culto'], BuscaDoSite::palavras('o culto a'));
+Assert::same([], BuscaDoSite::palavras('x'));

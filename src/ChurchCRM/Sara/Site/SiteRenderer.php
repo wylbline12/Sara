@@ -196,6 +196,22 @@ final class SiteRenderer
         ]);
     }
 
+    /** Resultado da busca pública; com a busca vazia mostra só o campo. */
+    public function busca(Site $site, Igreja $igreja, string $busca): string
+    {
+        $busca = trim(mb_substr($busca, 0, 100));
+        $grupos = (new BuscaDoSite($this->site))->buscar((int) $igreja->getId(), $busca);
+
+        return $this->render('busca.html.twig', $this->comum($site, $igreja, false) + [
+            'pagina' => ['titulo' => gettext('Buscar'), 'slug' => 'busca', 'inicial' => false, 'seoTitulo' => '', 'seoDescricao' => '', 'semIndice' => true],
+            'blocos' => [],
+            'busca' => $busca,
+            'curta' => $busca !== '' && BuscaDoSite::palavras($busca) === [],
+            'grupos' => $grupos,
+            'total' => array_sum(array_map(static fn (array $grupo): int => count($grupo['itens']), $grupos)),
+        ]);
+    }
+
     /** A política de privacidade no visual do site, com o nome desta igreja. */
     public function privacidade(Site $site, Igreja $igreja): string
     {
