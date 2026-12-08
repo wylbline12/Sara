@@ -72,6 +72,7 @@ export interface ResumoDoSite {
     publicado: boolean;
     existe: boolean;
     redes: Record<string, string>;
+    aoVivo: string;
   } & DadosDaAparencia;
   paginas: PaginaResumo[];
   menu: ItemDoMenu[];
@@ -122,6 +123,7 @@ export const salvarSite = (dados: {
   dominio: string;
   publicado: boolean;
   redes: Record<string, string>;
+  aoVivo: string;
 }): Promise<ResumoDoSite> => pedir("", "PUT", dados);
 
 export const salvarMenu = (itens: ItemDoMenu[]): Promise<ResumoDoSite> =>
@@ -146,6 +148,38 @@ export const salvarPagina = (id: number | null, dados: DadosDaPagina): Promise<{
 export const excluirPagina = (id: number): Promise<unknown> => pedir(`/paginas/${id}`, "DELETE");
 
 export const previaDaPagina = (dados: DadosDaPagina): Promise<{ html: string }> => pedir("/previa", "POST", dados);
+
+export interface DadosDaPregacao {
+  titulo: string;
+  slug: string;
+  data: string;
+  pregador: string;
+  serie: string;
+  passagem: string;
+  video: string;
+  audio: string;
+  resumo: string;
+  capa: string;
+  status: "rascunho" | "publicada";
+}
+
+export interface Pregacao extends DadosDaPregacao {
+  id: number;
+  url: string;
+}
+
+export const listarPregacoes = (): Promise<{ pregacoes: Pregacao[]; series: string[]; site: { existe: boolean } }> =>
+  pedir("/pregacoes");
+
+export const carregarPregacao = (id: number): Promise<{ pregacao: Pregacao }> => pedir(`/pregacoes/${id}`);
+
+export const salvarPregacao = (id: number | null, dados: DadosDaPregacao): Promise<{ pregacao: Pregacao }> =>
+  id === null ? pedir("/pregacoes", "POST", dados) : pedir(`/pregacoes/${id}`, "PUT", dados);
+
+export const excluirPregacao = (id: number): Promise<unknown> => pedir(`/pregacoes/${id}`, "DELETE");
+
+export const previaDaPregacao = (dados: DadosDaPregacao): Promise<{ html: string }> =>
+  pedir("/previa-pregacao", "POST", dados);
 
 export interface Midia {
   id: number;

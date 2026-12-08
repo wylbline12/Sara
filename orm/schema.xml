@@ -2288,6 +2288,7 @@
         <column name="sit_Logo" phpName="Logo" type="VARCHAR" size="500"/>
         <column name="sit_Tema" phpName="Tema" type="VARCHAR" size="20" required="true" defaultValue="contemporaneo"/>
         <column name="sit_Cor" phpName="Cor" type="VARCHAR" size="20" description="Cor do site; vazio usa a cor da igreja"/>
+        <column name="sit_AoVivo" phpName="AoVivo" type="VARCHAR" size="500" description="Link da transmissão (canal ou vídeo do YouTube, ou Vimeo) para /ao-vivo"/>
         <unique name="sit_igr_unq">
             <unique-column name="sit_igr_ID"/>
         </unique>
@@ -2327,6 +2328,36 @@
             <index-column name="pag_Tipo"/>
             <index-column name="pag_Status"/>
             <index-column name="pag_PublicadoEm"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+    <table name="sermao_ser" idMethod="native" phpName="Sermao" description="Pregação publicada no site de uma igreja">
+        <column name="ser_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="ser_igr_ID" phpName="IgrejaId" type="INTEGER" required="true"/>
+        <column name="ser_Slug" phpName="Slug" type="VARCHAR" size="100" required="true"/>
+        <column name="ser_Titulo" phpName="Titulo" type="VARCHAR" size="150" required="true"/>
+        <column name="ser_Data" phpName="Data" type="DATE" required="true" description="Dia em que foi pregada"/>
+        <column name="ser_Pregador" phpName="Pregador" type="VARCHAR" size="120"/>
+        <column name="ser_Serie" phpName="Serie" type="VARCHAR" size="120"/>
+        <column name="ser_Passagem" phpName="Passagem" type="VARCHAR" size="120" description="Texto bíblico, como João 3.16-21"/>
+        <column name="ser_Video" phpName="Video" type="VARCHAR" size="500" description="Link do YouTube ou do Vimeo"/>
+        <column name="ser_Audio" phpName="Audio" type="VARCHAR" size="500" description="Link de um arquivo de áudio ou do Spotify"/>
+        <column name="ser_Resumo" phpName="Resumo" type="LONGVARCHAR" sqlType="text"/>
+        <column name="ser_Capa" phpName="Capa" type="VARCHAR" size="500"/>
+        <column name="ser_Status" phpName="Status" type="VARCHAR" size="12" required="true" defaultValue="rascunho" description="rascunho ou publicada"/>
+        <column name="ser_CriadoEm" phpName="CriadoEm" type="TIMESTAMP" required="true"/>
+        <column name="ser_AtualizadoEm" phpName="AtualizadoEm" type="TIMESTAMP" required="true"/>
+        <column name="ser_AtualizadoPor" phpName="AtualizadoPor" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <unique name="ser_slug_unq">
+            <unique-column name="ser_igr_ID"/>
+            <unique-column name="ser_Slug"/>
+        </unique>
+        <index name="ser_lista_idx">
+            <index-column name="ser_igr_ID"/>
+            <index-column name="ser_Status"/>
+            <index-column name="ser_Data"/>
         </index>
         <vendor type="mysql">
             <parameter name="Engine" value="InnoDB"/>

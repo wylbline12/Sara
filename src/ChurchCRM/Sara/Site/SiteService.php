@@ -80,7 +80,7 @@ final class SiteService
             $menu[] = [
                 'titulo' => $item['titulo'],
                 'url' => $item['url'],
-                'slug' => $item['tipo'] === 'link' && $item['url'] === SystemURLs::getRootPath() . '/blog' ? 'blog' : $item['slug'],
+                'slug' => $item['tipo'] === 'link' ? self::secaoDoLink($item['url']) : $item['slug'],
                 'externo' => $item['tipo'] === 'link' && preg_match('#^https?://#i', $item['url']) === 1,
             ];
         }
@@ -220,6 +220,18 @@ final class SiteService
         return $itens;
     }
 
+    /** Links do menu para /blog, /pregacoes e /ao-vivo ficam marcados como página atual nessas seções. */
+    private static function secaoDoLink(string $url): string
+    {
+        foreach (['blog', 'pregacoes', 'ao-vivo'] as $secao) {
+            if ($url === SystemURLs::getRootPath() . '/' . $secao) {
+                return $secao;
+            }
+        }
+
+        return '';
+    }
+
     /** @return array<string, string> */
     public static function redesDo(?Site $site): array
     {
@@ -322,7 +334,7 @@ final class SiteService
     }
 
     /**
-     * @param array<string, mixed> $dados titulo, descricao, dominio, publicado, redes
+     * @param array<string, mixed> $dados titulo, descricao, dominio, publicado, redes, aoVivo
      *
      * @throws InvalidArgumentException com a mensagem para quem edita
      */
@@ -343,6 +355,10 @@ final class SiteService
                 throw new InvalidArgumentException(sprintf(gettext('O endereço do %s não parece válido. Cole o link completo, começando com https://.'), Aparencia::nomeDaRede((string) $rede)));
             }
         }
+        $aoVivo = trim((string) ($dados['aoVivo'] ?? ''));
+        if ($aoVivo !== '' && preg_match('#^https://#i', $aoVivo) !== 1) {
+            throw new InvalidArgumentException(gettext('O link da transmissão precisa começar com https://.'));
+        }
         $site = $this->site($igrejaId) ?? (new Site())->setIgrejaId($igrejaId)->setTema(Aparencia::TEMA_PADRAO);
         if ($dominio !== '') {
             $outro = IgrejaContexto::semFiltro(fn () => SiteQuery::create()->filterByDominio($dominio)->findOne());
@@ -354,6 +370,7 @@ final class SiteService
             ->setDescricao(self::texto($dados['descricao'] ?? '', 300) ?: null)
             ->setDominio($dominio ?: null)
             ->setPublicado(filter_var($dados['publicado'] ?? false, FILTER_VALIDATE_BOOLEAN))
+            ->setAoVivo($aoVivo !== '' ? Blocos::url($aoVivo) : null)
             ->setRedes($redes === [] ? null : (string) json_encode($redes, JSON_UNESCAPED_SLASHES))
             ->setAtualizadoEm(new \DateTimeImmutable());
         $site->save();

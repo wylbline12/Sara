@@ -1,0 +1,34 @@
+{% extends 'base.html.twig' %}
+{% block conteudo %}
+<article class="site-post site-pregacao">
+    <header class="site-bloco site-post-topo">
+        <div class="site-largura site-coluna">
+            <a class="site-post-voltar" href="{{ serieUrl ?: todas }}">{{ s.serie ?: gettext('Pregações') }}</a>
+            <h1>{{ s.titulo }}</h1>
+            <dl class="site-sermao-dados">
+                {% if s.pregador %}<div><dt>{{ gettext('Pregador') }}</dt><dd>{{ s.pregador }}</dd></div>{% endif %}
+                {% if s.passagem %}<div><dt>{{ gettext('Texto') }}</dt><dd>{{ s.passagem }}</dd></div>{% endif %}
+                <div><dt>{{ gettext('Pregada em') }}</dt><dd><time datetime="{{ s.iso }}">{{ s.data }}</time></dd></div>
+            </dl>
+        </div>
+        <div class="site-largura site-sermao-midia">
+            {% include '_midia-sermao.html.twig' with {s: s, previa: previa} only %}
+        </div>
+    </header>
+    {% if s.resumo %}
+    <section class="site-bloco site-texto">
+        <div class="site-largura site-coluna site-prosa">{{ s.resumo|paragrafos }}</div>
+    </section>
+    {% endif %}
+</article>
+{% if outras is not empty %}
+<section class="site-bloco site-posts site-post-mais">
+    <div class="site-largura">
+        <h2>{{ outrasTitulo }}</h2>
+        <div class="site-grade-posts">
+            {% for x in outras %}{% include '_cartao-sermao.html.twig' with {s: x, previa: previa} only %}{% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

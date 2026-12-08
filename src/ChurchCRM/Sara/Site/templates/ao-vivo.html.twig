@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+{% block conteudo %}
+<section class="site-bloco site-ao-vivo">
+    <div class="site-largura">
+        <div class="site-secao-topo">
+            <p class="site-ao-vivo-selo">{{ gettext('Ao vivo') }}</p>
+            <h1>{{ gettext('Assista ao culto') }}</h1>
+            <p>{{ gettext('Quando a transmissão começar, ela aparece aqui. Fora do horário do culto, o player pode mostrar a última transmissão.') }}</p>
+        </div>
+        {% if player %}
+        <div class="site-video"><iframe src="{{ player }}" title="{{ gettext('Transmissão ao vivo') }}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+        <p class="site-secao-acao"><a href="{{ link }}" rel="noopener">{{ gettext('Abrir no app') }}</a></p>
+        {% else %}
+        <p class="site-secao-acao"><a class="site-botao" href="{{ link }}" rel="noopener">{{ gettext('Assistir à transmissão') }}</a></p>
+        {% endif %}
+    </div>
+</section>
+{% if ultimas is not empty %}
+<section class="site-bloco site-posts site-post-mais">
+    <div class="site-largura">
+        <div class="site-secao-topo site-secao-topo-linha">
+            <div><h2>{{ gettext('Pregações recentes') }}</h2></div>
+            <a class="site-botao site-botao-contorno" href="{{ todas }}">{{ gettext('Ver todas as pregações') }}</a>
+        </div>
+        <div class="site-grade-posts">
+            {% for s in ultimas %}{% include '_cartao-sermao.html.twig' with {s: s} only %}{% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

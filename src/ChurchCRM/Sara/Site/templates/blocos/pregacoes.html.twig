@@ -1,0 +1,20 @@
+{% if b.sermoes is not empty or previa %}
+<section class="site-bloco site-posts site-pregacoes">
+    <div class="site-largura">
+        <div class="site-secao-topo site-secao-topo-linha">
+            <div>
+                <h2>{{ b.titulo ?: gettext('Pregações') }}</h2>
+                {% if b.texto %}{{ b.texto|paragrafos }}{% endif %}
+            </div>
+            {% if b.sermoes is not empty %}<a class="site-botao site-botao-contorno" href="{{ b.todas }}">{{ gettext('Ver todas as pregações') }}</a>{% endif %}
+        </div>
+        {% if b.sermoes is empty %}
+            <p class="site-vazio">{{ gettext('Nenhuma pregação publicada ainda. Este bloco não aparece no site enquanto estiver vazio.') }}</p>
+        {% else %}
+        <div class="site-grade-posts">
+            {% for s in b.sermoes %}{% include '_cartao-sermao.html.twig' with {s: s, previa: previa|default(false)} only %}{% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endif %}

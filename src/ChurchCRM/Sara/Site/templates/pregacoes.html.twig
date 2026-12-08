@@ -1,0 +1,30 @@
+{% extends 'base.html.twig' %}
+{% block conteudo %}
+<section class="site-bloco site-blog">
+    <div class="site-largura">
+        <div class="site-secao-topo">
+            <h1 class="site-titulo-blog">{{ serie ?: gettext('Pregações') }}</h1>
+            {% if serie %}<p>{{ gettext('Série de pregações') }}{% if numero > 1 %} · {{ gettext('Página %d de %d')|format(numero, paginas) }}{% endif %}</p>{% elseif numero > 1 %}<p>{{ gettext('Página %d de %d')|format(numero, paginas) }}</p>{% endif %}
+        </div>
+        {% if series|length > 1 or serie %}
+        <nav class="site-filtros" aria-label="{{ gettext('Séries') }}">
+            <a href="{{ todas }}"{% if not serie %} aria-current="page"{% endif %}>{{ gettext('Todas') }}</a>
+            {% for x in series %}<a href="{{ x.url }}"{% if x.atual %} aria-current="page"{% endif %}>{{ x.nome }}</a>{% endfor %}
+        </nav>
+        {% endif %}
+        {% if sermoes is empty %}
+            <p class="site-vazio">{{ gettext('Nenhuma pregação publicada ainda. Volte em breve.') }}</p>
+        {% else %}
+        <div class="site-grade-posts">
+            {% for s in sermoes %}{% include '_cartao-sermao.html.twig' with {s: s, previa: previa|default(false)} only %}{% endfor %}
+        </div>
+        {% endif %}
+        {% if anterior or proxima %}
+        <nav class="site-paginacao" aria-label="{{ gettext('Páginas de pregações') }}">
+            {% if anterior %}<a class="site-botao site-botao-contorno" href="{{ anterior }}" rel="prev">{{ gettext('Mais recentes') }}</a>{% endif %}
+            {% if proxima %}<a class="site-botao site-botao-contorno" href="{{ proxima }}" rel="next">{{ gettext('Mais antigas') }}</a>{% endif %}
+        </nav>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

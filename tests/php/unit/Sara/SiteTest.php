@@ -8,6 +8,7 @@ use ChurchCRM\Sara\Site\ConteudoDoSite;
 use ChurchCRM\Sara\Site\MidiaService;
 use ChurchCRM\Sara\Site\Paleta;
 use ChurchCRM\Sara\Site\SiteService;
+use ChurchCRM\Sara\Site\Video;
 use Tester\Assert;
 
 require dirname(__DIR__, 2) . '/bootstrap.php';
@@ -143,3 +144,32 @@ Assert::same('1 de março de 2027', ConteudoDoSite::dataPorExtenso(new \DateTime
 
 // O bloco "Últimos posts" guarda só título e texto; a lista vem do banco na hora de montar.
 Assert::same(['tipo' => 'posts', 'titulo' => '', 'texto' => ''], Blocos::normalizar([['tipo' => 'posts', 'posts' => [['titulo' => 'x']]]])[0]);
+
+// Vídeos do YouTube e do Vimeo viram player; o YouTube sem cookies e com miniatura.
+Assert::same(
+    ['player' => 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0', 'miniatura' => 'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg'],
+    Video::player('https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=30s')
+);
+Assert::same('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0', Video::player('https://youtu.be/dQw4w9WgXcQ')['player']);
+Assert::same('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0', Video::player('https://www.youtube.com/live/dQw4w9WgXcQ?si=x')['player']);
+Assert::same('https://player.vimeo.com/video/76979871', Video::player('https://vimeo.com/76979871')['player']);
+Assert::null(Video::player('https://exemplo.com/video.mp4'));
+Assert::null(Video::player('javascript:alert(1)'));
+
+// Ao vivo: o link do canal mostra a transmissão do momento; um vídeo vale como está; @perfil não tem player.
+Assert::same(
+    'https://www.youtube-nocookie.com/embed/live_stream?channel=UCabcdefghijklmnopqrstuv',
+    Video::aoVivo('https://www.youtube.com/channel/UCabcdefghijklmnopqrstuv')
+);
+Assert::same('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0', Video::aoVivo('https://youtu.be/dQw4w9WgXcQ'));
+Assert::null(Video::aoVivo('https://www.youtube.com/@igreja'));
+
+// Áudio: episódio do Spotify vira player, arquivo de áudio toca na página, outro link fica como link.
+Assert::same(
+    ['tipo' => 'spotify', 'url' => 'https://open.spotify.com/embed/episode/4rOoJ6Egrf8K2IrywzwOMk'],
+    Video::audio('https://open.spotify.com/episode/4rOoJ6Egrf8K2IrywzwOMk?si=abc')
+);
+Assert::same(['tipo' => 'arquivo', 'url' => 'https://exemplo.com/culto.mp3'], Video::audio('https://exemplo.com/culto.mp3'));
+Assert::same(['tipo' => 'link', 'url' => 'https://anchor.fm/igreja'], Video::audio('https://anchor.fm/igreja'));
+Assert::null(Video::audio('javascript:alert(1)'));
+Assert::null(Video::audio(''));

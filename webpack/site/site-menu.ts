@@ -9,6 +9,13 @@ import { ErroDoSite, type ItemDoMenu, type PaginaResumo, type ResumoDoSite, salv
 
 const t = (texto: string, opcoes?: Record<string, unknown>): string => i18next.t(texto, opcoes);
 
+/** Seções do site que não são páginas: entram no menu como link para o endereço fixo. */
+const SECOES: { caminho: string; titulo: () => string }[] = [
+  { caminho: "blog", titulo: () => t("Blog") },
+  { caminho: "pregacoes", titulo: () => t("Pregações") },
+  { caminho: "ao-vivo", titulo: () => t("Ao vivo") },
+];
+
 function elemento<T extends HTMLElement>(id: string): T {
   return document.getElementById(id) as T;
 }
@@ -61,12 +68,15 @@ export class EditorDeMenu {
       this.desenhar();
     });
     elemento("siteMenuPaginas").addEventListener("click", (evento) => {
-      if ((evento.target as HTMLElement).closest("[data-blog]")) {
+      const secao = SECOES.find(
+        (s) => s.caminho === (evento.target as HTMLElement).closest<HTMLElement>("[data-secao]")?.dataset.secao,
+      );
+      if (secao) {
         this.itens.push({
           tipo: "link",
           id: 0,
-          titulo: t("Blog"),
-          url: this.enderecoDoBlog(),
+          titulo: secao.titulo(),
+          url: this.enderecoDa(secao.caminho),
           slug: "",
           publicada: true,
         });
@@ -115,8 +125,8 @@ export class EditorDeMenu {
     this.desenhar();
   }
 
-  private enderecoDoBlog(): string {
-    return `${window.CRM?.root ?? ""}/blog`;
+  private enderecoDa(caminho: string): string {
+    return `${window.CRM?.root ?? ""}/${caminho}`;
   }
 
   private incluirLink(): void {
@@ -199,14 +209,19 @@ export class EditorDeMenu {
             .join("");
     const noMenu = new Set(this.itens.filter((i) => i.tipo === "pagina").map((i) => i.id));
     const fora = this.paginas.filter((p) => !noMenu.has(p.id));
-    const temBlog = this.itens.some((i) => i.tipo === "link" && i.url === this.enderecoDoBlog());
-    const blog = temBlog
-      ? ""
-      : `<button type="button" class="dropdown-item" data-blog>${escapeHtml(t("Blog"))} <span class="text-body-secondary small">/blog</span></button>${fora.length > 0 ? '<div class="dropdown-divider"></div>' : ""}`;
+    const secoes = SECOES.filter(
+      (secao) => !this.itens.some((i) => i.tipo === "link" && i.url === this.enderecoDa(secao.caminho)),
+    )
+      .map(
+        (secao) =>
+          `<button type="button" class="dropdown-item" data-secao="${secao.caminho}">${escapeHtml(secao.titulo())} <span class="text-body-secondary small">/${secao.caminho}</span></button>`,
+      )
+      .join("");
     elemento("siteMenuPaginas").innerHTML =
-      blog +
+      secoes +
+      (secoes !== "" && fora.length > 0 ? '<div class="dropdown-divider"></div>' : "") +
       (fora.length === 0
-        ? temBlog
+        ? secoes === ""
           ? `<span class="dropdown-item-text text-body-secondary">${escapeHtml(t("Todas as páginas já estão no menu."))}</span>`
           : ""
         : fora

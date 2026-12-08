@@ -41,6 +41,7 @@ final class ConteudoDoSite
         $eventos = null;
         $ministerios = null;
         $posts = null;
+        $sermoes = null;
         foreach ($blocos as $i => $bloco) {
             if ($bloco['tipo'] === 'eventos') {
                 $blocos[$i]['eventos'] = $eventos ??= $this->eventos($igrejaId);
@@ -50,6 +51,10 @@ final class ConteudoDoSite
                 $posts ??= array_map($this->resumoDoPost(...), $this->site->postsPublicados($igrejaId, self::ULTIMOS_POSTS));
                 $blocos[$i]['posts'] = $posts;
                 $blocos[$i]['blog'] = SystemURLs::getRootPath() . '/blog';
+            } elseif ($bloco['tipo'] === 'pregacoes') {
+                $sermoes ??= array_map(SermaoService::paraTela(...), (new SermaoService())->publicadas($igrejaId, self::ULTIMOS_POSTS));
+                $blocos[$i]['sermoes'] = $sermoes;
+                $blocos[$i]['todas'] = SystemURLs::getRootPath() . '/pregacoes';
             }
         }
 
