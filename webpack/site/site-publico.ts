@@ -50,7 +50,55 @@ function marcarProximoCulto(): void {
   }
 }
 
+// Com JavaScript o formulário é enviado sem sair da página; sem ele, o envio comum mostra
+// uma página com o resultado.
+function iniciarFormularios(): void {
+  for (const form of document.querySelectorAll<HTMLFormElement>("form[data-site-form]")) {
+    if (form.hasAttribute("data-previa")) {
+      continue;
+    }
+    const aviso = form.querySelector<HTMLElement>(".site-form-aviso");
+    const botao = form.querySelector<HTMLButtonElement>("button[type=submit]");
+    form.addEventListener("submit", async (evento) => {
+      evento.preventDefault();
+      if (!aviso || !botao) {
+        return;
+      }
+      botao.disabled = true;
+      aviso.classList.remove("erro");
+      aviso.textContent = form.dataset.enviando ?? "";
+      try {
+        const resposta = await fetch(form.action, {
+          method: "POST",
+          body: new FormData(form),
+          headers: { Accept: "application/json" },
+        });
+        const dados = (await resposta.json()) as { ok: boolean; mensagem: string };
+        aviso.textContent = dados.mensagem;
+        if (dados.ok) {
+          form.classList.add("enviado");
+          form.reset();
+          for (const campo of form.querySelectorAll<HTMLElement>(
+            ".site-campo, .site-campo-par, .site-marcar, .site-form-dica",
+          )) {
+            campo.hidden = true;
+          }
+          botao.hidden = true;
+          aviso.focus();
+          return;
+        }
+        aviso.classList.add("erro");
+      } catch {
+        aviso.classList.add("erro");
+        aviso.textContent = form.dataset.falha ?? "";
+      }
+      botao.disabled = false;
+    });
+  }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   iniciarMenu();
   marcarProximoCulto();
+  iniciarFormularios();
 });

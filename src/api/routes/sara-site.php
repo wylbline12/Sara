@@ -3,10 +3,13 @@
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\model\ChurchCRM\Midia;
 use ChurchCRM\model\ChurchCRM\Pagina;
+use ChurchCRM\model\ChurchCRM\Person;
+use ChurchCRM\model\ChurchCRM\RespostaDoSite;
 use ChurchCRM\model\ChurchCRM\Sermao;
 use ChurchCRM\Sara\Igreja\IgrejaContexto;
 use ChurchCRM\Sara\Site\Aparencia;
 use ChurchCRM\Sara\Site\Blocos;
+use ChurchCRM\Sara\Site\FormularioService;
 use ChurchCRM\Sara\Site\MidiaService;
 use ChurchCRM\Sara\Site\SermaoService;
 use ChurchCRM\Sara\Site\SiteRenderer;
@@ -29,6 +32,10 @@ $app->group('/site', function (RouteCollectorProxy $group): void {
     $group->put('/aparencia', 'siteSalvarAparencia');
     $group->post('/previa-aparencia', 'sitePreviaAparencia');
     $group->get('/posts', 'sitePosts');
+    $group->get('/mensagens', 'siteMensagens');
+    $group->put('/mensagens/{id:[0-9]+}', 'siteMarcarMensagem');
+    $group->post('/mensagens/{id:[0-9]+}/pessoa', 'siteCadastrarDaMensagem');
+    $group->delete('/mensagens/{id:[0-9]+}', 'siteExcluirMensagem');
     $group->get('/pregacoes', 'siteSermoes');
     $group->post('/pregacoes', 'siteSalvarSermao');
     $group->get('/pregacoes/{id:[0-9]+}', 'siteSermao');
@@ -511,4 +518,90 @@ function sitePreviaSermao(Request $request, Response $response): Response
         ->setCapa($capa !== '' ? $capa : null);
 
     return SlimUtils::renderJSON($response, ['html' => (new SiteRenderer($servico))->pregacao($site, $igreja, $sermao, true)]);
+}
+
+function siteMensagemParaJson(RespostaDoSite $resposta): array
+{
+    $dados = json_decode((string) ($resposta->getDados() ?? ''), true);
+    $telefone = (string) ($resposta->getTelefone() ?? '');
+    $digitos = preg_replace('/\D/', '', $telefone) ?? '';
+    $pessoa = $resposta->getPessoaId();
+
+    return [
+        'id' => (int) $resposta->getId(),
+        'tipo' => (string) $resposta->getTipo(),
+        'tipoNome' => FormularioService::nome((string) $resposta->getTipo()),
+        'nome' => (string) ($resposta->getNome() ?? ''),
+        'email' => (string) ($resposta->getEmail() ?? ''),
+        'telefone' => $telefone,
+        'whatsapp' => $digitos === '' ? '' : 'https://wa.me/' . (strlen($digitos) <= 11 ? '55' . ltrim($digitos, '0') : $digitos),
+        'mensagem' => (string) ($resposta->getMensagem() ?? ''),
+        'comoConheceu' => (string) ($dados['comoConheceu'] ?? ''),
+        'ministerio' => (string) ($dados['ministerioNome'] ?? ''),
+        'privado' => (bool) ($dados['privado'] ?? false),
+        'pagina' => (string) ($resposta->getPagina() ?? ''),
+        'status' => (string) $resposta->getStatus(),
+        'pessoaUrl' => $pessoa === null ? '' : Person::getViewURIForId((int) $pessoa),
+        'criadoEm' => $resposta->getCriadoEm('c'),
+    ];
+}
+
+function siteMensagens(Request $request, Response $response): Response
+{
+    $igrejaId = siteIgrejaDoEditor();
+    if ($igrejaId === null) {
+        return siteSemIgreja($response);
+    }
+    $filtro = $request->getQueryParams();
+    $servico = new FormularioService();
+
+    return SlimUtils::renderJSON($response, [
+        'mensagens' => array_map(siteMensagemParaJson(...), $servico->lista($igrejaId, (string) ($filtro['tipo'] ?? ''), (string) ($filtro['status'] ?? ''))),
+        'novas' => $servico->novas($igrejaId),
+        'tipos' => array_map(static fn (string $t): array => ['id' => $t, 'nome' => FormularioService::nome($t)], FormularioService::TIPOS),
+    ]);
+}
+
+function siteMarcarMensagem(Request $request, Response $response, array $args): Response
+{
+    $igrejaId = siteIgrejaDoEditor();
+    if ($igrejaId === null) {
+        return siteSemIgreja($response);
+    }
+    try {
+        $resposta = (new FormularioService())->marcar($igrejaId, (int) $args['id'], (string) (((array) $request->getParsedBody())['status'] ?? ''), (int) AuthenticationManager::getCurrentUser()->getId());
+    } catch (\InvalidArgumentException $erro) {
+        return SlimUtils::renderErrorJSON($response, $erro->getMessage(), [], 400);
+    }
+
+    return SlimUtils::renderJSON($response, ['mensagem' => siteMensagemParaJson($resposta)]);
+}
+
+function siteCadastrarDaMensagem(Request $request, Response $response, array $args): Response
+{
+    $igrejaId = siteIgrejaDoEditor();
+    if ($igrejaId === null) {
+        return siteSemIgreja($response);
+    }
+    $servico = new FormularioService();
+    try {
+        $servico->cadastrarPessoa($igrejaId, (int) $args['id'], (int) AuthenticationManager::getCurrentUser()->getId());
+    } catch (\InvalidArgumentException $erro) {
+        return SlimUtils::renderErrorJSON($response, $erro->getMessage(), [], 400);
+    }
+
+    return SlimUtils::renderJSON($response, ['mensagem' => siteMensagemParaJson($servico->resposta($igrejaId, (int) $args['id']))]);
+}
+
+function siteExcluirMensagem(Request $request, Response $response, array $args): Response
+{
+    $igrejaId = siteIgrejaDoEditor();
+    if ($igrejaId === null) {
+        return siteSemIgreja($response);
+    }
+    if (!(new FormularioService())->excluir($igrejaId, (int) $args['id'])) {
+        return SlimUtils::renderErrorJSON($response, gettext('Mensagem não encontrada.'), [], 404);
+    }
+
+    return SlimUtils::renderSuccessJSON($response);
 }

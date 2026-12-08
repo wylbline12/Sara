@@ -1,0 +1,71 @@
+{% set f = b.formulario %}
+{% set id = 'formulario-' ~ f %}
+<section class="site-bloco site-formulario" id="{{ id }}">
+    <div class="site-largura site-formulario-grade">
+        <div class="site-secao-topo">
+            {% if b.titulo %}<h2>{{ b.titulo }}</h2>{% endif %}
+            {% if b.texto %}{{ b.texto|paragrafos }}{% endif %}
+        </div>
+        <form class="site-form" method="post" action="{{ b.acao }}" data-site-form data-enviando="{{ gettext('Enviando…') }}" data-falha="{{ gettext('Não foi possível enviar agora. Confira a internet e tente de novo.') }}"{% if previa %} data-previa{% endif %}>
+            <input type="hidden" name="formulario" value="{{ f }}">
+            <input type="hidden" name="token" value="{{ b.token }}">
+            <div class="site-form-isca" aria-hidden="true">
+                <label>{{ gettext('Não preencha este campo') }} <input type="text" name="site" tabindex="-1" autocomplete="off"></label>
+            </div>
+            {% if f == 'oracao' %}
+            <div class="site-campo">
+                <label for="{{ id }}-mensagem">{{ gettext('Seu pedido') }}</label>
+                <textarea id="{{ id }}-mensagem" name="mensagem" rows="5" maxlength="5000" required></textarea>
+            </div>
+            {% endif %}
+            <div class="site-campo">
+                <label for="{{ id }}-nome">{{ gettext('Nome') }}{% if f == 'oracao' %} <span class="site-opcional">{{ gettext('opcional') }}</span>{% endif %}</label>
+                <input id="{{ id }}-nome" name="nome" type="text" maxlength="120" autocomplete="name"{% if f != 'oracao' %} required{% endif %}>
+            </div>
+            <div class="site-campo-par">
+                <div class="site-campo">
+                    <label for="{{ id }}-telefone">{{ gettext('Telefone ou WhatsApp') }}</label>
+                    <input id="{{ id }}-telefone" name="telefone" type="tel" maxlength="30" autocomplete="tel" inputmode="tel">
+                </div>
+                <div class="site-campo">
+                    <label for="{{ id }}-email">{{ gettext('E-mail') }}</label>
+                    <input id="{{ id }}-email" name="email" type="email" maxlength="150" autocomplete="email">
+                </div>
+            </div>
+            {% if f == 'oracao' %}
+                <p class="site-form-dica">{{ gettext('Deixe um contato só se quiser que alguém fale com você.') }}</p>
+            {% else %}
+                <p class="site-form-dica">{{ gettext('Basta um dos dois para a gente responder.') }}</p>
+            {% endif %}
+            {% if f == 'ministerio' %}
+            <div class="site-campo">
+                <label for="{{ id }}-ministerio">{{ gettext('Onde você quer servir') }}</label>
+                <select id="{{ id }}-ministerio" name="ministerio" required>
+                    <option value="">{{ gettext('Escolha um ministério') }}</option>
+                    {% for m in b.ministerios %}<option value="{{ m.id }}">{{ m.nome }}</option>{% endfor %}
+                </select>
+            </div>
+            {% endif %}
+            {% if f == 'visitante' %}
+            <div class="site-campo">
+                <label for="{{ id }}-como">{{ gettext('Como conheceu a igreja?') }} <span class="site-opcional">{{ gettext('opcional') }}</span></label>
+                <input id="{{ id }}-como" name="comoConheceu" type="text" maxlength="200">
+            </div>
+            {% endif %}
+            {% if f != 'oracao' %}
+            <div class="site-campo">
+                <label for="{{ id }}-mensagem">{% if f == 'contato' %}{{ gettext('Mensagem') }}{% else %}{{ gettext('Quer contar algo pra gente?') }} <span class="site-opcional">{{ gettext('opcional') }}</span>{% endif %}</label>
+                <textarea id="{{ id }}-mensagem" name="mensagem" rows="4" maxlength="5000"{% if f == 'contato' %} required{% endif %}></textarea>
+            </div>
+            {% endif %}
+            {% if f == 'oracao' %}
+            <label class="site-marcar"><input type="checkbox" name="privado" value="1"> <span>{{ gettext('Prefiro que só o pastor leia o meu pedido') }}</span></label>
+            {% endif %}
+            <label class="site-marcar"><input type="checkbox" name="consentimento" value="1" required> <span>{{ gettext('Concordo que a igreja use estes dados para responder a esta mensagem.') }} <a href="{{ b.privacidade }}" target="_blank" rel="noopener">{{ gettext('Política de privacidade') }}</a></span></label>
+            <div class="site-form-fim">
+                <button type="submit" class="site-botao"{% if previa %} disabled{% endif %}>{{ f == 'oracao' ? gettext('Enviar pedido') : gettext('Enviar') }}</button>
+                <p class="site-form-aviso" role="status" aria-live="polite" tabindex="-1">{% if previa %}{{ gettext('O envio funciona só no site publicado.') }}{% endif %}</p>
+            </div>
+        </form>
+    </div>
+</section>

@@ -189,6 +189,20 @@ final class SiteRenderer
         ]);
     }
 
+    /** Resposta de um formulário enviado sem JavaScript. */
+    public function formularioEnviado(Site $site, Igreja $igreja, ?string $erro, string $voltar): string
+    {
+        $dados = $this->comum($site, $igreja, false);
+        $dados['site']['descricao'] = '';
+
+        return $this->twig()->render('formulario-enviado.html.twig', $dados + [
+            'pagina' => ['titulo' => $erro === null ? gettext('Mensagem enviada') : gettext('Não deu para enviar'), 'slug' => '', 'inicial' => false, 'seoTitulo' => '', 'seoDescricao' => ''],
+            'blocos' => [],
+            'erro' => $erro,
+            'voltar' => $voltar,
+        ]);
+    }
+
     /** @return array<string, mixed> o que toda página do site usa: cabeçalho, rodapé e aparência */
     private function comum(Site $site, Igreja $igreja, bool $previa): array
     {

@@ -236,3 +236,8 @@
     background: var(--tblr-bg-surface-secondary);
     color: var(--tblr-secondary);
 }
+
+// Texto de uma mensagem recebida pelo site: largura de leitura.
+.sara-site-mensagem-texto {
+    max-width: 72ch;
+}

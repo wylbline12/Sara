@@ -14,6 +14,7 @@ class DadosPessoaisService
 {
     public const ORIGEM_AUTOCADASTRO = 'autocadastro';
     public const ORIGEM_SECRETARIA = 'secretaria';
+    public const ORIGEM_SITE = 'site';
 
     /**
      * @return string|null mensagem de erro, ou null quando o CPF pode ser gravado
@@ -82,6 +83,7 @@ class DadosPessoaisService
         return match ($pessoa->getLgpdConsentimentoOrigem()) {
             self::ORIGEM_AUTOCADASTRO => sprintf(gettext('Autorização dada no autocadastro em %s.'), $data),
             self::ORIGEM_SECRETARIA => sprintf(gettext('Autorização registrada pela secretaria em %s.'), $data),
+            self::ORIGEM_SITE => sprintf(gettext('Autorização dada num formulário do site em %s.'), $data),
             default => sprintf(gettext('Autorização registrada em %s.'), $data),
         };
     }

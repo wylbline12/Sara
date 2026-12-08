@@ -55,6 +55,14 @@ final class ConteudoDoSite
                 $sermoes ??= array_map(SermaoService::paraTela(...), (new SermaoService())->publicadas($igrejaId, self::ULTIMOS_POSTS));
                 $blocos[$i]['sermoes'] = $sermoes;
                 $blocos[$i]['todas'] = SystemURLs::getRootPath() . '/pregacoes';
+            } elseif (str_starts_with($bloco['tipo'], 'formulario-')) {
+                $blocos[$i]['formulario'] = substr($bloco['tipo'], strlen('formulario-'));
+                $blocos[$i]['acao'] = SystemURLs::getRootPath() . '/formulario';
+                $blocos[$i]['token'] = FormularioService::token();
+                $blocos[$i]['privacidade'] = SystemURLs::getRootPath() . '/portal/privacidade';
+                if ($bloco['tipo'] === 'formulario-ministerio') {
+                    $blocos[$i]['ministerios'] = $ministerios ??= $this->ministerios($igrejaId);
+                }
             }
         }
 
@@ -95,7 +103,7 @@ final class ConteudoDoSite
     /**
      * Ministérios ativos, com o pedido de voluntários quando o ministério está precisando.
      *
-     * @return list<array{nome: string, descricao: string, precisa: bool, pedido: string}>
+     * @return list<array{id: int, nome: string, descricao: string, precisa: bool, pedido: string}>
      */
     public function ministerios(int $igrejaId): array
     {
@@ -109,6 +117,7 @@ final class ConteudoDoSite
         foreach ($ministerios as $ministerio) {
             /** @var VolunteerMinistry $ministerio */
             $lista[] = [
+                'id' => (int) $ministerio->getId(),
                 'nome' => (string) $ministerio->getName(),
                 'descricao' => trim((string) $ministerio->getDescription()),
                 'precisa' => (bool) $ministerio->getHelpWanted(),

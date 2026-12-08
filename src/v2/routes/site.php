@@ -19,6 +19,7 @@ $app->group('/site', function (RouteCollectorProxy $group): void {
     $group->get('/pregacoes', 'verPregacoesDoSite');
     $group->get('/pregacoes/nova', 'editarPregacaoDoSite');
     $group->get('/pregacoes/{id:[0-9]+}', 'editarPregacaoDoSite');
+    $group->get('/mensagens', 'verMensagensDoSite');
     $group->get('/posts/novo', 'editarPostDoSite');
     $group->get('/posts/{id:[0-9]+}', 'editarPostDoSite');
 })->add(EditarSiteRoleAuthMiddleware::class);
@@ -116,6 +117,17 @@ function editarPregacaoDoSite(Request $request, Response $response, array $args)
         'sPageTitle' => $titulo,
         'aBreadcrumbs' => PageHeader::breadcrumbs([[gettext('Site da igreja'), '/v2/site'], [gettext('Pregações'), '/v2/site/pregacoes'], [$titulo]]),
         'sermaoId'   => $id,
+        'semIgreja'  => IgrejaContexto::ativaId() === IgrejaContexto::TODAS,
+    ]);
+}
+
+function verMensagensDoSite(Request $request, Response $response): Response
+{
+    return (new PhpRenderer('templates/site/'))->render($response, 'mensagens.php', [
+        'sRootPath'  => SystemURLs::getRootPath(),
+        'sPageTitle' => gettext('Mensagens do site'),
+        'sPageSubtitle' => gettext('O que chegou pelos formulários: visitantes, pedidos de oração, contato e quem quer servir'),
+        'aBreadcrumbs' => PageHeader::breadcrumbs([[gettext('Site da igreja'), '/v2/site'], [gettext('Mensagens')]]),
         'semIgreja'  => IgrejaContexto::ativaId() === IgrejaContexto::TODAS,
     ]);
 }

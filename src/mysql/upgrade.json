@@ -228,5 +228,10 @@
     "versions": ["7.9.0.8"],
     "scripts": ["/mysql/upgrade/7.9.0.9-sara-pregacoes.sql"],
     "dbVersion": "7.9.0.9"
+  },
+  "sara-7.9.0.10": {
+    "versions": ["7.9.0.9"],
+    "scripts": ["/mysql/upgrade/7.9.0.10-sara-formularios.sql"],
+    "dbVersion": "7.9.0.10"
   }
 }
