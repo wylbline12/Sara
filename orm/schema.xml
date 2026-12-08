@@ -2404,6 +2404,22 @@
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
     </table>
+    <table name="filtro_pessoa_fpe" idMethod="native" phpName="FiltroSalvo" description="Filtro de pessoas salvo para reusar em listas e envios">
+        <column name="fpe_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="fpe_igr_ID" phpName="IgrejaId" type="INTEGER" required="true"/>
+        <column name="fpe_Nome" phpName="Nome" type="VARCHAR" size="100" required="true"/>
+        <column name="fpe_Criterios" phpName="Criterios" type="LONGVARCHAR" required="true" description="Critérios do filtro, em JSON"/>
+        <column name="fpe_CriadoPor" phpName="CriadoPor" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <column name="fpe_CriadoEm" phpName="CriadoEm" type="TIMESTAMP" required="true"/>
+        <column name="fpe_AtualizadoEm" phpName="AtualizadoEm" type="TIMESTAMP" required="true"/>
+        <index name="fpe_igreja_idx">
+            <index-column name="fpe_igr_ID"/>
+            <index-column name="fpe_Nome"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
     <table name="midia_mid" idMethod="native" phpName="Midia" description="Imagem da biblioteca de mídia do site de uma igreja">
         <column name="mid_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
         <column name="mid_igr_ID" phpName="IgrejaId" type="INTEGER" required="true"/>
