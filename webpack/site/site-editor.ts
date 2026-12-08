@@ -14,11 +14,13 @@ import {
   type Campo,
   type Catalogo,
   carregarPagina,
+  carregarVersao,
   type DadosDaPagina,
   ErroDoSite,
   excluirPagina,
   type Horario,
   listarPosts,
+  listarVersoes,
   type PaginaResumo,
   previaDaPagina,
   resumoDoSite,
@@ -342,6 +344,13 @@ class EditorDePagina {
     document.getElementById("paginaRascunho")?.addEventListener("click", () => void this.salvar("rascunho"));
     document.getElementById("paginaPublicar")?.addEventListener("click", () => void this.salvar("publicada"));
     document.getElementById("paginaExcluir")?.addEventListener("click", () => this.excluir());
+    document.getElementById("paginaHistorico")?.addEventListener("click", () => void this.abrirHistorico());
+    document.getElementById("paginaVersoesLista")?.addEventListener("click", (evento) => {
+      const versao = Number((evento.target as HTMLElement).closest<HTMLElement>("[data-versao]")?.dataset.versao ?? 0);
+      if (versao > 0) {
+        void this.restaurar(versao);
+      }
+    });
     document.getElementById("paginaEscolherCapa")?.addEventListener("click", () => {
       void escolherImagem().then((midia) => {
         if (midia) {
@@ -498,6 +507,7 @@ class EditorDePagina {
           ? `${situacao} · ${t("alterações não salvas")}`
           : situacao;
     document.getElementById("paginaExcluir")?.classList.toggle("d-none", this.id === null);
+    document.getElementById("paginaHistorico")?.classList.toggle("d-none", this.id === null);
     const ver = document.getElementById("paginaVer") as HTMLAnchorElement;
     ver.classList.toggle("d-none", this.id === null || this.status !== "publicada");
     ver.href = this.url;
@@ -531,6 +541,76 @@ class EditorDePagina {
     } finally {
       for (const botao of botoes) botao.disabled = false;
       this.atualizarAcoes();
+    }
+  }
+
+  private async abrirHistorico(): Promise<void> {
+    const janela = document.getElementById("paginaVersoes");
+    const lista = document.getElementById("paginaVersoesLista");
+    if (this.id === null || !janela || !lista || !window.bootstrap?.Modal) {
+      return;
+    }
+    lista.innerHTML = `<div class="list-group-item text-body-secondary">${escapeHtml(t("Carregando…"))}</div>`;
+    window.bootstrap.Modal.getOrCreateInstance(janela).show();
+    try {
+      const { versoes } = await listarVersoes(this.id);
+      lista.innerHTML =
+        versoes.length === 0
+          ? `<div class="list-group-item text-body-secondary">${escapeHtml(t("Nenhuma versão guardada ainda."))}</div>`
+          : versoes
+              .map((v, i) => {
+                const quando = new Date(v.criadoEm).toLocaleString("pt-BR", {
+                  day: "numeric",
+                  month: "short",
+                  year: "numeric",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                });
+                const situacao = v.status === "publicada" ? t("Publicada") : t("Rascunho");
+                const acao =
+                  i === 0
+                    ? `<span class="badge bg-primary-lt">${escapeHtml(t("Atual"))}</span>`
+                    : `<button type="button" class="btn btn-sm btn-outline-primary" data-versao="${v.id}">${escapeHtml(t("Restaurar"))}</button>`;
+                return `
+                  <div class="list-group-item d-flex align-items-center gap-3">
+                    <span class="flex-grow-1 text-truncate">
+                      <span class="d-block fw-medium">${escapeHtml(quando)}</span>
+                      <span class="d-block text-body-secondary small text-truncate">${escapeHtml([v.autor, situacao, v.titulo].filter((x) => x !== "").join(" · "))}</span>
+                    </span>
+                    ${acao}
+                  </div>`;
+              })
+              .join("");
+    } catch (erro) {
+      lista.innerHTML = `<div class="list-group-item text-danger">${escapeHtml(mensagemDe(erro))}</div>`;
+    }
+  }
+
+  private async restaurar(versao: number): Promise<void> {
+    if (this.id === null) {
+      return;
+    }
+    try {
+      const { versao: dados } = await carregarVersao(this.id, versao);
+      campoDeTexto("paginaTitulo").value = dados.titulo;
+      campoDeTexto("paginaSlug").value = dados.slug;
+      campoDeTexto("paginaSeoTitulo").value = dados.seoTitulo;
+      campoDeTexto("paginaSeoDescricao").value = dados.seoDescricao;
+      if (this.post) {
+        campoDeTexto("paginaResumo").value = dados.resumo;
+        this.capa = dados.capa;
+        this.desenharCapa();
+      }
+      this.blocos = dados.blocos;
+      this.desenharBlocos();
+      this.mudou();
+      const janela = document.getElementById("paginaVersoes");
+      if (janela && window.bootstrap?.Modal) {
+        window.bootstrap.Modal.getOrCreateInstance(janela).hide();
+      }
+      notifySuccess(t("Versão carregada no editor. Salve para que ela volte ao site."));
+    } catch (erro) {
+      notifyError(mensagemDe(erro));
     }
   }
 

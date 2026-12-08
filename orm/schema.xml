@@ -2388,6 +2388,22 @@
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
     </table>
+    <table name="pagina_versao_pve" idMethod="native" phpName="VersaoDaPagina" description="Cópia de uma página ou post do site a cada vez que foi salvo">
+        <column name="pve_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="pve_pag_ID" phpName="PaginaId" type="INTEGER" required="true"/>
+        <column name="pve_igr_ID" phpName="IgrejaId" type="INTEGER" required="true"/>
+        <column name="pve_Conteudo" phpName="Conteudo" type="LONGVARCHAR" sqlType="mediumtext" required="true" description="Título, endereço, situação, SEO e blocos, em JSON"/>
+        <column name="pve_Hash" phpName="Hash" type="CHAR" size="40" required="true" description="SHA-1 do conteúdo, para não guardar a mesma versão duas vezes"/>
+        <column name="pve_CriadoEm" phpName="CriadoEm" type="TIMESTAMP" required="true"/>
+        <column name="pve_CriadoPor" phpName="CriadoPor" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <index name="pve_pagina_idx">
+            <index-column name="pve_pag_ID"/>
+            <index-column name="pve_CriadoEm"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
     <table name="midia_mid" idMethod="native" phpName="Midia" description="Imagem da biblioteca de mídia do site de uma igreja">
         <column name="mid_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
         <column name="mid_igr_ID" phpName="IgrejaId" type="INTEGER" required="true"/>

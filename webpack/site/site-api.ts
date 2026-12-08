@@ -145,6 +145,24 @@ export const carregarPagina = (id: number): Promise<{ pagina: Pagina }> => pedir
 export const salvarPagina = (id: number | null, dados: DadosDaPagina): Promise<{ pagina: Pagina }> =>
   id === null ? pedir("/paginas", "POST", dados) : pedir(`/paginas/${id}`, "PUT", dados);
 
+export interface VersaoResumo {
+  id: number;
+  criadoEm: string;
+  autor: string;
+  titulo: string;
+  status: string;
+}
+
+export type VersaoDaPagina = Pick<
+  DadosDaPagina,
+  "titulo" | "slug" | "status" | "seoTitulo" | "seoDescricao" | "resumo" | "capa" | "blocos"
+>;
+
+export const listarVersoes = (id: number): Promise<{ versoes: VersaoResumo[] }> => pedir(`/paginas/${id}/versoes`);
+
+export const carregarVersao = (id: number, versao: number): Promise<{ versao: VersaoDaPagina }> =>
+  pedir(`/paginas/${id}/versoes/${versao}`);
+
 export const excluirPagina = (id: number): Promise<unknown> => pedir(`/paginas/${id}`, "DELETE");
 
 export const previaDaPagina = (dados: DadosDaPagina): Promise<{ html: string }> => pedir("/previa", "POST", dados);

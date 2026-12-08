@@ -101,6 +101,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
 <div class="sara-site-barra" id="paginaAcoes">
     <span class="text-body-secondary small me-auto" id="paginaEstado"></span>
+    <button type="button" class="btn btn-outline-secondary d-none" id="paginaHistorico"><i class="fa-solid fa-clock-rotate-left me-1"></i><?= gettext('Histórico') ?></button>
     <button type="button" class="btn btn-outline-danger d-none" id="paginaExcluir"><i class="fa-solid fa-trash me-1"></i><?= gettext('Excluir') ?></button>
     <a class="btn btn-outline-secondary d-none" id="paginaVer" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square me-1"></i><?= gettext('Ver no site') ?></a>
     <button type="button" class="btn btn-outline-primary" id="paginaRascunho"><?= gettext('Salvar rascunho') ?></button>
@@ -108,6 +109,21 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 </div>
 
 <?php require __DIR__ . '/seletor-midia.php'; ?>
+
+<div class="modal modal-blur fade" id="paginaVersoes" tabindex="-1" aria-labelledby="paginaVersoesTitulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="paginaVersoesTitulo"><?= gettext('Histórico de versões') ?></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= InputUtils::escapeAttribute(gettext('Fechar')) ?>"></button>
+            </div>
+            <div class="modal-body p-0">
+                <p class="text-body-secondary small px-3 pt-3 mb-2"><?= gettext('Cada vez que você salva, uma cópia fica guardada (até as 30 mais recentes). Restaurar coloca a cópia no editor; ela só substitui a atual quando você salvar.') ?></p>
+                <div class="list-group list-group-flush" id="paginaVersoesLista"></div>
+            </div>
+        </div>
+    </div>
+</div>
 
 <script nonce="<?= SystemURLs::getCSPNonce() ?>">
 window.CRM = window.CRM || {};

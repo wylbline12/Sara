@@ -10,6 +10,8 @@ use ChurchCRM\Sara\Site\MidiaService;
 use ChurchCRM\Sara\Site\Paleta;
 use ChurchCRM\Sara\Site\SiteService;
 use ChurchCRM\Sara\Site\Video;
+use ChurchCRM\Sara\Site\VersoesDaPagina;
+use ChurchCRM\model\ChurchCRM\Pagina;
 use Tester\Assert;
 
 require dirname(__DIR__, 2) . '/bootstrap.php';
@@ -211,3 +213,10 @@ Assert::same('Oi alert(1)', FormularioService::validar('contato', ['nome' => 'An
 
 Assert::same(['Maria', 'da Silva Santos'], FormularioService::partesDoNome(' Maria da Silva Santos '));
 Assert::same(['Maria', ''], FormularioService::partesDoNome('Maria'));
+
+// A versão guarda o que o editor restaura: textos, situação e os blocos já decodificados.
+$pagina = (new Pagina())->setTitulo('Sobre nós')->setSlug('sobre')->setStatus('publicada')->setBlocos('[{"tipo":"texto","titulo":"Oi","texto":""}]');
+Assert::same(
+    ['titulo' => 'Sobre nós', 'slug' => 'sobre', 'status' => 'publicada', 'seoTitulo' => '', 'seoDescricao' => '', 'resumo' => '', 'capa' => '', 'blocos' => [['tipo' => 'texto', 'titulo' => 'Oi', 'texto' => '']]],
+    VersoesDaPagina::conteudo($pagina)
+);
