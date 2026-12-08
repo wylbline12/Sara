@@ -1,0 +1,39 @@
+{% extends "layout.html.twig" %}
+
+{#
+  SARA — questionários abertos da igreja do membro.
+  Variáveis: `pageTitle` e `questionarios`, lista de
+  `{id, titulo, descricao, perguntas, anonimo, encerraEm, respondidaEm}`.
+#}
+
+{% block content %}
+<div class="portal-questionarios">
+    <h1 class="portal-page-title">{{ gettext('Questionários') }}</h1>
+    <p class="portal-card-text">{{ gettext('Pesquisas que a igreja abriu para você responder. Leva poucos minutos e ajuda a liderança a cuidar melhor de todos.') }}</p>
+
+    {% if questionarios is empty %}
+    <section class="portal-card">
+        <p class="portal-card-text mb-0">{{ gettext('Nenhum questionário aberto agora. Quando a igreja abrir um, ele aparece aqui.') }}</p>
+    </section>
+    {% else %}
+    <div class="portal-card-grid">
+        {% for q in questionarios %}
+        <section class="portal-card portal-questionario-cartao">
+            <h2 class="portal-card-title">
+                <i class="fa-solid fa-clipboard-question" aria-hidden="true"></i>
+                <span>{{ q.titulo }}</span>
+            </h2>
+            {% if q.descricao %}<p class="portal-card-text">{{ q.descricao }}</p>{% endif %}
+            <ul class="portal-team-facts">
+                <li><i class="fa-solid fa-list-check" aria-hidden="true"></i>{{ ngettext('%s pergunta', '%s perguntas', q.perguntas)|format(q.perguntas) }}</li>
+                {% if q.anonimo %}<li><i class="fa-solid fa-user-secret" aria-hidden="true"></i>{{ gettext('Anônimo: não liga a resposta a você') }}</li>{% endif %}
+                {% if q.encerraEm %}<li><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i>{{ gettext('Até %s')|format(q.encerraEm) }}</li>{% endif %}
+                {% if q.respondidaEm %}<li class="text-success"><i class="fa-solid fa-circle-check" aria-hidden="true"></i>{{ gettext('Você respondeu em %s')|format(q.respondidaEm) }}</li>{% endif %}
+            </ul>
+            <a class="portal-card-link" href="{{ url('/portal/questionarios/' ~ q.id) }}">{{ q.respondidaEm ? gettext('Ver ou responder de novo') : gettext('Responder') }}</a>
+        </section>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -70,6 +70,9 @@ $raiz = SystemURLs::getRootPath();
                 <li class="nav-item" role="presentation">
                     <button type="button" class="nav-link" data-bs-toggle="tab" data-bs-target="#resultadosRespostas" role="tab" aria-controls="resultadosRespostas" aria-selected="false" id="resultadosAbaRespostas"><?= gettext('Respostas uma a uma') ?></button>
                 </li>
+                <li class="nav-item" role="presentation" id="resultadosAbaMinisteriosItem" hidden>
+                    <button type="button" class="nav-link" data-bs-toggle="tab" data-bs-target="#resultadosMinisterios" role="tab" aria-controls="resultadosMinisterios" aria-selected="false" id="resultadosAbaMinisterios"><?= gettext('Sugestões de ministério') ?></button>
+                </li>
             </ul>
         </div>
         <div class="tab-content">
@@ -83,6 +86,9 @@ $raiz = SystemURLs::getRootPath();
                     <button type="button" class="btn btn-sm" id="resultadosAnterior"><i class="fa-solid fa-chevron-left me-1"></i><?= gettext('Anteriores') ?></button>
                     <button type="button" class="btn btn-sm" id="resultadosProxima"><?= gettext('Próximas') ?><i class="fa-solid fa-chevron-right ms-1"></i></button>
                 </div>
+            </div>
+            <div class="tab-pane" id="resultadosMinisterios" role="tabpanel">
+                <div class="card-body text-body-secondary"><?= gettext('Carregando…') ?></div>
             </div>
         </div>
     </div>

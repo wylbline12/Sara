@@ -60,6 +60,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                             <option value="opcional"><?= gettext('Identificação opcional') ?></option>
                             <option value="obrigatoria"><?= gettext('Nome e contato obrigatórios') ?></option>
                             <option value="anonimo"><?= gettext('Anônimo') ?></option>
+                            <option value="membro"><?= gettext('Só membros, pelo portal') ?></option>
                         </select>
                     </div>
                     <div class="mb-3">
@@ -113,7 +114,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 </form>
 <script nonce="<?= SystemURLs::getCSPNonce() ?>">
 window.CRM = window.CRM || {};
-window.CRM.questionario = <?= InputUtils::jsonEncodeForScript(['id' => $questionarioId]) ?>;
+window.CRM.questionario = <?= InputUtils::jsonEncodeForScript(['id' => $questionarioId, 'ministerios' => $ministerios]) ?>;
 </script>
 <script nonce="<?= SystemURLs::getCSPNonce() ?>" src="<?= SystemURLs::assetVersioned('/skin/v2/sara-questionarios.min.js') ?>"></script>
 <?php endif; ?>

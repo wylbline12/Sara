@@ -3,10 +3,12 @@
 namespace ChurchCRM\Sara\Pesquisa;
 
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\Questionario;
 use ChurchCRM\model\ChurchCRM\QuestionarioQuery;
 use ChurchCRM\model\ChurchCRM\RespostaDoQuestionario;
 use ChurchCRM\model\ChurchCRM\RespostaDoQuestionarioQuery;
+use ChurchCRM\model\ChurchCRM\VolunteerMinistryQuery;
 use ChurchCRM\Sara\Igreja\IgrejaContexto;
 use ChurchCRM\Sara\Pessoa\DadosPessoaisService;
 use ChurchCRM\Sara\Site\SiteRenderer;
@@ -35,7 +37,9 @@ final class QuestionarioService
     public const ANONIMO = 'anonimo';
     public const OPCIONAL = 'opcional';
     public const OBRIGATORIA = 'obrigatoria';
-    public const IDENTIFICACOES = [self::ANONIMO, self::OPCIONAL, self::OBRIGATORIA];
+    /** Só quem entrou no portal do membro; a resposta fica ligada à ficha e a última vale. */
+    public const MEMBRO = 'membro';
+    public const IDENTIFICACOES = [self::ANONIMO, self::OPCIONAL, self::OBRIGATORIA, self::MEMBRO];
     public const MAX_PERGUNTAS = 50;
     public const MAX_OPCOES = 30;
 
@@ -62,9 +66,10 @@ final class QuestionarioService
      * Confere e limpa as perguntas vindas do construtor.
      *
      * Uma pergunta pode depender de uma escolha única ou caixa de seleção anterior: só aparece
-     * quando a resposta dela é uma das opções escolhidas na condição.
+     * quando a resposta dela é uma das opções escolhidas na condição. Numa pergunta de escolha,
+     * cada opção pode apontar um ministério para sugerir a quem a marcar.
      *
-     * @return list<array{id: string, tipo: string, titulo: string, ajuda: string, obrigatoria: bool, opcoes: list<string>, rotuloMin: string, rotuloMax: string, condicao: array{pergunta: string, valores: list<string>}|null}>
+     * @return list<array{id: string, tipo: string, titulo: string, ajuda: string, obrigatoria: bool, opcoes: list<string>, rotuloMin: string, rotuloMax: string, condicao: array{pergunta: string, valores: list<string>}|null, ministerios: array<string, int>}>
      */
     public static function normalizarPerguntas(mixed $perguntas): array
     {
@@ -132,6 +137,7 @@ final class QuestionarioService
                 'rotuloMin' => $comRotulos ? self::texto($pergunta['rotuloMin'] ?? '', 40) : '',
                 'rotuloMax' => $comRotulos ? self::texto($pergunta['rotuloMax'] ?? '', 40) : '',
                 'condicao' => $condicao,
+                'ministerios' => self::ministeriosDasOpcoes($pergunta['ministerios'] ?? null, $opcoes),
             ];
         }
 
@@ -272,6 +278,33 @@ final class QuestionarioService
         return is_array($perguntas) ? array_values(array_filter($perguntas, 'is_array')) : [];
     }
 
+    /**
+     * Acrescenta a cada pergunta condicional a frase que explica quando respondê-la, para quem
+     * navega sem JavaScript; com JavaScript a pergunta só aparece quando vale.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function perguntasParaResponder(Questionario $questionario): array
+    {
+        $perguntas = self::perguntasDo($questionario);
+        $numeros = [];
+        foreach ($perguntas as $posicao => $pergunta) {
+            $numeros[$pergunta['id']] = $posicao + 1;
+        }
+        foreach ($perguntas as &$pergunta) {
+            $condicao = $pergunta['condicao'] ?? null;
+            $pergunta['quando'] = is_array($condicao) && isset($numeros[$condicao['pergunta']])
+                ? sprintf(
+                    gettext('Responda se marcou %2$s na pergunta %1$d.'),
+                    $numeros[$condicao['pergunta']],
+                    implode(' ' . gettext('ou') . ' ', array_map(static fn (string $v): string => '“' . $v . '”', $condicao['valores']))
+                )
+                : '';
+        }
+
+        return $perguntas;
+    }
+
     /** Conta o envio do endereço de rede; false quando ele já mandou demais na janela. */
     public static function dentroDoLimite(): bool
     {
@@ -314,6 +347,67 @@ final class QuestionarioService
         $resultado = $svg ? (new SvgWriter())->write($codigo) : (new PngWriter())->write($codigo);
 
         return ['conteudo' => $resultado->getString(), 'tipo' => $resultado->getMimeType()];
+    }
+
+    /** @return list<array{id: int, nome: string}> ministérios ativos da igreja, para ligar às opções */
+    public function ministeriosDaIgreja(int $igrejaId): array
+    {
+        $lista = [];
+        foreach (VolunteerMinistryQuery::create()->filterByIgrejaId($igrejaId)->filterByActive(true)->orderByName()->find() as $ministerio) {
+            $lista[] = ['id' => (int) $ministerio->getId(), 'nome' => (string) $ministerio->getName()];
+        }
+
+        return $lista;
+    }
+
+    /**
+     * Questionários abertos da igreja da pessoa, para o portal do membro, com a data em que ela
+     * respondeu cada um (vazia quando ainda não respondeu ou quando o questionário é anônimo).
+     *
+     * @return list<array{questionario: Questionario, respondidaEm: \DateTimeInterface|null}>
+     */
+    public function paraMembro(Person $pessoa): array
+    {
+        $igrejaId = (int) $pessoa->getIgrejaId();
+        $abertos = array_values(array_filter(
+            iterator_to_array(QuestionarioQuery::create()
+                ->filterByIgrejaId($igrejaId)
+                ->filterByStatus(self::ABERTO)
+                ->orderByAtualizadoEm(Criteria::DESC)
+                ->find()),
+            static fn (Questionario $q): bool => self::aceitaRespostas($q)
+        ));
+        $respondidas = [];
+        if ($abertos !== []) {
+            $linhas = RespostaDoQuestionarioQuery::create()
+                ->filterByIgrejaId($igrejaId)
+                ->filterByPessoaId((int) $pessoa->getId())
+                ->filterByQuestionarioId(array_map(static fn (Questionario $q): int => (int) $q->getId(), $abertos), Criteria::IN)
+                ->groupByQuestionarioId()
+                ->withColumn('MAX(qre_CriadoEm)', 'ultima')
+                ->select(['QuestionarioId', 'ultima'])
+                ->find()
+                ->toArray();
+            foreach ($linhas as $linha) {
+                $respondidas[(int) $linha['QuestionarioId']] = new \DateTimeImmutable((string) $linha['ultima']);
+            }
+        }
+
+        return array_map(static fn (Questionario $q): array => [
+            'questionario' => $q,
+            'respondidaEm' => $respondidas[(int) $q->getId()] ?? null,
+        ], $abertos);
+    }
+
+    /** Questionário aberto da igreja da pessoa, para responder no portal. */
+    public function abertoParaMembro(Person $pessoa, int $id): ?Questionario
+    {
+        $questionario = QuestionarioQuery::create()
+            ->filterByIgrejaId((int) $pessoa->getIgrejaId())
+            ->filterByStatus([self::ABERTO, self::ENCERRADO], Criteria::IN)
+            ->findPk($id);
+
+        return $questionario;
     }
 
     /** @return list<array{questionario: Questionario, respostas: int}> */
@@ -369,6 +463,11 @@ final class QuestionarioService
     {
         $cabecalho = self::normalizarCabecalho($dados);
         $perguntas = self::normalizarPerguntas($dados['perguntas'] ?? []);
+        $ministerios = array_column($this->ministeriosDaIgreja($igrejaId), 'nome', 'id');
+        foreach ($perguntas as &$pergunta) {
+            $pergunta['ministerios'] = array_filter($pergunta['ministerios'], static fn (int $id): bool => isset($ministerios[$id]));
+        }
+        unset($pergunta);
         if ($cabecalho['status'] === self::ABERTO && $perguntas === []) {
             throw new InvalidArgumentException(gettext('Acrescente pelo menos uma pergunta antes de abrir o questionário.'));
         }
@@ -433,16 +532,37 @@ final class QuestionarioService
         return true;
     }
 
-    /** Guarda uma resposta enviada pelo site. */
-    public function receber(Questionario $questionario, array $dados): RespostaDoQuestionario
+    /**
+     * Guarda uma resposta enviada pelo site ou pelo portal. No portal, `$pessoa` é quem entrou:
+     * a resposta fica ligada à ficha dela, com o nome e o contato da ficha, salvo num questionário
+     * anônimo ou quando, num de identificação opcional, ela escolhe responder sem se identificar.
+     */
+    public function receber(Questionario $questionario, array $dados, ?Person $pessoa = null): RespostaDoQuestionario
     {
         if (!self::aceitaRespostas($questionario)) {
             throw new InvalidArgumentException(gettext('Este questionário não está recebendo respostas.'));
         }
+        $identificacao = (string) $questionario->getIdentificacao();
+        if ($identificacao === self::MEMBRO && $pessoa === null) {
+            throw new InvalidArgumentException(gettext('Este questionário é para membros: entre no portal do membro para responder.'));
+        }
         $respostas = self::validarRespostas(self::perguntasDo($questionario), $dados['r'] ?? []);
-        $quem = self::validarIdentificacao((string) $questionario->getIdentificacao(), $dados);
+        $ligar = $pessoa !== null && $identificacao !== self::ANONIMO
+            && !($identificacao === self::OPCIONAL && filter_var($dados['semIdentificar'] ?? false, FILTER_VALIDATE_BOOLEAN));
+        $quem = $pessoa !== null
+            ? ($ligar ? self::quemDaFicha($pessoa) : ['nome' => '', 'email' => '', 'telefone' => '', 'consentiu' => false])
+            : self::validarIdentificacao($identificacao, $dados);
         $agora = new \DateTimeImmutable();
-        $resposta = (new RespostaDoQuestionario())
+        $resposta = null;
+        if ($ligar && $identificacao === self::MEMBRO) {
+            $resposta = RespostaDoQuestionarioQuery::create()
+                ->filterByQuestionarioId((int) $questionario->getId())
+                ->filterByPessoaId((int) $pessoa->getId())
+                ->findOne();
+        }
+        $resposta ??= new RespostaDoQuestionario();
+        $resposta
+            ->setPessoaId($ligar ? (int) $pessoa->getId() : null)
             ->setQuestionarioId((int) $questionario->getId())
             ->setIgrejaId((int) $questionario->getIgrejaId())
             ->setRespostas((string) json_encode($respostas, JSON_UNESCAPED_UNICODE))
@@ -454,6 +574,19 @@ final class QuestionarioService
         $resposta->save();
 
         return $resposta;
+    }
+
+    /** @return array{nome: string, email: string, telefone: string, consentiu: bool} */
+    private static function quemDaFicha(Person $pessoa): array
+    {
+        $telefone = trim((string) ($pessoa->getCellPhone() ?: $pessoa->getHomePhone()));
+
+        return [
+            'nome' => mb_substr(trim($pessoa->getFullName()), 0, 120),
+            'email' => mb_substr(trim((string) $pessoa->getEmail()), 0, 150),
+            'telefone' => mb_substr($telefone, 0, 30),
+            'consentiu' => true,
+        ];
     }
 
     /** O endereço pedido, ou o mesmo com -2, -3… quando outro questionário da igreja já o usa. */
@@ -493,6 +626,24 @@ final class QuestionarioService
         $dadas = is_array($dada) ? $dada : ($dada === null ? [] : [$dada]);
 
         return array_intersect($dadas, (array) ($condicao['valores'] ?? [])) !== [];
+    }
+
+    /**
+     * @param list<string> $opcoes
+     *
+     * @return array<string, int> opção => ministério
+     */
+    private static function ministeriosDasOpcoes(mixed $ministerios, array $opcoes): array
+    {
+        $limpos = [];
+        foreach (is_array($ministerios) ? $ministerios : [] as $opcao => $ministerio) {
+            $ministerio = filter_var($ministerio, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+            if ($ministerio !== false && in_array((string) $opcao, $opcoes, true)) {
+                $limpos[(string) $opcao] = $ministerio;
+            }
+        }
+
+        return $limpos;
     }
 
     /**

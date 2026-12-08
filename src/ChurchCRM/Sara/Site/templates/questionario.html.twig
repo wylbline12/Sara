@@ -17,6 +17,11 @@
             <div class="site-questionario-fim">
                 <p>{{ gettext('Este questionário não está mais recebendo respostas. Obrigado pelo interesse!') }}</p>
             </div>
+        {% elseif q.identificacao == 'membro' %}
+            <div class="site-questionario-fim">
+                <p>{{ gettext('Este questionário é para os membros da igreja. Entre no portal do membro para responder: suas respostas ficam ligadas à sua ficha.') }}</p>
+                <a class="site-botao" href="{{ q.portal }}">{{ gettext('Entrar e responder') }}</a>
+            </div>
         {% else %}
         <form class="site-form site-questionario-form" method="post" action="{{ q.acao }}" data-site-form data-enviando="{{ gettext('Enviando…') }}" data-falha="{{ gettext('Não foi possível enviar agora. Confira a internet e tente de novo.') }}">
             <input type="hidden" name="token" value="{{ q.token }}">

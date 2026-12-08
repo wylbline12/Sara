@@ -20,6 +20,17 @@ interface Pergunta {
   rotuloMin: string;
   rotuloMax: string;
   condicao?: Condicao | null;
+  ministerios?: Record<string, number>;
+}
+
+interface Ministerio {
+  id: number;
+  nome: string;
+}
+
+/** Ministérios ativos da igreja, para ligar às opções; vêm da página do editor. */
+function ministeriosDaIgreja(): Ministerio[] {
+  return (window.CRM as { questionario?: { ministerios?: Ministerio[] } } | undefined)?.questionario?.ministerios ?? [];
 }
 
 interface Condicao {
@@ -212,6 +223,7 @@ function perguntaNova(tipo: Tipo): Pergunta {
     rotuloMin: "",
     rotuloMax: "",
     condicao: null,
+    ministerios: {},
   };
 }
 
@@ -220,6 +232,8 @@ class Construtor {
   private perguntas: Pergunta[] = [];
   private respostas = 0;
   private alterado = false;
+  /** Perguntas com o quadro de ministérios aberto, mesmo sem nenhum ligado ainda. */
+  private readonly comMinisterios = new Set<string>();
   private salvando = false;
 
   private readonly form = el<HTMLFormElement>("questionarioEditor");
@@ -366,8 +380,16 @@ class Construtor {
             </div>`,
           )
           .join("")}
-        <div><button type="button" class="btn btn-link btn-sm px-0" data-acao="maisOpcao"><i class="fa-solid fa-plus me-1"></i>${escapeHtml(t("Adicionar opção"))}</button></div>
-      </div>`;
+        <div class="d-flex flex-wrap gap-3">
+          <button type="button" class="btn btn-link btn-sm px-0" data-acao="maisOpcao"><i class="fa-solid fa-plus me-1"></i>${escapeHtml(t("Adicionar opção"))}</button>
+          ${
+            ministeriosDaIgreja().length > 0 && !this.mostraMinisterios(p)
+              ? `<button type="button" class="btn btn-link btn-sm px-0" data-acao="ministerios"><i class="fa-solid fa-hand-holding-heart me-1"></i>${escapeHtml(t("Sugerir ministério conforme a opção"))}</button>`
+              : ""
+          }
+        </div>
+      </div>
+      ${this.blocoDeMinisterios(p)}`;
     } else if (COM_ROTULOS.includes(p.tipo)) {
       const [minimo, maximo] = p.tipo === "nps" ? [0, 10] : [1, 5];
       const notas = Array.from(
@@ -464,8 +486,52 @@ class Construtor {
     </div>`;
   }
 
-  /** Renomear uma opção leva junto as condições que a usam. */
+  private mostraMinisterios(p: Pergunta): boolean {
+    return this.comMinisterios.has(p.id) || Object.keys(p.ministerios ?? {}).length > 0;
+  }
+
+  private blocoDeMinisterios(p: Pergunta): string {
+    const ministerios = ministeriosDaIgreja();
+    if (!COM_OPCOES.includes(p.tipo) || ministerios.length === 0 || !this.mostraMinisterios(p)) {
+      return "";
+    }
+    const linhas = p.opcoes
+      .map((opcao, o) => {
+        const escolhido = p.ministerios?.[opcao] ?? 0;
+        const escolhas = [`<option value="">${escapeHtml(t("Nenhum"))}</option>`]
+          .concat(
+            ministerios.map(
+              (m) => `<option value="${m.id}"${m.id === escolhido ? " selected" : ""}>${escapeHtml(m.nome)}</option>`,
+            ),
+          )
+          .join("");
+        return `<div class="sara-questionario-ministerio">
+          <label class="text-truncate" for="ministerio-${escapeAttribute(p.id)}-${o}" data-rotulo-opcao="${o}">${escapeHtml(opcao || t("Opção {{n}}", { n: o + 1 }))}</label>
+          <select class="form-select form-select-sm" id="ministerio-${escapeAttribute(p.id)}-${o}" data-campo="ministerio" data-opcao-ministerio="${o}">${escolhas}</select>
+        </div>`;
+      })
+      .join("");
+
+    return `<div class="sara-questionario-condicao mt-3">
+      <div class="d-flex align-items-center gap-2 mb-2">
+        <i class="fa-solid fa-hand-holding-heart text-body-secondary" aria-hidden="true"></i>
+        <span>${escapeHtml(t("Sugerir ministério a quem marcar"))}</span>
+        <button type="button" class="btn btn-link btn-sm ms-auto px-0 text-body-secondary" data-acao="tirarMinisterios">${escapeHtml(t("Tirar"))}</button>
+      </div>
+      <div class="d-grid gap-2">${linhas}</div>
+      <p class="form-text mb-0">${escapeHtml(t("Quem responder identificado aparece nos resultados como sugestão de voluntário. Ninguém entra na equipe sem a confirmação de quem cuida do ministério."))}</p>
+    </div>`;
+  }
+
+  /** Renomear uma opção leva junto as condições e o ministério que a usam. */
   private renomearOpcao(pergunta: Pergunta, antigo: string, novo: string): void {
+    if (pergunta.ministerios && antigo in pergunta.ministerios) {
+      const ministerio = pergunta.ministerios[antigo];
+      delete pergunta.ministerios[antigo];
+      if (novo !== "") {
+        pergunta.ministerios[novo] = ministerio;
+      }
+    }
     for (const outra of this.perguntas) {
       if (outra.condicao?.pergunta === pergunta.id) {
         outra.condicao.valores = outra.condicao.valores.map((v) => (v === antigo ? novo : v));
@@ -510,6 +576,10 @@ class Construtor {
       const novo = (alvo as HTMLInputElement).value;
       this.renomearOpcao(pergunta, pergunta.opcoes[posicao], novo);
       pergunta.opcoes[posicao] = novo;
+      const rotulo = alvo.closest(".sara-questionario-pergunta")?.querySelector(`[data-rotulo-opcao="${posicao}"]`);
+      if (rotulo) {
+        rotulo.textContent = novo || t("Opção {{n}}", { n: posicao + 1 });
+      }
       for (const marca of this.lista.querySelectorAll<HTMLInputElement>(
         `[data-campo="condicaoValor"][data-de="${CSS.escape(pergunta.id)}"][data-valor-indice="${posicao}"]`,
       )) {
@@ -517,6 +587,17 @@ class Construtor {
         if (rotulo) {
           rotulo.textContent = novo;
         }
+      }
+      return;
+    }
+    if (campo === "ministerio") {
+      const opcao = pergunta.opcoes[Number(alvo.dataset.opcaoMinisterio)] ?? "";
+      const ministerio = Number((alvo as HTMLSelectElement).value);
+      pergunta.ministerios = { ...(pergunta.ministerios ?? {}) };
+      if (ministerio > 0 && opcao !== "") {
+        pergunta.ministerios[opcao] = ministerio;
+      } else {
+        delete pergunta.ministerios[opcao];
       }
       return;
     }
@@ -601,6 +682,7 @@ class Construtor {
           id: idProvisorio(),
           opcoes: [...pergunta.opcoes],
           condicao: pergunta.condicao ? { ...pergunta.condicao, valores: [...pergunta.condicao.valores] } : null,
+          ministerios: { ...(pergunta.ministerios ?? {}) },
         });
         foco = "[data-campo='titulo']";
         focoIndice = indice + 1;
@@ -625,6 +707,15 @@ class Construtor {
         foco = "[data-campo='condicaoValor']";
         break;
       }
+      case "ministerios":
+        this.comMinisterios.add(pergunta.id);
+        foco = "[data-campo='ministerio']";
+        break;
+      case "tirarMinisterios":
+        this.comMinisterios.delete(pergunta.id);
+        pergunta.ministerios = {};
+        foco = "[data-acao='ministerios']";
+        break;
       case "tirarCondicao":
         pergunta.condicao = null;
         foco = "[data-acao='condicao']";
@@ -638,6 +729,9 @@ class Construtor {
           if (outra.condicao?.pergunta === pergunta.id) {
             outra.condicao.valores = outra.condicao.valores.filter((v) => v !== tirada);
           }
+        }
+        if (pergunta.ministerios) {
+          delete pergunta.ministerios[tirada];
         }
         foco = "[data-acao='maisOpcao']";
         break;

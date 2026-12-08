@@ -31,13 +31,15 @@ function verQuestionarios(Request $request, Response $response): Response
 function editarQuestionario(Request $request, Response $response, array $args): Response
 {
     $id = isset($args['id']) ? (int) $args['id'] : null;
+    $ativa = IgrejaContexto::ativaId();
 
     return (new PhpRenderer('templates/questionarios/'))->render($response, 'editor.php', [
         'sRootPath'     => SystemURLs::getRootPath(),
         'sPageTitle'    => $id === null ? gettext('Novo questionário') : gettext('Editar questionário'),
         'aBreadcrumbs'  => PageHeader::breadcrumbs([[gettext('Questionários'), '/v2/questionarios'], [$id === null ? gettext('Novo') : gettext('Editar')]]),
-        'semIgreja'     => IgrejaContexto::ativaId() === IgrejaContexto::TODAS,
+        'semIgreja'     => $ativa === IgrejaContexto::TODAS,
         'questionarioId' => $id,
+        'ministerios'   => $ativa === null || $ativa === IgrejaContexto::TODAS ? [] : (new QuestionarioService())->ministeriosDaIgreja($ativa),
     ]);
 }
 

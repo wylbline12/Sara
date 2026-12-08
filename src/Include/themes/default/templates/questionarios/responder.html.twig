@@ -1,0 +1,111 @@
+{% extends "layout.html.twig" %}
+
+{#
+  SARA — responder a um questionário no portal. A resposta fica ligada à ficha de quem
+  entrou, salvo num questionário anônimo ou quando, num de identificação opcional, a
+  pessoa marca "Responder sem me identificar".
+  Variáveis: `q` {id, titulo, descricao, perguntas, identificacao, aberto, encerraEm,
+  agradecimento}, `pessoa`, `erro`, `enviado`, `respondidaEm`, `valores`, `semIdentificar`.
+  As classes site-pergunta-numero e site-pergunta-quando, e os atributos data-pergunta,
+  data-depende e data-valores, são os que `portal-questionario.min.js` lê.
+#}
+
+{% block content %}
+<div class="portal-questionario">
+    <p class="portal-questionario-voltar"><a href="{{ url('/portal/questionarios') }}"><i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>{{ gettext('Questionários') }}</a></p>
+    <h1 class="portal-page-title">{{ q.titulo }}</h1>
+    {% if q.descricao %}
+        {% for paragrafo in q.descricao|split("\n\n") %}<p class="portal-card-text">{{ paragrafo|nl2br }}</p>{% endfor %}
+    {% endif %}
+
+    {% if enviado %}
+    <section class="portal-card portal-questionario-fim" role="status">
+        <i class="fa-solid fa-circle-check fa-2x text-success" aria-hidden="true"></i>
+        <p class="portal-card-text">{{ q.agradecimento ?: gettext('Obrigado! Suas respostas foram enviadas.') }}</p>
+        <a class="portal-card-link" href="{{ url('/portal/questionarios') }}">{{ gettext('Ver os outros questionários') }}</a>
+    </section>
+    {% elseif not q.aberto %}
+    <section class="portal-card">
+        <p class="portal-card-text mb-0">{{ gettext('Este questionário não está mais recebendo respostas. Obrigado pelo interesse!') }}</p>
+    </section>
+    {% else %}
+    <form class="portal-card portal-questionario-form" method="post" action="{{ url('/portal/questionarios/' ~ q.id) }}">
+        {{ csrf_field() }}
+        {% if erro %}<div class="alert alert-danger" role="alert">{{ erro }}</div>{% endif %}
+        {% if respondidaEm and q.identificacao == 'membro' %}
+        <div class="alert alert-info">{{ gettext('Você respondeu em %s. Suas respostas estão abaixo; enviar de novo troca as anteriores.')|format(respondidaEm) }}</div>
+        {% endif %}
+        {% for p in q.perguntas %}
+            {% set nome = 'r[' ~ p.id ~ ']' %}
+            {% set campo = 'q-' ~ p.id %}
+            {% set valor = valores[p.id] ?? null %}
+            {% set exigir = p.obrigatoria and not p.condicao %}
+            <fieldset class="portal-pergunta" data-pergunta="{{ p.id }}"{% if p.condicao %} data-depende="{{ p.condicao.pergunta }}" data-valores="{{ p.condicao.valores|json_encode }}"{% if p.obrigatoria %} data-obrigatoria{% endif %}{% endif %}{% if p.ajuda %} aria-describedby="{{ campo }}-ajuda"{% endif %}>
+                <legend class="portal-pergunta-titulo">
+                    <span class="site-pergunta-numero">{{ loop.index }}</span>
+                    <span>{{ p.titulo }}{% if p.obrigatoria %} <span class="text-danger" title="{{ gettext('obrigatória') }}">*</span>{% else %} <span class="text-secondary fw-normal">{{ gettext('opcional') }}</span>{% endif %}</span>
+                </legend>
+                {% if p.quando %}<p class="site-pergunta-quando form-text">{{ p.quando }}</p>{% endif %}
+                {% if p.ajuda %}<p class="form-text mt-0" id="{{ campo }}-ajuda">{{ p.ajuda }}</p>{% endif %}
+                {% if p.tipo == 'unica' or p.tipo == 'multipla' %}
+                <div class="form-selectgroup form-selectgroup-boxes d-flex flex-column">
+                    {% for o in p.opcoes %}
+                    <label class="form-selectgroup-item flex-fill">
+                        <input class="form-selectgroup-input" type="{{ p.tipo == 'unica' ? 'radio' : 'checkbox' }}" name="{{ nome }}{{ p.tipo == 'multipla' ? '[]' : '' }}" value="{{ o }}"{% if (p.tipo == 'unica' and valor == o) or (p.tipo == 'multipla' and valor is iterable and o in valor) %} checked{% endif %}{% if exigir and p.tipo == 'unica' %} required{% endif %}>
+                        <span class="form-selectgroup-label d-flex align-items-center p-3">
+                            <span class="me-3"><span class="form-selectgroup-check"></span></span>
+                            <span class="form-selectgroup-label-content">{{ o }}</span>
+                        </span>
+                    </label>
+                    {% endfor %}
+                </div>
+                {% elseif p.tipo == 'escala' or p.tipo == 'nps' %}
+                {% set minimo = p.tipo == 'nps' ? 0 : 1 %}
+                {% set maximo = p.tipo == 'nps' ? 10 : 5 %}
+                <div class="form-selectgroup portal-notas portal-notas-{{ p.tipo }}">
+                    {% for n in minimo..maximo %}
+                    <label class="form-selectgroup-item">
+                        <input class="form-selectgroup-input" type="radio" name="{{ nome }}" value="{{ n }}"{% if valor is not null and valor == n %} checked{% endif %}{% if exigir %} required{% endif %}>
+                        <span class="form-selectgroup-label">{{ n }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+                {% if p.rotuloMin or p.rotuloMax %}
+                <div class="portal-notas-rotulos form-text" aria-hidden="true"><span>{{ minimo }} · {{ p.rotuloMin }}</span><span>{{ p.rotuloMax }} · {{ maximo }}</span></div>
+                {% endif %}
+                {% elseif p.tipo == 'paragrafo' %}
+                <textarea class="form-control" id="{{ campo }}" name="{{ nome }}" rows="4" maxlength="5000" aria-label="{{ p.titulo }}"{% if exigir %} required{% endif %}>{{ valor }}</textarea>
+                {% elseif p.tipo == 'data' %}
+                <input class="form-control portal-campo-curto" id="{{ campo }}" name="{{ nome }}" type="date" value="{{ valor }}" aria-label="{{ p.titulo }}"{% if exigir %} required{% endif %}>
+                {% else %}
+                <input class="form-control" id="{{ campo }}" name="{{ nome }}" type="text" maxlength="300" value="{{ valor }}" aria-label="{{ p.titulo }}"{% if exigir %} required{% endif %}>
+                {% endif %}
+            </fieldset>
+        {% endfor %}
+
+        <div class="portal-questionario-quem">
+            {% if q.identificacao == 'anonimo' %}
+                <p class="form-text mb-0"><i class="fa-solid fa-user-secret me-1" aria-hidden="true"></i>{{ gettext('Este questionário é anônimo: sua resposta não fica ligada ao seu nome.') }}</p>
+            {% elseif q.identificacao == 'opcional' %}
+                <p class="form-text">{{ gettext('A resposta fica ligada à sua ficha (%s), para a liderança poder conversar com você.')|format(pessoa) }}</p>
+                <label class="form-check mb-0">
+                    <input class="form-check-input" type="checkbox" name="semIdentificar" value="1"{% if semIdentificar %} checked{% endif %}>
+                    <span class="form-check-label">{{ gettext('Responder sem me identificar') }}</span>
+                </label>
+            {% else %}
+                <p class="form-text mb-0"><i class="fa-solid fa-id-card me-1" aria-hidden="true"></i>{{ gettext('A resposta fica ligada à sua ficha (%s).')|format(pessoa) }} <a href="{{ url('/portal/privacidade') }}">{{ gettext('Política de privacidade') }}</a></p>
+            {% endif %}
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-3">
+            <button type="submit" class="btn btn-primary">{{ gettext('Enviar respostas') }}</button>
+            {% if q.encerraEm %}<span class="form-text m-0">{{ gettext('Recebe respostas até %s.')|format(q.encerraEm) }}</span>{% endif %}
+        </div>
+    </form>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts_extra %}
+<script nonce="{{ nonce() }}" src="{{ asset('/skin/v2/portal-questionario.min.js') }}"></script>
+{% endblock %}
