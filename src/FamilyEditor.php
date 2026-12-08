@@ -53,7 +53,7 @@ if ($iFamilyID > 0) {
     }
 
     $family = FamilyQuery::create()->findOneById($iFamilyID);
-    if ($family === null) {
+    if ($family === null || !IgrejaContexto::alcanca($family)) {
         DashboardLandingService::redirect();
     }
 } elseif (!AuthenticationManager::getCurrentUser()->isAddRecordsEnabled()) {

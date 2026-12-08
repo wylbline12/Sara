@@ -164,7 +164,7 @@ function viewFamily(Request $request, Response $response, array $args): Response
     $familyId = (int)$args['id'];
     $family = FamilyQuery::create()->findPk($familyId);
 
-    if (empty($family)) {
+    if (empty($family) || !AuthenticationManager::getCurrentUser()->canReadFamily($familyId)) {
         return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/people/family/not-found?id=' . $familyId);
     }
 
