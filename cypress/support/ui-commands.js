@@ -576,8 +576,8 @@ Cypress.Commands.add('clearQuill', (editorId) => {
  * Set a Bootstrap Datepicker value by typing and blurring to trigger change event
  * This mimics user interaction to trigger all proper datepicker events
  * @param {string} selector - The CSS selector for the datepicker input
- * @param {string} dateString - The date string in MM/DD/YYYY format
- * @example cy.setDatePickerValue("#member-birthday-2", "08/07/1980");
+ * @param {string} dateString - The date in the system date-picker format (the seed uses YYYY-MM-DD)
+ * @example cy.setDatePickerValue("#member-birthday-2", "1980-08-07");
  */
 Cypress.Commands.add('setDatePickerValue', (selector, dateString) => {
     // Type the date and blur to trigger datepicker's change event

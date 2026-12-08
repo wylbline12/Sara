@@ -6,6 +6,7 @@ use ChurchCRM\Portal\PortalTwig;
 use ChurchCRM\Service\EmailSignInService;
 use ChurchCRM\Slim\Middleware\Request\Setting\PublicRegistrationAuthMiddleware;
 use ChurchCRM\Utils\AddressDefaults;
+use ChurchCRM\Utils\DateTimeUtils;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 
@@ -25,6 +26,8 @@ $app->get('/register', function (Request $request, Response $response): Response
         'familyRoles' => $familyRoles,
         'phoneFormat' => SystemConfig::getValue('sPhoneFormat'),
         'phoneFormatCell' => SystemConfig::getValue('sPhoneFormatCell'),
+        'datePickerFormat' => DateTimeUtils::datePickerJsFormat(),
+        'datePickerPlaceholder' => str_replace(['yyyy', 'yy'], [gettext('aaaa'), gettext('aa')], DateTimeUtils::datePickerJsFormat()),
         'lgpd' => ['exigir' => SystemConfig::getBooleanValue('bLgpdExigirConsentimento')],
         'defaults' => [
             'city' => AddressDefaults::city(),
