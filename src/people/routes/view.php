@@ -13,6 +13,7 @@ use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerPositionQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerQualification;
 use ChurchCRM\Portal\Auth\LoginAsPerson;
+use ChurchCRM\Sara\Igreja\IgrejaContexto;
 use ChurchCRM\Service\CustomFieldService;
 use ChurchCRM\Service\EmailLogService;
 use ChurchCRM\Service\LoginAsPersonHistoryService;
@@ -84,7 +85,8 @@ $app->get('/view/{personID:[0-9]+}', function (Request $request, Response $respo
     $currentUser = AuthenticationManager::getCurrentUser();
 
     $person = PersonQuery::create()->findPk($iPersonID);
-    if (empty($person)) {
+    // Pessoa de uma igreja que o usuário não acessa responde como inexistente
+    if (empty($person) || !IgrejaContexto::alcanca($person)) {
         return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/people/person/not-found?id=' . $iPersonID);
     }
 

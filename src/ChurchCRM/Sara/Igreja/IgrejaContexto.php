@@ -3,7 +3,9 @@
 namespace ChurchCRM\Sara\Igreja;
 
 use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\IgrejaQuery;
+use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\model\ChurchCRM\UsuarioIgrejaQuery;
@@ -43,6 +45,34 @@ final class IgrejaContexto
         $ativa = self::ativaId();
 
         return $ativa === self::TODAS ? $acessiveis : [$ativa];
+    }
+
+    /**
+     * Se o usuário logado pode abrir este registro pelo endereço direto: ele pertence a uma das
+     * igrejas que o usuário acessa (não só a ativa), ou é o próprio cadastro ou a própria família.
+     * Registros sem igreja sempre passam.
+     */
+    public static function alcanca(object $registro): bool
+    {
+        if (!method_exists($registro, 'getIgrejaId')) {
+            return true;
+        }
+        $acessiveis = self::idsAcessiveis();
+        if ($acessiveis === null || in_array((int) $registro->getIgrejaId(), $acessiveis, true)) {
+            return true;
+        }
+        $eu = self::$usuarioCache;
+        if ($eu === null) {
+            return false;
+        }
+        if ($registro instanceof Person) {
+            return (int) $registro->getId() === $eu;
+        }
+        if ($registro instanceof Family) {
+            return (int) $registro->getId() === (int) self::semFiltro(fn () => PersonQuery::create()->findPk($eu)?->getFamId());
+        }
+
+        return false;
     }
 
     public static function podeVer(?int $igrejaId): bool

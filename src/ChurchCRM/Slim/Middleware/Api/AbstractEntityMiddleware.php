@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\Slim\Middleware\Api;
 
+use ChurchCRM\Sara\Igreja\IgrejaContexto;
 use ChurchCRM\Slim\SlimUtils;
 use Laminas\Diactoros\Response;
 use Psr\Http\Message\ResponseInterface;
@@ -50,7 +51,8 @@ abstract class AbstractEntityMiddleware implements MiddlewareInterface
 
         $entity = $this->loadEntity($id);
 
-        if (empty($entity)) {
+        // Registro de uma igreja que o usuário não acessa responde como inexistente.
+        if (empty($entity) || (is_object($entity) && !IgrejaContexto::alcanca($entity))) {
             return SlimUtils::renderErrorJSON($response, $this->getNotFoundMessage(), [], 404);
         }
 

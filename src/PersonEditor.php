@@ -21,6 +21,7 @@ use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\PersonSigninQuery;
 use ChurchCRM\Portal\Auth\EmailChangeChannel;
 use ChurchCRM\Portal\Auth\SignInEmailPolicy;
+use ChurchCRM\Sara\Igreja\IgrejaContexto;
 use ChurchCRM\Sara\Igreja\IgrejaService;
 use ChurchCRM\Sara\Pessoa\DadosPessoaisService;
 use ChurchCRM\Service\FamilyStatusService;
@@ -75,7 +76,7 @@ if ($isGroupAssignmentRetry && ($isNewPerson || !$canManageGroups)) {
 $person = null;
 if (!$isNewPerson) {
     $person = PersonQuery::create()->findOneById($iPersonID);
-    if ($person === null) {
+    if ($person === null || !IgrejaContexto::alcanca($person)) {
         DashboardLandingService::redirect();
     }
 
