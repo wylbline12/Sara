@@ -8,6 +8,7 @@ import { confirmAction } from "../common/confirm-action";
 import { notifyError, notifySuccess } from "../common/notify";
 import { escapeAttribute, escapeHtml } from "../ministries/components/ui";
 import { escolherImagem } from "./midia";
+import { EditorDeAparencia } from "./site-aparencia";
 import {
   type Bloco,
   type Campo,
@@ -23,6 +24,7 @@ import {
   salvarPagina,
   salvarSite,
 } from "./site-api";
+import { EditorDeMenu } from "./site-menu";
 
 const t = (texto: string, opcoes?: Record<string, unknown>): string => i18next.t(texto, opcoes);
 const raiz = (): string => window.CRM?.root ?? "";
@@ -63,11 +65,16 @@ async function iniciarSite(): Promise<void> {
   if (!lista || !form) {
     return;
   }
+  const menu = new EditorDeMenu();
   const preencher = (resumo: Awaited<ReturnType<typeof resumoDoSite>>): void => {
     campoDeTexto("siteTitulo").value = resumo.site.titulo;
     campoDeTexto("siteDescricao").value = resumo.site.descricao;
     campoDeTexto("siteDominio").value = resumo.site.dominio;
     marcado("sitePublicado").checked = resumo.site.publicado;
+    for (const campo of form.querySelectorAll<HTMLInputElement>("[data-rede]")) {
+      campo.value = resumo.site.redes[campo.dataset.rede ?? ""] ?? "";
+    }
+    menu.carregar(resumo);
     lista.innerHTML =
       resumo.paginas.length === 0
         ? `<div class="list-group-item text-body-secondary">${escapeHtml(t("Nenhuma página ainda. Comece pela página inicial."))}</div>`
@@ -90,6 +97,9 @@ async function iniciarSite(): Promise<void> {
           descricao: campoDeTexto("siteDescricao").value,
           dominio: campoDeTexto("siteDominio").value,
           publicado: marcado("sitePublicado").checked,
+          redes: Object.fromEntries(
+            [...form.querySelectorAll<HTMLInputElement>("[data-rede]")].map((c) => [c.dataset.rede ?? "", c.value]),
+          ),
         }),
       );
       notifySuccess(t("Configuração do site salva."));
@@ -128,7 +138,6 @@ class EditorDePagina {
         campoDeTexto("paginaSlug").value = pagina.slug;
         marcado("paginaInicial").checked = pagina.inicial;
         marcado("paginaNoMenu").checked = pagina.noMenu;
-        campoDeTexto("paginaOrdem").value = String(pagina.ordem);
         campoDeTexto("paginaSeoTitulo").value = pagina.seoTitulo;
         campoDeTexto("paginaSeoDescricao").value = pagina.seoDescricao;
         this.blocos = pagina.blocos;
@@ -362,7 +371,6 @@ class EditorDePagina {
       status,
       inicial: marcado("paginaInicial").checked,
       noMenu: marcado("paginaNoMenu").checked,
-      ordem: Number(campoDeTexto("paginaOrdem").value || 0),
       seoTitulo: campoDeTexto("paginaSeoTitulo").value,
       seoDescricao: campoDeTexto("paginaSeoDescricao").value,
       blocos: this.blocos,
@@ -456,6 +464,9 @@ class EditorDePagina {
 function iniciar(): void {
   if (document.getElementById("siteEditor")) {
     void iniciarSite();
+  }
+  if (document.getElementById("siteAparencia")) {
+    void new EditorDeAparencia().iniciar();
   }
   if (document.getElementById("paginaEditor")) {
     const id = (window.CRM as { sitePagina?: { id: number | null } } | undefined)?.sitePagina?.id ?? null;

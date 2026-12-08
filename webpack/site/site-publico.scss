@@ -1,6 +1,7 @@
 // Site público das igrejas. A página define --site-cor (a cor da igreja), --site-cor-forte (a mesma
 // cor escurecida até ter contraste com branco) e --site-cor-clara (para links no tema escuro).
-// Títulos e interface em Bricolage Grotesque; textos corridos em Source Serif 4.
+// O estilo (data-tema no <html>) escolhe as fontes: --titulo para h1/h2 e o nome do site,
+// --grotesca para a interface, --serifa para o texto corrido.
 
 :root {
     --site-cor: #ae3ec9;
@@ -15,7 +16,21 @@
     --foco: var(--site-cor-forte);
     --grotesca: "Bricolage Grotesque Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --serifa: "Source Serif 4 Variable", Georgia, "Times New Roman", serif;
+    --titulo: var(--grotesca);
+    --titulo-peso: 700;
     color-scheme: light dark;
+}
+
+:root[data-tema="classico"] {
+    --grotesca: "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --titulo: "Source Serif 4 Variable", Georgia, "Times New Roman", serif;
+    --titulo-peso: 600;
+}
+
+:root[data-tema="geometrico"] {
+    --grotesca: "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --serifa: var(--grotesca);
+    --titulo: "Space Grotesk Variable", system-ui, sans-serif;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -55,8 +70,8 @@ body.site {
 
 .site h1,
 .site h2 {
-    font-family: var(--grotesca);
-    font-weight: 700;
+    font-family: var(--titulo);
+    font-weight: var(--titulo-peso);
     text-wrap: balance;
     margin: 0 0 0.45em;
 }
@@ -176,8 +191,17 @@ main:focus {
     min-height: 4.75rem;
 }
 
+.site .site-logo {
+    display: block;
+    height: auto;
+    max-height: 2.75rem;
+    width: auto;
+    max-width: min(14rem, 55vw);
+}
+
 .site .site-marca {
-    font-weight: 700;
+    font-family: var(--titulo);
+    font-weight: var(--titulo-peso);
     font-size: 1.3125rem;
     letter-spacing: -0.015em;
     line-height: 1.15;
@@ -441,7 +465,7 @@ main:focus {
 }
 
 .site-horarios-dia {
-    font: 600 1.25rem/1.2 var(--grotesca);
+    font: 600 1.25rem/1.2 var(--titulo);
     letter-spacing: -0.01em;
 }
 
@@ -637,7 +661,7 @@ main:focus {
 
 .site-rodape-grade {
     display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr));
     gap: 1.5rem 3rem;
 }
 
@@ -652,7 +676,8 @@ main:focus {
     color: var(--suave);
 }
 
-.site-rodape-contato {
+.site-rodape-contato,
+.site-rodape-redes {
     list-style: none;
     margin: 0;
     padding: 0;

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR" style="--site-cor: {{ paleta.cor }}; --site-cor-forte: {{ paleta.forte }}; --site-cor-clara: {{ paleta.clara }}">
+<html lang="pt-BR" data-tema="{{ site.tema }}" style="--site-cor: {{ paleta.cor }}; --site-cor-forte: {{ paleta.forte }}; --site-cor-clara: {{ paleta.clara }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -21,14 +21,14 @@
 {% endif %}
 <header class="site-topo">
     <div class="site-largura site-topo-linha">
-        <a class="site-marca" href="{{ raiz }}/">{{ site.titulo }}</a>
+        <a class="site-marca" href="{{ raiz }}/">{% if site.logo %}<img class="site-logo" src="{{ site.logo }}" alt="{{ site.titulo }}">{% else %}{{ site.titulo }}{% endif %}</a>
         {% if menu|length > 0 %}
         <div class="site-menu">
             <button type="button" class="site-menu-botao" aria-expanded="false" aria-controls="site-menu-lista">{{ gettext('Menu') }}</button>
             <nav aria-label="{{ gettext('Menu principal') }}" id="site-menu-lista">
                 <ul>
                     {% for item in menu %}
-                        <li><a href="{{ item.url }}"{% if item.slug == pagina.slug %} aria-current="page"{% endif %}>{{ item.titulo }}</a></li>
+                        <li><a href="{{ item.url }}"{% if item.slug and item.slug == pagina.slug %} aria-current="page"{% endif %}{% if item.externo %} rel="noopener"{% endif %}>{{ item.titulo }}</a></li>
                     {% endfor %}
                 </ul>
             </nav>
@@ -49,6 +49,11 @@
         <ul class="site-rodape-contato">
             {% if igreja.telefone %}<li><a href="{{ igreja.telefone|tel }}">{{ igreja.telefone }}</a></li>{% endif %}
             {% if igreja.email %}<li><a href="mailto:{{ igreja.email }}">{{ igreja.email }}</a></li>{% endif %}
+        </ul>
+        {% endif %}
+        {% if redes|length > 0 %}
+        <ul class="site-rodape-redes" aria-label="{{ gettext('Redes sociais') }}">
+            {% for rede in redes %}<li><a href="{{ rede.url }}" rel="noopener me">{{ rede.nome }}</a></li>{% endfor %}
         </ul>
         {% endif %}
         <div class="site-rodape-fim">

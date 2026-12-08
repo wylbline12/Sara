@@ -39,10 +39,6 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                         </label>
                     </div>
                 </div>
-                <div class="mb-2">
-                    <label class="form-label" for="paginaOrdem"><?= gettext('Posição no menu') ?></label>
-                    <input type="number" class="form-control sara-site-ordem" id="paginaOrdem" min="0" max="999" value="0">
-                </div>
                 <details class="mt-3">
                     <summary class="text-body-secondary"><?= gettext('Busca e compartilhamento') ?></summary>
                     <div class="mt-2 mb-2">
@@ -94,17 +90,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
     <button type="button" class="btn btn-primary" id="paginaPublicar"><?= gettext('Publicar') ?></button>
 </div>
 
-<div class="modal modal-blur fade" id="siteMidiaSeletor" tabindex="-1" aria-labelledby="siteMidiaSeletorTitulo" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-scrollable">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="siteMidiaSeletorTitulo"><?= gettext('Escolher imagem') ?></h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= InputUtils::escapeAttribute(gettext('Fechar')) ?>"></button>
-            </div>
-            <div class="modal-body" id="siteMidiaSeletorCorpo"></div>
-        </div>
-    </div>
-</div>
+<?php require __DIR__ . '/seletor-midia.php'; ?>
 
 <script nonce="<?= SystemURLs::getCSPNonce() ?>">
 window.CRM = window.CRM || {};

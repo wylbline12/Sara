@@ -22,6 +22,8 @@ final class SiteService
     public const RASCUNHO = 'rascunho';
     public const PUBLICADA = 'publicada';
 
+    private const MAX_ITENS_MENU = 20;
+
     /** Endereços que o site nunca pode usar, além das pastas e arquivos da raiz da instalação. */
     private const RESERVADOS = [
         'admin', 'api', 'ao-vivo', 'blog', 'external', 'formularios', 'index', 'kiosk', 'login', 'painel',
@@ -61,23 +63,164 @@ final class SiteService
         return IgrejaContexto::semFiltro(fn () => $consulta->findOne());
     }
 
-    /** @return list<array{titulo: string, url: string, slug: string}> */
+    /**
+     * O menu público: as páginas publicadas marcadas para o menu e os links externos, na ordem
+     * gravada pelo editor de menu. Páginas marcadas que ainda não estão nessa ordem (novas, ou de
+     * antes do editor de menu existir) entram no fim.
+     *
+     * @return list<array{titulo: string, url: string, slug: string, externo: bool}>
+     */
     public function menu(int $igrejaId): array
     {
-        $paginas = IgrejaContexto::semFiltro(fn () => PaginaQuery::create()
-            ->filterByIgrejaId($igrejaId)
-            ->filterByStatus(self::PUBLICADA)
-            ->filterByNoMenu(true)
-            ->orderByInicial(Criteria::DESC)
-            ->orderByOrdem()
-            ->orderByTitulo()
-            ->find());
         $menu = [];
-        foreach ($paginas as $pagina) {
-            $menu[] = ['titulo' => (string) $pagina->getTitulo(), 'url' => $this->urlDa($pagina), 'slug' => (string) $pagina->getSlug()];
+        foreach ($this->itensDoMenu($igrejaId, true) as $item) {
+            $menu[] = [
+                'titulo' => $item['titulo'],
+                'url' => $item['url'],
+                'slug' => $item['slug'],
+                'externo' => $item['tipo'] === 'link' && preg_match('#^https?://#i', $item['url']) === 1,
+            ];
         }
 
         return $menu;
+    }
+
+    /**
+     * Itens do menu para o editor (com rascunhos) ou para o site (só publicadas).
+     *
+     * @return list<array{tipo: string, id: int, titulo: string, url: string, slug: string, publicada: bool}>
+     */
+    public function itensDoMenu(int $igrejaId, bool $soPublicadas = false): array
+    {
+        $paginas = [];
+        foreach ($this->paginas($igrejaId) as $pagina) {
+            if ($pagina->getNoMenu() && (!$soPublicadas || $pagina->getStatus() === self::PUBLICADA)) {
+                $paginas[(int) $pagina->getId()] = $pagina;
+            }
+        }
+        $itens = [];
+        $item = fn (Pagina $p): array => [
+            'tipo' => 'pagina',
+            'id' => (int) $p->getId(),
+            'titulo' => (string) $p->getTitulo(),
+            'url' => $this->urlDa($p),
+            'slug' => (string) $p->getSlug(),
+            'publicada' => $p->getStatus() === self::PUBLICADA,
+        ];
+        foreach (self::menuGravado($this->site($igrejaId)) as $gravado) {
+            if ($gravado['tipo'] === 'pagina') {
+                $pagina = $paginas[$gravado['id']] ?? null;
+                if ($pagina !== null) {
+                    $itens[] = $item($pagina);
+                    unset($paginas[$gravado['id']]);
+                }
+            } else {
+                $itens[] = ['tipo' => 'link', 'id' => 0, 'titulo' => $gravado['titulo'], 'url' => $gravado['url'], 'slug' => '', 'publicada' => true];
+            }
+        }
+        foreach ($paginas as $pagina) {
+            $itens[] = $item($pagina);
+        }
+
+        return $itens;
+    }
+
+    /**
+     * Grava a ordem do menu. Páginas da lista passam a aparecer no menu; as que ficaram de fora
+     * saem dele (continuam publicadas, só não aparecem no menu).
+     *
+     * @param mixed $itens lista de {tipo: 'pagina', id} ou {tipo: 'link', titulo, url}
+     *
+     * @throws InvalidArgumentException com a mensagem para quem edita
+     */
+    public function salvarMenu(int $igrejaId, mixed $itens): void
+    {
+        $site = $this->site($igrejaId) ?? throw new InvalidArgumentException(gettext('Salve a configuração do site antes de montar o menu.'));
+        $paginas = [];
+        foreach ($this->paginas($igrejaId) as $pagina) {
+            $paginas[(int) $pagina->getId()] = $pagina;
+        }
+        $gravar = [];
+        $noMenu = [];
+        foreach (is_array($itens) ? array_values($itens) : [] as $item) {
+            if (!is_array($item) || count($gravar) >= self::MAX_ITENS_MENU) {
+                continue;
+            }
+            if (($item['tipo'] ?? '') === 'pagina') {
+                $id = (int) ($item['id'] ?? 0);
+                if (isset($paginas[$id]) && !isset($noMenu[$id])) {
+                    $gravar[] = ['tipo' => 'pagina', 'id' => $id];
+                    $noMenu[$id] = true;
+                }
+            } elseif (($item['tipo'] ?? '') === 'link') {
+                $titulo = self::texto($item['titulo'] ?? '', 60);
+                $url = Blocos::url($item['url'] ?? '');
+                if ($titulo === '' || $url === '') {
+                    throw new InvalidArgumentException(gettext('Cada link do menu precisa de um nome e de um endereço que comece com https://, / ou mailto:.'));
+                }
+                $gravar[] = ['tipo' => 'link', 'titulo' => $titulo, 'url' => $url];
+            }
+        }
+        foreach ($paginas as $id => $pagina) {
+            $pagina->setNoMenu(isset($noMenu[$id]));
+            if ($pagina->isModified()) {
+                $pagina->save();
+            }
+        }
+        $site->setMenu((string) json_encode($gravar, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES))
+            ->setAtualizadoEm(new \DateTimeImmutable())
+            ->save();
+    }
+
+    /**
+     * Aplica estilo, cor e logo ao site sem gravar, para a pré-visualização; salvarAparencia grava.
+     *
+     * @param array<string, mixed> $dados tema, cor, logo
+     */
+    public static function aplicarAparencia(Site $site, array $dados): Site
+    {
+        $logo = Blocos::url($dados['logo'] ?? '');
+
+        return $site->setTema(Aparencia::tema($dados['tema'] ?? null))
+            ->setCor(Aparencia::cor($dados['cor'] ?? null))
+            ->setLogo($logo !== '' ? $logo : null);
+    }
+
+    /**
+     * @param array<string, mixed> $dados tema, cor, logo
+     *
+     * @throws InvalidArgumentException quando o site ainda não existe
+     */
+    public function salvarAparencia(int $igrejaId, array $dados): Site
+    {
+        $site = $this->site($igrejaId) ?? throw new InvalidArgumentException(gettext('Salve a configuração do site antes de mudar a aparência.'));
+        self::aplicarAparencia($site, $dados)->setAtualizadoEm(new \DateTimeImmutable())->save();
+
+        return $site;
+    }
+
+    /**
+     * @return list<array{tipo: 'pagina', id: int}|array{tipo: 'link', titulo: string, url: string}>
+     */
+    private static function menuGravado(?Site $site): array
+    {
+        $lista = json_decode((string) $site?->getMenu(), true);
+        $itens = [];
+        foreach (is_array($lista) ? $lista : [] as $item) {
+            if (($item['tipo'] ?? '') === 'pagina' && (int) ($item['id'] ?? 0) > 0) {
+                $itens[] = ['tipo' => 'pagina', 'id' => (int) $item['id']];
+            } elseif (($item['tipo'] ?? '') === 'link' && is_string($item['titulo'] ?? null) && Blocos::url($item['url'] ?? '') !== '') {
+                $itens[] = ['tipo' => 'link', 'titulo' => $item['titulo'], 'url' => Blocos::url($item['url'])];
+            }
+        }
+
+        return $itens;
+    }
+
+    /** @return array<string, string> */
+    public static function redesDo(?Site $site): array
+    {
+        return Aparencia::redes(json_decode((string) $site?->getRedes(), true));
     }
 
     public function urlDa(Pagina $pagina): string
@@ -112,7 +255,7 @@ final class SiteService
     }
 
     /**
-     * @param array<string, mixed> $dados titulo, descricao, dominio, publicado
+     * @param array<string, mixed> $dados titulo, descricao, dominio, publicado, redes
      *
      * @throws InvalidArgumentException com a mensagem para quem edita
      */
@@ -127,7 +270,13 @@ final class SiteService
             throw new InvalidArgumentException(gettext('Domínio inválido. Use só o endereço, como minhaigreja.com.br.'));
         }
 
-        $site = $this->site($igrejaId) ?? (new Site())->setIgrejaId($igrejaId);
+        $redes = Aparencia::redes($dados['redes'] ?? []);
+        foreach (is_array($dados['redes'] ?? null) ? $dados['redes'] : [] as $rede => $valor) {
+            if (is_string($valor) && trim($valor) !== '' && in_array($rede, Aparencia::redesConhecidas(), true) && !isset($redes[$rede])) {
+                throw new InvalidArgumentException(sprintf(gettext('O endereço do %s não parece válido. Cole o link completo, começando com https://.'), Aparencia::nomeDaRede((string) $rede)));
+            }
+        }
+        $site = $this->site($igrejaId) ?? (new Site())->setIgrejaId($igrejaId)->setTema(Aparencia::TEMA_PADRAO);
         if ($dominio !== '') {
             $outro = IgrejaContexto::semFiltro(fn () => SiteQuery::create()->filterByDominio($dominio)->findOne());
             if ($outro !== null && (int) $outro->getIgrejaId() !== $igrejaId) {
@@ -138,6 +287,7 @@ final class SiteService
             ->setDescricao(self::texto($dados['descricao'] ?? '', 300) ?: null)
             ->setDominio($dominio ?: null)
             ->setPublicado(filter_var($dados['publicado'] ?? false, FILTER_VALIDATE_BOOLEAN))
+            ->setRedes($redes === [] ? null : (string) json_encode($redes, JSON_UNESCAPED_SLASHES))
             ->setAtualizadoEm(new \DateTimeImmutable());
         $site->save();
 
@@ -147,7 +297,7 @@ final class SiteService
     /**
      * Cria (id null) ou atualiza uma página.
      *
-     * @param array<string, mixed> $dados titulo, slug, blocos, status, inicial, noMenu, ordem, seoTitulo, seoDescricao
+     * @param array<string, mixed> $dados titulo, slug, blocos, status, inicial, noMenu, seoTitulo, seoDescricao
      *
      * @throws InvalidArgumentException com a mensagem para quem edita
      */
@@ -183,7 +333,6 @@ final class SiteService
             ->setStatus($status)
             ->setInicial($inicial)
             ->setNoMenu(filter_var($dados['noMenu'] ?? true, FILTER_VALIDATE_BOOLEAN))
-            ->setOrdem(max(0, min(999, (int) ($dados['ordem'] ?? 0))))
             ->setSeoTitulo(self::texto($dados['seoTitulo'] ?? '', 150) ?: null)
             ->setSeoDescricao(self::texto($dados['seoDescricao'] ?? '', 300) ?: null)
             ->setAtualizadoEm($agora)

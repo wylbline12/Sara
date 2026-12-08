@@ -35,17 +35,45 @@ export interface DadosDaPagina {
   status: "rascunho" | "publicada";
   inicial: boolean;
   noMenu: boolean;
-  ordem: number;
   seoTitulo: string;
   seoDescricao: string;
   blocos: Bloco[];
 }
 
+export interface ItemDoMenu {
+  tipo: "pagina" | "link";
+  id: number;
+  titulo: string;
+  url: string;
+  slug: string;
+  publicada: boolean;
+}
+
+export interface DadosDaAparencia {
+  tema: string;
+  cor: string;
+  logo: string;
+}
+
 export interface ResumoDoSite {
   igreja: { id: number; nome: string };
-  site: { titulo: string; descricao: string; dominio: string; publicado: boolean; existe: boolean };
+  site: {
+    titulo: string;
+    descricao: string;
+    dominio: string;
+    publicado: boolean;
+    existe: boolean;
+    redes: Record<string, string>;
+  } & DadosDaAparencia;
   paginas: PaginaResumo[];
+  menu: ItemDoMenu[];
   blocos: Catalogo;
+  aparencia: {
+    temas: Record<string, { nome: string; descricao: string }>;
+    cores: Record<string, string>;
+    corDaIgreja: string;
+    redes: { id: string; nome: string }[];
+  };
 }
 
 export class ErroDoSite extends Error {
@@ -85,7 +113,20 @@ export const salvarSite = (dados: {
   descricao: string;
   dominio: string;
   publicado: boolean;
+  redes: Record<string, string>;
 }): Promise<ResumoDoSite> => pedir("", "PUT", dados);
+
+export const salvarMenu = (itens: ItemDoMenu[]): Promise<ResumoDoSite> =>
+  pedir("/menu", "PUT", {
+    itens: itens.map((i) =>
+      i.tipo === "pagina" ? { tipo: "pagina", id: i.id } : { tipo: "link", titulo: i.titulo, url: i.url },
+    ),
+  });
+
+export const salvarAparencia = (dados: DadosDaAparencia): Promise<ResumoDoSite> => pedir("/aparencia", "PUT", dados);
+
+export const previaDaAparencia = (dados: DadosDaAparencia): Promise<{ html: string }> =>
+  pedir("/previa-aparencia", "POST", dados);
 
 export const carregarPagina = (id: number): Promise<{ pagina: Pagina }> => pedir(`/paginas/${id}`);
 

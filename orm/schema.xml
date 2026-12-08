@@ -2283,6 +2283,11 @@
         <column name="sit_Dominio" phpName="Dominio" type="VARCHAR" size="190" description="Domínio próprio, sem www (ex.: igrejavilanova.com.br)"/>
         <column name="sit_Publicado" phpName="Publicado" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0"/>
         <column name="sit_AtualizadoEm" phpName="AtualizadoEm" type="TIMESTAMP" required="true"/>
+        <column name="sit_Menu" phpName="Menu" type="LONGVARCHAR" sqlType="text" description="Ordem do menu e links externos, em JSON"/>
+        <column name="sit_Redes" phpName="Redes" type="LONGVARCHAR" sqlType="text" description="Endereços das redes sociais, em JSON"/>
+        <column name="sit_Logo" phpName="Logo" type="VARCHAR" size="500"/>
+        <column name="sit_Tema" phpName="Tema" type="VARCHAR" size="20" required="true" defaultValue="contemporaneo"/>
+        <column name="sit_Cor" phpName="Cor" type="VARCHAR" size="20" description="Cor do site; vazio usa a cor da igreja"/>
         <unique name="sit_igr_unq">
             <unique-column name="sit_igr_ID"/>
         </unique>
