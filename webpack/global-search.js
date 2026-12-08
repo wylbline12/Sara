@@ -4,16 +4,6 @@
  * de qualquer tela.
  */
 
-const icones = {
-  Persons: "fa-user",
-  Families: "fa-house",
-  Groups: "fa-users",
-  Addresses: "fa-map-pin",
-  "Finance Deposits": "fa-building",
-  "Finance Payments": "fa-credit-card",
-  "Calendar Events": "fa-calendar",
-};
-
 function estaDigitando() {
   const ativo = document.activeElement;
   const tag = ativo?.tagName ?? "";
@@ -60,9 +50,7 @@ function iniciarBuscaGlobal() {
     }
     let html = "";
     for (const grupo of grupos) {
-      // grupo.text vem como "Persons (5)": tira a contagem para achar o ícone
-      const nomeBase = grupo.text.split("(")[0].trim();
-      const icone = icones[nomeBase] || "fa-search";
+      const icone = grupo.icon || "fa-magnifying-glass";
       html += `<div class="dropdown-header d-flex align-items-center"><i class="fa-solid ${icone} me-1"></i> ${escapar(grupo.text)}</div>`;
       for (const item of grupo.children || []) {
         const indice = itens.length;

@@ -13,7 +13,7 @@ abstract class BaseSearchResultProvider
 
     protected function formatSearchGroup(): SearchResultGroup
     {
-        return new SearchResultGroup(gettext($this->pluralNoun) . ' (' . count($this->searchResults) . ')', $this->searchResults);
+        return new SearchResultGroup(gettext($this->pluralNoun) . ' (' . count($this->searchResults) . ')', $this->searchResults, $this->pluralNoun);
     }
 
     protected function addSearchResults(array $results): void

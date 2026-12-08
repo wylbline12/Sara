@@ -5,16 +5,6 @@ use ChurchCRM\Utils\InputUtils;
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
-// Keep in sync with the groupIcons map in src/skin/js/Footer.js (global search dropdown).
-$groupIcons = [
-    'Persons'          => 'fa-user',
-    'Families'         => 'fa-house',
-    'Groups'           => 'fa-users',
-    'Addresses'        => 'fa-map-pin',
-    'Finance Deposits' => 'fa-building',
-    'Finance Payments' => 'fa-credit-card',
-    'Calendar Events'  => 'fa-calendar',
-];
 ?>
 
 <form method="get" action="<?= SystemURLs::getRootPath() ?>/v2/search" class="mb-4">
@@ -69,7 +59,7 @@ $groupIcons = [
       /** @var \ChurchCRM\Search\SearchResultGroup $group */
       // groupName from BaseSearchResultProvider is "Persons (5)" — strip the count suffix
       $displayName = (string) preg_replace('/\s*\(\d+\)$/', '', $group->groupName);
-      $icon        = $groupIcons[$displayName] ?? 'fa-search';
+      $icon        = $group->icon();
       $count       = count($group->results);
       ?>
       <div class="col-12">
