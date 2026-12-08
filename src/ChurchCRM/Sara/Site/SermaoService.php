@@ -133,6 +133,7 @@ final class SermaoService
             ->setAtualizadoEm($agora)
             ->setAtualizadoPor($usuarioId)
             ->save();
+        CacheDoSite::limpar($igrejaId);
 
         return $sermao;
     }
@@ -144,6 +145,7 @@ final class SermaoService
             return false;
         }
         $sermao->delete();
+        CacheDoSite::limpar($igrejaId);
 
         return true;
     }
