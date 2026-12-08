@@ -38,6 +38,7 @@ interface Painel {
   identificadas: number;
   ultima: string;
   resumo: Resumo[];
+  limite: number;
 }
 
 interface Resposta {
@@ -267,7 +268,18 @@ class Resultados {
       </div>`;
       return;
     }
-    this.resumo.innerHTML = `<div class="list-group list-group-flush">${painel.resumo.map(secao).join("")}</div>`;
+    const aviso =
+      painel.total > painel.limite
+        ? `<div class="alert alert-info m-3">${escapeHtml(
+            t(
+              "O resumo considera as {{limite}} primeiras respostas do filtro. Escolha um período menor para ver as demais.",
+              {
+                limite: numero(painel.limite),
+              },
+            ),
+          )}</div>`
+        : "";
+    this.resumo.innerHTML = `${aviso}<div class="list-group list-group-flush">${painel.resumo.map(secao).join("")}</div>`;
     aplicarMedidas(this.resumo);
   }
 
