@@ -78,3 +78,29 @@ export function removerIndisponibilidadeNoMinisterio(ministerioId: number, id: n
 export function verificarConflitos(ocorrenciaId: number, pessoaId: number): Promise<{ conflitos: Conflito[] }> {
   return request(`/occurrences/${ocorrenciaId}/conflicts?personId=${pessoaId}`);
 }
+
+export interface EscalaNaMatriz {
+  ocorrenciaId: number;
+  descricao: string;
+  posicao: string;
+  status: string;
+  doMinisterio: boolean;
+  conflitos: Conflito[];
+}
+
+export interface MatrizDeEscala {
+  de: string;
+  ate: string;
+  datas: Array<{ data: string; ocorrencias: Array<{ id: number; nome: string; inicio: string | null }> }>;
+  pessoas: Array<{
+    id: number;
+    nome: string;
+    total: number;
+    dias: Record<string, { escalas?: EscalaNaMatriz[]; indisponivel?: string }>;
+  }>;
+  resumo: { bloqueios: number; alertas: number; indisponiveis: number };
+}
+
+export function carregarMatriz(ministerioId: number, de: string, semanas: number): Promise<MatrizDeEscala> {
+  return request(`/ministries/${ministerioId}/matriz?de=${encodeURIComponent(de)}&semanas=${semanas}`);
+}

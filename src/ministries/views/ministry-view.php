@@ -140,6 +140,11 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
       </a>
     </li>
     <li class="nav-item" role="presentation">
+      <a class="nav-link" id="nav-item-matriz" href="#matriz" data-bs-toggle="tab" role="tab" aria-controls="matriz" aria-selected="false">
+        <i class="fa-solid fa-table-cells me-1"></i><?= gettext('Matriz') ?>
+      </a>
+    </li>
+    <li class="nav-item" role="presentation">
       <a class="nav-link" id="nav-item-indisponiveis" href="#indisponiveis" data-bs-toggle="tab" role="tab" aria-controls="indisponiveis" aria-selected="false">
         <i class="fa-solid fa-calendar-xmark me-1"></i><?= gettext('Indisponíveis') ?>
       </a>
@@ -701,6 +706,11 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         </div>
         <button type="button" class="btn btn-primary" id="help-wanted-save"><?= gettext('Save') ?></button>
       </div>
+    </div>
+
+    <!-- Pessoa × data com os conflitos; montado por components/matriz-escala.ts. -->
+    <div class="tab-pane fade" id="matriz" role="tabpanel" aria-labelledby="nav-item-matriz">
+      <div id="volunteer-matriz"></div>
     </div>
 
     <!-- Avisos de indisponibilidade das pessoas do banco; montado por components/indisponiveis-aba.ts. -->

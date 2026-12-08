@@ -5,6 +5,8 @@ use ChurchCRM\model\ChurchCRM\IndisponibilidadeQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerMinistry;
 use ChurchCRM\Sara\Escala\Indisponibilidades;
+use ChurchCRM\Sara\Escala\MatrizDeEscala;
+use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Slim\Middleware\InputSanitizationMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Volunteer\Middleware\VolunteerCoordinatorRoleAuthMiddleware;
@@ -32,6 +34,10 @@ $app->group('/ministries/ministries/{ministryId:[0-9]+}/indisponibilidades', fun
         ->add(new InputSanitizationMiddleware(['personId' => 'int', 'motivo' => 'text']));
     $group->delete('/{id:[0-9]+}', 'removerIndisponibilidadeNoMinisterio');
 })->add(new VolunteerMinistryMiddleware())->add(VolunteerCoordinatorRoleAuthMiddleware::class);
+
+$app->get('/ministries/ministries/{ministryId:[0-9]+}/matriz', 'matrizDeEscalaDoMinisterio')
+    ->add(new VolunteerMinistryMiddleware())
+    ->add(VolunteerCoordinatorRoleAuthMiddleware::class);
 
 /**
  * @OA\Get(
@@ -216,4 +222,34 @@ function indisponibilidadePessoasDoBanco(Request $request): array
     }
 
     return $pessoas;
+}
+
+/**
+ * @OA\Get(
+ *     path="/ministries/ministries/{ministryId}/matriz",
+ *     operationId="matrizDeEscalaDoMinisterio",
+ *     summary="Pessoa × data do ministério, com tudo o que cada pessoa tem no dia e os conflitos",
+ *     description="Colunas: as datas em que o ministério serve. Linhas: o banco de voluntários e quem mais estiver escalado nele. Cada célula traz as escalas da pessoa no dia em qualquer ministério ou igreja, com os conflitos do motor, e o aviso de indisponibilidade quando houver.",
+ *     tags={"Volunteer"},
+ *     security={{"ApiKeyAuth":{}}},
+ *     @OA\Parameter(name="ministryId", in="path", required=true, @OA\Schema(type="integer")),
+ *     @OA\Parameter(name="de", in="query", required=false, @OA\Schema(type="string", format="date")),
+ *     @OA\Parameter(name="semanas", in="query", required=false, @OA\Schema(type="integer", minimum=1, maximum=26)),
+ *     @OA\Response(response=200, description="{de, ate, datas, pessoas, resumo}"),
+ *     @OA\Response(response=403, description="Não coordena este ministério")
+ * )
+ */
+function matrizDeEscalaDoMinisterio(Request $request, Response $response): Response
+{
+    /** @var VolunteerMinistry $ministerio */
+    $ministerio = $request->getAttribute('volunteerMinistry');
+    $parametros = $request->getQueryParams();
+    $de = DateTimeUtils::parseIsoDate($parametros['de'] ?? '', 2000);
+    if ($de === '') {
+        $de = DateTimeUtils::getTodayDate();
+    }
+    $semanas = max(1, min(MatrizDeEscala::MAX_SEMANAS, (int) ($parametros['semanas'] ?? 8)));
+    $ate = (new \DateTimeImmutable($de))->modify('+' . ($semanas * 7 - 1) . ' days')->format('Y-m-d');
+
+    return SlimUtils::renderJSON($response, ['de' => $de, 'ate' => $ate] + (new MatrizDeEscala())->montar((int) $ministerio->getId(), $de, $ate));
 }
