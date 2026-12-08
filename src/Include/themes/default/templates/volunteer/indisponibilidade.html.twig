@@ -1,0 +1,25 @@
+{% extends "layout.html.twig" %}
+
+{#
+  Avisos de "não posso servir" do próprio voluntário. O formulário e a lista são
+  montados por `webpack/portal/volunteer-indisponibilidade.ts` dentro de
+  `#volunteer-indisponibilidades`; os textos ficam no bundle, com i18next.
+#}
+
+{% block content %}
+<div class="portal-volunteer">
+
+    {% include 'volunteer/partials/tabs.html.twig' %}
+
+    <p class="text-body-secondary">
+        {{ gettext('Avise aqui os dias em que você não pode servir. Quem monta as escalas vê o aviso e não escala você nesses dias.') }}
+    </p>
+
+    <div id="volunteer-indisponibilidades"></div>
+
+</div>
+{% endblock %}
+
+{% block scripts_extra %}
+<script nonce="{{ nonce() }}" src="{{ asset('/skin/v2/portal-volunteer-indisponibilidade.min.js') }}"></script>
+{% endblock %}

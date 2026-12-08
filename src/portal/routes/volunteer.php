@@ -47,3 +47,16 @@ $group->get('/volunteer/opportunities', function (Request $request, Response $re
         PortalNav::VOLUNTEER
     );
 })->add(RequirePortalCapability::any(CorePortalCapabilities::VOLUNTEER_USE));
+
+// GET /portal/volunteer/indisponibilidade — avisos de "não posso servir" do próprio voluntário.
+$group->get('/volunteer/indisponibilidade', function (Request $request, Response $response): Response {
+    return PortalTwig::render(
+        $response,
+        'volunteer/indisponibilidade.html.twig',
+        [
+            'pageTitle' => gettext('Quando não posso servir'),
+            'activeTab' => 'indisponibilidade',
+        ],
+        PortalNav::VOLUNTEER
+    );
+})->add(RequirePortalCapability::any(CorePortalCapabilities::VOLUNTEER_USE));

@@ -2,6 +2,8 @@
 
 namespace ChurchCRM\Sara\Escala;
 
+use ChurchCRM\model\ChurchCRM\Indisponibilidade;
+
 /**
  * Uma indisponibilidade declarada, já lida do banco: um período de datas, um dia da semana
  * toda semana, ou um dia da semana numa semana do mês (5 = a última). Horas opcionais
@@ -23,6 +25,20 @@ final class PeriodoIndisponivel
         public readonly ?string $horaFim = null,
         public readonly string $motivo = '',
     ) {
+    }
+
+    public static function daLinha(Indisponibilidade $linha): self
+    {
+        return new self(
+            (string) $linha->getTipo(),
+            $linha->getDataInicio('Y-m-d') ?: null,
+            $linha->getDataFim('Y-m-d') ?: null,
+            $linha->getDiaSemana() === null ? null : (int) $linha->getDiaSemana(),
+            $linha->getOrdem() === null ? null : (int) $linha->getOrdem(),
+            $linha->getHoraInicio('H:i:s') ?: null,
+            $linha->getHoraFim('H:i:s') ?: null,
+            (string) $linha->getMotivo(),
+        );
     }
 
     public function vale(Servico $servico): bool
