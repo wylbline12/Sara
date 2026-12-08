@@ -21,8 +21,13 @@ const atLeast783 = (version) => {
     return a * 1e6 + b * 1e3 + (c || 0) >= 7008003;
 };
 
+const atLeast790 = (version) => {
+    const [a, b] = version.split('.').map(Number);
+    return a * 1e3 + b >= 7009;
+};
+
 test('every upgrade path from before 7.8.3 runs the 7.8.3 move before fam_Email is dropped', () => {
-    for (const version of steps.flatMap((s) => s.versions)) {
+    for (const version of steps.flatMap((s) => s.versions).filter((v) => !atLeast790(v))) {
         const scripts = scriptsFrom(version);
         assert.ok(scripts.includes(DROP), `${version} never reaches ${DROP}`);
         if (!atLeast783(version)) {

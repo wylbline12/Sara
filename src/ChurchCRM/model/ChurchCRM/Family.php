@@ -23,6 +23,7 @@ use DateTime;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Exception\PropelException;
 use Propel\Runtime\Map\TableMap;
+use ChurchCRM\Sara\Igreja\PertenceAIgreja;
 
 /**
  * Skeleton subclass for representing a row from the 'family_fam' table.
@@ -35,6 +36,17 @@ use Propel\Runtime\Map\TableMap;
  */
 class Family extends BaseFamily implements PhotoInterface
 {
+    use PertenceAIgreja;
+
+    public const COLUNA_IGREJA = FamilyTableMap::COL_FAM_IGR_ID;
+
+    public function preInsert(?ConnectionInterface $con = null): bool
+    {
+        $this->atribuirIgrejaAtiva();
+
+        return parent::preInsert($con);
+    }
+
     use GeocodedAddress;
     use HasRecordGuid;
 

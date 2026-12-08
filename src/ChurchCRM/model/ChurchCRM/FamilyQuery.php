@@ -4,6 +4,7 @@ namespace ChurchCRM\model\ChurchCRM;
 
 use ChurchCRM\model\ChurchCRM\Base\FamilyQuery as BaseFamilyQuery;
 use Propel\Runtime\ActiveQuery\Criteria;
+use ChurchCRM\Sara\Igreja\FiltroPorIgreja;
 
 /**
  * Skeleton subclass for performing query and update operations on the 'family_fam' table.
@@ -16,6 +17,8 @@ use Propel\Runtime\ActiveQuery\Criteria;
  */
 class FamilyQuery extends BaseFamilyQuery
 {
+    use FiltroPorIgreja;
+
     public function filterByActive(): self
     {
         return $this->filterByDateDeactivated(null, Criteria::ISNULL);

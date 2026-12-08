@@ -18,6 +18,7 @@
     <table name="person_per" idMethod="native" phpName="Person" description="This contains the main person data, including person names, person addresses, person phone numbers, and foreign keys to the family table">
         <column name="per_ID" phpName="Id" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" primaryKey="true"
                 autoIncrement="true" required="true"/>
+        <column name="per_igr_ID" phpName="IgrejaId" type="INTEGER" required="true" defaultValue="1" description="Igreja (sede, congregação ou filial) dona do registro"/>
         <column name="per_Title" phpName="Title" type="VARCHAR" size="50"/>
         <column name="per_FirstName" phpName="FirstName" type="VARCHAR" size="50"/>
         <column name="per_MiddleName" phpName="MiddleName" type="VARCHAR" size="50"/>
@@ -94,6 +95,12 @@
         <foreign-key foreignTable="family_fam">
             <reference local="per_fam_ID" foreign="fam_ID"/>
         </foreign-key>
+        <foreign-key foreignTable="igreja_igr" phpName="Igreja">
+            <reference local="per_igr_ID" foreign="igr_ID"/>
+        </foreign-key>
+        <index name="idx_per_igr_ID">
+            <index-column name="per_igr_ID"/>
+        </index>
         <vendor type="mysql">
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
@@ -164,6 +171,7 @@
     <table name="family_fam" idMethod="native" phpName="Family" description="This contains the main family data, including family name, family addresses, and family phone numbers">
         <column name="fam_ID" phpName="Id" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" primaryKey="true"
                 autoIncrement="true" required="true"/>
+        <column name="fam_igr_ID" phpName="IgrejaId" type="INTEGER" required="true" defaultValue="1" description="Igreja (sede, congregação ou filial) dona do registro"/>
         <column name="fam_Name" phpName="Name" type="VARCHAR" size="50"/>
         <column name="fam_Address1" phpName="Address1" type="VARCHAR" size="255"/>
         <column name="fam_Address2" phpName="Address2" type="VARCHAR" size="255"/>
@@ -208,6 +216,12 @@
         </index>
         <index name="idx_fam_ExternalID">
             <index-column name="fam_ExternalID"/>
+        </index>
+        <foreign-key foreignTable="igreja_igr" phpName="Igreja">
+            <reference local="fam_igr_ID" foreign="igr_ID"/>
+        </foreign-key>
+        <index name="idx_fam_igr_ID">
+            <index-column name="fam_igr_ID"/>
         </index>
         <vendor type="mysql">
             <parameter name="Engine" value="InnoDB"/>
@@ -315,6 +329,7 @@
     <table name="group_grp" idMethod="native" phpName="Group" description="This contains the name and description for each group, as well as foreign keys to the list of group roles">
         <column name="grp_ID" phpName="Id" type="SMALLINT" size="8" sqlType="mediumint(8) unsigned" primaryKey="true"
                 autoIncrement="true" required="true"/>
+        <column name="grp_igr_ID" phpName="IgrejaId" type="INTEGER" required="true" defaultValue="1" description="Igreja (sede, congregação ou filial) dona do registro"/>
         <column name="grp_Type" phpName="Type" type="TINYINT" required="true" defaultValue="0" description="The group type.  This is defined in list_lst.OptionId where lst_ID=3"/>
         <column name="grp_RoleListID" phpName="RoleListId" type="SMALLINT" size="8" sqlType="mediumint(8) unsigned"
                 required="true" defaultValue="0" description="The lst_ID containing the names of the roles for this group"/>
@@ -348,6 +363,12 @@
         <unique name="grp_ID">
             <unique-column name="grp_ID"/>
         </unique>
+        <foreign-key foreignTable="igreja_igr" phpName="Igreja">
+            <reference local="grp_igr_ID" foreign="igr_ID"/>
+        </foreign-key>
+        <index name="idx_grp_igr_ID">
+            <index-column name="grp_igr_ID"/>
+        </index>
         <vendor type="mysql">
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
@@ -397,12 +418,19 @@
     <table name="deposit_dep" idMethod="native" phpName="Deposit" description="This records deposits / payments">
         <column name="dep_ID" phpName="Id" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" primaryKey="true"
                 autoIncrement="true" required="true"/>
+        <column name="dep_igr_ID" phpName="IgrejaId" type="INTEGER" required="true" defaultValue="1" description="Igreja (sede, congregação ou filial) dona do registro"/>
         <column name="dep_Date" phpName="Date" type="DATE"/>
         <column name="dep_Comment" phpName="Comment" type="LONGVARCHAR"/>
         <column name="dep_EnteredBy" phpName="Enteredby" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
         <column name="dep_Closed" phpName="Closed" type="BOOLEAN" size="1" required="true" defaultValue="false"/>
         <column name="dep_Type" phpName="Type" type="CHAR" sqlType="enum('Bank','CreditCard','BankDraft')"
                 required="true" defaultValue="Bank"/>
+        <foreign-key foreignTable="igreja_igr" phpName="Igreja">
+            <reference local="dep_igr_ID" foreign="igr_ID"/>
+        </foreign-key>
+        <index name="idx_dep_igr_ID">
+            <index-column name="dep_igr_ID"/>
+        </index>
         <vendor type="mysql">
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
@@ -520,6 +548,7 @@
     </table>
     <table name="events_event" idMethod="native" phpName="Event" description="This contains events">
         <column name="event_id" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="event_igr_id" phpName="IgrejaId" type="INTEGER" required="true" defaultValue="1" description="Igreja (sede, congregação ou filial) dona do registro"/>
         <column name="event_type" phpName="Type" type="INTEGER" required="true" defaultValue="0"/>
         <column name="event_title" phpName="Title" type="VARCHAR" size="255" required="true" defaultValue=""/>
         <column name="event_desc" phpName="Desc" type="VARCHAR" size="255"/>
@@ -563,6 +592,12 @@
         </index>
         <index name="event_ministry_idx">
             <index-column name="event_ministry_id"/>
+        </index>
+        <foreign-key foreignTable="igreja_igr" phpName="Igreja">
+            <reference local="event_igr_id" foreign="igr_ID"/>
+        </foreign-key>
+        <index name="idx_event_igr_id">
+            <index-column name="event_igr_id"/>
         </index>
         <vendor type="mysql">
             <parameter name="Engine" value="InnoDB"/>
@@ -1009,6 +1044,7 @@
 
     <table name="calendars" idMethod="native" phpName="Calendar"  description="">
       <column name="calendar_id" phpName="Id" type="SMALLINT" size="8" sqlType="mediumint(8) unsigned" autoIncrement="true" required="true"  primaryKey="true"/>
+      <column name="calendar_igr_id" phpName="IgrejaId" type="INTEGER" required="true" defaultValue="1" description="Igreja (sede, congregação ou filial) dona do registro"/>
       <column name="name" phpName="Name" type="VARCHAR" size="99" required="true"/>
       <column name="accesstoken" phpName="AccessToken" type="VARCHAR" size="255"/>
       <column name="backgroundColor" phpName="BackgroundColor" type="VARCHAR" size="6"/>
@@ -1036,6 +1072,12 @@
         <index-column name="ministry_id"/>
       </index>
 
+      <foreign-key foreignTable="igreja_igr" phpName="Igreja">
+          <reference local="calendar_igr_id" foreign="igr_ID"/>
+      </foreign-key>
+      <index name="idx_calendar_igr_id">
+          <index-column name="calendar_igr_id"/>
+      </index>
       <vendor type="mysql">
           <parameter name="Engine" value="InnoDB"/>
       </vendor>
@@ -1130,6 +1172,7 @@
     <table name="volunteer_ministry_vmin" idMethod="native" phpName="VolunteerMinistry"
            description="Volunteer v2: an organizational area (Coffee Bar, Worship, Children's Ministry) that owns teams, positions, schedules and coordinator scope">
         <column name="vmin_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="vmin_igr_ID" phpName="IgrejaId" type="INTEGER" required="true" defaultValue="1" description="Igreja (sede, congregação ou filial) dona do registro"/>
         <column name="vmin_Name" phpName="Name" type="VARCHAR" size="100" required="true"/>
         <column name="vmin_Description" phpName="Description" type="VARCHAR" size="255"/>
         <column name="vmin_Active" phpName="Active" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned"
@@ -1159,6 +1202,12 @@
         </index>
         <index name="vmin_created_by_idx">
             <index-column name="vmin_CreatedBy_per_ID"/>
+        </index>
+        <foreign-key foreignTable="igreja_igr" phpName="Igreja" refPhpName="Ministry">
+            <reference local="vmin_igr_ID" foreign="igr_ID"/>
+        </foreign-key>
+        <index name="idx_vmin_igr_ID">
+            <index-column name="vmin_igr_ID"/>
         </index>
         <vendor type="mysql">
             <parameter name="Engine" value="InnoDB"/>
@@ -2122,4 +2171,34 @@
         </vendor>
     </table>
 
+    <table name="igreja_igr" idMethod="native" phpName="Igreja" description="Igreja da rede: sede, congregação ou filial">
+        <column name="igr_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="igr_Nome" phpName="Nome" type="VARCHAR" size="100" required="true"/>
+        <column name="igr_Tipo" phpName="Tipo" type="VARCHAR" size="20" required="true" defaultValue="congregacao" description="sede, congregacao ou filial"/>
+        <column name="igr_Endereco" phpName="Endereco" type="VARCHAR" size="150"/>
+        <column name="igr_Cidade" phpName="Cidade" type="VARCHAR" size="80"/>
+        <column name="igr_UF" phpName="Uf" type="CHAR" size="2"/>
+        <column name="igr_CEP" phpName="Cep" type="VARCHAR" size="9"/>
+        <column name="igr_Telefone" phpName="Telefone" type="VARCHAR" size="20"/>
+        <column name="igr_Email" phpName="Email" type="VARCHAR" size="100"/>
+        <column name="igr_Ativa" phpName="Ativa" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="1"/>
+        <column name="igr_Ordem" phpName="Ordem" type="INTEGER" required="true" defaultValue="0"/>
+        <column name="igr_CriadaEm" phpName="CriadaEm" type="TIMESTAMP" required="true"/>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+    <table name="usuario_igreja_uig" idMethod="native" phpName="UsuarioIgreja" isCrossRef="true" description="Igrejas que um usuário da equipe pode acessar">
+        <column name="uig_usr_ID" phpName="UsuarioId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" primaryKey="true" required="true"/>
+        <column name="uig_igr_ID" phpName="IgrejaId" type="INTEGER" primaryKey="true" required="true"/>
+        <foreign-key foreignTable="user_usr" onDelete="CASCADE">
+            <reference local="uig_usr_ID" foreign="usr_per_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="igreja_igr" onDelete="CASCADE">
+            <reference local="uig_igr_ID" foreign="igr_ID"/>
+        </foreign-key>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
 </database>

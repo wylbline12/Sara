@@ -12,7 +12,6 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\dto\Classification;
 use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
-use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\Map\PersonTableMap;
 use ChurchCRM\model\ChurchCRM\Person;
@@ -22,6 +21,7 @@ use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\PersonSigninQuery;
 use ChurchCRM\Portal\Auth\EmailChangeChannel;
 use ChurchCRM\Portal\Auth\SignInEmailPolicy;
+use ChurchCRM\Sara\Igreja\IgrejaService;
 use ChurchCRM\Service\FamilyStatusService;
 use ChurchCRM\Service\FlashService;
 use ChurchCRM\Service\DashboardLandingService;
@@ -736,7 +736,7 @@ if (isset($_POST['PersonSubmit']) || isset($_POST['PersonSubmitAndAdd'])) {
 }
 
 $classifications = Classification::getAll();
-$families = FamilyQuery::create()->orderByName()->find();
+$families = IgrejaService::familiasParaEscolha($iFamily);
 $familyRoles = ListOptionQuery::create()->filterById(2)->orderByOptionSequence()->find();
 
 $sCountry = Countries::toISO($sCountry);

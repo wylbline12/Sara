@@ -10,5 +10,6 @@ $app = MvcAppFactory::create('/v2');
 require __DIR__ . '/routes/common/mvc-helper.php';
 require __DIR__ . '/routes/search.php';
 require __DIR__ . '/routes/root.php';
+require __DIR__ . '/routes/igreja.php';
 
 $app->run();

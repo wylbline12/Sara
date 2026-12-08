@@ -3,6 +3,7 @@
 namespace ChurchCRM\model\ChurchCRM;
 
 use ChurchCRM\model\ChurchCRM\Base\EventQuery as BaseEventQuery;
+use ChurchCRM\Sara\Igreja\FiltroPorIgreja;
 
 /**
  * Skeleton subclass for performing query and update operations on the 'events_event' table.
@@ -15,4 +16,6 @@ use ChurchCRM\model\ChurchCRM\Base\EventQuery as BaseEventQuery;
  */
 class EventQuery extends BaseEventQuery
 {
+    use FiltroPorIgreja;
+
 }

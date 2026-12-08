@@ -3,6 +3,7 @@
 namespace ChurchCRM\model\ChurchCRM;
 
 use ChurchCRM\model\ChurchCRM\Base\CalendarQuery as BaseCalendarQuery;
+use ChurchCRM\Sara\Igreja\FiltroPorIgreja;
 
 /**
  * Skeleton subclass for performing query and update operations on the 'calendars' table.
@@ -15,4 +16,6 @@ use ChurchCRM\model\ChurchCRM\Base\CalendarQuery as BaseCalendarQuery;
  */
 class CalendarQuery extends BaseCalendarQuery
 {
+    use FiltroPorIgreja;
+
 }
