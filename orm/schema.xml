@@ -2208,4 +2208,71 @@
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
     </table>
+    <table name="indisponibilidade_ind" idMethod="native" phpName="Indisponibilidade" description="Quando uma pessoa declarou que não pode servir">
+        <column name="ind_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="ind_per_ID" phpName="PessoaId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="ind_igr_ID" phpName="IgrejaId" type="INTEGER" required="true" defaultValue="1" description="Igreja da pessoa quando a indisponibilidade foi registrada"/>
+        <column name="ind_Tipo" phpName="Tipo" type="VARCHAR" size="10" required="true" defaultValue="periodo" description="periodo, semanal ou mensal"/>
+        <column name="ind_DataInicio" phpName="DataInicio" type="DATE"/>
+        <column name="ind_DataFim" phpName="DataFim" type="DATE"/>
+        <column name="ind_DiaSemana" phpName="DiaSemana" type="TINYINT" size="1" sqlType="tinyint(1) unsigned" description="0 = domingo"/>
+        <column name="ind_Ordem" phpName="Ordem" type="TINYINT" size="1" sqlType="tinyint(1) unsigned" description="Semana do mês (1 a 4; 5 = última) no tipo mensal"/>
+        <column name="ind_HoraInicio" phpName="HoraInicio" type="TIME"/>
+        <column name="ind_HoraFim" phpName="HoraFim" type="TIME"/>
+        <column name="ind_Motivo" phpName="Motivo" type="VARCHAR" size="255"/>
+        <column name="ind_CriadoEm" phpName="CriadoEm" type="TIMESTAMP" required="true"/>
+        <column name="ind_CriadoPor" phpName="CriadoPor" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <index name="ind_per_idx">
+            <index-column name="ind_per_ID"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+    <table name="regra_conflito_rcf" idMethod="native" phpName="RegraConflito" description="Ajuste de uma regra do motor de conflitos para uma igreja ou um ministério">
+        <column name="rcf_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="rcf_igr_ID" phpName="IgrejaId" type="INTEGER" required="true" defaultValue="1"/>
+        <column name="rcf_vmin_ID" phpName="MinisterioId" type="INTEGER" description="Vazio vale para a igreja toda"/>
+        <column name="rcf_Regra" phpName="Regra" type="VARCHAR" size="30" required="true"/>
+        <column name="rcf_Ativa" phpName="Ativa" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="1"/>
+        <column name="rcf_Severidade" phpName="Severidade" type="VARCHAR" size="10" required="true" defaultValue="alerta" description="bloqueio ou alerta"/>
+        <column name="rcf_Valor" phpName="Valor" type="INTEGER"/>
+        <unique name="rcf_regra_unq">
+            <unique-column name="rcf_igr_ID"/>
+            <unique-column name="rcf_vmin_ID"/>
+            <unique-column name="rcf_Regra"/>
+        </unique>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+    <table name="exclusividade_ministerio_exm" idMethod="native" phpName="ExclusividadeMinisterio" description="Dois ministérios em que a mesma pessoa não serve no mesmo culto">
+        <column name="exm_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="exm_igr_ID" phpName="IgrejaId" type="INTEGER" required="true" defaultValue="1"/>
+        <column name="exm_vmin_A" phpName="MinisterioA" type="INTEGER" required="true"/>
+        <column name="exm_vmin_B" phpName="MinisterioB" type="INTEGER" required="true"/>
+        <unique name="exm_par_unq">
+            <unique-column name="exm_vmin_A"/>
+            <unique-column name="exm_vmin_B"/>
+        </unique>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+    <table name="liberacao_conflito_lib" idMethod="native" phpName="LiberacaoConflito" description="Conflito de bloqueio liberado por quem montou a escala, com justificativa">
+        <column name="lib_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="lib_igr_ID" phpName="IgrejaId" type="INTEGER" required="true" defaultValue="1"/>
+        <column name="lib_vasg_ID" phpName="EscalacaoId" type="INTEGER" required="true"/>
+        <column name="lib_Regra" phpName="Regra" type="VARCHAR" size="30" required="true"/>
+        <column name="lib_Mensagem" phpName="Mensagem" type="VARCHAR" size="255" required="true"/>
+        <column name="lib_Justificativa" phpName="Justificativa" type="VARCHAR" size="500" required="true"/>
+        <column name="lib_per_ID" phpName="PessoaId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" description="Quem liberou"/>
+        <column name="lib_Data" phpName="Data" type="TIMESTAMP" required="true"/>
+        <index name="lib_vasg_idx">
+            <index-column name="lib_vasg_ID"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
 </database>

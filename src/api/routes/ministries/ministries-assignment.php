@@ -22,6 +22,7 @@ use ChurchCRM\Volunteer\Service\VolunteerScheduleService;
 use ChurchCRM\Volunteer\Middleware\VolunteerAssignmentMiddleware;
 use ChurchCRM\Volunteer\Middleware\VolunteerOccurrenceMiddleware;
 use ChurchCRM\Volunteer\Middleware\VolunteerSwapMiddleware;
+use ChurchCRM\Sara\Escala\MotorDeConflitos;
 use ChurchCRM\Slim\Middleware\InputSanitizationMiddleware;
 use ChurchCRM\Volunteer\Middleware\VolunteerCoordinatorRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
@@ -60,11 +61,13 @@ $app->group('/ministries', function (RouteCollectorProxy $group): void {
     $group->group('/occurrences/{occurrenceId:[0-9]+}', function (RouteCollectorProxy $occurrence): void {
         $occurrence->get('/staffing', 'getVolunteerOccurrenceStaffing');
         $occurrence->get('/eligible', 'listVolunteerEligiblePeople');
+        $occurrence->get('/conflicts', 'verificarConflitosDaEscala');
         $occurrence->post('/assignments', 'createVolunteerAssignment')
             ->add(new InputSanitizationMiddleware([
                 'positionId' => 'int',
                 'personId' => 'int',
                 'notes' => 'text',
+                'justificativa' => 'text',
             ]));
     })->add(new VolunteerOccurrenceMiddleware());
 
@@ -474,6 +477,43 @@ function listVolunteerEligiblePeople(Request $request, Response $response): Resp
 }
 
 /**
+ * @OA\Get(
+ *     path="/ministries/occurrences/{occurrenceId}/conflicts",
+ *     operationId="verificarConflitosDaEscala",
+ *     summary="Conflitos que escalar esta pessoa nesta ocorrência causaria",
+ *     description="Roda o motor de conflitos sem gravar nada: a pessoa em todos os ministérios e igrejas. Um conflito de bloqueio recusa a escalação, salvo com justificativa; um alerta só avisa.",
+ *     tags={"Volunteer"},
+ *     security={{"ApiKeyAuth":{}}},
+ *     @OA\Parameter(name="occurrenceId", in="path", required=true, @OA\Schema(type="integer")),
+ *     @OA\Parameter(name="personId", in="query", required=true, @OA\Schema(type="integer")),
+ *     @OA\Response(response=400, description="Pessoa não informada"),
+ *     @OA\Response(response=403, description="Sem permissão para esta ocorrência"),
+ *     @OA\Response(response=200, description="OK",
+ *         @OA\JsonContent(@OA\Property(property="conflitos", type="array", @OA\Items(type="object",
+ *             @OA\Property(property="regra", type="string"),
+ *             @OA\Property(property="severidade", type="string", enum={"bloqueio","alerta"}),
+ *             @OA\Property(property="mensagem", type="string")
+ *         )))
+ *     )
+ * )
+ */
+function verificarConflitosDaEscala(Request $request, Response $response): Response
+{
+    /** @var VolunteerOccurrence $occurrence */
+    $occurrence = $request->getAttribute('volunteerOccurrence');
+    $personId = (int) ($request->getQueryParams()['personId'] ?? 0);
+    if ($personId <= 0) {
+        return SlimUtils::renderErrorJSON($response, gettext('Informe a pessoa'), [], 400, null, $request);
+    }
+    if (!(new VolunteerAuthorizationService())->canManageOccurrence(volunteerAssignmentActor(), $occurrence)) {
+        return SlimUtils::renderErrorJSON($response, gettext('Not authorized for this occurrence'), [], 403, null, $request);
+    }
+    $conflitos = (new MotorDeConflitos())->verificar($personId, $occurrence);
+
+    return SlimUtils::renderJSON($response, ['conflitos' => array_map(static fn ($c): array => $c->paraArray(), $conflitos)]);
+}
+
+/**
  * @OA\Post(
  *     path="/ministries/occurrences/{occurrenceId}/assignments",
  *     operationId="createVolunteerAssignment",
@@ -489,7 +529,8 @@ function listVolunteerEligiblePeople(Request $request, Response $response): Resp
  *         @OA\Property(property="requirementId", type="integer", nullable=true),
  *         @OA\Property(property="allowOutsidePool", type="boolean"),
  *         @OA\Property(property="accepted", type="boolean", default=false, description="Record that the volunteer already said yes"),
- *         @OA\Property(property="notes", type="string", nullable=true)
+ *         @OA\Property(property="notes", type="string", nullable=true),
+ *         @OA\Property(property="justificativa", type="string", nullable=true, description="Libera um conflito de bloqueio do motor de conflitos; mínimo de 10 caracteres, fica registrada")
  *     )),
  *     @OA\Response(response=400, description="The position does not belong to this occurrence's schedule"),
  *     @OA\Response(response=401, description="Not authenticated"),
@@ -527,6 +568,7 @@ function createVolunteerAssignment(Request $request, Response $response): Respon
                 'notes' => $input['notes'] ?? null,
                 'status' => $accepted ? VolunteerAssignment::STATUS_ACCEPTED : VolunteerAssignment::STATUS_PENDING,
                 'confirmAccepted' => $accepted,
+                'justificativa' => isset($input['justificativa']) ? (string) $input['justificativa'] : null,
             ]
         );
     } catch (\Throwable $e) {
