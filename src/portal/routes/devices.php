@@ -13,6 +13,7 @@ use ChurchCRM\Portal\PortalExtension;
 use ChurchCRM\Portal\PortalSelfService;
 use ChurchCRM\Portal\PortalSignInPages;
 use ChurchCRM\Portal\PortalTwig;
+use ChurchCRM\Sara\Aplicativo\WhatsApp\AvisosPorWhatsApp;
 use ChurchCRM\Service\PasskeyService;
 use ChurchCRM\Service\PersonSignInService;
 use ChurchCRM\Service\RememberedDeviceService;
@@ -57,6 +58,7 @@ $group->group('/devices', function (RouteCollectorProxy $devices) use ($devicesA
                 'passkeys' => (new PasskeyService())->listForPerson((int) $person->getId()),
                 'passkeyAddProblem' => PasskeyService::addProblem($request, $principal),
                 'emailToConfirm' => PasskeyService::emailToConfirm($person, $principal),
+                'whatsapp' => (new AvisosPorWhatsApp())->estadoNoPortal($person),
             ]
         );
     });

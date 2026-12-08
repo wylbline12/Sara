@@ -900,6 +900,10 @@ class Person extends BasePerson implements PhotoInterface
 
         NoteQuery::create()->filterByPerson($this)->delete($con);
 
+        // SARA: the phone and the devices the person agreed to be reached on go with them.
+        ContatoWhatsAppQuery::create()->filterByPessoaId($this->getId())->delete($con);
+        InscricaoPushQuery::create()->filterByPessoaId($this->getId())->delete($con);
+
         (new GivingAttributionService(FinanceAuditService::currentActorId()))
             ->releaseDeletedPerson((int) $this->getId(), $con ?? Propel::getWriteConnection(PledgeTableMap::DATABASE_NAME));
 

@@ -31,6 +31,7 @@ use ChurchCRM\Utils\InputUtils;
 /** @var array<string, array{ativa: bool, severidade: string, valor: ?int}> $aRegras */
 /** @var list<array{id: int, a: string, b: string}> $aExclusividades */
 /** @var array<int, string> $aMinisterios */
+/** @var array{configurado: bool, contatos: int} $aWhatsApp */
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 ?>
@@ -245,6 +246,52 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
           <?php endif; ?>
         </div>
       </div>
+
+      <div class="card mb-3" id="whatsapp">
+        <div class="card-header">
+          <h3 class="card-title mb-0">
+            <i class="fa-brands fa-whatsapp me-2"></i><?= gettext('Avisos no WhatsApp') ?>
+          </h3>
+          <span class="badge ms-auto <?= $aWhatsApp['configurado'] ? 'bg-green-lt text-green' : 'bg-secondary-lt' ?>" id="whatsapp-estado">
+            <?= $aWhatsApp['configurado'] ? gettext('Ligado') : gettext('Desligado') ?>
+          </span>
+        </div>
+        <div class="card-body">
+          <p class="text-body-secondary">
+            <?= gettext('Os avisos de escala vão também pelo WhatsApp oficial da igreja (WhatsApp Business, da Meta), para quem aceitar no portal, em Aparelhos. A Meta cobra por mensagem enviada.') ?>
+          </p>
+          <p class="mb-1"><?= InputUtils::escapeHTML(sprintf(
+              ngettext('%d pessoa aceitou receber pelo WhatsApp.', '%d pessoas aceitaram receber pelo WhatsApp.', $aWhatsApp['contatos']),
+              $aWhatsApp['contatos']
+          )) ?></p>
+          <details class="mb-3" id="whatsapp-como-configurar">
+            <summary><?= gettext('Como configurar') ?></summary>
+            <ol class="mt-2 mb-0 small">
+              <li><?= gettext('Crie a conta do WhatsApp Business no painel de desenvolvedor da Meta e registre o número da igreja.') ?></li>
+              <li><?= gettext('Crie um modelo de mensagem da categoria Utilidade, em português (Brasil), com o nome abaixo e este texto:') ?>
+                <pre class="mt-1 mb-1">{{1}}
+{{2}}
+<?= gettext('Abrir') ?>: {{3}}</pre>
+              </li>
+              <li><?= gettext('Quando a Meta aprovar o modelo, preencha o número e o token abaixo, ligue e envie um teste.') ?></li>
+            </ol>
+          </details>
+          <?php if ($aWhatsApp['configurado']) : ?>
+            <form method="post" action="<?= $sRootPath ?>/admin/ministry-settings/whatsapp/teste" class="row g-2 align-items-end" id="formTesteWhatsApp">
+              <?= CSRFUtils::getTokenInputField() ?>
+              <div class="col-12 col-sm">
+                <label class="form-label" for="whatsappTelefoneTeste"><?= gettext('Enviar um teste para') ?></label>
+                <input type="tel" class="form-control" id="whatsappTelefoneTeste" name="telefone" inputmode="tel" autocomplete="tel" placeholder="(11) 98765-4321" required>
+              </div>
+              <div class="col-12 col-sm-auto">
+                <button type="submit" class="btn btn-outline-primary w-100"><i class="fa-solid fa-paper-plane me-1"></i><?= gettext('Enviar teste') ?></button>
+              </div>
+            </form>
+          <?php endif; ?>
+        </div>
+      </div>
+
+      <div id="whatsappSettingsPanel"></div>
     </div>
   </div>
 </div>
@@ -303,6 +350,23 @@ $(document).ready(function () {
         ],
         onSave: function () {
             // The page reads these settings server-side, so a saved change needs a fresh page.
+            setTimeout(function () { window.location.reload(); }, 1500);
+        }
+    });
+    new window.CRM.SettingsPanel().init({
+        container: '#whatsappSettingsPanel',
+        title: <?= InputUtils::jsonEncodeForScript(gettext('Conta do WhatsApp')) ?>,
+        icon: 'fa-brands fa-whatsapp',
+        headerClass: 'bg-green-lt',
+        columns: 1,
+        settings: [
+            { name: 'bWhatsAppAtivo', type: 'boolean', label: <?= InputUtils::jsonEncodeForScript(gettext('Enviar avisos pelo WhatsApp')) ?> },
+            { name: 'sWhatsAppNumeroId', type: 'text', label: <?= InputUtils::jsonEncodeForScript(gettext('ID do número')) ?>, dependsOn: 'bWhatsAppAtivo' },
+            { name: 'sWhatsAppToken', type: 'password', label: <?= InputUtils::jsonEncodeForScript(gettext('Token de acesso')) ?>, dependsOn: 'bWhatsAppAtivo' },
+            { name: 'sWhatsAppModelo', type: 'text', label: <?= InputUtils::jsonEncodeForScript(gettext('Nome do modelo')) ?>, dependsOn: 'bWhatsAppAtivo' },
+            { name: 'sWhatsAppIdioma', type: 'text', label: <?= InputUtils::jsonEncodeForScript(gettext('Idioma do modelo')) ?>, dependsOn: 'bWhatsAppAtivo' }
+        ],
+        onSave: function () {
             setTimeout(function () { window.location.reload(); }, 1500);
         }
     });
