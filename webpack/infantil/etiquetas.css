@@ -1,0 +1,125 @@
+/* Etiquetas do check-in infantil: uma por criança e uma para o responsável. */
+@page etiqueta {
+  size: 62mm 40mm;
+  margin: 0;
+}
+
+@page folha {
+  size: A4;
+  margin: 10mm;
+}
+
+.infantil-etiquetas .etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4mm;
+}
+
+.infantil-etiquetas .etiqueta {
+  box-sizing: border-box;
+  width: 62mm;
+  height: 40mm;
+  padding: 2.5mm 3mm;
+  border: 1px dashed #adb5bd;
+  border-radius: 2mm;
+  color: #000;
+  background: #fff;
+  font-family: Inter, system-ui, sans-serif;
+  display: flex;
+  flex-direction: column;
+  gap: 1mm;
+  overflow: hidden;
+  print-color-adjust: exact;
+}
+
+.infantil-etiquetas .etiqueta-topo,
+.infantil-etiquetas .etiqueta-rodape {
+  display: flex;
+  justify-content: space-between;
+  gap: 2mm;
+  font-size: 7pt;
+  line-height: 1.2;
+}
+
+.infantil-etiquetas .etiqueta-topo span:last-child {
+  white-space: nowrap;
+}
+
+.infantil-etiquetas .etiqueta-topo span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.infantil-etiquetas .etiqueta-rodape {
+  margin-top: auto;
+  align-items: flex-end;
+}
+
+.infantil-etiquetas .etiqueta-nome {
+  font-size: 15pt;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.infantil-etiquetas .etiqueta-sala {
+  font-size: 9pt;
+  font-weight: 600;
+}
+
+.infantil-etiquetas .etiqueta-alerta {
+  font-size: 8pt;
+  font-weight: 700;
+  color: #fff;
+  background: #000;
+  padding: 0.5mm 1.5mm;
+  border-radius: 1mm;
+}
+
+.infantil-etiquetas .etiqueta-cuidados {
+  font-size: 7pt;
+  line-height: 1.2;
+}
+
+.infantil-etiquetas .etiqueta-codigo {
+  font-family: ui-monospace, monospace;
+  font-size: 14pt;
+  font-weight: 700;
+  border: 0.4mm solid #000;
+  padding: 0 1.5mm;
+  border-radius: 1mm;
+}
+
+.infantil-etiquetas .etiqueta-codigo-grande {
+  font-family: ui-monospace, monospace;
+  font-size: 30pt;
+  font-weight: 700;
+  letter-spacing: 2mm;
+  text-align: center;
+  line-height: 1;
+}
+
+@media print {
+  .infantil-etiquetas main {
+    padding: 0 !important;
+  }
+
+  .infantil-etiquetas.formato-etiqueta .etiquetas {
+    display: block;
+  }
+
+  .infantil-etiquetas.formato-etiqueta .etiqueta {
+    page: etiqueta;
+    border: 0;
+    border-radius: 0;
+    break-after: page;
+  }
+
+  .infantil-etiquetas.formato-a4 .etiquetas {
+    page: folha;
+  }
+
+  .infantil-etiquetas.formato-a4 .etiqueta {
+    break-inside: avoid;
+  }
+}

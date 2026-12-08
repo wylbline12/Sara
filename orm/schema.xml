@@ -2791,4 +2791,58 @@
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
     </table>
+
+    <table name="crianca_ficha_cfi" idMethod="native" phpName="FichaDaCrianca" description="Cuidados de uma criança para o check-in infantil: alergias, cuidados e quem pode buscar">
+        <column name="cfi_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="cfi_igr_ID" phpName="IgrejaId" type="INTEGER" required="true"/>
+        <column name="cfi_per_ID" phpName="PessoaId" type="SMALLINT" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="cfi_Alergias" phpName="Alergias" type="VARCHAR" size="500"/>
+        <column name="cfi_Cuidados" phpName="Cuidados" type="LONGVARCHAR" description="Medicamentos, restrições e necessidades"/>
+        <column name="cfi_Autorizados" phpName="Autorizados" type="LONGVARCHAR" description="Quem pode buscar, um por linha"/>
+        <column name="cfi_AtualizadoEm" phpName="AtualizadoEm" type="TIMESTAMP" required="true"/>
+        <column name="cfi_AtualizadoPor" phpName="AtualizadoPor" type="INTEGER"/>
+        <unique name="cfi_pessoa">
+            <unique-column name="cfi_per_ID"/>
+        </unique>
+        <index name="cfi_igreja">
+            <index-column name="cfi_igr_ID"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="checkin_infantil_cki" idMethod="native" phpName="CheckinInfantil" description="Uma criança na sala durante um evento, com o código de retirada">
+        <column name="cki_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="cki_igr_ID" phpName="IgrejaId" type="INTEGER" required="true"/>
+        <column name="cki_event_ID" phpName="EventoId" type="INTEGER" required="true"/>
+        <column name="cki_per_ID" phpName="PessoaId" type="SMALLINT" sqlType="mediumint(9) unsigned" description="Vazio para criança visitante sem cadastro"/>
+        <column name="cki_Nome" phpName="Nome" type="VARCHAR" size="100" required="true"/>
+        <column name="cki_grp_ID" phpName="SalaId" type="SMALLINT" sqlType="mediumint(8) unsigned"/>
+        <column name="cki_Sala" phpName="Sala" type="VARCHAR" size="100" required="true" defaultValue=""/>
+        <column name="cki_Codigo" phpName="Codigo" type="CHAR" size="4" required="true"/>
+        <column name="cki_Responsavel" phpName="Responsavel" type="VARCHAR" size="100" required="true"/>
+        <column name="cki_Telefone" phpName="Telefone" type="VARCHAR" size="30" required="true" defaultValue=""/>
+        <column name="cki_Alergias" phpName="Alergias" type="VARCHAR" size="500"/>
+        <column name="cki_Cuidados" phpName="Cuidados" type="VARCHAR" size="500"/>
+        <column name="cki_EntradaEm" phpName="EntradaEm" type="TIMESTAMP" required="true"/>
+        <column name="cki_EntradaPor" phpName="EntradaPor" type="INTEGER"/>
+        <column name="cki_SaidaEm" phpName="SaidaEm" type="TIMESTAMP"/>
+        <column name="cki_SaidaPor" phpName="SaidaPor" type="INTEGER"/>
+        <column name="cki_RetiradoPor" phpName="RetiradoPor" type="VARCHAR" size="100"/>
+        <index name="cki_codigo">
+            <index-column name="cki_event_ID"/>
+            <index-column name="cki_Codigo"/>
+        </index>
+        <index name="cki_pessoa">
+            <index-column name="cki_event_ID"/>
+            <index-column name="cki_per_ID"/>
+        </index>
+        <index name="cki_igreja">
+            <index-column name="cki_igr_ID"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
 </database>
