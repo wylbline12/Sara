@@ -2845,4 +2845,82 @@
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
     </table>
+
+    <table name="louvor_musica_lmu" idMethod="native" phpName="Musica" description="Uma música do repertório do louvor, com a cifra">
+        <column name="lmu_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="lmu_igr_ID" phpName="IgrejaId" type="INTEGER" required="true"/>
+        <column name="lmu_Titulo" phpName="Titulo" type="VARCHAR" size="150" required="true"/>
+        <column name="lmu_Artista" phpName="Artista" type="VARCHAR" size="100" required="true" defaultValue=""/>
+        <column name="lmu_Tom" phpName="Tom" type="VARCHAR" size="4" required="true" defaultValue="" description="Tom em que a cifra está escrita"/>
+        <column name="lmu_Bpm" phpName="Bpm" type="SMALLINT"/>
+        <column name="lmu_Cifra" phpName="Cifra" type="LONGVARCHAR" sqlType="mediumtext"/>
+        <column name="lmu_Link" phpName="Link" type="VARCHAR" size="255" required="true" defaultValue=""/>
+        <column name="lmu_Tags" phpName="Tags" type="VARCHAR" size="255" required="true" defaultValue=""/>
+        <column name="lmu_Ativa" phpName="Ativa" type="BOOLEAN" size="1" required="true" defaultValue="true"/>
+        <column name="lmu_CriadaEm" phpName="CriadaEm" type="TIMESTAMP" required="true"/>
+        <column name="lmu_AtualizadaEm" phpName="AtualizadaEm" type="TIMESTAMP" required="true"/>
+        <index name="lmu_igreja">
+            <index-column name="lmu_igr_ID"/>
+            <index-column name="lmu_Ativa"/>
+            <index-column name="lmu_Titulo"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="louvor_tom_ltm" idMethod="native" phpName="TomDoMinistro" description="O tom em que um ministro canta uma música">
+        <column name="ltm_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="ltm_lmu_ID" phpName="MusicaId" type="INTEGER" required="true"/>
+        <column name="ltm_per_ID" phpName="PessoaId" type="SMALLINT" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="ltm_Tom" phpName="Tom" type="VARCHAR" size="4" required="true"/>
+        <unique name="ltm_musica_pessoa">
+            <unique-column name="ltm_lmu_ID"/>
+            <unique-column name="ltm_per_ID"/>
+        </unique>
+        <index name="ltm_pessoa">
+            <index-column name="ltm_per_ID"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="louvor_lista_lls" idMethod="native" phpName="ListaDoCulto" description="As músicas de um culto (evento do calendário)">
+        <column name="lls_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="lls_igr_ID" phpName="IgrejaId" type="INTEGER" required="true"/>
+        <column name="lls_event_ID" phpName="EventoId" type="INTEGER" required="true"/>
+        <column name="lls_Observacoes" phpName="Observacoes" type="LONGVARCHAR"/>
+        <column name="lls_AtualizadaEm" phpName="AtualizadaEm" type="TIMESTAMP" required="true"/>
+        <column name="lls_AtualizadaPor" phpName="AtualizadaPor" type="INTEGER"/>
+        <unique name="lls_evento">
+            <unique-column name="lls_event_ID"/>
+        </unique>
+        <index name="lls_igreja">
+            <index-column name="lls_igr_ID"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="louvor_lista_item_lli" idMethod="native" phpName="MusicaDoCulto" description="Uma música na lista de um culto, com o tom e quem conduz">
+        <column name="lli_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="lli_lls_ID" phpName="ListaId" type="INTEGER" required="true"/>
+        <column name="lli_lmu_ID" phpName="MusicaId" type="INTEGER" required="true"/>
+        <column name="lli_Ordem" phpName="Ordem" type="INTEGER" required="true" defaultValue="0"/>
+        <column name="lli_Tom" phpName="Tom" type="VARCHAR" size="4" required="true" defaultValue=""/>
+        <column name="lli_per_ID" phpName="MinistroId" type="SMALLINT" sqlType="mediumint(9) unsigned"/>
+        <column name="lli_Observacao" phpName="Observacao" type="VARCHAR" size="255" required="true" defaultValue=""/>
+        <index name="lli_lista">
+            <index-column name="lli_lls_ID"/>
+            <index-column name="lli_Ordem"/>
+        </index>
+        <index name="lli_musica">
+            <index-column name="lli_lmu_ID"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
 </database>

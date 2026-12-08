@@ -355,6 +355,7 @@ class Menu
         $eventsMenu->addSubMenu(new MenuItem(gettext('Check-in and Check-out'), 'event/checkin', true, 'fa-user-check'));
         $eventsMenu->addSubMenu(new MenuItem(gettext('Inscrições'), 'v2/eventos/inscricoes', true, 'fa-ticket-simple'));
         $eventsMenu->addSubMenu(new MenuItem(gettext('Check-in infantil'), 'v2/infantil', true, 'fa-children'));
+        $eventsMenu->addSubMenu(new MenuItem(gettext('Repertório do louvor'), 'v2/louvor', true, 'fa-music'));
 
         if ($isAddEventEnabled) {
             $adminMenu = new MenuItem(gettext('Admin'), '', true, 'fa-screwdriver-wrench');
