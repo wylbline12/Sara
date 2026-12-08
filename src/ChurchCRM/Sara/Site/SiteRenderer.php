@@ -6,9 +6,11 @@ use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Igreja;
 use ChurchCRM\model\ChurchCRM\Pagina;
+use ChurchCRM\model\ChurchCRM\Questionario;
 use ChurchCRM\model\ChurchCRM\Sermao;
 use ChurchCRM\model\ChurchCRM\Site;
 use ChurchCRM\Sara\Igreja\IgrejaContexto;
+use ChurchCRM\Sara\Pesquisa\QuestionarioService;
 use ChurchCRM\Sara\Privacidade\PoliticaPrivacidade;
 use ChurchCRM\Twig\GettextExtension;
 use ChurchCRM\Utils\RequestUtils;
@@ -185,6 +187,47 @@ final class SiteRenderer
         ]);
     }
 
+    /**
+     * Questionário para responder. Depois de um envio sem JavaScript, mostra o agradecimento ou
+     * o formulário de novo, com o erro e o que a pessoa já tinha respondido.
+     *
+     * @param array<string, mixed> $valores respostas já dadas, por pergunta
+     */
+    public function questionario(Site $site, Igreja $igreja, Questionario $questionario, string $acao, ?string $erro = null, bool $enviado = false, array $valores = [], array $quem = []): string
+    {
+        $dados = $this->comum($site, $igreja, false);
+        $descricao = (string) ($questionario->getDescricao() ?? '');
+        $encerraEm = $questionario->getEncerraEm();
+
+        return $this->render('questionario.html.twig', $dados + [
+            'pagina' => [
+                'titulo' => (string) $questionario->getTitulo(),
+                'slug' => 'questionario',
+                'inicial' => false,
+                'seoTitulo' => '',
+                'seoDescricao' => mb_substr(trim(preg_replace('/\s+/u', ' ', $descricao) ?? ''), 0, 160),
+                'semIndice' => true,
+            ],
+            'blocos' => [],
+            'q' => [
+                'titulo' => (string) $questionario->getTitulo(),
+                'descricao' => $descricao,
+                'perguntas' => QuestionarioService::perguntasDo($questionario),
+                'identificacao' => (string) $questionario->getIdentificacao(),
+                'aberto' => QuestionarioService::aceitaRespostas($questionario),
+                'encerraEm' => $encerraEm === null ? '' : $encerraEm->format('d/m/Y'),
+                'agradecimento' => (string) ($questionario->getAgradecimento() ?? ''),
+                'acao' => $acao,
+                'token' => FormularioService::token(),
+                'privacidade' => SystemURLs::getRootPath() . '/privacidade',
+            ],
+            'erro' => $erro,
+            'enviado' => $enviado,
+            'valores' => $valores,
+            'quem' => $quem,
+        ]);
+    }
+
     public function naoEncontrada(Site $site, Igreja $igreja): string
     {
         $dados = $this->comum($site, $igreja, false);
@@ -263,6 +306,7 @@ final class SiteRenderer
             'menu' => $this->site->menu((int) $igreja->getId()),
             'redes' => $redes,
             'previa' => $previa,
+            'siteAberto' => $previa || (bool) $site->getPublicado(),
             'css' => SystemURLs::assetVersioned('/skin/v2/site-publico.min.css'),
             'js' => SystemURLs::assetVersioned('/skin/v2/site-publico.min.js'),
             'ano' => (new \DateTimeImmutable())->format('Y'),

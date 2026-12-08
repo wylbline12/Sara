@@ -1,0 +1,46 @@
+// Construtor de questionários (Questionários → editar).
+
+@media (min-width: 1200px) {
+    .sara-questionario-lateral {
+        position: sticky;
+        top: 1rem;
+    }
+}
+
+.sara-questionario-pergunta .sara-questionario-ajuda:focus {
+    box-shadow: none;
+}
+
+.sara-questionario-escala {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+}
+
+.sara-questionario-nota {
+    align-items: center;
+    border: 1px solid var(--tblr-border-color);
+    border-radius: var(--tblr-border-radius);
+    color: var(--tblr-secondary);
+    display: inline-flex;
+    font-size: 0.8125rem;
+    height: 2rem;
+    justify-content: center;
+    width: 2rem;
+}
+
+.sara-questionario-exemplo {
+    border-bottom: 1px dashed var(--tblr-border-color);
+    color: var(--tblr-secondary);
+    font-size: 0.875rem;
+    max-width: 20rem;
+    padding-bottom: 0.375rem;
+}
+
+.sara-questionario-adicionar {
+    border-style: dashed;
+}
+
+.sara-questionario-endereco {
+    max-width: 22rem;
+}

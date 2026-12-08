@@ -83,6 +83,7 @@ final class PermissionRegistry
             self::ordinary('calendars.manage', 'bEnabledEvents'),
             self::ordinary('places.manage'),
             self::ordinary('site.manage'),
+            self::ordinary('surveys.manage'),
             self::ordinary('email.mailto'),
             self::ordinary('system.admin'),
             self::ordinary('roles.assign'),

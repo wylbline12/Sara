@@ -171,6 +171,7 @@ $accessMode = $perms['admin'] ? 'admin' : 'custom';
                 ['name' => 'ManageMyMinistries', 'label' => gettext('Manage My Ministries'),          'checked' => $perms['manageMyMinistries']],
             ];
             $permissions[] = ['name' => 'EditarSite', 'label' => gettext('Editar o site'), 'checked' => !empty($perms['editarSite'])];
+            $permissions[] = ['name' => 'Pesquisas', 'label' => gettext('Pesquisas e questionários'), 'checked' => !empty($perms['pesquisas'])];
             if ($eventsEnabled) {
                 $permissions[] = ['name' => 'AddEvent', 'label' => gettext('Manage Events'), 'checked' => !empty($perms['addEvent'])];
             }
