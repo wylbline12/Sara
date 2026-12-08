@@ -45,7 +45,8 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         <div class="card" id="sitePaginas">
             <div class="card-header">
                 <h3 class="card-title"><?= gettext('Páginas') ?></h3>
-                <div class="card-actions">
+                <div class="card-actions d-flex gap-2">
+                    <a class="btn btn-outline-secondary btn-sm" href="<?= $sRootPath ?>/v2/site/midia"><i class="fa-regular fa-images me-1"></i><?= gettext('Biblioteca de mídia') ?></a>
                     <a class="btn btn-primary btn-sm" href="<?= $sRootPath ?>/v2/site/paginas/nova"><i class="fa-solid fa-plus me-1"></i><?= gettext('Nova página') ?></a>
                 </div>
             </div>

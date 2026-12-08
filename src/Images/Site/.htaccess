@@ -1,0 +1,6 @@
+# Imagens do site público, geradas pelo SARA em WebP. Só elas são servidas daqui.
+Options -Indexes
+Require all denied
+<FilesMatch "\.webp$">
+    Require all granted
+</FilesMatch>

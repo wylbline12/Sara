@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use ChurchCRM\Sara\Site\Blocos;
+use ChurchCRM\Sara\Site\MidiaService;
 use ChurchCRM\Sara\Site\Paleta;
 use ChurchCRM\Sara\Site\SiteService;
 use Tester\Assert;
@@ -79,3 +80,17 @@ foreach (['#f59f00', '#74b816', '#17a2b8', '#ae3ec9', '#066fd1'] as $cor) {
 }
 Assert::same('#066fd1', Paleta::da('#066FD1')['forte']);
 Assert::same('#000000', Paleta::da('nada')['cor']);
+
+// Mídia: as versões nunca ampliam a imagem e sempre incluem uma no tamanho original quando ele é menor que o maior padrão.
+Assert::same([480, 960, 1600, 2400], MidiaService::larguraDasVersoes(4000));
+Assert::same([480, 960, 1200], MidiaService::larguraDasVersoes(1200));
+Assert::same([480], MidiaService::larguraDasVersoes(480));
+Assert::same([300], MidiaService::larguraDasVersoes(300));
+
+// srcset só vale para imagens da biblioteca; endereços de fora ficam sem.
+Assert::same('', MidiaService::srcset('https://exemplo.com/foto.jpg'));
+Assert::same('', MidiaService::srcset('/Images/Site/1/naoexiste00000000-960.webp'));
+
+// Campo de imagem passa pelo mesmo filtro de endereços.
+Assert::same('', Blocos::normalizar([['tipo' => 'imagem', 'imagem' => 'javascript:alert(1)']])[0]['imagem']);
+Assert::same('/Images/Site/1/abcdef0123456789-960.webp', Blocos::normalizar([['tipo' => 'imagem', 'imagem' => '/Images/Site/1/abcdef0123456789-960.webp']])[0]['imagem']);

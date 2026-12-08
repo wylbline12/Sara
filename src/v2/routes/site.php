@@ -13,6 +13,7 @@ $app->group('/site', function (RouteCollectorProxy $group): void {
     $group->get('', 'verSiteDaIgreja');
     $group->get('/paginas/nova', 'editarPaginaDoSite');
     $group->get('/paginas/{id:[0-9]+}', 'editarPaginaDoSite');
+    $group->get('/midia', 'verMidiaDoSite');
 })->add(EditarSiteRoleAuthMiddleware::class);
 
 function verSiteDaIgreja(Request $request, Response $response): Response
@@ -35,6 +36,17 @@ function editarPaginaDoSite(Request $request, Response $response, array $args): 
         'sPageTitle' => $id === null ? gettext('Nova página') : gettext('Editar página'),
         'aBreadcrumbs' => PageHeader::breadcrumbs([[gettext('Site da igreja'), '/v2/site'], [$id === null ? gettext('Nova página') : gettext('Editar página')]]),
         'paginaId'   => $id,
+        'semIgreja'  => IgrejaContexto::ativaId() === IgrejaContexto::TODAS,
+    ]);
+}
+
+function verMidiaDoSite(Request $request, Response $response): Response
+{
+    return (new PhpRenderer('templates/site/'))->render($response, 'midia.php', [
+        'sRootPath'  => SystemURLs::getRootPath(),
+        'sPageTitle' => gettext('Biblioteca de mídia'),
+        'sPageSubtitle' => gettext('Fotos para usar nas páginas do site'),
+        'aBreadcrumbs' => PageHeader::breadcrumbs([[gettext('Site da igreja'), '/v2/site'], [gettext('Biblioteca de mídia')]]),
         'semIgreja'  => IgrejaContexto::ativaId() === IgrejaContexto::TODAS,
     ]);
 }

@@ -12,6 +12,7 @@ use ChurchCRM\Twig\GettextExtension;
 use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
 use Twig\TwigFilter;
+use Twig\TwigFunction;
 
 /** Monta o HTML de uma página do site público com os modelos Twig desta pasta. */
 final class SiteRenderer
@@ -118,6 +119,7 @@ final class SiteRenderer
 
             return implode("\n", $html);
         }, ['is_safe' => ['html']]));
+        $twig->addFunction(new TwigFunction('srcset', MidiaService::srcset(...)));
         $twig->addFilter(new TwigFilter('tel', static fn (string $telefone): string => 'tel:' . preg_replace('/[^0-9+]/', '', $telefone)));
 
         return $twig;

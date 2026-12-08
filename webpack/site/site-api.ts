@@ -1,6 +1,6 @@
 /** Chamadas do editor do site público (SARA) para /api/site. */
 
-export type Campo = { rotulo: string; tipo: "texto" | "area" | "longo" | "url" | "sim" | "horarios" };
+export type Campo = { rotulo: string; tipo: "texto" | "area" | "longo" | "url" | "imagem" | "sim" | "horarios" };
 export type Catalogo = Record<string, { nome: string; campos: Record<string, Campo> }>;
 
 export interface Horario {
@@ -95,3 +95,54 @@ export const salvarPagina = (id: number | null, dados: DadosDaPagina): Promise<{
 export const excluirPagina = (id: number): Promise<unknown> => pedir(`/paginas/${id}`, "DELETE");
 
 export const previaDaPagina = (dados: DadosDaPagina): Promise<{ html: string }> => pedir("/previa", "POST", dados);
+
+export interface Midia {
+  id: number;
+  nome: string;
+  alt: string;
+  url: string;
+  miniatura: string;
+  largura: number;
+  altura: number;
+  bytes: number;
+  criadoEm: string;
+}
+
+export const listarMidias = (): Promise<{ midias: Midia[]; limite: number }> => pedir("/midia");
+
+export const descreverMidia = (id: number, alt: string): Promise<{ midia: Midia }> =>
+  pedir(`/midia/${id}`, "PUT", { alt });
+
+export const excluirMidia = (id: number): Promise<unknown> => pedir(`/midia/${id}`, "DELETE");
+
+/** Envia uma imagem; o progresso vai de 0 a 1. Usa XHR porque fetch não informa o progresso do envio. */
+export function enviarMidia(arquivo: File, progresso: (fracao: number) => void): Promise<{ midia: Midia }> {
+  return new Promise((resolver, rejeitar) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", `${window.CRM?.root ?? ""}/api/site/midia`);
+    xhr.setRequestHeader("Accept", "application/json");
+    xhr.withCredentials = true;
+    xhr.upload.addEventListener("progress", (evento) => {
+      if (evento.lengthComputable) {
+        progresso(evento.loaded / evento.total);
+      }
+    });
+    xhr.addEventListener("load", () => {
+      let dados: unknown = null;
+      try {
+        dados = JSON.parse(xhr.responseText);
+      } catch {
+        dados = null;
+      }
+      if (xhr.status >= 200 && xhr.status < 300) {
+        resolver(dados as { midia: Midia });
+      } else {
+        rejeitar(new ErroDoSite((dados as { message?: string } | null)?.message ?? "", xhr.status));
+      }
+    });
+    xhr.addEventListener("error", () => rejeitar(new ErroDoSite("", 0)));
+    const corpo = new FormData();
+    corpo.append("arquivo", arquivo);
+    xhr.send(corpo);
+  });
+}
