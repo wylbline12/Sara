@@ -10,6 +10,7 @@ use ChurchCRM\Plugin\Hook\HookManager;
 use ChurchCRM\Plugin\Hooks;
 use ChurchCRM\Portal\Auth\SignInAuditRetention;
 use ChurchCRM\Sara\Contribuicao\ContribuicaoService;
+use ChurchCRM\Sara\Eventos\InscricaoService;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Volunteer\Service\VolunteerAssignmentService;
@@ -170,6 +171,11 @@ class SystemService
         // SARA: confere no provedor os pagamentos online pendentes e lança os que foram pagos.
         self::runTimerJob('ContribuicoesOnline', static function (): void {
             (new ContribuicaoService())->rotina();
+        });
+
+        // SARA: libera as vagas de inscrições em eventos cujo pagamento expirou ou foi cancelado.
+        self::runTimerJob('InscricoesEmEventos', static function (): void {
+            (new InscricaoService())->rotina();
         });
 
         // Fire the CRON_RUN hook so plugins can register scheduled tasks.

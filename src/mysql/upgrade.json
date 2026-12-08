@@ -278,5 +278,10 @@
     "versions": ["7.9.0.18"],
     "scripts": ["/mysql/upgrade/7.9.0.19-sara-contribuicoes.sql"],
     "dbVersion": "7.9.0.19"
+  },
+  "sara-7.9.0.20": {
+    "versions": ["7.9.0.19"],
+    "scripts": ["/mysql/upgrade/7.9.0.20-sara-inscricoes.sql"],
+    "dbVersion": "7.9.0.20"
   }
 }

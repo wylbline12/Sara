@@ -184,8 +184,8 @@ class   SystemConfig
             // Currency & Finance Formats (epic #8459)
             'sCurrencySymbol'                      => new ConfigItem('sCurrencySymbol', 'text', 'R$', gettext('Currency symbol to display next to monetary amounts (e.g. $, €, £, CHF, CAD $).')),
             'sCurrencyPosition'                    => new ConfigItem('sCurrencyPosition', 'choice', 'before', gettext('Position of the currency symbol relative to the amount.'), '', '{"Choices":["before","after"]}'),
-            'sThousandsSeparator'                  => new ConfigItem('sThousandsSeparator', 'text', ',', gettext('Character used to separate thousands in monetary amounts (e.g. , or .)')),
-            'sDecimalSeparator'                    => new ConfigItem('sDecimalSeparator', 'text', '.', gettext('Character used as the decimal point in monetary amounts (e.g. . or ,)')),
+            'sThousandsSeparator'                  => new ConfigItem('sThousandsSeparator', 'text', '.', gettext('Character used to separate thousands in monetary amounts (e.g. , or .)')),
+            'sDecimalSeparator'                    => new ConfigItem('sDecimalSeparator', 'text', ',', gettext('Character used as the decimal point in monetary amounts (e.g. . or ,)')),
 
             'sDateFormatLong'                      => new ConfigItem('sDateFormatLong', 'text', 'd/m/Y'),
             'sDateFormatNoYear'                    => new ConfigItem('sDateFormatNoYear', 'text', 'd/m'),

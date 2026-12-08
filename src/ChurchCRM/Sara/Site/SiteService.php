@@ -29,7 +29,7 @@ final class SiteService
 
     /** Endereços que o site nunca pode usar, além das pastas e arquivos da raiz da instalação. */
     private const RESERVADOS = [
-        'admin', 'api', 'ao-vivo', 'blog', 'contribuir', 'external', 'formularios', 'index', 'kiosk', 'login', 'painel',
+        'admin', 'api', 'ao-vivo', 'blog', 'contribuir', 'external', 'formularios', 'index', 'ingresso', 'inscricao', 'kiosk', 'login', 'painel',
         'portal', 'pregacoes', 'robots', 'sair', 'sermoes', 'session', 'setup', 'site', 'sitemap', 'v2',
     ];
 

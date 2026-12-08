@@ -6,7 +6,7 @@
             {% set c = tela.c %}
             <header class="site-questionario-topo">
                 <p class="site-questionario-rotulo">{{ gettext('Contribuição') }}</p>
-                <h1>{{ c.paga ? gettext('Obrigado pela sua contribuição!') : gettext('Falta só pagar') }}</h1>
+                <h1>{{ c.paga ? (c.ingresso ? gettext('Pagamento confirmado!') : gettext('Obrigado pela sua contribuição!')) : gettext('Falta só pagar') }}</h1>
             </header>
             <dl class="site-contribuir-resumo">
                 <div><dt>{{ gettext('Valor') }}</dt><dd>{{ c.valor }}</dd></div>
@@ -18,7 +18,11 @@
                     {% if agradecimento %}<div class="site-prosa">{{ agradecimento|paragrafos }}</div>{% else %}<p>{{ gettext('Recebemos o seu pagamento. Que Deus abençoe a sua generosidade!') }}</p>{% endif %}
                     {% if c.email %}<p>{{ gettext('O recibo foi enviado para %s.')|format(c.email) }}</p>{% endif %}
                     {% if c.comprovante %}<p><a href="{{ c.comprovante }}" target="_blank" rel="noopener">{{ gettext('Ver o comprovante') }}</a></p>{% endif %}
-                    <a class="site-botao" href="{{ raiz }}/">{{ gettext('Voltar ao site') }}</a>
+                    {% if c.ingresso %}
+                        <a class="site-botao" href="{{ c.ingresso }}">{{ gettext('Ver o seu ingresso') }}</a>
+                    {% else %}
+                        <a class="site-botao" href="{{ raiz }}/">{{ gettext('Voltar ao site') }}</a>
+                    {% endif %}
                 </div>
             {% elseif not c.pendente %}
                 <div class="site-questionario-fim">
@@ -51,6 +55,7 @@
                             {{ gettext('Assim que o pagamento for aprovado, esta página se atualiza sozinha.') }}
                         {% endif %}
                     </p>
+                    {% if c.ingresso %}<a href="{{ c.ingresso }}">{{ gettext('Voltar para a inscrição') }}</a>{% endif %}
                 </div>
                 <script src="{{ contribuirJs }}" defer></script>
             {% endif %}

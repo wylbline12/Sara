@@ -82,6 +82,9 @@ $inactive = (int) $event->getInActive() === 1;
               <i class="fa-solid fa-clipboard-check me-1"></i><?= gettext('Check-in') ?>
             </a>
           <?php endif; ?>
+          <a href="<?= $sRootPath ?>/v2/eventos/<?= $eventId ?>/inscritos" class="btn btn-outline-primary">
+            <i class="fa-solid fa-ticket-simple me-1"></i><?= gettext('Inscrições') ?>
+          </a>
           <?php if ($canEditEvents): ?>
             <?php if ($inactive): ?>
               <button type="button" class="btn btn-outline-success activate-event" data-event_id="<?= $eventId ?>">

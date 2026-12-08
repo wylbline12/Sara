@@ -304,6 +304,31 @@ final class SiteRenderer
         ]);
     }
 
+    /**
+     * Inscrição em evento: o formulário ou o ingresso.
+     *
+     * @param array<string, mixed> $tela
+     */
+    public function inscricao(Site $site, Igreja $igreja, array $tela): string
+    {
+        $dados = $this->comum($site, $igreja, false);
+        $titulo = (string) ($tela['evento']['titulo'] ?? '');
+
+        return $this->render('inscricao.html.twig', $dados + [
+            'pagina' => [
+                'titulo' => ($tela['estado'] ?? '') === 'ingresso' ? gettext('Ingresso') : sprintf(gettext('Inscrição: %s'), $titulo),
+                'slug' => 'inscricao',
+                'inicial' => false,
+                'seoTitulo' => '',
+                'seoDescricao' => mb_substr(trim(preg_replace('/\s+/u', ' ', (string) ($tela['descricao'] ?? '')) ?? ''), 0, 160),
+                'semIndice' => ($tela['estado'] ?? '') === 'ingresso',
+            ],
+            'blocos' => [],
+            'tela' => $tela,
+            'contribuirJs' => SystemURLs::assetVersioned('/skin/v2/site-contribuir.min.js'),
+        ]);
+    }
+
     private function comum(Site $site, Igreja $igreja, bool $previa): array
     {
         $redes = [];
@@ -336,6 +361,14 @@ final class SiteRenderer
      * Endereço absoluto do site: o domínio próprio da igreja ou, sem ele, o endereço do sistema
      * configurado na instalação. Não usa o Host do pedido, que vem do visitante.
      */
+    /** Endereço público da igreja: o do site dela, ou o do sistema quando não tem site. */
+    public static function urlDaIgreja(int $igrejaId): string
+    {
+        $site = (new SiteService())->site($igrejaId);
+
+        return $site !== null ? self::urlBase($site) : SystemURLs::getURL();
+    }
+
     public static function urlBase(Site $site): string
     {
         $dominio = (string) ($site->getDominio() ?? '');
