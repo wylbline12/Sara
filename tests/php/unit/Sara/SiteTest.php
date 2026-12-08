@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use ChurchCRM\Sara\Site\Blocos;
+use ChurchCRM\Sara\Site\Paleta;
 use ChurchCRM\Sara\Site\SiteService;
 use Tester\Assert;
 
@@ -69,3 +70,12 @@ Assert::false(SiteService::reservado('sobre-nos', $raiz));
 unlink($raiz . '/PersonEditor.php');
 rmdir($raiz . '/people');
 rmdir($raiz);
+
+// Paleta: cores claras escurecem até o texto branco ter contraste AA; as escuras ficam como estão.
+foreach (['#f59f00', '#74b816', '#17a2b8', '#ae3ec9', '#066fd1'] as $cor) {
+    $paleta = Paleta::da($cor);
+    Assert::true(Paleta::contraste($paleta['forte'], '#ffffff') >= 4.5, $cor);
+    Assert::true(Paleta::contraste($paleta['clara'], Paleta::FUNDO_ESCURO) >= 4.5, $cor);
+}
+Assert::same('#066fd1', Paleta::da('#066FD1')['forte']);
+Assert::same('#000000', Paleta::da('nada')['cor']);

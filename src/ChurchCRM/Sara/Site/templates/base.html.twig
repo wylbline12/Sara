@@ -1,12 +1,13 @@
 <!DOCTYPE html>
-<html lang="pt-BR" style="--site-cor: {{ cor }}">
+<html lang="pt-BR" style="--site-cor: {{ paleta.cor }}; --site-cor-forte: {{ paleta.forte }}; --site-cor-clara: {{ paleta.clara }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    {% set titulo = pagina.seoTitulo ?: (pagina.inicial ? site.titulo : pagina.titulo ~ ' · ' ~ site.titulo) %}
+    {% set titulo = pagina.seoTitulo ?: (pagina.inicial ? site.titulo : pagina.titulo ~ ' | ' ~ site.titulo) %}
     <title>{{ titulo }}</title>
     {% if pagina.seoDescricao %}<meta name="description" content="{{ pagina.seoDescricao }}">{% endif %}
     {% if previa %}<meta name="robots" content="noindex">{% endif %}
+    <meta name="theme-color" content="{{ paleta.forte }}">
     <meta property="og:title" content="{{ titulo }}">
     <meta property="og:site_name" content="{{ site.titulo }}">
     {% if pagina.seoDescricao %}<meta property="og:description" content="{{ pagina.seoDescricao }}">{% endif %}
@@ -14,6 +15,7 @@
     <script src="{{ js }}" defer></script>
 </head>
 <body class="site">
+<a class="site-pular" href="#conteudo">{{ gettext('Pular para o conteúdo') }}</a>
 {% if previa %}
     <div class="site-previa" role="status">{{ gettext('Pré-visualização: o que você vê aqui ainda pode não estar publicado.') }}</div>
 {% endif %}
@@ -22,7 +24,7 @@
         <a class="site-marca" href="{{ raiz }}/">{{ site.titulo }}</a>
         {% if menu|length > 0 %}
         <div class="site-menu">
-            <button type="button" class="site-menu-botao" aria-expanded="false" aria-controls="site-menu-lista" aria-label="{{ gettext('Menu') }}"><span></span><span></span><span></span></button>
+            <button type="button" class="site-menu-botao" aria-expanded="false" aria-controls="site-menu-lista">{{ gettext('Menu') }}</button>
             <nav aria-label="{{ gettext('Menu principal') }}" id="site-menu-lista">
                 <ul>
                     {% for item in menu %}
@@ -34,20 +36,24 @@
         {% endif %}
     </div>
 </header>
-<main id="conteudo">
+<main id="conteudo" tabindex="-1">
 {% block conteudo %}{% endblock %}
 </main>
 <footer class="site-rodape">
-    <div class="site-largura site-rodape-linha">
-        <div>
-            <strong>{{ igreja.nome }}</strong>
-            {% if igreja.endereco %}<div>{{ igreja.endereco }}</div>{% endif %}
-            {% if igreja.telefone %}<div><a href="{{ igreja.telefone|tel }}">{{ igreja.telefone }}</a></div>{% endif %}
-            {% if igreja.email %}<div><a href="mailto:{{ igreja.email }}">{{ igreja.email }}</a></div>{% endif %}
+    <div class="site-largura site-rodape-grade">
+        <div class="site-rodape-igreja">
+            <p class="site-rodape-nome">{{ igreja.nome }}</p>
+            {% if igreja.endereco %}<p>{{ igreja.endereco }}</p>{% endif %}
         </div>
+        {% if igreja.telefone or igreja.email %}
+        <ul class="site-rodape-contato">
+            {% if igreja.telefone %}<li><a href="{{ igreja.telefone|tel }}">{{ igreja.telefone }}</a></li>{% endif %}
+            {% if igreja.email %}<li><a href="mailto:{{ igreja.email }}">{{ igreja.email }}</a></li>{% endif %}
+        </ul>
+        {% endif %}
         <div class="site-rodape-fim">
-            <a href="{{ raiz }}/session/">{{ gettext('Entrar') }}</a>
             <span>© {{ ano }} {{ igreja.nome }}</span>
+            <a href="{{ raiz }}/session/">{{ gettext('Entrar') }}</a>
         </div>
     </div>
 </footer>

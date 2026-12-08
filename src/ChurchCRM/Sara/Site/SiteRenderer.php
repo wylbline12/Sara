@@ -39,7 +39,7 @@ final class SiteRenderer
                 'descricao' => (string) $site->getDescricao(),
             ],
             'igreja' => self::dadosDaIgreja($igreja),
-            'cor' => self::CORES[(string) $igreja->getCor()] ?? self::COR_PADRAO,
+            'paleta' => Paleta::da(self::CORES[(string) $igreja->getCor()] ?? self::COR_PADRAO),
             'menu' => $this->site->menu($igrejaId),
             'pagina' => [
                 'titulo' => (string) $pagina->getTitulo(),
@@ -62,7 +62,7 @@ final class SiteRenderer
             'raiz' => SystemURLs::getRootPath(),
             'site' => ['titulo' => (string) $site->getTitulo(), 'descricao' => ''],
             'igreja' => self::dadosDaIgreja($igreja),
-            'cor' => self::CORES[(string) $igreja->getCor()] ?? self::COR_PADRAO,
+            'paleta' => Paleta::da(self::CORES[(string) $igreja->getCor()] ?? self::COR_PADRAO),
             'menu' => $this->site->menu((int) $igreja->getId()),
             'pagina' => ['titulo' => gettext('Página não encontrada'), 'slug' => '', 'inicial' => false, 'seoTitulo' => '', 'seoDescricao' => ''],
             'blocos' => [],

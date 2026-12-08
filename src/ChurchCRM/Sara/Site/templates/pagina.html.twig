@@ -2,8 +2,10 @@
 {% block conteudo %}
     {% if blocos is empty %}
         <section class="site-bloco site-texto">
-            <div class="site-largura site-estreito">
-                <h1>{{ pagina.titulo }}</h1>
+            <div class="site-largura">
+                <div class="site-coluna">
+                    <h1>{{ pagina.titulo }}</h1>
+                </div>
             </div>
         </section>
     {% endif %}

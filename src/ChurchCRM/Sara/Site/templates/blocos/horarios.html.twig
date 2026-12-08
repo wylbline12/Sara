@@ -2,12 +2,12 @@
 <section class="site-bloco site-horarios">
     <div class="site-largura">
         {% if b.titulo %}<h2>{{ b.titulo }}</h2>{% endif %}
-        <ul class="site-horarios-lista">
+        <ul class="site-horarios-lista" data-rotulo-hoje="{{ gettext('Hoje') }}" data-rotulo-proximo="{{ gettext('Próximo') }}">
             {% for item in b.itens %}
                 <li>
                     <span class="site-horarios-dia">{{ item.dia }}</span>
                     <span class="site-horarios-hora">{{ item.hora }}</span>
-                    {% if item.descricao %}<span class="site-horarios-desc">{{ item.descricao }}</span>{% endif %}
+                    <span class="site-horarios-desc">{{ item.descricao }}</span>
                 </li>
             {% endfor %}
         </ul>
