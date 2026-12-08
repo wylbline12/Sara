@@ -8,6 +8,7 @@ use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\RespostaDoSite;
 use ChurchCRM\model\ChurchCRM\RespostaDoSiteQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerMinistryQuery;
+use ChurchCRM\Sara\Consolidacao\ConsolidacaoService;
 use ChurchCRM\Sara\Igreja\IgrejaContexto;
 use ChurchCRM\Sara\Pessoa\DadosPessoaisService;
 use ChurchCRM\Service\RateLimiter;
@@ -213,7 +214,8 @@ final class FormularioService
 
     /**
      * Cadastra quem mandou a mensagem como pessoa da igreja, com a classificação de visitante.
-     * Quem já tem cadastro com o mesmo e-mail na igreja é só ligado à mensagem.
+     * Quem já tem cadastro com o mesmo e-mail na igreja é só ligado à mensagem. Quem preencheu o
+     * formulário de visitante entra no acompanhamento da consolidação.
      */
     public function cadastrarPessoa(int $igrejaId, int $id, int $usuarioId): Person
     {
@@ -248,6 +250,9 @@ final class FormularioService
             $pessoa->save();
         }
         $resposta->setPessoaId((int) $pessoa->getId())->save();
+        if ($resposta->getTipo() === 'visitante') {
+            (new ConsolidacaoService())->iniciar($igrejaId, $pessoa, $usuarioId, 'site', (int) $resposta->getId());
+        }
 
         return $pessoa;
     }

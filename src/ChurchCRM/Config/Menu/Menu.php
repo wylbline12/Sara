@@ -41,7 +41,7 @@ class Menu
     public static function secaoDe(string $chave): ?string
     {
         return match ($chave) {
-            'People', 'Groups', 'SundaySchool' => gettext('Pessoas'),
+            'People', 'Consolidacao', 'Groups', 'SundaySchool' => gettext('Pessoas'),
             'Ministries', 'Events', 'Calendar' => gettext('Ministérios e escalas'),
             'Site' => gettext('Site'),
             'Questionarios' => gettext('Pesquisas'),
@@ -66,6 +66,7 @@ class Menu
         $menus = [
             'Dashboard'    => new MenuItem(gettext('Dashboard'), DashboardLandingService::ENTRY_PATH, true, 'fa-gauge'),
             'People'       => self::getPeopleMenu($isAdmin, $currentUser->isAddRecordsEnabled()),
+            'Consolidacao' => new MenuItem(gettext('Consolidação'), 'v2/consolidacao', $currentUser->isEditRecordsEnabled(), 'fa-route'),
             'Groups'       => self::getGroupMenu($isAdmin, $isManageGroups),
             'SundaySchool' => self::getSundaySchoolMenu($isAdmin, $isManageGroups),
             // No "Volunteer" heading: the member surface lives only in the

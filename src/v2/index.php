@@ -15,5 +15,6 @@ require __DIR__ . '/routes/painel.php';
 require __DIR__ . '/routes/site.php';
 require __DIR__ . '/routes/pessoas.php';
 require __DIR__ . '/routes/questionarios.php';
+require __DIR__ . '/routes/consolidacao.php';
 
 $app->run();

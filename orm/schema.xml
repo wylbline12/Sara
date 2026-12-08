@@ -2496,6 +2496,45 @@
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
     </table>
+    <table name="consolidacao_csl" idMethod="native" phpName="Acompanhamento" description="Um visitante acompanhado até virar membro: etapa, responsável e próximo contato">
+        <column name="csl_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="csl_igr_ID" phpName="IgrejaId" type="INTEGER" required="true"/>
+        <column name="csl_per_ID" phpName="PessoaId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="csl_Etapa" phpName="Etapa" type="VARCHAR" size="20" required="true" defaultValue="visitante" description="visitante, contato, integracao ou membro"/>
+        <column name="csl_Responsavel" phpName="ResponsavelId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" description="A pessoa (usuária do sistema) que cuida do acompanhamento"/>
+        <column name="csl_ProximoContato" phpName="ProximoContato" type="DATE" description="Quando falar de novo com a pessoa"/>
+        <column name="csl_Origem" phpName="Origem" type="VARCHAR" size="20" required="true" defaultValue="manual" description="site ou manual"/>
+        <column name="csl_sre_ID" phpName="RespostaDoSiteId" type="INTEGER" description="A mensagem do site que trouxe a pessoa"/>
+        <column name="csl_Encerrado" phpName="Encerrado" type="BOOLEAN" size="1" required="true" defaultValue="false"/>
+        <column name="csl_Motivo" phpName="Motivo" type="VARCHAR" size="200" description="Por que o acompanhamento terminou sem virar membro"/>
+        <column name="csl_CriadoEm" phpName="CriadoEm" type="TIMESTAMP" required="true"/>
+        <column name="csl_AtualizadoEm" phpName="AtualizadoEm" type="TIMESTAMP" required="true"/>
+        <index name="csl_quadro_idx">
+            <index-column name="csl_igr_ID"/>
+            <index-column name="csl_Encerrado"/>
+            <index-column name="csl_Etapa"/>
+        </index>
+        <index name="csl_pessoa_idx">
+            <index-column name="csl_per_ID"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+    <table name="consolidacao_contato_cct" idMethod="native" phpName="ContatoDeAcompanhamento" description="Uma conversa ou mudança de etapa no acompanhamento de um visitante">
+        <column name="cct_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="cct_csl_ID" phpName="AcompanhamentoId" type="INTEGER" required="true"/>
+        <column name="cct_Tipo" phpName="Tipo" type="VARCHAR" size="20" required="true" description="ligacao, whatsapp, visita, culto, outro ou etapa"/>
+        <column name="cct_Nota" phpName="Nota" type="LONGVARCHAR" sqlType="text"/>
+        <column name="cct_Autor" phpName="AutorId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <column name="cct_Em" phpName="Em" type="TIMESTAMP" required="true"/>
+        <index name="cct_acompanhamento_idx">
+            <index-column name="cct_csl_ID"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
     <table name="midia_mid" idMethod="native" phpName="Midia" description="Imagem da biblioteca de mídia do site de uma igreja">
         <column name="mid_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
         <column name="mid_igr_ID" phpName="IgrejaId" type="INTEGER" required="true"/>
