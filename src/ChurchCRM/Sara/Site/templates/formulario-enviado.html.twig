@@ -1,0 +1,12 @@
+{% extends 'base.html.twig' %}
+{% block conteudo %}
+    <section class="site-bloco site-texto site-nao-encontrada">
+        <div class="site-largura">
+            <div class="site-coluna">
+                <h1>{{ erro ? gettext('Não deu para enviar') : gettext('Mensagem enviada') }}</h1>
+                <div class="site-prosa"><p>{{ erro ?: gettext('Obrigado! A equipe da igreja recebeu a sua mensagem.') }}</p></div>
+                <a class="site-botao" href="{{ voltar }}">{{ erro ? gettext('Voltar e corrigir') : gettext('Voltar ao site') }}</a>
+            </div>
+        </div>
+    </section>
+{% endblock %}

@@ -107,6 +107,38 @@ final class Blocos
                     'botaoLink' => ['rotulo' => gettext('Link do botão'), 'tipo' => 'url'],
                 ],
             ],
+            'formulario-visitante' => [
+                'nome' => gettext('Formulário: sou visitante'),
+                'ajuda' => gettext('Nome, telefone ou e-mail e como conheceu a igreja. As mensagens chegam em Site da igreja → Mensagens.'),
+                'campos' => [
+                    'titulo' => ['rotulo' => gettext('Título'), 'tipo' => 'texto'],
+                    'texto' => ['rotulo' => gettext('Texto'), 'tipo' => 'area'],
+                ],
+            ],
+            'formulario-oracao' => [
+                'nome' => gettext('Formulário: pedido de oração'),
+                'ajuda' => gettext('O pedido pode ser anônimo, e a pessoa pode pedir que só o pastor leia. As mensagens chegam em Site da igreja → Mensagens.'),
+                'campos' => [
+                    'titulo' => ['rotulo' => gettext('Título'), 'tipo' => 'texto'],
+                    'texto' => ['rotulo' => gettext('Texto'), 'tipo' => 'area'],
+                ],
+            ],
+            'formulario-contato' => [
+                'nome' => gettext('Formulário: contato'),
+                'ajuda' => gettext('Nome, telefone ou e-mail e a mensagem. As mensagens chegam em Site da igreja → Mensagens.'),
+                'campos' => [
+                    'titulo' => ['rotulo' => gettext('Título'), 'tipo' => 'texto'],
+                    'texto' => ['rotulo' => gettext('Texto'), 'tipo' => 'area'],
+                ],
+            ],
+            'formulario-ministerio' => [
+                'nome' => gettext('Formulário: quero servir'),
+                'ajuda' => gettext('A pessoa escolhe um dos ministérios ativos e deixa o contato. As mensagens chegam em Site da igreja → Mensagens.'),
+                'campos' => [
+                    'titulo' => ['rotulo' => gettext('Título'), 'tipo' => 'texto'],
+                    'texto' => ['rotulo' => gettext('Texto'), 'tipo' => 'area'],
+                ],
+            ],
         ];
     }
 

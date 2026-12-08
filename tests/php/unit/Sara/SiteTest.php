@@ -5,6 +5,7 @@ declare(strict_types=1);
 use ChurchCRM\Sara\Site\Aparencia;
 use ChurchCRM\Sara\Site\Blocos;
 use ChurchCRM\Sara\Site\ConteudoDoSite;
+use ChurchCRM\Sara\Site\FormularioService;
 use ChurchCRM\Sara\Site\MidiaService;
 use ChurchCRM\Sara\Site\Paleta;
 use ChurchCRM\Sara\Site\SiteService;
@@ -173,3 +174,40 @@ Assert::same(['tipo' => 'arquivo', 'url' => 'https://exemplo.com/culto.mp3'], Vi
 Assert::same(['tipo' => 'link', 'url' => 'https://anchor.fm/igreja'], Video::audio('https://anchor.fm/igreja'));
 Assert::null(Video::audio('javascript:alert(1)'));
 Assert::null(Video::audio(''));
+
+// Formulários: o token assinado barra envio rápido demais, vencido ou adulterado, e o campo isca barra robôs.
+$agora = 1_800_000_000;
+$token = FormularioService::token($agora - 60);
+Assert::false(FormularioService::pareceRobo(['token' => $token], $agora));
+Assert::true(FormularioService::pareceRobo(['token' => FormularioService::token($agora - 1)], $agora));
+Assert::true(FormularioService::pareceRobo(['token' => FormularioService::token($agora - 90_000)], $agora));
+Assert::true(FormularioService::pareceRobo(['token' => ($agora - 60) . '.adulterado'], $agora));
+Assert::true(FormularioService::pareceRobo(['token' => $token, 'site' => 'http://spam.example'], $agora));
+Assert::true(FormularioService::pareceRobo([], $agora));
+
+// Cada formulário pede o que precisa para a igreja responder, e sempre a autorização LGPD.
+$visitante = ['nome' => '  Ana   Souza ', 'telefone' => '(11) 91234-5678', 'consentimento' => '1', 'comoConheceu' => 'Instagram'];
+Assert::same(
+    ['tipo' => 'visitante', 'nome' => 'Ana Souza', 'email' => '', 'telefone' => '(11) 91234-5678', 'mensagem' => '', 'dados' => ['comoConheceu' => 'Instagram']],
+    FormularioService::validar('visitante', $visitante)
+);
+Assert::exception(fn () => FormularioService::validar('visitante', ['nome' => 'Ana', 'consentimento' => '1']), InvalidArgumentException::class, 'Deixe um telefone ou e-mail para a gente responder.');
+Assert::exception(fn () => FormularioService::validar('visitante', ['nome' => 'Ana', 'email' => 'ana@exemplo.com']), InvalidArgumentException::class, 'Para enviar, marque que concorda com o uso dos seus dados.');
+Assert::exception(fn () => FormularioService::validar('contato', ['nome' => 'Ana', 'email' => 'ana@', 'mensagem' => 'Oi', 'consentimento' => '1']), InvalidArgumentException::class, 'Confira o e-mail: ele parece incompleto.');
+Assert::exception(fn () => FormularioService::validar('contato', ['nome' => 'Ana', 'telefone' => '123', 'mensagem' => 'Oi', 'consentimento' => '1']), InvalidArgumentException::class, 'Confira o telefone, com DDD.');
+Assert::exception(fn () => FormularioService::validar('outro', []), InvalidArgumentException::class, 'Formulário desconhecido.');
+
+// O pedido de oração pode ser anônimo e sem contato; "só o pastor" fica guardado.
+Assert::same(
+    ['tipo' => 'oracao', 'nome' => '', 'email' => '', 'telefone' => '', 'mensagem' => "Pela saúde da minha mãe.\n\nObrigada.", 'dados' => ['privado' => true]],
+    FormularioService::validar('oracao', ['mensagem' => "Pela saúde da minha mãe.\r\n\r\n\r\n\r\nObrigada.", 'privado' => '1', 'consentimento' => 'on'])
+);
+Assert::exception(fn () => FormularioService::validar('oracao', ['consentimento' => '1']), InvalidArgumentException::class, 'Escreva o seu pedido de oração.');
+
+// "Quero servir" só aceita ministério ativo da própria igreja; HTML enviado vira texto.
+Assert::same(['ministerio' => 7], FormularioService::validar('ministerio', ['nome' => 'Rui', 'email' => 'rui@exemplo.com', 'ministerio' => '7', 'consentimento' => '1'], [3, 7])['dados']);
+Assert::exception(fn () => FormularioService::validar('ministerio', ['nome' => 'Rui', 'email' => 'rui@exemplo.com', 'ministerio' => '9', 'consentimento' => '1'], [3, 7]), InvalidArgumentException::class, 'Escolha um ministério.');
+Assert::same('Oi alert(1)', FormularioService::validar('contato', ['nome' => 'Ana', 'email' => 'a@b.co', 'mensagem' => 'Oi <script>alert(1)</script>', 'consentimento' => '1'])['mensagem']);
+
+Assert::same(['Maria', 'da Silva Santos'], FormularioService::partesDoNome(' Maria da Silva Santos '));
+Assert::same(['Maria', ''], FormularioService::partesDoNome('Maria'));

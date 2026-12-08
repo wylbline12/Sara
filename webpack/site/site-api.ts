@@ -181,6 +181,38 @@ export const excluirPregacao = (id: number): Promise<unknown> => pedir(`/pregaco
 export const previaDaPregacao = (dados: DadosDaPregacao): Promise<{ html: string }> =>
   pedir("/previa-pregacao", "POST", dados);
 
+export interface MensagemDoSite {
+  id: number;
+  tipo: string;
+  tipoNome: string;
+  nome: string;
+  email: string;
+  telefone: string;
+  whatsapp: string;
+  mensagem: string;
+  comoConheceu: string;
+  ministerio: string;
+  privado: boolean;
+  pagina: string;
+  status: "nova" | "atendida";
+  pessoaUrl: string;
+  criadoEm: string;
+}
+
+export const listarMensagens = (
+  tipo: string,
+  status: string,
+): Promise<{ mensagens: MensagemDoSite[]; novas: Record<string, number>; tipos: { id: string; nome: string }[] }> =>
+  pedir(`/mensagens?${new URLSearchParams({ tipo, status }).toString()}`);
+
+export const marcarMensagem = (id: number, status: "nova" | "atendida"): Promise<{ mensagem: MensagemDoSite }> =>
+  pedir(`/mensagens/${id}`, "PUT", { status });
+
+export const cadastrarDaMensagem = (id: number): Promise<{ mensagem: MensagemDoSite }> =>
+  pedir(`/mensagens/${id}/pessoa`, "POST", {});
+
+export const excluirMensagem = (id: number): Promise<unknown> => pedir(`/mensagens/${id}`, "DELETE");
+
 export interface Midia {
   id: number;
   nome: string;

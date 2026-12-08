@@ -25,6 +25,7 @@ import {
   salvarPagina,
   salvarSite,
 } from "./site-api";
+import { ListaDeMensagens } from "./site-mensagens";
 import { EditorDeMenu } from "./site-menu";
 import { EditorDePregacao, iniciarPregacoes } from "./site-pregacoes";
 
@@ -561,6 +562,9 @@ function iniciar(): void {
   }
   if (document.getElementById("siteBlog")) {
     void iniciarBlog();
+  }
+  if (document.getElementById("siteMensagens")) {
+    void new ListaDeMensagens().iniciar();
   }
   if (document.getElementById("sitePregacoes")) {
     void iniciarPregacoes();

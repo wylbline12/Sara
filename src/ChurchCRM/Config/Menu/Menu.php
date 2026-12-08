@@ -117,6 +117,7 @@ class Menu
         $siteMenu->addSubMenu(new MenuItem(gettext('Páginas'), 'v2/site', true, 'fa-file-lines'));
         $siteMenu->addSubMenu(new MenuItem(gettext('Blog'), 'v2/site/blog', true, 'fa-newspaper'));
         $siteMenu->addSubMenu(new MenuItem(gettext('Pregações'), 'v2/site/pregacoes', true, 'fa-microphone-lines'));
+        $siteMenu->addSubMenu(new MenuItem(gettext('Mensagens'), 'v2/site/mensagens', true, 'fa-inbox'));
         $siteMenu->addSubMenu(new MenuItem(gettext('Biblioteca de mídia'), 'v2/site/midia', true, 'fa-images'));
         $siteMenu->addSubMenu(new MenuItem(gettext('Aparência'), 'v2/site/aparencia', true, 'fa-palette'));
 

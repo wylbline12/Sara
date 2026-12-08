@@ -2363,6 +2363,31 @@
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
     </table>
+    <table name="site_resposta_sre" idMethod="native" phpName="RespostaDoSite" description="Mensagem enviada por um formulário do site de uma igreja">
+        <column name="sre_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="sre_igr_ID" phpName="IgrejaId" type="INTEGER" required="true"/>
+        <column name="sre_Tipo" phpName="Tipo" type="VARCHAR" size="20" required="true" description="visitante, oracao, contato ou ministerio"/>
+        <column name="sre_Nome" phpName="Nome" type="VARCHAR" size="120"/>
+        <column name="sre_Email" phpName="Email" type="VARCHAR" size="150"/>
+        <column name="sre_Telefone" phpName="Telefone" type="VARCHAR" size="30"/>
+        <column name="sre_Mensagem" phpName="Mensagem" type="LONGVARCHAR" sqlType="text"/>
+        <column name="sre_Dados" phpName="Dados" type="LONGVARCHAR" sqlType="text" description="Campos próprios do formulário, em JSON"/>
+        <column name="sre_Pagina" phpName="Pagina" type="VARCHAR" size="200" description="Endereço da página em que foi enviada"/>
+        <column name="sre_Status" phpName="Status" type="VARCHAR" size="12" required="true" defaultValue="nova" description="nova ou atendida"/>
+        <column name="sre_per_ID" phpName="PessoaId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" description="Pessoa cadastrada a partir da mensagem"/>
+        <column name="sre_ConsentimentoEm" phpName="ConsentimentoEm" type="TIMESTAMP" required="true"/>
+        <column name="sre_CriadoEm" phpName="CriadoEm" type="TIMESTAMP" required="true"/>
+        <column name="sre_AtendidoEm" phpName="AtendidoEm" type="TIMESTAMP"/>
+        <column name="sre_AtendidoPor" phpName="AtendidoPor" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <index name="sre_lista_idx">
+            <index-column name="sre_igr_ID"/>
+            <index-column name="sre_Status"/>
+            <index-column name="sre_CriadoEm"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
     <table name="midia_mid" idMethod="native" phpName="Midia" description="Imagem da biblioteca de mídia do site de uma igreja">
         <column name="mid_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
         <column name="mid_igr_ID" phpName="IgrejaId" type="INTEGER" required="true"/>
