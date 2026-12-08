@@ -10,6 +10,7 @@ use ChurchCRM\model\ChurchCRM\Sermao;
 use ChurchCRM\model\ChurchCRM\Site;
 use ChurchCRM\Sara\Igreja\IgrejaContexto;
 use ChurchCRM\Twig\GettextExtension;
+use ChurchCRM\Utils\RequestUtils;
 use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
 use Twig\TwigFilter;
@@ -24,7 +25,7 @@ final class SiteRenderer
 
     public function pagina(Site $site, Igreja $igreja, Pagina $pagina, bool $previa = false): string
     {
-        return $this->twig()->render('pagina.html.twig', $this->comum($site, $igreja, $previa) + [
+        return $this->render('pagina.html.twig', $this->comum($site, $igreja, $previa) + [
             'pagina' => [
                 'titulo' => (string) $pagina->getTitulo(),
                 'slug' => (string) $pagina->getSlug(),
@@ -52,7 +53,7 @@ final class SiteRenderer
         );
         $endereco = SystemURLs::getRootPath() . '/blog';
 
-        return $this->twig()->render('blog.html.twig', $this->comum($site, $igreja, false) + [
+        return $this->render('blog.html.twig', $this->comum($site, $igreja, false) + [
             'pagina' => [
                 'titulo' => $numero > 1 ? sprintf(gettext('Blog, página %d'), $numero) : gettext('Blog'),
                 'slug' => 'blog',
@@ -74,13 +75,16 @@ final class SiteRenderer
         $conteudo = new ConteudoDoSite($this->site);
         $outros = $post->getId() === null ? [] : $this->site->postsPublicados($igrejaId, 2, 0, (int) $post->getId());
 
-        return $this->twig()->render('post.html.twig', $this->comum($site, $igreja, $previa) + [
+        return $this->render('post.html.twig', $this->comum($site, $igreja, $previa) + [
             'pagina' => [
                 'titulo' => (string) $post->getTitulo(),
                 'slug' => 'blog',
                 'inicial' => false,
                 'seoTitulo' => (string) ($post->getSeoTitulo() ?: ''),
                 'seoDescricao' => (string) ($post->getSeoDescricao() ?: $post->getResumo() ?: ''),
+                'imagem' => (string) ($post->getCapa() ?? ''),
+                'tipoSocial' => 'article',
+                'publicadoEm' => ($post->getPublicadoEm() ?? $post->getCriadoEm())?->format('c'),
             ],
             'post' => $conteudo->resumoDoPost($post) + ['rascunho' => $post->getPublicadoEm() === null],
             'blocos' => $conteudo->preencher($igrejaId, $this->site->blocosDa($post)),
@@ -109,7 +113,7 @@ final class SiteRenderer
             return $endereco . ($query === [] ? '' : '?' . http_build_query($query));
         };
 
-        return $this->twig()->render('pregacoes.html.twig', $this->comum($site, $igreja, false) + [
+        return $this->render('pregacoes.html.twig', $this->comum($site, $igreja, false) + [
             'pagina' => [
                 'titulo' => $serie !== '' ? $serie . ' · ' . gettext('Pregações') : gettext('Pregações'),
                 'slug' => 'pregacoes',
@@ -138,13 +142,15 @@ final class SiteRenderer
             : [];
         $outras = $mesmaSerie !== [] ? $mesmaSerie : ($sermao->getId() === null ? [] : $sermoes->publicadas($igrejaId, 3, 0, '', (int) $sermao->getId()));
 
-        return $this->twig()->render('pregacao.html.twig', $this->comum($site, $igreja, $previa) + [
+        return $this->render('pregacao.html.twig', $this->comum($site, $igreja, $previa) + [
             'pagina' => [
                 'titulo' => $dados['titulo'],
                 'slug' => 'pregacoes',
                 'inicial' => false,
                 'seoTitulo' => '',
                 'seoDescricao' => mb_substr(trim(preg_replace('/\s+/', ' ', $dados['resumo']) ?? ''), 0, 160),
+                'imagem' => $dados['capa'],
+                'tipoSocial' => $dados['player'] !== '' ? 'video.other' : 'article',
             ],
             's' => $dados,
             'outras' => array_map(SermaoService::paraTela(...), $outras),
@@ -163,7 +169,7 @@ final class SiteRenderer
         }
         $sermoes = new SermaoService();
 
-        return $this->twig()->render('ao-vivo.html.twig', $this->comum($site, $igreja, false) + [
+        return $this->render('ao-vivo.html.twig', $this->comum($site, $igreja, false) + [
             'pagina' => [
                 'titulo' => gettext('Ao vivo'),
                 'slug' => 'ao-vivo',
@@ -183,8 +189,8 @@ final class SiteRenderer
         $dados = $this->comum($site, $igreja, false);
         $dados['site']['descricao'] = '';
 
-        return $this->twig()->render('nao-encontrada.html.twig', $dados + [
-            'pagina' => ['titulo' => gettext('Página não encontrada'), 'slug' => '', 'inicial' => false, 'seoTitulo' => '', 'seoDescricao' => ''],
+        return $this->render('nao-encontrada.html.twig', $dados + [
+            'pagina' => ['titulo' => gettext('Página não encontrada'), 'slug' => '', 'inicial' => false, 'seoTitulo' => '', 'seoDescricao' => '', 'semIndice' => true],
             'blocos' => [],
         ]);
     }
@@ -195,8 +201,8 @@ final class SiteRenderer
         $dados = $this->comum($site, $igreja, false);
         $dados['site']['descricao'] = '';
 
-        return $this->twig()->render('formulario-enviado.html.twig', $dados + [
-            'pagina' => ['titulo' => $erro === null ? gettext('Mensagem enviada') : gettext('Não deu para enviar'), 'slug' => '', 'inicial' => false, 'seoTitulo' => '', 'seoDescricao' => ''],
+        return $this->render('formulario-enviado.html.twig', $dados + [
+            'pagina' => ['titulo' => $erro === null ? gettext('Mensagem enviada') : gettext('Não deu para enviar'), 'slug' => '', 'inicial' => false, 'seoTitulo' => '', 'seoDescricao' => '', 'semIndice' => true],
             'blocos' => [],
             'erro' => $erro,
             'voltar' => $voltar,
@@ -227,7 +233,100 @@ final class SiteRenderer
             'css' => SystemURLs::assetVersioned('/skin/v2/site-publico.min.css'),
             'js' => SystemURLs::assetVersioned('/skin/v2/site-publico.min.js'),
             'ano' => (new \DateTimeImmutable())->format('Y'),
+            'urlBase' => self::urlBase($site),
         ];
+    }
+
+    /**
+     * Endereço absoluto do site: o domínio próprio da igreja ou, sem ele, o endereço do sistema
+     * configurado na instalação. Não usa o Host do pedido, que vem do visitante.
+     */
+    public static function urlBase(Site $site): string
+    {
+        $dominio = (string) ($site->getDominio() ?? '');
+        if ($dominio !== '') {
+            return (RequestUtils::isHttps() ? 'https://' : 'http://') . $dominio . SystemURLs::getRootPath();
+        }
+
+        return SystemURLs::getURL();
+    }
+
+    private function render(string $modelo, array $dados): string
+    {
+        $dados['seo'] = $dados['previa'] || ($dados['pagina']['semIndice'] ?? false) ? null : $this->seo($dados);
+
+        return $this->twig()->render($modelo, $dados);
+    }
+
+    /**
+     * Endereço canônico, imagem e tipo para compartilhamento (WhatsApp, redes) e dados estruturados
+     * para buscadores: a igreja na página inicial, os eventos dos blocos de agenda e o post do blog.
+     *
+     * @return array{canonica: string, imagem: string, tipo: string, jsonld: list<array<string, mixed>>}
+     */
+    private function seo(array $dados): array
+    {
+        $base = (string) $dados['urlBase'];
+        $absoluta = static fn (string $url): string => $url === '' || preg_match('#^https?://#i', $url) === 1 ? $url : $base . '/' . ltrim(substr($url, strlen(SystemURLs::getRootPath())), '/');
+        $pagina = $dados['pagina'];
+        $blocos = $dados['blocos'] ?? [];
+
+        $caminho = (string) strtok((string) ($_SERVER['REQUEST_URI'] ?? '/'), '?');
+        parse_str((string) ($_SERVER['QUERY_STRING'] ?? ''), $consulta);
+        $consulta = array_filter(array_intersect_key($consulta, ['serie' => 1, 'p' => 1]), static fn ($v, $k): bool => is_string($v) && $v !== '' && ($k !== 'p' || (int) $v > 1), ARRAY_FILTER_USE_BOTH);
+        $canonica = $absoluta($caminho) . ($consulta === [] ? '' : '?' . http_build_query($consulta));
+
+        $imagem = (string) ($pagina['imagem'] ?? '');
+        foreach ($blocos as $bloco) {
+            if ($imagem === '' && is_string($bloco['imagem'] ?? null) && $bloco['imagem'] !== '') {
+                $imagem = $bloco['imagem'];
+            }
+        }
+        $imagem = $absoluta(MidiaService::paraCompartilhar($imagem !== '' ? $imagem : (string) $dados['site']['logo']));
+
+        $igreja = $dados['igreja'];
+        $jsonld = [];
+        if ($pagina['inicial'] ?? false) {
+            $jsonld[] = array_filter([
+                '@context' => 'https://schema.org',
+                '@type' => 'Church',
+                'name' => $igreja['nome'],
+                'url' => $base . '/',
+                'logo' => $dados['site']['logo'] !== '' ? $absoluta((string) $dados['site']['logo']) : null,
+                'address' => $igreja['endereco'] !== '' ? $igreja['endereco'] : null,
+                'telephone' => $igreja['telefone'] ?: null,
+                'email' => $igreja['email'] ?: null,
+                'sameAs' => array_column($dados['redes'], 'url') ?: null,
+            ]);
+        }
+        foreach ($blocos as $bloco) {
+            foreach ($bloco['tipo'] === 'eventos' ? $bloco['eventos'] ?? [] : [] as $evento) {
+                $jsonld[] = array_filter([
+                    '@context' => 'https://schema.org',
+                    '@type' => 'Event',
+                    'name' => $evento['titulo'],
+                    'startDate' => $evento['iso'],
+                    'description' => $evento['descricao'] ?: null,
+                    'eventAttendanceMode' => 'https://schema.org/OfflineEventAttendanceMode',
+                    'location' => ['@type' => 'Place', 'name' => $evento['local'] ?: $igreja['nome'], 'address' => $igreja['endereco'] ?: $igreja['nome']],
+                    'organizer' => ['@type' => 'Organization', 'name' => $igreja['nome'], 'url' => $base . '/'],
+                    'url' => $evento['link'] !== '' ? $absoluta($evento['link']) : null,
+                ]);
+            }
+        }
+        if (isset($pagina['publicadoEm'])) {
+            $jsonld[] = array_filter([
+                '@context' => 'https://schema.org',
+                '@type' => 'BlogPosting',
+                'headline' => $pagina['titulo'],
+                'datePublished' => $pagina['publicadoEm'],
+                'image' => $imagem ?: null,
+                'mainEntityOfPage' => $canonica,
+                'publisher' => ['@type' => 'Organization', 'name' => $igreja['nome']],
+            ]);
+        }
+
+        return ['canonica' => $canonica, 'imagem' => $imagem, 'tipo' => $pagina['tipoSocial'] ?? 'website', 'jsonld' => $jsonld];
     }
 
     /**
@@ -265,6 +364,7 @@ final class SiteRenderer
             'cache' => false,
         ]);
         $twig->addExtension(new GettextExtension());
+        $twig->addFilter(new TwigFilter('jsonld', static fn (array $dados): string => (string) json_encode($dados, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP), ['is_safe' => ['html']]));
         $twig->addFilter(new TwigFilter('paragrafos', static function (string $texto): string {
             $html = [];
             foreach (preg_split("/\n\s*\n/", trim($texto)) ?: [] as $paragrafo) {
