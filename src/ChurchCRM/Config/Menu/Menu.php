@@ -12,6 +12,7 @@ use ChurchCRM\model\ChurchCRM\VolunteerScheduleQuery;
 use ChurchCRM\Plugin\Hook\HookManager;
 use ChurchCRM\Plugin\Hooks;
 use ChurchCRM\Plugin\PluginManager;
+use ChurchCRM\Sara\Celulas\CelulaService;
 use ChurchCRM\Service\DashboardLandingService;
 use ChurchCRM\Service\FundRaiserService;
 use ChurchCRM\Service\ReportCatalog;
@@ -41,7 +42,7 @@ class Menu
     public static function secaoDe(string $chave): ?string
     {
         return match ($chave) {
-            'People', 'Consolidacao', 'Groups', 'SundaySchool' => gettext('Pessoas'),
+            'People', 'Consolidacao', 'Celulas', 'Groups', 'SundaySchool' => gettext('Pessoas'),
             'Ministries', 'Events', 'Calendar' => gettext('Ministérios e escalas'),
             'Site' => gettext('Site'),
             'Questionarios' => gettext('Pesquisas'),
@@ -67,6 +68,7 @@ class Menu
             'Dashboard'    => new MenuItem(gettext('Dashboard'), DashboardLandingService::ENTRY_PATH, true, 'fa-gauge'),
             'People'       => self::getPeopleMenu($isAdmin, $currentUser->isAddRecordsEnabled()),
             'Consolidacao' => new MenuItem(gettext('Consolidação'), 'v2/consolidacao', $currentUser->isEditRecordsEnabled(), 'fa-route'),
+            'Celulas'      => new MenuItem(gettext('Células'), 'v2/celulas', $currentUser->isEditRecordsEnabled() || CelulaService::lideraNaIgrejaAtiva((int) $currentUser->getId()), 'fa-people-roof'),
             'Groups'       => self::getGroupMenu($isAdmin, $isManageGroups),
             'SundaySchool' => self::getSundaySchoolMenu($isAdmin, $isManageGroups),
             // No "Volunteer" heading: the member surface lives only in the

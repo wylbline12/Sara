@@ -27,6 +27,9 @@ class ConsolidacaoService
 
     public const TIPOS_DE_CONTATO = ['ligacao', 'whatsapp', 'visita', 'culto', 'outro'];
 
+    /** De onde a pessoa chegou: incluída pela equipe, pelo formulário do site ou visitando uma célula. */
+    public const ORIGENS = ['manual', 'site', 'celula'];
+
     /** Dias até o primeiro contato com quem acabou de chegar. */
     private const PRIMEIRO_CONTATO_EM_DIAS = 2;
 
@@ -80,7 +83,7 @@ class ConsolidacaoService
     /**
      * Começa a acompanhar a pessoa. Quem já está em acompanhamento aberto não ganha outro.
      */
-    public function iniciar(int $igrejaId, Person $pessoa, ?int $autorId, string $origem = 'manual', ?int $respostaDoSiteId = null): Acompanhamento
+    public function iniciar(int $igrejaId, Person $pessoa, ?int $autorId, string $origem = 'manual', ?int $respostaDoSiteId = null, ?string $nota = null): Acompanhamento
     {
         $aberto = $this->abertoDaPessoa($igrejaId, (int) $pessoa->getId());
         if ($aberto !== null) {
@@ -91,15 +94,15 @@ class ConsolidacaoService
             ->setIgrejaId($igrejaId)
             ->setPessoaId((int) $pessoa->getId())
             ->setEtapa('visitante')
-            ->setOrigem($origem === 'site' ? 'site' : 'manual')
+            ->setOrigem(in_array($origem, self::ORIGENS, true) ? $origem : 'manual')
             ->setRespostaDoSiteId($respostaDoSiteId)
             ->setProximoContato($agora->modify('+' . self::PRIMEIRO_CONTATO_EM_DIAS . ' days'))
             ->setCriadoEm($agora)
             ->setAtualizadoEm($agora);
         $acompanhamento->save();
-        $this->anotar($acompanhamento, 'etapa', $origem === 'site'
+        $this->anotar($acompanhamento, 'etapa', $nota ?? ($origem === 'site'
             ? gettext('Chegou pelo formulário de visitante do site.')
-            : gettext('Acompanhamento iniciado.'), $autorId);
+            : gettext('Acompanhamento iniciado.')), $autorId);
 
         return $acompanhamento;
     }

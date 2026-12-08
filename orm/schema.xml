@@ -2535,6 +2535,79 @@
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
     </table>
+    <table name="celula_cel" idMethod="native" phpName="Celula" description="Uma célula (pequeno grupo) que se reúne toda semana numa casa">
+        <column name="cel_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="cel_igr_ID" phpName="IgrejaId" type="INTEGER" required="true"/>
+        <column name="cel_Nome" phpName="Nome" type="VARCHAR" size="80" required="true"/>
+        <column name="cel_Lider" phpName="LiderId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" description="A pessoa que lidera a célula e envia o relatório"/>
+        <column name="cel_Anfitriao" phpName="AnfitriaoId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" description="Quem recebe a célula em casa"/>
+        <column name="cel_DiaDaSemana" phpName="DiaDaSemana" type="TINYINT" required="true" defaultValue="3" description="1 = segunda ... 7 = domingo"/>
+        <column name="cel_Horario" phpName="Horario" type="VARCHAR" size="5" required="true" defaultValue="20:00" description="HH:MM"/>
+        <column name="cel_Endereco" phpName="Endereco" type="VARCHAR" size="200"/>
+        <column name="cel_Bairro" phpName="Bairro" type="VARCHAR" size="80"/>
+        <column name="cel_Cidade" phpName="Cidade" type="VARCHAR" size="80"/>
+        <column name="cel_Latitude" phpName="Latitude" type="DOUBLE"/>
+        <column name="cel_Longitude" phpName="Longitude" type="DOUBLE"/>
+        <column name="cel_Mae" phpName="MaeId" type="INTEGER" description="A célula que se multiplicou e deu origem a esta"/>
+        <column name="cel_Ativa" phpName="Ativa" type="BOOLEAN" size="1" required="true" defaultValue="true"/>
+        <column name="cel_CriadaEm" phpName="CriadaEm" type="TIMESTAMP" required="true"/>
+        <index name="cel_igreja_idx">
+            <index-column name="cel_igr_ID"/>
+            <index-column name="cel_Ativa"/>
+        </index>
+        <index name="cel_lider_idx">
+            <index-column name="cel_Lider"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+    <table name="celula_membro_cmb" idMethod="native" phpName="MembroDaCelula" description="Quem participa de uma célula">
+        <column name="cmb_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="cmb_cel_ID" phpName="CelulaId" type="INTEGER" required="true"/>
+        <column name="cmb_per_ID" phpName="PessoaId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="cmb_Desde" phpName="Desde" type="DATE" required="true"/>
+        <unique name="cmb_celula_pessoa">
+            <unique-column name="cmb_cel_ID"/>
+            <unique-column name="cmb_per_ID"/>
+        </unique>
+        <index name="cmb_pessoa_idx">
+            <index-column name="cmb_per_ID"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+    <table name="celula_relatorio_crl" idMethod="native" phpName="RelatorioDaCelula" description="O relatório semanal que o líder envia depois do encontro">
+        <column name="crl_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="crl_cel_ID" phpName="CelulaId" type="INTEGER" required="true"/>
+        <column name="crl_Data" phpName="Data" type="DATE" required="true"/>
+        <column name="crl_Realizada" phpName="Realizada" type="BOOLEAN" size="1" required="true" defaultValue="true"/>
+        <column name="crl_Presentes" phpName="Presentes" type="SMALLINT" required="true" defaultValue="0" description="Membros presentes"/>
+        <column name="crl_Visitantes" phpName="Visitantes" type="SMALLINT" required="true" defaultValue="0"/>
+        <column name="crl_Observacao" phpName="Observacao" type="LONGVARCHAR" sqlType="text"/>
+        <column name="crl_Autor" phpName="AutorId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <column name="crl_CriadoEm" phpName="CriadoEm" type="TIMESTAMP" required="true"/>
+        <unique name="crl_celula_data">
+            <unique-column name="crl_cel_ID"/>
+            <unique-column name="crl_Data"/>
+        </unique>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+    <table name="celula_presenca_cpr" idMethod="native" phpName="PresencaNaCelula" description="Quem esteve no encontro de um relatório">
+        <column name="cpr_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="cpr_crl_ID" phpName="RelatorioId" type="INTEGER" required="true"/>
+        <column name="cpr_per_ID" phpName="PessoaId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
+        <unique name="cpr_relatorio_pessoa">
+            <unique-column name="cpr_crl_ID"/>
+            <unique-column name="cpr_per_ID"/>
+        </unique>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
     <table name="midia_mid" idMethod="native" phpName="Midia" description="Imagem da biblioteca de mídia do site de uma igreja">
         <column name="mid_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
         <column name="mid_igr_ID" phpName="IgrejaId" type="INTEGER" required="true"/>

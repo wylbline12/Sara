@@ -277,7 +277,7 @@ final class FormularioService
     }
 
     /** A classificação "Visitante" (ou "Guest", nas instalações em inglês); 0 quando não existe. */
-    private static function classificacaoDeVisitante(): int
+    public static function classificacaoDeVisitante(): int
     {
         $opcao = ListOptionQuery::create()
             ->filterById(1)
