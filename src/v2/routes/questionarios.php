@@ -2,6 +2,7 @@
 
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Sara\Igreja\IgrejaContexto;
+use ChurchCRM\Sara\Pesquisa\QuestionarioService;
 use ChurchCRM\Slim\Middleware\Request\Auth\PesquisasRoleAuthMiddleware;
 use ChurchCRM\view\PageHeader;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -13,6 +14,7 @@ $app->group('/questionarios', function (RouteCollectorProxy $group): void {
     $group->get('', 'verQuestionarios');
     $group->get('/novo', 'editarQuestionario');
     $group->get('/{id:[0-9]+}', 'editarQuestionario');
+    $group->get('/{id:[0-9]+}/resultados', 'verResultadosDoQuestionario');
 })->add(PesquisasRoleAuthMiddleware::class);
 
 function verQuestionarios(Request $request, Response $response): Response
@@ -36,5 +38,20 @@ function editarQuestionario(Request $request, Response $response, array $args): 
         'aBreadcrumbs'  => PageHeader::breadcrumbs([[gettext('Questionários'), '/v2/questionarios'], [$id === null ? gettext('Novo') : gettext('Editar')]]),
         'semIgreja'     => IgrejaContexto::ativaId() === IgrejaContexto::TODAS,
         'questionarioId' => $id,
+    ]);
+}
+
+function verResultadosDoQuestionario(Request $request, Response $response, array $args): Response
+{
+    $ativa = IgrejaContexto::ativaId();
+    $questionario = $ativa === null || $ativa === IgrejaContexto::TODAS ? null : (new QuestionarioService())->questionario($ativa, (int) $args['id']);
+
+    return (new PhpRenderer('templates/questionarios/'))->render($response, 'resultados.php', [
+        'sRootPath'     => SystemURLs::getRootPath(),
+        'sPageTitle'    => $questionario === null ? gettext('Resultados') : (string) $questionario->getTitulo(),
+        'sPageSubtitle' => gettext('Resultados do questionário'),
+        'aBreadcrumbs'  => PageHeader::breadcrumbs([[gettext('Questionários'), '/v2/questionarios'], [gettext('Resultados')]]),
+        'semIgreja'     => $ativa === IgrejaContexto::TODAS,
+        'questionarioId' => $questionario === null ? null : (int) $questionario->getId(),
     ]);
 }

@@ -182,6 +182,7 @@ module.exports = {
     'sara-site-editor': './webpack/site/site-editor.ts',
     'sara-filtros-pessoas': './webpack/pessoas/filtros-pessoas.ts',
     'sara-questionarios': './webpack/questionarios/questionarios.ts',
+    'sara-questionarios-resultados': './webpack/questionarios/resultados.ts',
     // Page-specific portal bundles, loaded by the templates that need them
     // (design §5.2 / #9865) rather than by every portal page.
     'portal-profile': './webpack/portal/portal-profile.ts',

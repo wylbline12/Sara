@@ -4,6 +4,7 @@ use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\model\ChurchCRM\Questionario;
 use ChurchCRM\Sara\Igreja\IgrejaContexto;
 use ChurchCRM\Sara\Pesquisa\QuestionarioService;
+use ChurchCRM\Sara\Pesquisa\ResultadosDoQuestionario;
 use ChurchCRM\Slim\Middleware\Request\Auth\PesquisasRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -18,6 +19,10 @@ $app->group('/questionarios', function (RouteCollectorProxy $group): void {
     $group->put('/{id:[0-9]+}', 'questionariosSalvar');
     $group->post('/{id:[0-9]+}/duplicar', 'questionariosDuplicar');
     $group->delete('/{id:[0-9]+}', 'questionariosExcluir');
+    $group->get('/{id:[0-9]+}/resultados', 'questionariosResultados');
+    $group->get('/{id:[0-9]+}/respostas', 'questionariosRespostas');
+    $group->get('/{id:[0-9]+}/planilha', 'questionariosPlanilha');
+    $group->delete('/{id:[0-9]+}/respostas/{resposta:[0-9]+}', 'questionariosExcluirResposta');
 })->add(PesquisasRoleAuthMiddleware::class);
 
 function questionariosIgreja(): ?int
@@ -142,6 +147,77 @@ function questionariosExcluir(Request $request, Response $response, array $args)
     }
     if (!(new QuestionarioService())->excluir($igrejaId, (int) $args['id'])) {
         return SlimUtils::renderErrorJSON($response, gettext('Questionário não encontrado.'), [], 404);
+    }
+
+    return SlimUtils::renderJSON($response, ['ok' => true]);
+}
+
+/** O questionário da igreja ativa pedido na rota, ou a resposta de erro a devolver. */
+function questionarioDaRota(Response $response, array $args): Questionario|Response
+{
+    $igrejaId = questionariosIgreja();
+    if ($igrejaId === null) {
+        return questionariosSemIgreja($response);
+    }
+
+    return (new QuestionarioService())->questionario($igrejaId, (int) $args['id'])
+        ?? SlimUtils::renderErrorJSON($response, gettext('Questionário não encontrado.'), [], 404);
+}
+
+function questionariosResultados(Request $request, Response $response, array $args): Response
+{
+    $questionario = questionarioDaRota($response, $args);
+    if ($questionario instanceof Response) {
+        return $questionario;
+    }
+    $filtro = ResultadosDoQuestionario::normalizarFiltro($request->getQueryParams());
+
+    return SlimUtils::renderJSON($response, (new ResultadosDoQuestionario())->painel($questionario, $filtro) + [
+        'filtro' => $filtro,
+        'limite' => ResultadosDoQuestionario::LIMITE,
+    ]);
+}
+
+function questionariosRespostas(Request $request, Response $response, array $args): Response
+{
+    $questionario = questionarioDaRota($response, $args);
+    if ($questionario instanceof Response) {
+        return $questionario;
+    }
+    $parametros = $request->getQueryParams();
+
+    return SlimUtils::renderJSON($response, (new ResultadosDoQuestionario())->pagina(
+        $questionario,
+        ResultadosDoQuestionario::normalizarFiltro($parametros),
+        (int) ($parametros['pagina'] ?? 1)
+    ));
+}
+
+function questionariosPlanilha(Request $request, Response $response, array $args): Response
+{
+    $questionario = questionarioDaRota($response, $args);
+    if ($questionario instanceof Response) {
+        return $questionario;
+    }
+    $linhas = (new ResultadosDoQuestionario())->planilha($questionario, ResultadosDoQuestionario::normalizarFiltro($request->getQueryParams()));
+    $arquivo = 'respostas-' . $questionario->getSlug() . '-' . date('Y-m-d') . '.csv';
+    $response->getBody()->write(ResultadosDoQuestionario::csv($linhas));
+
+    return $response
+        ->withHeader('Content-Type', 'text/csv; charset=utf-8')
+        ->withHeader('Content-Disposition', 'attachment; filename="' . $arquivo . '"')
+        ->withHeader('Cache-Control', 'no-store')
+        ->withHeader('X-Content-Type-Options', 'nosniff');
+}
+
+function questionariosExcluirResposta(Request $request, Response $response, array $args): Response
+{
+    $questionario = questionarioDaRota($response, $args);
+    if ($questionario instanceof Response) {
+        return $questionario;
+    }
+    if (!(new ResultadosDoQuestionario())->excluir((int) $questionario->getIgrejaId(), (int) $questionario->getId(), (int) $args['resposta'])) {
+        return SlimUtils::renderErrorJSON($response, gettext('Resposta não encontrada.'), [], 404);
     }
 
     return SlimUtils::renderJSON($response, ['ok' => true]);
