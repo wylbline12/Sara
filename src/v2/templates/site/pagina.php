@@ -9,6 +9,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 <?php if ($semIgreja) : ?>
     <div class="alert alert-info"><?= gettext('Escolha uma igreja no seletor do topo para editar o site dela.') ?></div>
 <?php else : ?>
+<?php $post = ($tipo ?? 'pagina') === 'post'; ?>
 <div class="row g-3" id="paginaEditor">
     <div class="col-12 col-xl-5">
         <form class="card mb-3" id="paginaDados" novalidate>
@@ -20,11 +21,26 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 <div class="mb-3">
                     <label class="form-label" for="paginaSlug"><?= gettext('Endereço') ?></label>
                     <div class="input-group">
-                        <span class="input-group-text">/</span>
+                        <span class="input-group-text"><?= $post ? '/blog/' : '/' ?></span>
                         <input type="text" class="form-control" id="paginaSlug" maxlength="100" autocomplete="off" spellcheck="false">
                     </div>
                     <div class="form-text"><?= gettext('Vazio, usa o título. Só letras minúsculas, números e hífens.') ?></div>
                 </div>
+                <?php if ($post) : ?>
+                <div class="mb-3">
+                    <label class="form-label" for="paginaResumo"><?= gettext('Resumo') ?></label>
+                    <textarea class="form-control" id="paginaResumo" rows="2" maxlength="300"></textarea>
+                    <div class="form-text"><?= gettext('Aparece na lista do blog e quando o link é compartilhado.') ?></div>
+                </div>
+                <div class="mb-2">
+                    <span class="form-label"><?= gettext('Imagem de capa') ?></span>
+                    <div class="d-flex align-items-center gap-2">
+                        <img alt="" class="sara-site-imagem-previa d-none" id="paginaCapaMiniatura">
+                        <button type="button" class="btn btn-sm btn-outline-primary" id="paginaEscolherCapa"><i class="fa-regular fa-images me-1"></i><?= gettext('Escolher da biblioteca') ?></button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary d-none" id="paginaRemoverCapa"><?= gettext('Remover') ?></button>
+                    </div>
+                </div>
+                <?php else : ?>
                 <div class="row g-2">
                     <div class="col-sm-6">
                         <label class="form-check form-switch">
@@ -39,6 +55,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                         </label>
                     </div>
                 </div>
+                <?php endif; ?>
                 <details class="mt-3">
                     <summary class="text-body-secondary"><?= gettext('Busca e compartilhamento') ?></summary>
                     <div class="mt-2 mb-2">
@@ -94,7 +111,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
 <script nonce="<?= SystemURLs::getCSPNonce() ?>">
 window.CRM = window.CRM || {};
-window.CRM.sitePagina = <?= InputUtils::jsonEncodeForScript(['id' => $paginaId]) ?>;
+window.CRM.sitePagina = <?= InputUtils::jsonEncodeForScript(['id' => $paginaId, 'tipo' => $post ? 'post' : 'pagina']) ?>;
 </script>
 <script nonce="<?= SystemURLs::getCSPNonce() ?>" src="<?= SystemURLs::assetVersioned('/skin/v2/sara-site-editor.min.js') ?>"></script>
 <?php endif; ?>

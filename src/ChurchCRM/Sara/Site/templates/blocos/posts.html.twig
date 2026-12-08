@@ -1,0 +1,20 @@
+{% if b.posts is not empty or previa %}
+<section class="site-bloco site-posts">
+    <div class="site-largura">
+        <div class="site-secao-topo site-secao-topo-linha">
+            <div>
+                <h2>{{ b.titulo ?: gettext('Do blog') }}</h2>
+                {% if b.texto %}{{ b.texto|paragrafos }}{% endif %}
+            </div>
+            {% if b.posts is not empty %}<a class="site-botao site-botao-contorno" href="{{ b.blog }}">{{ gettext('Ver todos os posts') }}</a>{% endif %}
+        </div>
+        {% if b.posts is empty %}
+            <p class="site-vazio">{{ gettext('Nenhum post publicado ainda. Este bloco não aparece no site enquanto estiver vazio.') }}</p>
+        {% else %}
+        <div class="site-grade-posts">
+            {% for p in b.posts %}{% include '_cartao-post.html.twig' with {p: p} only %}{% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endif %}

@@ -26,6 +26,7 @@ $app->group('/site', function (RouteCollectorProxy $group): void {
     $group->put('/menu', 'siteSalvarMenu');
     $group->put('/aparencia', 'siteSalvarAparencia');
     $group->post('/previa-aparencia', 'sitePreviaAparencia');
+    $group->get('/posts', 'sitePosts');
     $group->get('/paginas/{id:[0-9]+}', 'sitePagina');
     $group->post('/paginas', 'siteSalvarPagina');
     $group->put('/paginas/{id:[0-9]+}', 'siteSalvarPagina');
@@ -53,6 +54,7 @@ function sitePaginaParaJson(SiteService $servico, Pagina $pagina, bool $comBloco
 {
     $dados = [
         'id' => (int) $pagina->getId(),
+        'tipo' => (string) $pagina->getTipo(),
         'titulo' => (string) $pagina->getTitulo(),
         'slug' => (string) $pagina->getSlug(),
         'url' => $servico->urlDa($pagina),
@@ -63,6 +65,9 @@ function sitePaginaParaJson(SiteService $servico, Pagina $pagina, bool $comBloco
         'seoTitulo' => (string) ($pagina->getSeoTitulo() ?? ''),
         'seoDescricao' => (string) ($pagina->getSeoDescricao() ?? ''),
         'atualizadoEm' => $pagina->getAtualizadoEm('Y-m-d H:i'),
+        'resumo' => (string) ($pagina->getResumo() ?? ''),
+        'capa' => (string) ($pagina->getCapa() ?? ''),
+        'publicadoEm' => $pagina->getPublicadoEm('Y-m-d'),
     ];
     if ($comBlocos) {
         $dados['blocos'] = $servico->blocosDa($pagina);
@@ -119,6 +124,20 @@ function siteSalvar(Request $request, Response $response): Response
     }
 
     return siteResumo($request, $response);
+}
+
+function sitePosts(Request $request, Response $response): Response
+{
+    $igrejaId = siteIgrejaDoEditor();
+    if ($igrejaId === null) {
+        return siteSemIgreja($response);
+    }
+    $servico = new SiteService();
+
+    return SlimUtils::renderJSON($response, [
+        'posts' => array_map(fn (Pagina $p): array => sitePaginaParaJson($servico, $p, false), $servico->posts($igrejaId)),
+        'site' => ['existe' => $servico->site($igrejaId) !== null],
+    ]);
 }
 
 function sitePagina(Request $request, Response $response, array $args): Response
@@ -248,14 +267,24 @@ function sitePrevia(Request $request, Response $response): Response
     }
     $dados = (array) $request->getParsedBody();
     $site = $servico->site($igrejaId) ?? (new \ChurchCRM\model\ChurchCRM\Site())->setTitulo((string) $igreja->getNome());
+    $post = ($dados['tipo'] ?? '') === SiteService::POST;
     $pagina = (new Pagina())
         ->setIgrejaId($igrejaId)
+        ->setTipo($post ? SiteService::POST : SiteService::PAGINA)
         ->setTitulo(mb_substr(trim((string) ($dados['titulo'] ?? '')), 0, 150) ?: gettext('Sem título'))
         ->setSlug(SiteService::slug((string) ($dados['slug'] ?? '')))
-        ->setInicial(filter_var($dados['inicial'] ?? false, FILTER_VALIDATE_BOOLEAN))
+        ->setInicial(!$post && filter_var($dados['inicial'] ?? false, FILTER_VALIDATE_BOOLEAN))
         ->setBlocos((string) json_encode(Blocos::normalizar($dados['blocos'] ?? [])));
+    $renderer = new SiteRenderer($servico);
+    if (!$post) {
+        return SlimUtils::renderJSON($response, ['html' => $renderer->pagina($site, $igreja, $pagina, true)]);
+    }
+    $capa = Blocos::url($dados['capa'] ?? '');
+    $pagina->setResumo(mb_substr(trim((string) ($dados['resumo'] ?? '')), 0, 300) ?: null)
+        ->setCapa($capa !== '' ? $capa : null)
+        ->setPublicadoEm($servico->pagina($igrejaId, (int) ($dados['id'] ?? 0))?->getPublicadoEm());
 
-    return SlimUtils::renderJSON($response, ['html' => (new SiteRenderer($servico))->pagina($site, $igreja, $pagina, true)]);
+    return SlimUtils::renderJSON($response, ['html' => $renderer->post($site, $igreja, $pagina, true)]);
 }
 
 /** @return array<string, mixed> */

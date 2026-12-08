@@ -136,3 +136,10 @@ Assert::same('', ConteudoDoSite::quando(null, null));
 
 // Os blocos dinâmicos passam pelo mesmo filtro: só título, texto e botão ficam guardados.
 Assert::same(['tipo' => 'eventos', 'titulo' => 'Agenda', 'texto' => ''], Blocos::normalizar([['tipo' => 'eventos', 'titulo' => 'Agenda', 'eventos' => [['titulo' => 'injetado']]]])[0]);
+
+// Data dos posts por extenso, em português.
+Assert::same('8 de dezembro de 2026', ConteudoDoSite::dataPorExtenso(new \DateTimeImmutable('2026-12-08')));
+Assert::same('1 de março de 2027', ConteudoDoSite::dataPorExtenso(new \DateTimeImmutable('2027-03-01')));
+
+// O bloco "Últimos posts" guarda só título e texto; a lista vem do banco na hora de montar.
+Assert::same(['tipo' => 'posts', 'titulo' => '', 'texto' => ''], Blocos::normalizar([['tipo' => 'posts', 'posts' => [['titulo' => 'x']]]])[0]);

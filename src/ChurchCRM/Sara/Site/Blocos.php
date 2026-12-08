@@ -81,6 +81,14 @@ final class Blocos
                     'texto' => ['rotulo' => gettext('Texto'), 'tipo' => 'area'],
                 ],
             ],
+            'posts' => [
+                'nome' => gettext('Últimos posts do blog'),
+                'ajuda' => gettext('Mostra os três posts publicados mais recentes, com link para o blog.'),
+                'campos' => [
+                    'titulo' => ['rotulo' => gettext('Título'), 'tipo' => 'texto'],
+                    'texto' => ['rotulo' => gettext('Texto'), 'tipo' => 'area'],
+                ],
+            ],
             'ministerios' => [
                 'nome' => gettext('Ministérios'),
                 'ajuda' => gettext('Lista os ministérios ativos com a descrição do cadastro. Os que pedem voluntários aparecem marcados.'),

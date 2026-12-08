@@ -31,7 +31,60 @@ final class SiteRenderer
                 'seoTitulo' => (string) ($pagina->getSeoTitulo() ?: ''),
                 'seoDescricao' => (string) ($pagina->getSeoDescricao() ?: $site->getDescricao() ?: ''),
             ],
-            'blocos' => (new ConteudoDoSite())->preencher((int) $igreja->getId(), $this->site->blocosDa($pagina)),
+            'blocos' => (new ConteudoDoSite($this->site))->preencher((int) $igreja->getId(), $this->site->blocosDa($pagina)),
+        ]);
+    }
+
+    /** A lista do blog, 9 posts por vez; null quando a página pedida não existe. */
+    public function blog(Site $site, Igreja $igreja, int $numero): ?string
+    {
+        $igrejaId = (int) $igreja->getId();
+        $total = $this->site->totalDePostsPublicados($igrejaId);
+        $paginas = max(1, (int) ceil($total / SiteService::POSTS_POR_PAGINA));
+        if ($numero > $paginas) {
+            return null;
+        }
+        $conteudo = new ConteudoDoSite($this->site);
+        $posts = array_map(
+            $conteudo->resumoDoPost(...),
+            $this->site->postsPublicados($igrejaId, SiteService::POSTS_POR_PAGINA, ($numero - 1) * SiteService::POSTS_POR_PAGINA)
+        );
+        $endereco = SystemURLs::getRootPath() . '/blog';
+
+        return $this->twig()->render('blog.html.twig', $this->comum($site, $igreja, false) + [
+            'pagina' => [
+                'titulo' => $numero > 1 ? sprintf(gettext('Blog, página %d'), $numero) : gettext('Blog'),
+                'slug' => 'blog',
+                'inicial' => false,
+                'seoTitulo' => '',
+                'seoDescricao' => sprintf(gettext('Notícias e reflexões de %s.'), (string) $igreja->getNome()),
+            ],
+            'posts' => $posts,
+            'anterior' => $numero > 1 ? ($numero === 2 ? $endereco : $endereco . '?p=' . ($numero - 1)) : '',
+            'proxima' => $numero < $paginas ? $endereco . '?p=' . ($numero + 1) : '',
+            'numero' => $numero,
+            'paginas' => $paginas,
+        ]);
+    }
+
+    public function post(Site $site, Igreja $igreja, Pagina $post, bool $previa = false): string
+    {
+        $igrejaId = (int) $igreja->getId();
+        $conteudo = new ConteudoDoSite($this->site);
+        $outros = $post->getId() === null ? [] : $this->site->postsPublicados($igrejaId, 2, 0, (int) $post->getId());
+
+        return $this->twig()->render('post.html.twig', $this->comum($site, $igreja, $previa) + [
+            'pagina' => [
+                'titulo' => (string) $post->getTitulo(),
+                'slug' => 'blog',
+                'inicial' => false,
+                'seoTitulo' => (string) ($post->getSeoTitulo() ?: ''),
+                'seoDescricao' => (string) ($post->getSeoDescricao() ?: $post->getResumo() ?: ''),
+            ],
+            'post' => $conteudo->resumoDoPost($post) + ['rascunho' => $post->getPublicadoEm() === null],
+            'blocos' => $conteudo->preencher($igrejaId, $this->site->blocosDa($post)),
+            'outros' => array_map($conteudo->resumoDoPost(...), $outros),
+            'blog' => SystemURLs::getRootPath() . '/blog',
         ]);
     }
 
