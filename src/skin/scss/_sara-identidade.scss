@@ -1,0 +1,42 @@
+// Identidade visual do SARA. Único arquivo autorizado a trocar a fonte do Tabler
+// (scripts/lint/validate-ui-conventions.js); a cor de destaque continua vindo
+// de data-bs-theme-primary, definida pela igreja ou pelo próprio usuário.
+
+:root {
+    --tblr-font-sans-serif: "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    --sara-fonte-titulo: "Space Grotesk Variable", var(--tblr-font-sans-serif);
+}
+
+h1,
+h2,
+h3,
+.h1,
+.h2,
+.h3,
+.page-title,
+.card-title,
+.navbar-brand-text,
+.modal-title {
+    font-family: var(--sara-fonte-titulo);
+    letter-spacing: -0.01em;
+}
+
+// Títulos de área no menu lateral (Pessoas, Ministérios e escalas, ...)
+.navbar-vertical .sara-menu-secao {
+    padding: 1rem 0.75rem 0.25rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--tblr-secondary-color);
+    pointer-events: none;
+}
+
+#sidebar.navbar-folded-hover:not(:hover):not(:has(:focus-visible)) .sara-menu-secao {
+    visibility: hidden;
+}
+
+// Atalho Ctrl K ao lado da busca global
+.global-search kbd.sara-atalho {
+    white-space: nowrap;
+}

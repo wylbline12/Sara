@@ -2187,6 +2187,7 @@
         <column name="igr_CEP" phpName="Cep" type="VARCHAR" size="9"/>
         <column name="igr_Telefone" phpName="Telefone" type="VARCHAR" size="20"/>
         <column name="igr_Email" phpName="Email" type="VARCHAR" size="100"/>
+        <column name="igr_Cor" phpName="Cor" type="VARCHAR" size="20" description="Cor de destaque do Tabler (data-bs-theme-primary)"/>
         <column name="igr_Ativa" phpName="Ativa" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="1"/>
         <column name="igr_Ordem" phpName="Ordem" type="INTEGER" required="true" defaultValue="0"/>
         <column name="igr_CriadaEm" phpName="CriadaEm" type="TIMESTAMP" required="true"/>

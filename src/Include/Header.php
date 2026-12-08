@@ -9,6 +9,7 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\UserSetting;
 use ChurchCRM\Plugin\PluginManager;
+use ChurchCRM\Sara\Igreja\IgrejaService;
 use ChurchCRM\Service\NotificationService;
 use ChurchCRM\Service\PersonService;
 use ChurchCRM\Service\SystemService;
@@ -53,6 +54,9 @@ if ($_themeMode === 'dark') {
     $_themeAttrs .= ' data-bs-theme="dark"';
 }
 $_themePrimary = $currentUser->getSettingValue('ui.theme.primary');
+if ($_themePrimary === '') {
+    $_themePrimary = IgrejaService::corDaAtiva();
+}
 if ($_themePrimary !== '') {
     $_themeAttrs .= ' data-bs-theme-primary="' . InputUtils::escapeAttribute($_themePrimary) . '"';
 }
@@ -593,7 +597,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
                    placeholder="<?= gettext('Search people, families, groups…') ?>"
                    autocomplete="off" spellcheck="false">
             <span class="input-icon-addon">
-              <kbd title="<?= gettext('Press ? to focus search') ?>">?</kbd>
+              <kbd class="sara-atalho d-none d-lg-inline" title="<?= InputUtils::escapeAttribute(gettext('Pressione Ctrl K para buscar')) ?>">Ctrl K</kbd>
             </span>
           </div>
           <div id="globalSearchDropdown" class="dropdown-menu w-100 global-search-dropdown"></div>

@@ -19,6 +19,41 @@ class IgrejaService
 {
     public const TIPOS = ['sede', 'congregacao', 'filial'];
 
+    /**
+     * Cores de destaque do Tabler (data-bs-theme-primary) que a igreja pode escolher.
+     *
+     * @return array<string, string> valor => nome
+     */
+    public static function cores(): array
+    {
+        return [
+            'blue'   => gettext('Blue'),
+            'azure'  => gettext('Azure'),
+            'indigo' => gettext('Indigo'),
+            'purple' => gettext('Purple'),
+            'pink'   => gettext('Pink'),
+            'red'    => gettext('Red'),
+            'orange' => gettext('Orange'),
+            'yellow' => gettext('Yellow'),
+            'lime'   => gettext('Lime'),
+            'green'  => gettext('Green'),
+            'teal'   => gettext('Teal'),
+            'cyan'   => gettext('Cyan'),
+        ];
+    }
+
+    /** Cor de destaque da igreja ativa, ou '' para o padrão do sistema. */
+    public static function corDaAtiva(): string
+    {
+        $id = IgrejaContexto::ativaId();
+        if ($id === null) {
+            return '';
+        }
+        $cor = (string) IgrejaContexto::semFiltro(fn () => IgrejaQuery::create()->findPk($id)?->getCor());
+
+        return array_key_exists($cor, self::cores()) ? $cor : '';
+    }
+
     public static function nomeDoTipo(string $tipo): string
     {
         return match ($tipo) {
@@ -70,6 +105,7 @@ class IgrejaService
         $cep = Cep::digitos((string) ($dados['cep'] ?? ''));
         $email = trim((string) ($dados['email'] ?? ''));
         $ativa = !empty($dados['ativa']);
+        $cor = (string) ($dados['cor'] ?? '');
 
         $erros = [];
         if ($nome === '' || mb_strlen($nome) > 100) {
@@ -90,6 +126,9 @@ class IgrejaService
         if (!$ativa && !$igreja->isNew() && $igreja->getAtiva() && self::totalAtivas() <= 1) {
             $erros[] = gettext('A rede precisa de pelo menos uma igreja ativa.');
         }
+        if ($cor !== '' && !array_key_exists($cor, self::cores())) {
+            $erros[] = gettext('Cor inválida.');
+        }
         if ($erros !== []) {
             return $erros;
         }
@@ -102,6 +141,7 @@ class IgrejaService
             ->setCep($cep !== '' ? Cep::formatar($cep) : null)
             ->setTelefone(self::textoOuNulo($dados['telefone'] ?? '', 20))
             ->setEmail($email !== '' ? $email : null)
+            ->setCor($cor !== '' ? $cor : null)
             ->setOrdem((int) ($dados['ordem'] ?? 0))
             ->setAtiva($ativa);
         if ($igreja->isNew()) {

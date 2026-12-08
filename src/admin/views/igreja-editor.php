@@ -11,6 +11,7 @@ $valor = function (string $campo, ?string $atual) use ($enviado): string {
     return InputUtils::escapeAttribute((string) ($enviado !== [] ? ($enviado[$campo] ?? '') : ($atual ?? '')));
 };
 $tipoAtual = $enviado !== [] ? (string) ($enviado['tipo'] ?? '') : $igreja->getTipo();
+$corAtual = $enviado !== [] ? (string) ($enviado['cor'] ?? '') : (string) $igreja->getCor();
 $ativa = $enviado !== [] ? !empty($enviado['ativa']) : ($igreja->isNew() || $igreja->getAtiva());
 $acao = SystemURLs::getRootPath() . '/admin/igrejas/' . ($igreja->isNew() ? 'nova' : (int) $igreja->getId());
 ?>
@@ -68,6 +69,28 @@ $acao = SystemURLs::getRootPath() . '/admin/igrejas/' . ($igreja->isNew() ? 'nov
             <div class="col-md-6">
               <label class="form-label" for="email"><?= gettext('E-mail') ?></label>
               <input type="email" class="form-control" id="email" name="email" maxlength="100" value="<?= $valor('email', $igreja->getEmail()) ?>">
+            </div>
+            <div class="col-12">
+              <span class="form-label"><?= gettext('Cor da igreja') ?></span>
+              <div class="row g-2" role="radiogroup" aria-label="<?= InputUtils::escapeAttribute(gettext('Cor da igreja')) ?>">
+                <div class="col-auto">
+                  <label class="form-colorinput" title="<?= InputUtils::escapeAttribute(gettext('Padrão do sistema')) ?>">
+                    <input name="cor" type="radio" value="" class="form-colorinput-input"<?= $corAtual === '' ? ' checked' : '' ?>>
+                    <span class="form-colorinput-color bg-white"></span>
+                    <span class="visually-hidden"><?= gettext('Padrão do sistema') ?></span>
+                  </label>
+                </div>
+                <?php foreach (IgrejaService::cores() as $cor => $nomeCor): ?>
+                <div class="col-auto">
+                  <label class="form-colorinput" title="<?= InputUtils::escapeAttribute($nomeCor) ?>">
+                    <input name="cor" type="radio" value="<?= $cor ?>" class="form-colorinput-input"<?= $cor === $corAtual ? ' checked' : '' ?>>
+                    <span class="form-colorinput-color bg-<?= $cor ?>"></span>
+                    <span class="visually-hidden"><?= InputUtils::escapeHTML($nomeCor) ?></span>
+                  </label>
+                </div>
+                <?php endforeach; ?>
+              </div>
+              <div class="form-text"><?= gettext('Usada nos botões, links e destaques para quem está trabalhando nesta igreja. Cada pessoa ainda pode escolher outra cor na própria conta.') ?></div>
             </div>
             <div class="col-md-4">
               <label class="form-label" for="ordem"><?= gettext('Ordem na lista') ?></label>

@@ -37,5 +37,9 @@ import "leaflet/dist/leaflet.css";
 // Import Quill editor CSS
 import "quill/dist/quill.snow.css";
 
+// Fontes da identidade do SARA (servidas pelo próprio sistema, sem Google Fonts)
+import "@fontsource-variable/inter/wght.css";
+import "@fontsource-variable/space-grotesk/wght.css";
+
 // ChurchCRM SCSS overrides and custom styles
 import "../src/skin/churchcrm.scss";

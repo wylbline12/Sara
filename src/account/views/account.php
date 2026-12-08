@@ -271,7 +271,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 <div class="d-flex flex-wrap gap-2" id="primaryColorPicker">
                   <?php
                   $colors = [
-                      '' => ['label' => gettext('Default'), 'hex' => '#066fd1'],
+                      '' => ['label' => gettext('Cor da igreja'), 'hex' => '#066fd1'],
                       'blue' => ['label' => gettext('Blue'), 'hex' => '#066fd1'],
                       'azure' => ['label' => gettext('Azure'), 'hex' => '#4299e1'],
                       'indigo' => ['label' => gettext('Indigo'), 'hex' => '#4263eb'],
