@@ -19,6 +19,12 @@ interface Pergunta {
   opcoes: string[];
   rotuloMin: string;
   rotuloMax: string;
+  condicao?: Condicao | null;
+}
+
+interface Condicao {
+  pergunta: string;
+  valores: string[];
 }
 
 interface Resumo {
@@ -205,6 +211,7 @@ function perguntaNova(tipo: Tipo): Pergunta {
     opcoes: COM_OPCOES.includes(tipo) ? [t("Opção 1"), t("Opção 2")] : [],
     rotuloMin: "",
     rotuloMax: "",
+    condicao: null,
   };
 }
 
@@ -252,7 +259,7 @@ class Construtor {
       void this.gravar();
     });
     this.form.addEventListener("input", (evento) => this.aoDigitar(evento.target as HTMLElement));
-    this.form.addEventListener("change", (evento) => this.aoDigitar(evento.target as HTMLElement));
+    this.form.addEventListener("change", (evento) => this.aoDigitar(evento.target as HTMLElement, "change"));
     this.lista.addEventListener("click", (evento) => this.aoClicar(evento));
     this.lista.addEventListener("keydown", (evento) => this.aoTeclar(evento));
     el("questionarioCopiar").addEventListener(
@@ -307,6 +314,10 @@ class Construtor {
     el<HTMLAnchorElement>("questionarioAbrir").href = q.link;
     el<HTMLAnchorElement>("questionarioResultados").href =
       `${window.CRM?.root ?? ""}/v2/questionarios/${q.id}/resultados`;
+    const qr = `${window.CRM?.root ?? ""}/api/questionarios/${q.id}/qrcode?v=${encodeURIComponent(q.link)}`;
+    el<HTMLImageElement>("questionarioQr").src = `${qr}&formato=svg`;
+    el<HTMLAnchorElement>("questionarioQrPng").href = `${qr}&formato=png&baixar=1`;
+    el<HTMLAnchorElement>("questionarioQrSvg").href = `${qr}&formato=svg&baixar=1`;
     let texto = respostasTexto(q.respostas);
     if (q.status === "aberto" && !q.aceitaRespostas) {
       texto += ` · ${t("prazo encerrado")}`;
@@ -374,6 +385,8 @@ class Construtor {
       corpo = `<div class="sara-questionario-exemplo mt-3" aria-hidden="true">${escapeHtml(exemplo)}</div>`;
     }
 
+    const anteriores = this.perguntas.slice(0, indice).filter((q) => COM_OPCOES.includes(q.tipo));
+
     return `<div class="card sara-questionario-pergunta" data-indice="${indice}">
       <div class="card-body">
         <div class="d-flex align-items-center gap-2 mb-3">
@@ -384,12 +397,14 @@ class Construtor {
         <input type="text" class="form-control" maxlength="300" value="${escapeAttribute(p.titulo)}" data-campo="titulo" placeholder="${escapeAttribute(t("Escreva a pergunta"))}" aria-label="${escapeAttribute(t("Texto da pergunta {{n}}", { n: indice + 1 }))}" id="pergunta-${sufixo}">
         <input type="text" class="form-control form-control-sm mt-2 border-0 px-0 text-body-secondary sara-questionario-ajuda" maxlength="500" value="${escapeAttribute(p.ajuda)}" data-campo="ajuda" placeholder="${escapeAttribute(t("Explicação opcional, abaixo da pergunta"))}" aria-label="${escapeAttribute(t("Explicação da pergunta {{n}}", { n: indice + 1 }))}">
         ${corpo}
+        ${this.blocoDaCondicao(p, indice)}
       </div>
       <div class="card-footer d-flex align-items-center gap-1 py-2">
         <label class="form-check form-switch mb-0 me-auto">
           <input class="form-check-input" type="checkbox" data-campo="obrigatoria"${p.obrigatoria ? " checked" : ""}>
           <span class="form-check-label">${escapeHtml(t("Obrigatória"))}</span>
         </label>
+        <button type="button" class="btn btn-sm btn-ghost-secondary btn-icon" data-acao="condicao" aria-label="${escapeAttribute(t("Mostrar conforme uma resposta anterior"))}" title="${escapeAttribute(anteriores.length ? t("Mostrar conforme uma resposta anterior") : t("Para mostrar conforme uma resposta, coloque antes uma escolha única ou caixas de seleção"))}"${anteriores.length === 0 || p.condicao ? " disabled" : ""}><i class="fa-solid fa-code-branch"></i></button>
         <button type="button" class="btn btn-sm btn-ghost-secondary btn-icon" data-acao="subir" aria-label="${escapeAttribute(t("Subir"))}" title="${escapeAttribute(t("Subir"))}"${indice === 0 ? " disabled" : ""}><i class="fa-solid fa-arrow-up"></i></button>
         <button type="button" class="btn btn-sm btn-ghost-secondary btn-icon" data-acao="descer" aria-label="${escapeAttribute(t("Descer"))}" title="${escapeAttribute(t("Descer"))}"${indice === total - 1 ? " disabled" : ""}><i class="fa-solid fa-arrow-down"></i></button>
         <button type="button" class="btn btn-sm btn-ghost-secondary btn-icon" data-acao="copiar" aria-label="${escapeAttribute(t("Duplicar pergunta"))}" title="${escapeAttribute(t("Duplicar pergunta"))}"><i class="fa-regular fa-clone"></i></button>
@@ -398,12 +413,91 @@ class Construtor {
     </div>`;
   }
 
+  private blocoDaCondicao(p: Pergunta, indice: number): string {
+    if (!p.condicao) {
+      return "";
+    }
+    const condicao = p.condicao;
+    const posicao = this.perguntas.findIndex((q) => q.id === condicao.pergunta);
+    const alvo = posicao >= 0 ? this.perguntas[posicao] : null;
+    const valida = alvo !== null && posicao < indice && COM_OPCOES.includes(alvo.tipo);
+    const anteriores = this.perguntas
+      .map((q, i) => ({ q, i }))
+      .filter(({ q, i }) => i < indice && COM_OPCOES.includes(q.tipo));
+    const escolhas = [
+      ...(valida ? [] : [`<option value="" selected>${escapeHtml(t("Escolha a pergunta"))}</option>`]),
+      ...anteriores.map(
+        ({ q, i }) =>
+          `<option value="${escapeAttribute(q.id)}"${q.id === condicao.pergunta ? " selected" : ""}>${escapeHtml(
+            t("Pergunta {{n}}", { n: i + 1 }) +
+              (q.titulo.trim()
+                ? ` · ${q.titulo.trim().length > 40 ? `${q.titulo.trim().slice(0, 39)}…` : q.titulo.trim()}`
+                : ""),
+          )}</option>`,
+      ),
+    ].join("");
+    const opcoes =
+      valida && alvo
+        ? alvo.opcoes
+            .map((opcao, o) =>
+              opcao.trim() === ""
+                ? ""
+                : `<label class="form-selectgroup-item"><input type="checkbox" class="form-selectgroup-input" data-campo="condicaoValor" data-de="${escapeAttribute(alvo.id)}" data-valor-indice="${o}"${condicao.valores.includes(opcao) ? " checked" : ""}><span class="form-selectgroup-label">${escapeHtml(opcao)}</span></label>`,
+            )
+            .join("")
+        : "";
+    const ajuda = !valida
+      ? `<p class="form-text text-danger mb-0">${escapeHtml(t("A pergunta de que esta depende precisa vir antes dela e ser de escolha única ou caixas de seleção."))}</p>`
+      : condicao.valores.length === 0
+        ? `<p class="form-text mb-0">${escapeHtml(t("Marque pelo menos uma resposta."))}</p>`
+        : "";
+
+    return `<div class="sara-questionario-condicao mt-3">
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <i class="fa-solid fa-code-branch text-body-secondary" aria-hidden="true"></i>
+        <label class="mb-0" for="condicao-${indice}">${escapeHtml(t("Mostrar só para quem respondeu"))}</label>
+        <select class="form-select form-select-sm w-auto mw-100" id="condicao-${indice}" data-campo="condicaoPergunta">${escolhas}</select>
+        <button type="button" class="btn btn-link btn-sm ms-auto px-0 text-body-secondary" data-acao="tirarCondicao">${escapeHtml(t("Tirar condição"))}</button>
+      </div>
+      ${opcoes ? `<div class="form-selectgroup form-selectgroup-pills mt-2" role="group" aria-label="${escapeAttribute(t("Respostas que mostram esta pergunta"))}">${opcoes}</div>` : ""}
+      ${ajuda}
+    </div>`;
+  }
+
+  /** Renomear uma opção leva junto as condições que a usam. */
+  private renomearOpcao(pergunta: Pergunta, antigo: string, novo: string): void {
+    for (const outra of this.perguntas) {
+      if (outra.condicao?.pergunta === pergunta.id) {
+        outra.condicao.valores = outra.condicao.valores.map((v) => (v === antigo ? novo : v));
+      }
+    }
+  }
+
   private indiceDe(alvo: HTMLElement): number | null {
     const cartao = alvo.closest<HTMLElement>(".sara-questionario-pergunta");
     return cartao ? Number(cartao.dataset.indice) : null;
   }
 
-  private aoDigitar(alvo: HTMLElement): void {
+  /** Redesenha depois que o foco saiu de um campo, devolvendo o foco ao campo equivalente. */
+  private redesenharMantendoFoco(): void {
+    window.setTimeout(() => {
+      const ativo = document.activeElement as HTMLElement | null;
+      const cartao = ativo?.closest<HTMLElement>(".sara-questionario-pergunta");
+      const seletor =
+        ativo && cartao && this.lista.contains(ativo)
+          ? `[data-indice="${cartao.dataset.indice}"] ${[...ativo.attributes]
+              .filter((a) => a.name.startsWith("data-") && a.name !== "data-indice")
+              .map((a) => `[${a.name}="${CSS.escape(a.value)}"]`)
+              .join("")}`
+          : null;
+      this.desenhar();
+      if (seletor) {
+        this.lista.querySelector<HTMLElement>(seletor)?.focus();
+      }
+    });
+  }
+
+  private aoDigitar(alvo: HTMLElement, evento = "input"): void {
     this.marcarAlterado();
     const indice = this.indiceDe(alvo);
     if (indice === null) {
@@ -412,7 +506,41 @@ class Construtor {
     const pergunta = this.perguntas[indice];
     const campo = alvo.dataset.campo;
     if (alvo.dataset.opcao !== undefined) {
-      pergunta.opcoes[Number(alvo.dataset.opcao)] = (alvo as HTMLInputElement).value;
+      const posicao = Number(alvo.dataset.opcao);
+      const novo = (alvo as HTMLInputElement).value;
+      this.renomearOpcao(pergunta, pergunta.opcoes[posicao], novo);
+      pergunta.opcoes[posicao] = novo;
+      for (const marca of this.lista.querySelectorAll<HTMLInputElement>(
+        `[data-campo="condicaoValor"][data-de="${CSS.escape(pergunta.id)}"][data-valor-indice="${posicao}"]`,
+      )) {
+        const rotulo = marca.nextElementSibling;
+        if (rotulo) {
+          rotulo.textContent = novo;
+        }
+      }
+      return;
+    }
+    if (campo === "condicaoPergunta" && pergunta.condicao) {
+      if (evento === "change") {
+        pergunta.condicao = { pergunta: (alvo as HTMLSelectElement).value, valores: [] };
+        this.desenhar();
+        this.lista
+          .querySelector<HTMLSelectElement>(`[data-indice="${indice}"] [data-campo="condicaoPergunta"]`)
+          ?.focus();
+      }
+      return;
+    }
+    if (campo === "condicaoValor" && pergunta.condicao) {
+      if (evento === "change") {
+        const alvoDaCondicao = this.perguntas.find((q) => q.id === pergunta.condicao?.pergunta);
+        const valor = alvoDaCondicao?.opcoes[Number(alvo.dataset.valorIndice)] ?? "";
+        const valores = pergunta.condicao.valores.filter((v) => v !== valor);
+        if ((alvo as HTMLInputElement).checked) {
+          valores.push(valor);
+        }
+        pergunta.condicao.valores = alvoDaCondicao ? alvoDaCondicao.opcoes.filter((o) => valores.includes(o)) : valores;
+        this.redesenharMantendoFoco();
+      }
       return;
     }
     if (campo === "titulo" || campo === "ajuda" || campo === "rotuloMin" || campo === "rotuloMax") {
@@ -468,20 +596,52 @@ class Construtor {
         break;
       }
       case "copiar":
-        this.perguntas.splice(indice + 1, 0, { ...pergunta, id: idProvisorio(), opcoes: [...pergunta.opcoes] });
+        this.perguntas.splice(indice + 1, 0, {
+          ...pergunta,
+          id: idProvisorio(),
+          opcoes: [...pergunta.opcoes],
+          condicao: pergunta.condicao ? { ...pergunta.condicao, valores: [...pergunta.condicao.valores] } : null,
+        });
         foco = "[data-campo='titulo']";
         focoIndice = indice + 1;
         break;
       case "apagar":
         this.perguntas.splice(indice, 1);
+        for (const outra of this.perguntas) {
+          if (outra.condicao?.pergunta === pergunta.id) {
+            outra.condicao = null;
+          }
+        }
+        break;
+      case "condicao": {
+        const anterior = this.perguntas
+          .slice(0, indice)
+          .reverse()
+          .find((q) => COM_OPCOES.includes(q.tipo));
+        if (!anterior) {
+          return;
+        }
+        pergunta.condicao = { pergunta: anterior.id, valores: [] };
+        foco = "[data-campo='condicaoValor']";
+        break;
+      }
+      case "tirarCondicao":
+        pergunta.condicao = null;
+        foco = "[data-acao='condicao']";
         break;
       case "maisOpcao":
         this.novaOpcao(indice, pergunta.opcoes.length);
         return;
-      case "tirarOpcao":
-        pergunta.opcoes.splice(Number(botao.dataset.opcaoIndice), 1);
+      case "tirarOpcao": {
+        const [tirada] = pergunta.opcoes.splice(Number(botao.dataset.opcaoIndice), 1);
+        for (const outra of this.perguntas) {
+          if (outra.condicao?.pergunta === pergunta.id) {
+            outra.condicao.valores = outra.condicao.valores.filter((v) => v !== tirada);
+          }
+        }
         foco = "[data-acao='maisOpcao']";
         break;
+      }
       default:
         return;
     }

@@ -13,6 +13,10 @@ use ChurchCRM\Sara\Site\SiteRenderer;
 use ChurchCRM\Sara\Site\SiteService;
 use ChurchCRM\Service\RateLimiter;
 use ChurchCRM\Utils\DateTimeUtils;
+use Endroid\QrCode\ErrorCorrectionLevel;
+use Endroid\QrCode\QrCode;
+use Endroid\QrCode\Writer\PngWriter;
+use Endroid\QrCode\Writer\SvgWriter;
 use InvalidArgumentException;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Propel;
@@ -57,7 +61,10 @@ final class QuestionarioService
     /**
      * Confere e limpa as perguntas vindas do construtor.
      *
-     * @return list<array{id: string, tipo: string, titulo: string, ajuda: string, obrigatoria: bool, opcoes: list<string>, rotuloMin: string, rotuloMax: string}>
+     * Uma pergunta pode depender de uma escolha única ou caixa de seleção anterior: só aparece
+     * quando a resposta dela é uma das opções escolhidas na condição.
+     *
+     * @return list<array{id: string, tipo: string, titulo: string, ajuda: string, obrigatoria: bool, opcoes: list<string>, rotuloMin: string, rotuloMax: string, condicao: array{pergunta: string, valores: list<string>}|null}>
      */
     public static function normalizarPerguntas(mixed $perguntas): array
     {
@@ -70,6 +77,8 @@ final class QuestionarioService
         }
         $usados = [];
         $limpas = [];
+        $idsOriginais = [];
+        $escolhas = [];
         foreach ($perguntas as $posicao => $pergunta) {
             if (!is_array($pergunta)) {
                 continue;
@@ -84,12 +93,14 @@ final class QuestionarioService
                 throw new InvalidArgumentException(sprintf(gettext('Escreva o texto da pergunta %d.'), $numero));
             }
             $id = is_string($pergunta['id'] ?? null) ? $pergunta['id'] : '';
+            $original = $id;
             if (preg_match('/^[a-z0-9]{1,12}$/', $id) !== 1 || isset($usados[$id])) {
                 do {
                     $id = 'p' . bin2hex(random_bytes(4));
                 } while (isset($usados[$id]));
             }
             $usados[$id] = true;
+            $idsOriginais[$original] ??= $id;
 
             $opcoes = [];
             if (in_array($tipo, ['unica', 'multipla'], true)) {
@@ -106,6 +117,10 @@ final class QuestionarioService
                     throw new InvalidArgumentException(sprintf(gettext('A pergunta %1$d pode ter até %2$d opções.'), $numero, self::MAX_OPCOES));
                 }
             }
+            $condicao = self::condicao($pergunta['condicao'] ?? null, $idsOriginais, $escolhas, $id, $numero);
+            if (in_array($tipo, ['unica', 'multipla'], true)) {
+                $escolhas[$id] = $opcoes;
+            }
             $comRotulos = in_array($tipo, ['escala', 'nps'], true);
             $limpas[] = [
                 'id' => $id,
@@ -116,6 +131,7 @@ final class QuestionarioService
                 'opcoes' => $opcoes,
                 'rotuloMin' => $comRotulos ? self::texto($pergunta['rotuloMin'] ?? '', 40) : '',
                 'rotuloMax' => $comRotulos ? self::texto($pergunta['rotuloMax'] ?? '', 40) : '',
+                'condicao' => $condicao,
             ];
         }
 
@@ -136,6 +152,9 @@ final class QuestionarioService
         $respostas = [];
         foreach ($perguntas as $pergunta) {
             $id = (string) $pergunta['id'];
+            if (!self::visivel($pergunta, $respostas)) {
+                continue;
+            }
             $valor = $enviado[$id] ?? null;
             $resposta = match ((string) $pergunta['tipo']) {
                 'unica' => is_string($valor) && in_array($valor, $pergunta['opcoes'], true) ? $valor : null,
@@ -275,6 +294,26 @@ final class QuestionarioService
         }
 
         return $url;
+    }
+
+    /**
+     * QR code do link, para cartaz ou telão. O PNG sai grande para impressão; o SVG não perde
+     * nitidez em nenhum tamanho. A correção de erro média aguenta um cartaz amassado.
+     *
+     * @return array{conteudo: string, tipo: string}
+     */
+    public function qrCode(Questionario $questionario, string $formato): array
+    {
+        $svg = $formato === 'svg';
+        $codigo = new QrCode(
+            data: $this->link($questionario),
+            errorCorrectionLevel: ErrorCorrectionLevel::Medium,
+            size: $svg ? 400 : 1200,
+            margin: $svg ? 16 : 48,
+        );
+        $resultado = $svg ? (new SvgWriter())->write($codigo) : (new PngWriter())->write($codigo);
+
+        return ['conteudo' => $resultado->getString(), 'tipo' => $resultado->getMimeType()];
     }
 
     /** @return list<array{questionario: Questionario, respostas: int}> */
@@ -434,6 +473,54 @@ final class QuestionarioService
         }
 
         throw new InvalidArgumentException(gettext('Escolha outro endereço.'));
+    }
+
+    /**
+     * A pergunta aparece para quem responde? Sem condição, sempre; com condição, quando a resposta
+     * já dada à pergunta de que ela depende inclui uma das opções da condição. Uma pergunta que
+     * depende de outra escondida fica escondida também, porque essa outra não tem resposta.
+     *
+     * @param array<string, mixed> $pergunta
+     * @param array<string, mixed> $respostas respostas já aceitas das perguntas anteriores
+     */
+    public static function visivel(array $pergunta, array $respostas): bool
+    {
+        $condicao = $pergunta['condicao'] ?? null;
+        if (!is_array($condicao)) {
+            return true;
+        }
+        $dada = $respostas[(string) ($condicao['pergunta'] ?? '')] ?? null;
+        $dadas = is_array($dada) ? $dada : ($dada === null ? [] : [$dada]);
+
+        return array_intersect($dadas, (array) ($condicao['valores'] ?? [])) !== [];
+    }
+
+    /**
+     * @param array<string, string>       $idsOriginais id enviado pelo construtor => id guardado
+     * @param array<string, list<string>> $escolhas     perguntas anteriores de escolha, com as opções
+     *
+     * @return array{pergunta: string, valores: list<string>}|null
+     */
+    private static function condicao(mixed $condicao, array $idsOriginais, array $escolhas, string $id, int $numero): ?array
+    {
+        if (!is_array($condicao) || !is_string($condicao['pergunta'] ?? null) || $condicao['pergunta'] === '') {
+            return null;
+        }
+        $alvo = $idsOriginais[$condicao['pergunta']] ?? null;
+        if ($alvo === null || $alvo === $id || !isset($escolhas[$alvo])) {
+            throw new InvalidArgumentException(sprintf(gettext('A pergunta %d só pode depender de uma escolha única ou de caixas de seleção que venham antes dela.'), $numero));
+        }
+        $valores = [];
+        foreach (is_array($condicao['valores'] ?? null) ? $condicao['valores'] : [] as $valor) {
+            if (is_string($valor) && in_array($valor, $escolhas[$alvo], true) && !in_array($valor, $valores, true)) {
+                $valores[] = $valor;
+            }
+        }
+        if ($valores === []) {
+            throw new InvalidArgumentException(sprintf(gettext('Marque a resposta que faz a pergunta %d aparecer.'), $numero));
+        }
+
+        return ['pergunta' => $alvo, 'valores' => $valores];
     }
 
     /** @param list<string> $opcoes @return list<string> */

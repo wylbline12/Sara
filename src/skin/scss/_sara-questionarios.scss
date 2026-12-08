@@ -229,3 +229,21 @@
 .sara-textos-datas {
     grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
 }
+
+.sara-questionario-condicao {
+    padding: 0.75rem;
+    border-radius: var(--tblr-border-radius);
+    background: var(--tblr-bg-surface-secondary);
+
+    .form-selectgroup-label {
+        padding: 0.25rem 0.75rem;
+    }
+}
+
+.sara-questionario-qr {
+    flex: none;
+    width: 7rem;
+    height: 7rem;
+    border-radius: var(--tblr-border-radius);
+    background: #fff;
+}

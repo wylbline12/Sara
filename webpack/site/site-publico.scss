@@ -1457,9 +1457,38 @@ main:focus {
     margin-bottom: 0.25rem;
 }
 
-.site-pergunta legend + *,
-.site-pergunta legend ~ .site-pergunta-ajuda {
+.site-pergunta legend ~ * {
     clear: both;
+}
+
+.site-pergunta[hidden] {
+    display: none;
+}
+
+.site-pergunta[data-depende]:not([hidden]) {
+    animation: site-pergunta-surge 0.2s ease-out;
+}
+
+@keyframes site-pergunta-surge {
+    from {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .site-pergunta[data-depende]:not([hidden]) {
+        animation: none;
+    }
+}
+
+.site .site-pergunta-quando {
+    margin: -0.375rem 0 0.875rem;
+    font-size: 0.875rem;
+    color: var(--suave);
+}
+
+.site .site-pergunta-quando[hidden] {
+    display: none;
 }
 
 .site-pergunta-numero {

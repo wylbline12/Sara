@@ -22,6 +22,7 @@ $app->group('/questionarios', function (RouteCollectorProxy $group): void {
     $group->get('/{id:[0-9]+}/resultados', 'questionariosResultados');
     $group->get('/{id:[0-9]+}/respostas', 'questionariosRespostas');
     $group->get('/{id:[0-9]+}/planilha', 'questionariosPlanilha');
+    $group->get('/{id:[0-9]+}/qrcode', 'questionariosQrCode');
     $group->delete('/{id:[0-9]+}/respostas/{resposta:[0-9]+}', 'questionariosExcluirResposta');
 })->add(PesquisasRoleAuthMiddleware::class);
 
@@ -221,4 +222,25 @@ function questionariosExcluirResposta(Request $request, Response $response, arra
     }
 
     return SlimUtils::renderJSON($response, ['ok' => true]);
+}
+
+function questionariosQrCode(Request $request, Response $response, array $args): Response
+{
+    $questionario = questionarioDaRota($response, $args);
+    if ($questionario instanceof Response) {
+        return $questionario;
+    }
+    $parametros = $request->getQueryParams();
+    $formato = ($parametros['formato'] ?? '') === 'png' ? 'png' : 'svg';
+    $qr = (new QuestionarioService())->qrCode($questionario, $formato);
+    $response->getBody()->write($qr['conteudo']);
+    $response = $response
+        ->withHeader('Content-Type', $qr['tipo'])
+        ->withHeader('Cache-Control', 'private, no-cache')
+        ->withHeader('X-Content-Type-Options', 'nosniff');
+    if (isset($parametros['baixar'])) {
+        $response = $response->withHeader('Content-Disposition', 'attachment; filename="qrcode-' . $questionario->getSlug() . '.' . $formato . '"');
+    }
+
+    return $response;
 }

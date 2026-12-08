@@ -96,6 +96,16 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                         <a class="btn btn-sm btn-outline-secondary" id="questionarioResultados"><i class="fa-solid fa-chart-column me-1"></i><?= gettext('Resultados') ?></a>
                         <span class="small text-body-secondary" id="questionarioRespostas"></span>
                     </div>
+                    <div class="d-flex gap-3 align-items-center mt-3 pt-3 border-top">
+                        <img class="sara-questionario-qr" id="questionarioQr" alt="<?= gettext('QR code do link para responder') ?>" width="112" height="112">
+                        <div>
+                            <p class="small text-body-secondary mb-2"><?= gettext('Para cartaz, boletim ou telão: quem apontar a câmera do celular abre o questionário.') ?></p>
+                            <div class="d-flex flex-wrap gap-2">
+                                <a class="btn btn-sm" id="questionarioQrPng" download><i class="fa-solid fa-download me-1"></i>PNG</a>
+                                <a class="btn btn-sm" id="questionarioQrSvg" download><i class="fa-solid fa-download me-1"></i>SVG</a>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

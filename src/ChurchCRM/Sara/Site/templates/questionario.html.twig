@@ -28,14 +28,17 @@
                 {% set nome = 'r[' ~ p.id ~ ']' %}
                 {% set campo = 'q-' ~ p.id %}
                 {% set valor = valores[p.id] ?? null %}
+                {% set condicao %}{% if p.condicao %} data-depende="{{ p.condicao.pergunta }}" data-valores="{{ p.condicao.valores|json_encode }}"{% if p.obrigatoria %} data-obrigatoria{% endif %}{% endif %}{% endset %}
+                {% set quando %}{% if p.quando %}<p class="site-pergunta-quando">{{ p.quando }}</p>{% endif %}{% endset %}
                 {% set marca %}{% if p.obrigatoria %} <span class="site-obrigatoria" title="{{ gettext('obrigatória') }}">*</span>{% else %} <span class="site-opcional">{{ gettext('opcional') }}</span>{% endif %}{% endset %}
                 {% if p.tipo in ['unica', 'multipla', 'escala', 'nps'] %}
-                <fieldset class="site-pergunta"{% if p.ajuda %} aria-describedby="{{ campo }}-ajuda"{% endif %}>
+                <fieldset class="site-pergunta" data-pergunta="{{ p.id }}"{{ condicao }}{% if p.ajuda %} aria-describedby="{{ campo }}-ajuda"{% endif %}>
                     <legend><span class="site-pergunta-numero">{{ loop.index }}</span>{{ p.titulo }}{{ marca }}</legend>
+                    {{ quando }}
                     {% if p.ajuda %}<p class="site-pergunta-ajuda" id="{{ campo }}-ajuda">{{ p.ajuda }}</p>{% endif %}
                     {% if p.tipo == 'unica' %}
                         <div class="site-opcoes">
-                            {% for o in p.opcoes %}<label class="site-opcao"><input type="radio" name="{{ nome }}" value="{{ o }}"{% if valor == o %} checked{% endif %}{% if p.obrigatoria %} required{% endif %}> <span>{{ o }}</span></label>{% endfor %}
+                            {% for o in p.opcoes %}<label class="site-opcao"><input type="radio" name="{{ nome }}" value="{{ o }}"{% if valor == o %} checked{% endif %}{% if p.obrigatoria and not p.condicao %} required{% endif %}> <span>{{ o }}</span></label>{% endfor %}
                         </div>
                     {% elseif p.tipo == 'multipla' %}
                         <div class="site-opcoes">
@@ -45,7 +48,7 @@
                         {% set minimo = p.tipo == 'nps' ? 0 : 1 %}
                         {% set maximo = p.tipo == 'nps' ? 10 : 5 %}
                         <div class="site-escala site-escala-{{ p.tipo }}">
-                            {% for n in minimo..maximo %}<label class="site-nota"><input type="radio" name="{{ nome }}" value="{{ n }}"{% if valor is not null and valor == n %} checked{% endif %}{% if p.obrigatoria %} required{% endif %}><span>{{ n }}</span></label>{% endfor %}
+                            {% for n in minimo..maximo %}<label class="site-nota"><input type="radio" name="{{ nome }}" value="{{ n }}"{% if valor is not null and valor == n %} checked{% endif %}{% if p.obrigatoria and not p.condicao %} required{% endif %}><span>{{ n }}</span></label>{% endfor %}
                         </div>
                         {% if p.rotuloMin or p.rotuloMax %}
                         <div class="site-escala-rotulos" aria-hidden="true"><span>{{ minimo }} · {{ p.rotuloMin }}</span><span>{{ p.rotuloMax }} · {{ maximo }}</span></div>
@@ -53,15 +56,16 @@
                     {% endif %}
                 </fieldset>
                 {% else %}
-                <div class="site-campo site-pergunta">
+                <div class="site-campo site-pergunta" data-pergunta="{{ p.id }}"{{ condicao }}>
                     <label for="{{ campo }}"><span class="site-pergunta-numero">{{ loop.index }}</span>{{ p.titulo }}{{ marca }}</label>
+                    {{ quando }}
                     {% if p.ajuda %}<p class="site-pergunta-ajuda" id="{{ campo }}-ajuda">{{ p.ajuda }}</p>{% endif %}
                     {% if p.tipo == 'paragrafo' %}
-                        <textarea id="{{ campo }}" name="{{ nome }}" rows="4" maxlength="5000"{% if p.obrigatoria %} required{% endif %}{% if p.ajuda %} aria-describedby="{{ campo }}-ajuda"{% endif %}>{{ valor }}</textarea>
+                        <textarea id="{{ campo }}" name="{{ nome }}" rows="4" maxlength="5000"{% if p.obrigatoria and not p.condicao %} required{% endif %}{% if p.ajuda %} aria-describedby="{{ campo }}-ajuda"{% endif %}>{{ valor }}</textarea>
                     {% elseif p.tipo == 'data' %}
-                        <input id="{{ campo }}" name="{{ nome }}" type="date" value="{{ valor }}"{% if p.obrigatoria %} required{% endif %}{% if p.ajuda %} aria-describedby="{{ campo }}-ajuda"{% endif %}>
+                        <input id="{{ campo }}" name="{{ nome }}" type="date" value="{{ valor }}"{% if p.obrigatoria and not p.condicao %} required{% endif %}{% if p.ajuda %} aria-describedby="{{ campo }}-ajuda"{% endif %}>
                     {% else %}
-                        <input id="{{ campo }}" name="{{ nome }}" type="text" maxlength="300" value="{{ valor }}"{% if p.obrigatoria %} required{% endif %}{% if p.ajuda %} aria-describedby="{{ campo }}-ajuda"{% endif %}>
+                        <input id="{{ campo }}" name="{{ nome }}" type="text" maxlength="300" value="{{ valor }}"{% if p.obrigatoria and not p.condicao %} required{% endif %}{% if p.ajuda %} aria-describedby="{{ campo }}-ajuda"{% endif %}>
                     {% endif %}
                 </div>
                 {% endif %}
