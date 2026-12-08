@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+{% block conteudo %}
+<section class="site-bloco site-busca">
+    <div class="site-largura site-coluna">
+        <h1>{{ gettext('Buscar') }}</h1>
+        <form class="site-busca-form" method="get" action="{{ raiz }}/busca" role="search">
+            <label class="site-oculto" for="site-busca-campo">{{ gettext('O que você procura?') }}</label>
+            <input class="site-busca-campo" id="site-busca-campo" type="search" name="q" value="{{ busca }}" maxlength="100" placeholder="{{ gettext('Pregação, evento, assunto…') }}" autocomplete="off"{% if not busca %} autofocus{% endif %}>
+            <button class="site-botao" type="submit">{{ gettext('Buscar') }}</button>
+        </form>
+        {% if curta %}
+            <p class="site-busca-aviso">{{ gettext('Digite pelo menos duas letras.') }}</p>
+        {% elseif busca and total == 0 %}
+            <p class="site-busca-aviso">{{ gettext('Nada encontrado para “%s”. Tente outra palavra.')|format(busca) }}</p>
+        {% elseif busca %}
+            <p class="site-busca-aviso" role="status">{{ total == 1 ? gettext('1 resultado') : gettext('%d resultados')|format(total) }}</p>
+        {% endif %}
+        {% for grupo in grupos %}
+            <section class="site-busca-grupo" aria-labelledby="busca-{{ grupo.chave }}">
+                <h2 id="busca-{{ grupo.chave }}">{{ grupo.titulo }}</h2>
+                <ul class="site-busca-lista">
+                    {% for item in grupo.itens %}
+                        <li>
+                            {% if item.url %}<a class="site-busca-titulo" href="{{ item.url }}">{{ item.titulo }}</a>{% else %}<span class="site-busca-titulo">{{ item.titulo }}</span>{% endif %}
+                            {% if item.data or item.resumo %}<p>{% if item.data %}<span class="site-busca-data">{{ item.data }}</span>{% endif %}{{ item.resumo }}</p>{% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            </section>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
