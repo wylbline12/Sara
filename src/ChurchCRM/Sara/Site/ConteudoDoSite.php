@@ -1,0 +1,151 @@
+<?php
+
+namespace ChurchCRM\Sara\Site;
+
+use ChurchCRM\model\ChurchCRM\Event;
+use ChurchCRM\model\ChurchCRM\EventQuery;
+use ChurchCRM\model\ChurchCRM\VolunteerMinistry;
+use ChurchCRM\model\ChurchCRM\VolunteerMinistryQuery;
+use ChurchCRM\Sara\Igreja\IgrejaContexto;
+use ChurchCRM\Utils\DateTimeUtils;
+use Propel\Runtime\ActiveQuery\Criteria;
+
+/**
+ * O que os blocos dinâmicos mostram: dados do sistema que já são públicos por escolha da igreja.
+ * Eventos só entram quando estão numa agenda pública (com link de compartilhamento), porque o
+ * calendário interno tem reuniões que não são para o site.
+ */
+final class ConteudoDoSite
+{
+    public const MAX_EVENTOS = 6;
+
+    private const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+    private const DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+
+    /**
+     * Blocos com os dados dinâmicos preenchidos; os demais passam como vieram.
+     *
+     * @param list<array<string, mixed>> $blocos
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function preencher(int $igrejaId, array $blocos): array
+    {
+        $eventos = null;
+        $ministerios = null;
+        foreach ($blocos as $i => $bloco) {
+            if ($bloco['tipo'] === 'eventos') {
+                $blocos[$i]['eventos'] = $eventos ??= $this->eventos($igrejaId);
+            } elseif ($bloco['tipo'] === 'ministerios') {
+                $blocos[$i]['ministerios'] = $ministerios ??= $this->ministerios($igrejaId);
+            }
+        }
+
+        return $blocos;
+    }
+
+    /**
+     * Próximos eventos ativos das agendas públicas da igreja, incluindo os que estão acontecendo.
+     *
+     * @return list<array{titulo: string, descricao: string, dia: string, mes: string, quando: string, iso: string, local: string, link: string}>
+     */
+    public function eventos(int $igrejaId, int $limite = self::MAX_EVENTOS): array
+    {
+        $agora = DateTimeUtils::getNowDateTime();
+        $eventos = IgrejaContexto::semFiltro(fn () => EventQuery::create()
+            ->filterByIgrejaId($igrejaId)
+            ->filterByInActive(0)
+            ->filterByEnd($agora, Criteria::GREATER_EQUAL)
+            ->useCalendarEventQuery()
+                ->useCalendarQuery()
+                    ->filterByAccessToken(null, Criteria::ISNOTNULL)
+                    ->filterByAccessToken('', Criteria::NOT_EQUAL)
+                ->endUse()
+            ->endUse()
+            ->distinct()
+            ->orderByStart()
+            ->limit($limite)
+            ->find());
+
+        $lista = [];
+        foreach ($eventos as $evento) {
+            $lista[] = self::evento($evento);
+        }
+
+        return $lista;
+    }
+
+    /**
+     * Ministérios ativos, com o pedido de voluntários quando o ministério está precisando.
+     *
+     * @return list<array{nome: string, descricao: string, precisa: bool, pedido: string}>
+     */
+    public function ministerios(int $igrejaId): array
+    {
+        $ministerios = IgrejaContexto::semFiltro(fn () => VolunteerMinistryQuery::create()
+            ->filterByIgrejaId($igrejaId)
+            ->filterByActive(true)
+            ->orderByName()
+            ->find());
+
+        $lista = [];
+        foreach ($ministerios as $ministerio) {
+            /** @var VolunteerMinistry $ministerio */
+            $lista[] = [
+                'nome' => (string) $ministerio->getName(),
+                'descricao' => trim((string) $ministerio->getDescription()),
+                'precisa' => (bool) $ministerio->getHelpWanted(),
+                'pedido' => trim((string) $ministerio->getHelpWantedText()),
+            ];
+        }
+
+        return $lista;
+    }
+
+    /** @return array{titulo: string, descricao: string, dia: string, mes: string, quando: string, iso: string, local: string, link: string} */
+    public static function evento(Event $evento): array
+    {
+        $inicio = $evento->getStart();
+        $fim = $evento->getEnd();
+        $local = '';
+        $lugar = $evento->getLocationId() > 0 ? $evento->getLocation() : null;
+        if ($lugar !== null) {
+            $partes = [(string) $lugar->getLocationName()];
+            if ($lugar->getShowAddress()) {
+                $partes[] = trim((string) $lugar->getLocationAddress() . ', ' . (string) $lugar->getLocationCity(), ', ');
+            }
+            $local = implode(' · ', array_filter($partes));
+        }
+
+        return [
+            'titulo' => (string) $evento->getTitle(),
+            'descricao' => trim((string) $evento->getDesc()),
+            'dia' => $inicio instanceof \DateTimeInterface ? $inicio->format('j') : '',
+            'mes' => $inicio instanceof \DateTimeInterface ? self::MESES[(int) $inicio->format('n') - 1] : '',
+            'quando' => self::quando($inicio, $fim),
+            'iso' => $inicio instanceof \DateTimeInterface ? $inicio->format('Y-m-d\TH:i') : '',
+            'local' => $local,
+            'link' => Blocos::url((string) $evento->getURL()),
+        ];
+    }
+
+    /** "sábado, 14h às 17h" ou "de 12 a 14 de mar" para eventos de mais de um dia. */
+    public static function quando(?\DateTimeInterface $inicio, ?\DateTimeInterface $fim): string
+    {
+        if ($inicio === null) {
+            return '';
+        }
+        $hora = static fn (\DateTimeInterface $d): string => $d->format('i') === '00' ? $d->format('G') . 'h' : $d->format('G\hi');
+        if ($fim === null || $fim->format('Y-m-d') === $inicio->format('Y-m-d')) {
+            $texto = self::DIAS[(int) $inicio->format('w')] . ', ' . $hora($inicio);
+
+            return $fim !== null && $fim > $inicio ? $texto . ' ' . gettext('às') . ' ' . $hora($fim) : $texto;
+        }
+        $mesFim = self::MESES[(int) $fim->format('n') - 1];
+        $mesInicio = self::MESES[(int) $inicio->format('n') - 1];
+
+        return $mesInicio === $mesFim
+            ? sprintf(gettext('de %s a %s de %s'), $inicio->format('j'), $fim->format('j'), $mesFim)
+            : sprintf(gettext('de %s de %s a %s de %s'), $inicio->format('j'), $mesInicio, $fim->format('j'), $mesFim);
+    }
+}

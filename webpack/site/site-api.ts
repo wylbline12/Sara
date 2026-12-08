@@ -1,7 +1,7 @@
 /** Chamadas do editor do site público (SARA) para /api/site. */
 
 export type Campo = { rotulo: string; tipo: "texto" | "area" | "longo" | "url" | "imagem" | "sim" | "horarios" };
-export type Catalogo = Record<string, { nome: string; campos: Record<string, Campo> }>;
+export type Catalogo = Record<string, { nome: string; ajuda?: string; campos: Record<string, Campo> }>;
 
 export interface Horario {
   dia: string;
