@@ -6,6 +6,7 @@ use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Igreja;
 use ChurchCRM\model\ChurchCRM\Pagina;
+use ChurchCRM\model\ChurchCRM\Sermao;
 use ChurchCRM\model\ChurchCRM\Site;
 use ChurchCRM\Sara\Igreja\IgrejaContexto;
 use ChurchCRM\Twig\GettextExtension;
@@ -85,6 +86,95 @@ final class SiteRenderer
             'blocos' => $conteudo->preencher($igrejaId, $this->site->blocosDa($post)),
             'outros' => array_map($conteudo->resumoDoPost(...), $outros),
             'blog' => SystemURLs::getRootPath() . '/blog',
+        ]);
+    }
+
+    /** A lista de pregações, 12 por vez, opcionalmente de uma série; null quando a página pedida não existe. */
+    public function pregacoes(Site $site, Igreja $igreja, int $numero, string $serie): ?string
+    {
+        $igrejaId = (int) $igreja->getId();
+        $sermoes = new SermaoService();
+        $series = $sermoes->series($igrejaId);
+        if ($serie !== '' && !in_array($serie, $series, true)) {
+            return null;
+        }
+        $paginas = max(1, (int) ceil($sermoes->totalPublicadas($igrejaId, $serie) / SermaoService::POR_PAGINA));
+        if ($numero > $paginas) {
+            return null;
+        }
+        $endereco = SystemURLs::getRootPath() . '/pregacoes';
+        $link = static function (int $n) use ($endereco, $serie): string {
+            $query = array_filter(['serie' => $serie, 'p' => $n > 1 ? $n : null]);
+
+            return $endereco . ($query === [] ? '' : '?' . http_build_query($query));
+        };
+
+        return $this->twig()->render('pregacoes.html.twig', $this->comum($site, $igreja, false) + [
+            'pagina' => [
+                'titulo' => $serie !== '' ? $serie . ' · ' . gettext('Pregações') : gettext('Pregações'),
+                'slug' => 'pregacoes',
+                'inicial' => false,
+                'seoTitulo' => '',
+                'seoDescricao' => sprintf(gettext('Pregações de %s, em vídeo e áudio.'), (string) $igreja->getNome()),
+            ],
+            'sermoes' => array_map(SermaoService::paraTela(...), $sermoes->publicadas($igrejaId, SermaoService::POR_PAGINA, ($numero - 1) * SermaoService::POR_PAGINA, $serie)),
+            'series' => array_map(static fn (string $s): array => ['nome' => $s, 'url' => $endereco . '?' . http_build_query(['serie' => $s]), 'atual' => $s === $serie], $series),
+            'todas' => $endereco,
+            'serie' => $serie,
+            'anterior' => $numero > 1 ? $link($numero - 1) : '',
+            'proxima' => $numero < $paginas ? $link($numero + 1) : '',
+            'numero' => $numero,
+            'paginas' => $paginas,
+        ]);
+    }
+
+    public function pregacao(Site $site, Igreja $igreja, Sermao $sermao, bool $previa = false): string
+    {
+        $igrejaId = (int) $igreja->getId();
+        $sermoes = new SermaoService();
+        $dados = SermaoService::paraTela($sermao);
+        $mesmaSerie = $dados['serie'] !== '' && $sermao->getId() !== null
+            ? $sermoes->publicadas($igrejaId, 3, 0, $dados['serie'], (int) $sermao->getId())
+            : [];
+        $outras = $mesmaSerie !== [] ? $mesmaSerie : ($sermao->getId() === null ? [] : $sermoes->publicadas($igrejaId, 3, 0, '', (int) $sermao->getId()));
+
+        return $this->twig()->render('pregacao.html.twig', $this->comum($site, $igreja, $previa) + [
+            'pagina' => [
+                'titulo' => $dados['titulo'],
+                'slug' => 'pregacoes',
+                'inicial' => false,
+                'seoTitulo' => '',
+                'seoDescricao' => mb_substr(trim(preg_replace('/\s+/', ' ', $dados['resumo']) ?? ''), 0, 160),
+            ],
+            's' => $dados,
+            'outras' => array_map(SermaoService::paraTela(...), $outras),
+            'outrasTitulo' => $mesmaSerie !== [] ? sprintf(gettext('Mais da série %s'), $dados['serie']) : gettext('Outras pregações'),
+            'todas' => SystemURLs::getRootPath() . '/pregacoes',
+            'serieUrl' => $dados['serie'] !== '' ? SystemURLs::getRootPath() . '/pregacoes?' . http_build_query(['serie' => $dados['serie']]) : '',
+        ]);
+    }
+
+    /** A página da transmissão; null quando a igreja não informou o link. */
+    public function aoVivo(Site $site, Igreja $igreja): ?string
+    {
+        $link = (string) $site->getAoVivo();
+        if ($link === '') {
+            return null;
+        }
+        $sermoes = new SermaoService();
+
+        return $this->twig()->render('ao-vivo.html.twig', $this->comum($site, $igreja, false) + [
+            'pagina' => [
+                'titulo' => gettext('Ao vivo'),
+                'slug' => 'ao-vivo',
+                'inicial' => false,
+                'seoTitulo' => '',
+                'seoDescricao' => sprintf(gettext('Assista aos cultos de %s ao vivo.'), (string) $igreja->getNome()),
+            ],
+            'player' => Video::aoVivo($link) ?? '',
+            'link' => Blocos::url($link),
+            'ultimas' => array_map(SermaoService::paraTela(...), $sermoes->publicadas((int) $igreja->getId(), 3)),
+            'todas' => SystemURLs::getRootPath() . '/pregacoes',
         ]);
     }
 

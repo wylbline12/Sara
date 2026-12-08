@@ -1,0 +1,22 @@
+{# Na pré-visualização do painel, players de outros sites são bloqueados: um aviso fica no lugar. #}
+{% if s.player and previa %}
+<div class="site-video site-midia-previa"><p>{{ gettext('O vídeo aparece aqui no site publicado.') }}</p></div>
+{% elseif s.player %}
+<div class="site-video"><iframe src="{{ s.player }}" title="{{ s.titulo }}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+{% elseif s.capa %}
+<img class="site-post-capa" src="{{ s.capa }}" {% if srcset(s.capa) %}srcset="{{ srcset(s.capa) }}" sizes="(min-width: 80rem) 72rem, 100vw" {% endif %}alt="">
+{% endif %}
+{% if s.audio %}
+<div class="site-audio">
+    {% if previa and s.audio.tipo != 'link' and s.audio.url starts with 'http' %}
+        <p class="site-post-data">{{ gettext('O player de áudio aparece aqui no site publicado.') }}</p>
+    {% elseif s.audio.tipo == 'arquivo' %}
+        <p class="site-post-data">{{ gettext('Ouça a pregação') }}</p>
+        <audio controls preload="none" src="{{ s.audio.url }}"></audio>
+    {% elseif s.audio.tipo == 'spotify' %}
+        <iframe class="site-spotify" src="{{ s.audio.url }}" title="{{ gettext('Ouça no Spotify') }}" loading="lazy" allow="encrypted-media"></iframe>
+    {% else %}
+        <a class="site-botao site-botao-contorno" href="{{ s.audio.url }}" rel="noopener">{{ gettext('Ouça a pregação') }}</a>
+    {% endif %}
+</div>
+{% endif %}

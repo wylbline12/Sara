@@ -16,6 +16,9 @@ $app->group('/site', function (RouteCollectorProxy $group): void {
     $group->get('/midia', 'verMidiaDoSite');
     $group->get('/aparencia', 'verAparenciaDoSite');
     $group->get('/blog', 'verBlogDoSite');
+    $group->get('/pregacoes', 'verPregacoesDoSite');
+    $group->get('/pregacoes/nova', 'editarPregacaoDoSite');
+    $group->get('/pregacoes/{id:[0-9]+}', 'editarPregacaoDoSite');
     $group->get('/posts/novo', 'editarPostDoSite');
     $group->get('/posts/{id:[0-9]+}', 'editarPostDoSite');
 })->add(EditarSiteRoleAuthMiddleware::class);
@@ -88,6 +91,31 @@ function editarPostDoSite(Request $request, Response $response, array $args): Re
         'aBreadcrumbs' => PageHeader::breadcrumbs([[gettext('Site da igreja'), '/v2/site'], [gettext('Blog'), '/v2/site/blog'], [$titulo]]),
         'paginaId'   => $id,
         'tipo'       => 'post',
+        'semIgreja'  => IgrejaContexto::ativaId() === IgrejaContexto::TODAS,
+    ]);
+}
+
+function verPregacoesDoSite(Request $request, Response $response): Response
+{
+    return (new PhpRenderer('templates/site/'))->render($response, 'pregacoes.php', [
+        'sRootPath'  => SystemURLs::getRootPath(),
+        'sPageTitle' => gettext('Pregações'),
+        'sPageSubtitle' => gettext('Vídeos e áudios publicados em /pregacoes'),
+        'aBreadcrumbs' => PageHeader::breadcrumbs([[gettext('Site da igreja'), '/v2/site'], [gettext('Pregações')]]),
+        'semIgreja'  => IgrejaContexto::ativaId() === IgrejaContexto::TODAS,
+    ]);
+}
+
+function editarPregacaoDoSite(Request $request, Response $response, array $args): Response
+{
+    $id = isset($args['id']) ? (int) $args['id'] : null;
+    $titulo = $id === null ? gettext('Nova pregação') : gettext('Editar pregação');
+
+    return (new PhpRenderer('templates/site/'))->render($response, 'pregacao.php', [
+        'sRootPath'  => SystemURLs::getRootPath(),
+        'sPageTitle' => $titulo,
+        'aBreadcrumbs' => PageHeader::breadcrumbs([[gettext('Site da igreja'), '/v2/site'], [gettext('Pregações'), '/v2/site/pregacoes'], [$titulo]]),
+        'sermaoId'   => $id,
         'semIgreja'  => IgrejaContexto::ativaId() === IgrejaContexto::TODAS,
     ]);
 }

@@ -89,6 +89,14 @@ final class Blocos
                     'texto' => ['rotulo' => gettext('Texto'), 'tipo' => 'area'],
                 ],
             ],
+            'pregacoes' => [
+                'nome' => gettext('Últimas pregações'),
+                'ajuda' => gettext('Mostra as três pregações publicadas mais recentes, com link para todas.'),
+                'campos' => [
+                    'titulo' => ['rotulo' => gettext('Título'), 'tipo' => 'texto'],
+                    'texto' => ['rotulo' => gettext('Texto'), 'tipo' => 'area'],
+                ],
+            ],
             'ministerios' => [
                 'nome' => gettext('Ministérios'),
                 'ajuda' => gettext('Lista os ministérios ativos com a descrição do cadastro. Os que pedem voluntários aparecem marcados.'),

@@ -3,10 +3,12 @@
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\model\ChurchCRM\Midia;
 use ChurchCRM\model\ChurchCRM\Pagina;
+use ChurchCRM\model\ChurchCRM\Sermao;
 use ChurchCRM\Sara\Igreja\IgrejaContexto;
 use ChurchCRM\Sara\Site\Aparencia;
 use ChurchCRM\Sara\Site\Blocos;
 use ChurchCRM\Sara\Site\MidiaService;
+use ChurchCRM\Sara\Site\SermaoService;
 use ChurchCRM\Sara\Site\SiteRenderer;
 use ChurchCRM\Sara\Site\SiteService;
 use ChurchCRM\Slim\Middleware\Request\Auth\EditarSiteRoleAuthMiddleware;
@@ -27,6 +29,12 @@ $app->group('/site', function (RouteCollectorProxy $group): void {
     $group->put('/aparencia', 'siteSalvarAparencia');
     $group->post('/previa-aparencia', 'sitePreviaAparencia');
     $group->get('/posts', 'sitePosts');
+    $group->get('/pregacoes', 'siteSermoes');
+    $group->post('/pregacoes', 'siteSalvarSermao');
+    $group->get('/pregacoes/{id:[0-9]+}', 'siteSermao');
+    $group->put('/pregacoes/{id:[0-9]+}', 'siteSalvarSermao');
+    $group->delete('/pregacoes/{id:[0-9]+}', 'siteExcluirSermao');
+    $group->post('/previa-pregacao', 'sitePreviaSermao');
     $group->get('/paginas/{id:[0-9]+}', 'sitePagina');
     $group->post('/paginas', 'siteSalvarPagina');
     $group->put('/paginas/{id:[0-9]+}', 'siteSalvarPagina');
@@ -98,6 +106,7 @@ function siteResumo(Request $request, Response $response): Response
             'tema' => Aparencia::tema($site?->getTema()),
             'cor' => (string) ($site?->getCor() ?? ''),
             'logo' => (string) ($site?->getLogo() ?? ''),
+            'aoVivo' => (string) ($site?->getAoVivo() ?? ''),
         ],
         'menu' => $servico->itensDoMenu($igrejaId),
         'aparencia' => [
@@ -381,4 +390,125 @@ function siteExcluirMidia(Request $request, Response $response, array $args): Re
     }
 
     return SlimUtils::renderSuccessJSON($response);
+}
+
+/** @return array<string, mixed> */
+function siteSermaoParaJson(Sermao $sermao): array
+{
+    return [
+        'id' => (int) $sermao->getId(),
+        'titulo' => (string) $sermao->getTitulo(),
+        'slug' => (string) $sermao->getSlug(),
+        'url' => SermaoService::url($sermao),
+        'data' => $sermao->getData('Y-m-d'),
+        'pregador' => (string) ($sermao->getPregador() ?? ''),
+        'serie' => (string) ($sermao->getSerie() ?? ''),
+        'passagem' => (string) ($sermao->getPassagem() ?? ''),
+        'video' => (string) ($sermao->getVideo() ?? ''),
+        'audio' => (string) ($sermao->getAudio() ?? ''),
+        'resumo' => (string) ($sermao->getResumo() ?? ''),
+        'capa' => (string) ($sermao->getCapa() ?? ''),
+        'status' => (string) $sermao->getStatus(),
+    ];
+}
+
+function siteSermoes(Request $request, Response $response): Response
+{
+    $igrejaId = siteIgrejaDoEditor();
+    if ($igrejaId === null) {
+        return siteSemIgreja($response);
+    }
+    $servico = new SermaoService();
+    $series = [];
+    $sermoes = $servico->todas($igrejaId);
+    foreach ($sermoes as $sermao) {
+        $series[(string) $sermao->getSerie()] = true;
+    }
+    unset($series['']);
+
+    return SlimUtils::renderJSON($response, [
+        'pregacoes' => array_map(siteSermaoParaJson(...), $sermoes),
+        'series' => array_keys($series),
+        'site' => ['existe' => (new SiteService())->site($igrejaId) !== null],
+    ]);
+}
+
+function siteSermao(Request $request, Response $response, array $args): Response
+{
+    $igrejaId = siteIgrejaDoEditor();
+    if ($igrejaId === null) {
+        return siteSemIgreja($response);
+    }
+    $sermao = (new SermaoService())->sermao($igrejaId, (int) $args['id']);
+    if ($sermao === null) {
+        return SlimUtils::renderErrorJSON($response, gettext('Pregação não encontrada.'), [], 404);
+    }
+
+    return SlimUtils::renderJSON($response, ['pregacao' => siteSermaoParaJson($sermao)]);
+}
+
+function siteSalvarSermao(Request $request, Response $response, array $args): Response
+{
+    $igrejaId = siteIgrejaDoEditor();
+    if ($igrejaId === null) {
+        return siteSemIgreja($response);
+    }
+    try {
+        $sermao = (new SermaoService())->salvar(
+            $igrejaId,
+            isset($args['id']) ? (int) $args['id'] : null,
+            (array) $request->getParsedBody(),
+            (int) AuthenticationManager::getCurrentUser()->getId()
+        );
+    } catch (\InvalidArgumentException $erro) {
+        return SlimUtils::renderErrorJSON($response, $erro->getMessage(), [], 400);
+    }
+
+    return SlimUtils::renderJSON($response, ['pregacao' => siteSermaoParaJson($sermao)], isset($args['id']) ? 200 : 201);
+}
+
+function siteExcluirSermao(Request $request, Response $response, array $args): Response
+{
+    $igrejaId = siteIgrejaDoEditor();
+    if ($igrejaId === null) {
+        return siteSemIgreja($response);
+    }
+    if (!(new SermaoService())->excluir($igrejaId, (int) $args['id'])) {
+        return SlimUtils::renderErrorJSON($response, gettext('Pregação não encontrada.'), [], 404);
+    }
+
+    return SlimUtils::renderSuccessJSON($response);
+}
+
+/** Monta a pregação com o que está no formulário, sem gravar. */
+function sitePreviaSermao(Request $request, Response $response): Response
+{
+    $igrejaId = siteIgrejaDoEditor();
+    if ($igrejaId === null) {
+        return siteSemIgreja($response);
+    }
+    $servico = new SiteService();
+    $igreja = $servico->igreja($igrejaId);
+    if ($igreja === null) {
+        return siteSemIgreja($response);
+    }
+    $dados = (array) $request->getParsedBody();
+    $site = $servico->site($igrejaId) ?? (new \ChurchCRM\model\ChurchCRM\Site())->setTitulo((string) $igreja->getNome());
+    $texto = static fn (string $campo, int $max): ?string => mb_substr(trim((string) ($dados[$campo] ?? '')), 0, $max) ?: null;
+    $capa = Blocos::url($dados['capa'] ?? '');
+    $data = \ChurchCRM\Utils\DateTimeUtils::parseIsoDate($dados['data'] ?? '', 2000);
+    $sermao = (new Sermao())
+        ->setIgrejaId($igrejaId)
+        ->setTitulo($texto('titulo', 150) ?? gettext('Sem título'))
+        ->setSlug(SiteService::slug((string) ($dados['slug'] ?? '')))
+        ->setData($data !== '' ? $data : new \DateTimeImmutable())
+        ->setPregador($texto('pregador', 120))
+        ->setSerie($texto('serie', 120))
+        ->setPassagem($texto('passagem', 120))
+        ->setVideo($texto('video', 500))
+        ->setAudio($texto('audio', 500))
+        ->setResumo($texto('resumo', 5000))
+        ->setCapa($capa !== '' ? $capa : null);
+
+    return SlimUtils::renderJSON($response, ['html' => (new SiteRenderer($servico))->pregacao($site, $igreja, $sermao, true)]);
 }

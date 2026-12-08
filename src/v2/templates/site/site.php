@@ -30,6 +30,11 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                     <input type="text" class="form-control" id="siteDominio" maxlength="190" placeholder="minhaigreja.com.br" inputmode="url" autocomplete="off">
                     <div class="form-text"><?= gettext('Opcional. Aponte o domínio para esta instalação na hospedagem. Sem domínio, o site da sede abre no endereço principal.') ?></div>
                 </div>
+                <div class="mb-3">
+                    <label class="form-label" for="siteAoVivo"><?= gettext('Transmissão ao vivo') ?></label>
+                    <input type="url" class="form-control" id="siteAoVivo" maxlength="500" placeholder="https://www.youtube.com/channel/UC…" inputmode="url" autocomplete="off">
+                    <div class="form-text"><?= gettext('Opcional. Com o link do canal do YouTube (youtube.com/channel/…), a página /ao-vivo mostra a transmissão sozinha quando o culto começa.') ?></div>
+                </div>
                 <label class="form-check form-switch">
                     <input class="form-check-input" type="checkbox" id="sitePublicado">
                     <span class="form-check-label"><?= gettext('Site publicado') ?></span>

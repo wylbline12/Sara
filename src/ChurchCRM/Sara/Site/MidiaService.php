@@ -6,6 +6,7 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Midia;
 use ChurchCRM\model\ChurchCRM\MidiaQuery;
 use ChurchCRM\model\ChurchCRM\PaginaQuery;
+use ChurchCRM\model\ChurchCRM\SermaoQuery;
 use ChurchCRM\model\ChurchCRM\SiteQuery;
 use ChurchCRM\Sara\Igreja\IgrejaContexto;
 use GdImage;
@@ -154,6 +155,14 @@ final class MidiaService
         $titulos = [];
         foreach ($paginas as $pagina) {
             $titulos[] = (string) $pagina->getTitulo();
+        }
+        $sermoes = IgrejaContexto::semFiltro(fn () => SermaoQuery::create()
+            ->filterByIgrejaId((int) $midia->getIgrejaId())
+            ->filterByCapa($trecho, Criteria::LIKE)
+            ->orderByTitulo()
+            ->find());
+        foreach ($sermoes as $sermao) {
+            $titulos[] = (string) $sermao->getTitulo();
         }
         $site = IgrejaContexto::semFiltro(fn () => SiteQuery::create()
             ->filterByIgrejaId((int) $midia->getIgrejaId())

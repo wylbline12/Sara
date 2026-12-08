@@ -26,6 +26,7 @@ import {
   salvarSite,
 } from "./site-api";
 import { EditorDeMenu } from "./site-menu";
+import { EditorDePregacao, iniciarPregacoes } from "./site-pregacoes";
 
 const t = (texto: string, opcoes?: Record<string, unknown>): string => i18next.t(texto, opcoes);
 const raiz = (): string => window.CRM?.root ?? "";
@@ -71,6 +72,7 @@ async function iniciarSite(): Promise<void> {
     campoDeTexto("siteTitulo").value = resumo.site.titulo;
     campoDeTexto("siteDescricao").value = resumo.site.descricao;
     campoDeTexto("siteDominio").value = resumo.site.dominio;
+    campoDeTexto("siteAoVivo").value = resumo.site.aoVivo;
     marcado("sitePublicado").checked = resumo.site.publicado;
     for (const campo of form.querySelectorAll<HTMLInputElement>("[data-rede]")) {
       campo.value = resumo.site.redes[campo.dataset.rede ?? ""] ?? "";
@@ -97,6 +99,7 @@ async function iniciarSite(): Promise<void> {
           titulo: campoDeTexto("siteTitulo").value,
           descricao: campoDeTexto("siteDescricao").value,
           dominio: campoDeTexto("siteDominio").value,
+          aoVivo: campoDeTexto("siteAoVivo").value,
           publicado: marcado("sitePublicado").checked,
           redes: Object.fromEntries(
             [...form.querySelectorAll<HTMLInputElement>("[data-rede]")].map((c) => [c.dataset.rede ?? "", c.value]),
@@ -558,6 +561,13 @@ function iniciar(): void {
   }
   if (document.getElementById("siteBlog")) {
     void iniciarBlog();
+  }
+  if (document.getElementById("sitePregacoes")) {
+    void iniciarPregacoes();
+  }
+  if (document.getElementById("sermaoEditor")) {
+    const dados = (window.CRM as { siteSermao?: { id: number | null } } | undefined)?.siteSermao;
+    void new EditorDePregacao(dados?.id ?? null).iniciar();
   }
   if (document.getElementById("siteAparencia")) {
     void new EditorDeAparencia().iniciar();
