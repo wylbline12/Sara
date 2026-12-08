@@ -136,7 +136,11 @@ $icones = ['ligacao' => 'fa-phone', 'whatsapp' => 'fa-brands fa-whatsapp', 'visi
                     <span class="avatar"><?= InputUtils::escapeHTML(mb_strtoupper(mb_substr((string) $pessoa->getFirstName(), 0, 1) . mb_substr((string) $pessoa->getLastName(), 0, 1))) ?></span>
                     <div class="flex-fill">
                         <div class="fw-medium"><?= InputUtils::escapeHTML($pessoa->getFullName()) ?></div>
-                        <div class="small text-body-secondary"><?= $acompanhamento->getOrigem() === 'site' ? gettext('Chegou pelo site') : gettext('Incluído pela equipe') ?></div>
+                        <div class="small text-body-secondary"><?= match ($acompanhamento->getOrigem()) {
+                            'site' => gettext('Chegou pelo site'),
+                            'celula' => gettext('Visitou uma célula'),
+                            default => gettext('Incluído pela equipe'),
+                        } ?></div>
                     </div>
                 </div>
                 <?php if ($telefone !== '') : ?>

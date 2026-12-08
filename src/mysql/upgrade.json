@@ -263,5 +263,10 @@
     "versions": ["7.9.0.15"],
     "scripts": ["/mysql/upgrade/7.9.0.16-sara-consolidacao.sql"],
     "dbVersion": "7.9.0.16"
+  },
+  "sara-7.9.0.17": {
+    "versions": ["7.9.0.16"],
+    "scripts": ["/mysql/upgrade/7.9.0.17-sara-celulas.sql"],
+    "dbVersion": "7.9.0.17"
   }
 }

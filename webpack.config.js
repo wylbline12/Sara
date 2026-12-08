@@ -181,6 +181,7 @@ module.exports = {
     // Editor do site no painel (Site da igreja).
     'sara-site-editor': './webpack/site/site-editor.ts',
     'sara-filtros-pessoas': './webpack/pessoas/filtros-pessoas.ts',
+    'sara-celulas': './webpack/celulas/celulas.js',
     'sara-questionarios': './webpack/questionarios/questionarios.ts',
     'sara-questionarios-resultados': './webpack/questionarios/resultados.ts',
     // Page-specific portal bundles, loaded by the templates that need them

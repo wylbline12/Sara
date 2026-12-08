@@ -112,7 +112,7 @@ $iniciais = static function (string $nome): string {
                                             <div class="text-truncate fw-medium"><?= InputUtils::escapeHTML($pessoa->getFullName()) ?></div>
                                             <div class="small text-body-secondary text-truncate">
                                                 <?= $responsavel === null ? gettext('Sem responsável') : InputUtils::escapeHTML($responsavel) ?>
-                                                <?php if ($acompanhamento->getOrigem() === 'site') : ?> · <?= gettext('site') ?><?php endif; ?>
+                                                <?php if ($acompanhamento->getOrigem() === 'site') : ?> · <?= gettext('site') ?><?php elseif ($acompanhamento->getOrigem() === 'celula') : ?> · <?= gettext('célula') ?><?php endif; ?>
                                             </div>
                                         </div>
                                         <span class="badge <?= $classe ?>">
