@@ -1,0 +1,121 @@
+{% extends 'base.html.twig' %}
+{% block conteudo %}
+<section class="site-bloco site-contribuir">
+    <div class="site-largura site-coluna">
+        {% if tela.estado == 'pagamento' %}
+            {% set c = tela.c %}
+            <header class="site-questionario-topo">
+                <p class="site-questionario-rotulo">{{ gettext('Contribuição') }}</p>
+                <h1>{{ c.paga ? gettext('Obrigado pela sua contribuição!') : gettext('Falta só pagar') }}</h1>
+            </header>
+            <dl class="site-contribuir-resumo">
+                <div><dt>{{ gettext('Valor') }}</dt><dd>{{ c.valor }}</dd></div>
+                {% if c.fundo %}<div><dt>{{ gettext('Destino') }}</dt><dd>{{ c.fundo }}</dd></div>{% endif %}
+                <div><dt>{{ gettext('Situação') }}</dt><dd><span class="site-contribuir-situacao" data-status="{{ c.status }}">{{ c.rotulo }}</span></dd></div>
+            </dl>
+            {% if c.paga %}
+                <div class="site-questionario-fim" role="status">
+                    {% if agradecimento %}<div class="site-prosa">{{ agradecimento|paragrafos }}</div>{% else %}<p>{{ gettext('Recebemos o seu pagamento. Que Deus abençoe a sua generosidade!') }}</p>{% endif %}
+                    {% if c.email %}<p>{{ gettext('O recibo foi enviado para %s.')|format(c.email) }}</p>{% endif %}
+                    {% if c.comprovante %}<p><a href="{{ c.comprovante }}" target="_blank" rel="noopener">{{ gettext('Ver o comprovante') }}</a></p>{% endif %}
+                    <a class="site-botao" href="{{ raiz }}/">{{ gettext('Voltar ao site') }}</a>
+                </div>
+            {% elseif not c.pendente %}
+                <div class="site-questionario-fim">
+                    <p>{{ gettext('Este pagamento não está mais aberto. Se quiser, comece uma nova contribuição.') }}</p>
+                    <a class="site-botao" href="{{ raiz }}/contribuir">{{ gettext('Contribuir de novo') }}</a>
+                </div>
+            {% else %}
+                <div class="site-contribuir-pagar" data-contribuir data-situacao="{{ c.situacao }}" data-manual="{{ c.provedor == 'manual' ? '1' : '0' }}" data-copiado="{{ gettext('Copiado!') }}">
+                    {% if c.pix %}
+                        <img class="site-contribuir-qr" src="{{ c.qr }}" width="280" height="280" alt="{{ gettext('QR Code do PIX de %s')|format(c.valor) }}">
+                        <ol class="site-contribuir-passos">
+                            <li>{{ gettext('Abra o aplicativo do seu banco e escolha pagar com PIX.') }}</li>
+                            <li>{{ gettext('Aponte a câmera para o QR Code ou use o PIX copia e cola abaixo.') }}</li>
+                            <li>{{ gettext('Confira o valor e confirme.') }}</li>
+                        </ol>
+                        <label class="site-contribuir-rotulo" for="contribuir-pix">{{ gettext('PIX copia e cola') }}</label>
+                        <div class="site-contribuir-copiar">
+                            <input id="contribuir-pix" type="text" value="{{ c.pix }}" readonly>
+                            <button type="button" class="site-botao" data-copiar="contribuir-pix">{{ gettext('Copiar') }}</button>
+                        </div>
+                        {% if c.expiraEm %}<p class="site-form-dica">{{ gettext('Este código vale até %s.')|format(c.expiraEm) }}</p>{% endif %}
+                    {% elseif c.link %}
+                        <p>{{ gettext('O pagamento é feito na página segura da %s, com PIX ou cartão.')|format(c.nomeDoProvedor) }}</p>
+                        <a class="site-botao" href="{{ c.link }}" rel="noopener">{{ gettext('Ir para o pagamento') }}</a>
+                    {% endif %}
+                    <p class="site-contribuir-aviso" role="status" aria-live="polite">
+                        {% if c.provedor == 'manual' %}
+                            {{ gettext('Depois que você pagar, a tesouraria da igreja confere o extrato e confirma. O recibo chega por e-mail.') }}
+                        {% else %}
+                            {{ gettext('Assim que o pagamento for aprovado, esta página se atualiza sozinha.') }}
+                        {% endif %}
+                    </p>
+                </div>
+                <script src="{{ contribuirJs }}" defer></script>
+            {% endif %}
+        {% else %}
+            <header class="site-questionario-topo">
+                <p class="site-questionario-rotulo">{{ gettext('Contribuição') }}</p>
+                <h1>{{ gettext('Contribua com a %s')|format(igreja.nome ?? site.titulo) }}</h1>
+            </header>
+            {% if tela.estado == 'fechada' %}
+                <div class="site-questionario-fim">
+                    <p>{{ gettext('A contribuição online ainda não está disponível. Fale com a igreja para saber como contribuir.') }}</p>
+                    <a class="site-botao" href="{{ raiz }}/">{{ gettext('Voltar ao site') }}</a>
+                </div>
+            {% else %}
+            {% set v = tela.valores ?? {} %}
+            <form class="site-form site-questionario-form" method="post" action="{{ tela.acao }}">
+                <input type="hidden" name="token" value="{{ tela.token }}">
+                <div class="site-form-isca" aria-hidden="true">
+                    <label>{{ gettext('Não preencha este campo') }} <input type="text" name="site" tabindex="-1" autocomplete="off"></label>
+                </div>
+                {% if tela.erro %}<p class="site-questionario-erro" role="alert">{{ tela.erro }}</p>{% endif %}
+                {% if tela.fundos|length > 1 %}
+                <div class="site-campo">
+                    <label for="c-fundo">{{ gettext('Para onde vai') }}</label>
+                    <select id="c-fundo" name="fundo" required>
+                        {% for id, nome in tela.fundos %}<option value="{{ id }}"{% if v.fundo == id %} selected{% endif %}>{{ nome }}</option>{% endfor %}
+                    </select>
+                </div>
+                {% endif %}
+                <fieldset class="site-pergunta">
+                    <legend>{{ gettext('Valor') }}</legend>
+                    <div class="site-contribuir-sugestoes">
+                        {% for s in tela.sugestoes %}<button type="button" class="site-opcao" data-valor="{{ s }}">R$ {{ s }}</button>{% endfor %}
+                    </div>
+                    <div class="site-campo">
+                        <label for="c-valor">{{ gettext('Outro valor (R$)') }}</label>
+                        <input id="c-valor" name="valor" type="text" inputmode="decimal" maxlength="12" placeholder="0,00" value="{{ v.valor ?? '' }}" required>
+                    </div>
+                </fieldset>
+                <fieldset class="site-pergunta site-questionario-quem">
+                    <legend>{{ gettext('Seus dados') }}</legend>
+                    <div class="site-campo">
+                        <label for="c-nome">{{ gettext('Nome') }}</label>
+                        <input id="c-nome" name="nome" type="text" maxlength="120" autocomplete="name" value="{{ v.nome ?? '' }}" required>
+                    </div>
+                    <div class="site-campo-par">
+                        <div class="site-campo">
+                            <label for="c-email">{{ gettext('E-mail') }}</label>
+                            <input id="c-email" name="email" type="email" maxlength="150" autocomplete="email" value="{{ v.email ?? '' }}" required>
+                        </div>
+                        <div class="site-campo">
+                            <label for="c-telefone">{{ gettext('Telefone ou WhatsApp') }} <span class="site-opcional">{{ gettext('opcional') }}</span></label>
+                            <input id="c-telefone" name="telefone" type="tel" maxlength="30" autocomplete="tel" inputmode="tel" value="{{ v.telefone ?? '' }}">
+                        </div>
+                    </div>
+                    <p class="site-form-dica">{{ gettext('O recibo vai para o seu e-mail.') }} <a href="{{ tela.portal }}">{{ gettext('É membro? Contribua pelo portal.') }}</a></p>
+                    <label class="site-marcar"><input type="checkbox" name="consentimento" value="1" required> <span>{{ gettext('Concordo que a igreja guarde meu nome e contato junto com esta contribuição.') }} <a href="{{ tela.privacidade }}" target="_blank" rel="noopener">{{ gettext('Política de privacidade') }}</a></span></label>
+                </fieldset>
+                <div class="site-form-fim">
+                    <button type="submit" class="site-botao">{{ tela.provedor == 'infinitepay' ? gettext('Continuar para o pagamento') : gettext('Gerar o PIX') }}</button>
+                </div>
+            </form>
+            <script src="{{ contribuirJs }}" defer></script>
+            {% endif %}
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

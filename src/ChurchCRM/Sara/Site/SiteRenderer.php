@@ -287,6 +287,23 @@ final class SiteRenderer
     }
 
     /** @return array<string, mixed> o que toda página do site usa: cabeçalho, rodapé e aparência */
+    /**
+     * Contribuição online: o formulário, a página de pagamento ou o aviso de que não está disponível.
+     *
+     * @param array<string, mixed> $tela
+     */
+    public function contribuir(Site $site, Igreja $igreja, array $tela): string
+    {
+        $dados = $this->comum($site, $igreja, false);
+
+        return $this->render('contribuir.html.twig', $dados + [
+            'pagina' => ['titulo' => gettext('Contribuir'), 'slug' => 'contribuir', 'inicial' => false, 'seoTitulo' => '', 'seoDescricao' => '', 'semIndice' => ($tela['estado'] ?? '') === 'pagamento'],
+            'blocos' => [],
+            'tela' => $tela,
+            'contribuirJs' => SystemURLs::assetVersioned('/skin/v2/site-contribuir.min.js'),
+        ]);
+    }
+
     private function comum(Site $site, Igreja $igreja, bool $previa): array
     {
         $redes = [];

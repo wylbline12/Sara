@@ -9,6 +9,7 @@ use ChurchCRM\model\ChurchCRM\ConfigQuery;
 use ChurchCRM\Plugin\Hook\HookManager;
 use ChurchCRM\Plugin\Hooks;
 use ChurchCRM\Portal\Auth\SignInAuditRetention;
+use ChurchCRM\Sara\Contribuicao\ContribuicaoService;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Volunteer\Service\VolunteerAssignmentService;
@@ -164,6 +165,11 @@ class SystemService
 
         self::runTimerJob('SignInAuditRetention', static function () use ($forceDailyJobs): void {
             SignInAuditRetention::run($forceDailyJobs);
+        });
+
+        // SARA: confere no provedor os pagamentos online pendentes e lança os que foram pagos.
+        self::runTimerJob('ContribuicoesOnline', static function (): void {
+            (new ContribuicaoService())->rotina();
         });
 
         // Fire the CRON_RUN hook so plugins can register scheduled tasks.

@@ -9,6 +9,7 @@ use ChurchCRM\Portal\Auth\PortalPrincipal;
 use ChurchCRM\Portal\Permissions\CorePortalCapabilities;
 use ChurchCRM\Portal\Permissions\PortalAuthorizationService;
 use ChurchCRM\Sara\Celulas\CelulaService;
+use ChurchCRM\Sara\Contribuicao\ContribuicaoService;
 use ChurchCRM\Sara\Pesquisa\QuestionarioService;
 
 /**
@@ -39,6 +40,7 @@ class PortalNav
     public const PROFILE = 'profile';
     public const QUESTIONARIOS = 'questionarios';
     public const CELULA = 'celula';
+    public const CONTRIBUIR = 'contribuir';
 
     /**
      * @return array<int, array{id: string, label: string, url: string, icon: string, capability: string|string[]|null, active: bool, badge: string}>
@@ -140,6 +142,18 @@ class PortalNav
                 'icon' => 'fa-solid fa-house-user',
                 'capability' => null,
                 'badge' => $pendentes > 0 ? (string) $pendentes : '',
+            ]]);
+        }
+
+        // SARA: contribuição online, quando a igreja da pessoa ligou.
+        if ($pessoa !== null && (new ContribuicaoService())->meioAtivo((int) $pessoa->getIgrejaId()) !== null) {
+            array_splice($entries, (int) array_search(self::PROFILE, array_column($entries, 'id'), true), 0, [[
+                'id' => self::CONTRIBUIR,
+                'label' => gettext('Contribuir'),
+                'url' => $rootPath . '/portal/contribuir',
+                'icon' => 'fa-solid fa-hand-holding-heart',
+                'capability' => null,
+                'badge' => '',
             ]]);
         }
 

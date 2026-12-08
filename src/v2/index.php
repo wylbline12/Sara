@@ -17,5 +17,6 @@ require __DIR__ . '/routes/pessoas.php';
 require __DIR__ . '/routes/questionarios.php';
 require __DIR__ . '/routes/consolidacao.php';
 require __DIR__ . '/routes/celulas.php';
+require __DIR__ . '/routes/contribuicoes.php';
 
 $app->run();

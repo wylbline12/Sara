@@ -15,7 +15,8 @@ use ChurchCRM\Utils\LoggerUtils;
  * inicial a quem não entrou como equipe (a equipe continua indo ao painel); um endereço de uma
  * palavra que não é do sistema mostra a página com esse endereço; /blog, /pregacoes, /ao-vivo,
  * /sitemap.xml e /robots.txt têm respostas próprias. Sem site publicado, nada muda, exceto os
- * questionários (/questionario/endereço) e a política de privacidade, que funcionam sem o site.
+ * questionários (/questionario/endereço), a contribuição online (/contribuir) e a política de
+ * privacidade, que funcionam sem o site.
  */
 final class SitePublico
 {
@@ -23,6 +24,9 @@ final class SitePublico
     {
         $slug = rtrim($caminho, '/');
         $metodo = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+        if ($arquivoDoSistema === null && ($slug === 'contribuir' || str_starts_with($slug, 'contribuir/'))) {
+            return ContribuicaoNoSite::atender($slug, $metodo);
+        }
         if ($metodo === 'POST' && $slug === 'formulario' && $arquivoDoSistema === null) {
             return self::receberFormulario();
         }
@@ -281,7 +285,7 @@ final class SitePublico
     }
 
     /** Aparência padrão para quando a igreja ainda não montou o site. */
-    private static function siteProvisorio(Igreja $igreja): Site
+    public static function siteProvisorio(Igreja $igreja): Site
     {
         return (new Site())
             ->setIgrejaId((int) $igreja->getId())
@@ -306,7 +310,7 @@ final class SitePublico
      * Quem chega sem cookie de sessão é visitante: o site não precisa de sessão, então ela não é
      * criada no navegador (nada de cookie para aviso de LGPD) e a página pode vir do cache.
      */
-    private static function semSessao(): void
+    public static function semSessao(): void
     {
         if (session_status() === PHP_SESSION_ACTIVE) {
             session_destroy();
@@ -316,7 +320,7 @@ final class SitePublico
         }
     }
 
-    private static function enviar(string $html, bool $visitante = false): void
+    public static function enviar(string $html, bool $visitante = false): void
     {
         if ($visitante) {
             self::semSessao();
