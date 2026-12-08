@@ -193,5 +193,10 @@
     "versions": ["7.9.0.1"],
     "scripts": ["/mysql/upgrade/7.9.0.2-sara-cpf-lgpd.sql"],
     "dbVersion": "7.9.0.2"
+  },
+  "sara-7.9.0.3": {
+    "versions": ["7.9.0.2"],
+    "scripts": ["/mysql/upgrade/7.9.0.3-sara-igreja-cor.sql"],
+    "dbVersion": "7.9.0.3"
   }
 }

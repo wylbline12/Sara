@@ -34,6 +34,23 @@ class Menu
         return self::$menuItems;
     }
 
+    /**
+     * Área do menu lateral a que pertence cada item de topo. Itens sem área
+     * (o Painel e menus de plugins) seguem sob a área anterior.
+     */
+    public static function secaoDe(string $chave): ?string
+    {
+        return match ($chave) {
+            'People', 'Groups', 'SundaySchool' => gettext('Pessoas'),
+            'Ministries', 'Events', 'Calendar' => gettext('Ministérios e escalas'),
+            'Communication' => gettext('Comunicação'),
+            'Deposits', 'Fundraiser' => gettext('Finanças'),
+            'Reports' => gettext('Relatórios'),
+            'Admin' => gettext('Administração'),
+            default => null,
+        };
+    }
+
     private static function buildMenuItems(): array
     {
         $currentUser = AuthenticationManager::getCurrentUser();
@@ -46,16 +63,16 @@ class Menu
         $isVolunteerCoordinator = $currentUser->isVolunteerCoordinatorEnabled();
         $menus = [
             'Dashboard'    => new MenuItem(gettext('Dashboard'), DashboardLandingService::ENTRY_PATH, true, 'fa-gauge'),
-            'Calendar'     => self::getCalendarMenu($canViewEvents),
             'People'       => self::getPeopleMenu($isAdmin, $currentUser->isAddRecordsEnabled()),
             'Groups'       => self::getGroupMenu($isAdmin, $isManageGroups),
             'SundaySchool' => self::getSundaySchoolMenu($isAdmin, $isManageGroups),
-            'Communication' => self::getCommunicationMenu($currentUser->isEmailEnabled(), $isAdmin),
-            'Events'       => self::getEventsMenu($currentUser->isAddEventEnabled(), $canViewEvents, $currentUser->canWriteEvents()),
             // No "Volunteer" heading: the member surface lives only in the
             // Member Portal now (#9867, Member Portal design P16). "Ministries"
             // below is the administration surface and is unchanged.
             'Ministries'   => self::getMinistriesMenu($currentUser, $isVolunteerCoordinator),
+            'Events'       => self::getEventsMenu($currentUser->isAddEventEnabled(), $canViewEvents, $currentUser->canWriteEvents()),
+            'Calendar'     => self::getCalendarMenu($canViewEvents),
+            'Communication' => self::getCommunicationMenu($currentUser->isEmailEnabled(), $isAdmin),
             'Deposits'     => self::getDepositsMenu($isAdmin, $currentUser->isFinanceEnabled()),
             'Fundraiser'   => self::getFundraisersMenu($currentUser->isManageFundraisersEnabled()),
             'Reports'      => self::getReportsMenu($isAdmin, $currentUser->isFinanceEnabled()),

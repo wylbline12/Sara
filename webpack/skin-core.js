@@ -14,6 +14,7 @@
 import "./vendor-globals";
 import "./locale-loader";
 import "../src/skin/js/Footer.js";
+import "./global-search";
 
 // Import ApexCharts - Tabler-recommended charting library (replacing Chart.js)
 import ApexCharts from "apexcharts";

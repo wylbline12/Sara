@@ -56,3 +56,6 @@
 @include meta.load-css("scss/page-platform");
 
 @include meta.load-css("scss/_tabler-bridge");
+
+// Identidade visual do SARA: fica por último para valer sobre o restante
+@include meta.load-css("scss/sara-identidade");

@@ -13,8 +13,16 @@ class MenuRenderer
     public static function renderMenu(): void
     {
         Menu::init();
-        foreach (Menu::getMenu() as $menuItem) {
+        $secaoAtual = null;
+        foreach (Menu::getMenu() as $chave => $menuItem) {
             if ($menuItem->isVisible()) {
+                $secao = Menu::secaoDe((string) $chave);
+                if ($secao !== null && $secao !== $secaoAtual) {
+                    $secaoAtual = $secao;
+                    ?>
+        <li class="nav-item sara-menu-secao" role="presentation"><?= InputUtils::escapeHTML($secao) ?></li>
+                    <?php
+                }
                 if (!$menuItem->isMenu()) {
                     self::renderMenuItem($menuItem);
                 } else {

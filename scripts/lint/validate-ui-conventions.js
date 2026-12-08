@@ -71,6 +71,7 @@ const bs4Class = new RegExp(
         ].join('|') +
         String.raw`)(?![\w-])`,
 );
+const SARA_IDENTIDADE = path.join('src', 'skin', 'scss', '_sara-identidade.scss');
 const stylePatterns = [
     { re: /(?:^|[}\s,])(?:html|:root|body)\s*(?:,\s*(?:html|:root|body)\s*)*\{[^}]*\bfont-size\s*:/m, what: 'root/body font-size override (Tabler sets it)' },
     { re: /--tblr-(?:primary|secondary|success|danger|warning|info|font-sans-serif|body-color)\s*:/, what: 'Tabler palette/font variable redefined (use data-bs-theme-primary for the accent)' },
@@ -108,7 +109,9 @@ for (const file of files) {
         });
     }
     if (STYLES.test(file)) {
-        const stripped = text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+        let stripped = text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+        // A identidade do SARA troca a fonte do Tabler num único arquivo; a paleta continua proibida nele.
+        if (rel === SARA_IDENTIDADE) stripped = stripped.replace(/--tblr-font-sans-serif\s*:/g, '');
         for (const { re, what } of stylePatterns) {
             if (re.test(stripped)) problems.push(`${rel} ${what}`);
         }

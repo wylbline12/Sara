@@ -9,6 +9,7 @@ Projeto próprio derivado do ChurchCRM (`wylbline12/sara`). Plano e ordem das fa
 - Textos de interface em pt‑BR por padrão, sempre dentro de `gettext()` / `i18next.t()`.
 - Multi‑igreja: todo registro de módulo novo tem `igreja_id`, e toda consulta filtra pela igreja ativa do usuário.
 - Alvo de produção: Hostinger compartilhada (PHP 8.4, MySQL). Nada que exija processo contínuo, Node ou Docker no servidor; tarefas em segundo plano rodam por cron.
+- Identidade visual: fontes Inter (texto) e Space Grotesk (títulos) em `src/skin/scss/_sara-identidade.scss`, o único arquivo que pode trocar a fonte do Tabler. A cor de destaque vem de `data-bs-theme-primary`: a da conta do usuário ou, se ele não escolheu, a da igreja ativa.
 - Código novo do SARA em módulos próprios para facilitar a sincronização com o upstream (`docs/sara/UPSTREAM.md`).
 
 ## Padrões de código herdados (continuam valendo)
