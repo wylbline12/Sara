@@ -19,7 +19,7 @@ describe("API Private - index.php Routing", () => {
         cy.request({ url: "/index.php", followRedirect: false, failOnStatusCode: false })
             .then((response) => {
                 expect(response.status).to.equal(302);
-                expect(response.headers.location).to.include("/people/dashboard");
+                expect(response.headers.location).to.include("/v2/painel");
             });
     });
 

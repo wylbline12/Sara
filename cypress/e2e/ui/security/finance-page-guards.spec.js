@@ -84,11 +84,11 @@ describe("bEnabledFundraiser feature flag — fundraiser module disabled", () =>
 
         // Admin should be redirected away — NOT see the fundraiser page or
         // the generic role access-denied page, and should land on the home
-        // dashboard (SystemURLs::getRootPath() + '/' resolves to /people/dashboard).
+        // dashboard (SystemURLs::getRootPath() + '/' resolves to /v2/painel).
         cy.visit("/fundraiser/", { failOnStatusCode: false });
         cy.url().should("not.include", "/fundraiser/");
         cy.url().should("not.include", ACCESS_DENIED);
-        cy.url().should("include", "/people/dashboard");
+        cy.url().should("include", "/v2/painel");
     });
 
     it("blocks API access to /api/fundraisers when disabled (returns 403)", () => {

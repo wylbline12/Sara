@@ -32,7 +32,7 @@ describe("Zero-Permission User (all flags 0)", () => {
         beforeEach(login);
 
         it("Login lands in the admin shell, NOT in the Member Portal", () => {
-            cy.url().should("include", "/people/dashboard");
+            cy.url().should("include", "/v2/painel");
             cy.url().should("not.include", "/portal");
         });
 
@@ -79,7 +79,7 @@ describe("Zero-Permission User (all flags 0)", () => {
         // FamilyEditor.php uses securityRedirect → access-denied (tested separately below).
         it("PersonEditor (add/edit person) is denied", () => {
             cy.visit("PersonEditor.php?PersonID=2", { failOnStatusCode: false });
-            cy.url().should("include", "/people/dashboard");
+            cy.url().should("include", "/v2/painel");
         });
 
         it("FamilyEditor (add/edit family) is denied", () => {

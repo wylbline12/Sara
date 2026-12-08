@@ -5,7 +5,7 @@ import { basePath } from "../../support/urls";
 describe("Dashboard tabs and main dashboard", () => {
     const resetLanding = () =>
         cy.window().then((win) =>
-            cy.request({ method: "POST", url: `/api/user/${win.CRM.userId}/setting/ui.landing`, body: { value: "people" } }),
+            cy.request({ method: "POST", url: `/api/user/${win.CRM.userId}/setting/ui.landing`, body: { value: "painel" } }),
         );
 
     it("redirects signed-out dashboard requests to sign-in and keeps the old URL working", () => {
@@ -23,7 +23,7 @@ describe("Dashboard tabs and main dashboard", () => {
     it("shows an administrator every dashboard", () => {
         cy.setupAdminSession();
         cy.visit("people/dashboard");
-        ["People", "Groups", "Sunday School", "Events", "Finance", "Deposits", "Admin"].forEach((tab) => cy.get("#dashboardSwitch").should("contain", tab));
+        ["Início", "People", "Groups", "Sunday School", "Events", "Finance", "Deposits", "Admin"].forEach((tab) => cy.get("#dashboardSwitch").should("contain", tab));
         cy.get("#dashboardSwitch .nav-link.active").invoke("text").then((text) => expect(text.trim()).to.eq("People"));
         cy.get("#setupDataBanner").should("not.exist");
         // The Finance pill must carry the trailing slash: the bare /finance path is a real
@@ -35,15 +35,15 @@ describe("Dashboard tabs and main dashboard", () => {
     it("shows finance-only staff People and Finance, and no group dashboards", () => {
         cy.setupFinanceOnlySession();
         cy.visit("people/dashboard");
-        cy.get("#dashboardSwitch").should("contain", "Finance").and("contain", "Deposits").and("not.contain", "Groups").and("not.contain", "Sunday School").and("not.contain", "Admin");
+        cy.get("#dashboardSwitch").should("contain", "Início").and("contain", "Finance").and("contain", "Deposits").and("not.contain", "Groups").and("not.contain", "Sunday School").and("not.contain", "Admin");
     });
 
-    it("opens on the People dashboard when no main dashboard is set", () => {
+    it("opens on the Início dashboard when no main dashboard is set", () => {
         cy.setupAdminSession();
         cy.visit("people/dashboard");
         resetLanding();
         cy.visit("/");
-        cy.location("pathname").should("match", /\/people\/dashboard$/);
+        cy.location("pathname").should("match", /\/v2\/painel$/);
         cy.get("#setLandingPage").should("be.disabled").and("contain", "Your main dashboard");
     });
 
@@ -57,11 +57,11 @@ describe("Dashboard tabs and main dashboard", () => {
         cy.location("pathname").should("match", /\/finance\/?$/);
         cy.contains("#sidebar .nav-link", /^\s*Dashboard\s*$/).should("have.attr", "href", `${basePath()}/dashboard`);
 
-        cy.visit("people/dashboard");
+        cy.visit("v2/painel");
         cy.get("#setLandingPage").click();
         cy.get("#setLandingPage").should("be.disabled");
         cy.visit("/");
-        cy.location("pathname").should("match", /\/people\/dashboard$/);
+        cy.location("pathname").should("match", /\/v2\/painel$/);
     });
 
     it("lets finance staff open Deposits from the tabs and make it their main dashboard", () => {
@@ -72,7 +72,7 @@ describe("Dashboard tabs and main dashboard", () => {
         cy.get("#setLandingPage").should("be.disabled");
         cy.visit("/");
         cy.location("pathname").should("match", /\/finance\/deposit\/search$/);
-        cy.visit("people/dashboard");
+        cy.visit("v2/painel");
         cy.get("#setLandingPage").click();
         cy.get("#setLandingPage").should("be.disabled");
     });
@@ -84,11 +84,11 @@ describe("Dashboard tabs and main dashboard", () => {
         cy.get("#setLandingPage").should("be.disabled");
         cy.contains("#sidebar .nav-link", /^\s*Dashboard\s*$/).click();
         cy.location("pathname").should("match", /\/finance\/?$/);
-        cy.visit("people/dashboard");
+        cy.visit("v2/painel");
         cy.get("#setLandingPage").click();
         cy.get("#setLandingPage").should("be.disabled");
         cy.contains("#sidebar .nav-link", /^\s*Dashboard\s*$/).click();
-        cy.location("pathname").should("match", /\/people\/dashboard$/);
+        cy.location("pathname").should("match", /\/v2\/painel$/);
     });
 
     it("lets a user set their dashboard settings from /account/ and applies them", () => {
@@ -108,18 +108,18 @@ describe("Dashboard tabs and main dashboard", () => {
         cy.location("pathname").should("match", /\/finance\/?$/);
         cy.get("#finance-range").should("have.value", "days:90");
         cy.visit("account/#tab-appearance");
-        choose("#settingLanding", "ui.landing", "people");
+        choose("#settingLanding", "ui.landing", "painel");
         choose("#settingFinanceRange", "ui.dashboard.finance.range", "fy");
     });
 
-    it("falls back to People when the saved dashboard is no longer allowed", () => {
+    it("falls back to Início when the saved dashboard is no longer allowed", () => {
         cy.setupFinanceOnlySession();
         cy.visit("people/dashboard");
         cy.window().then((win) =>
             cy.request({ method: "POST", url: `/api/user/${win.CRM.userId}/setting/ui.landing`, body: { value: "groups" } }),
         );
         cy.visit("/");
-        cy.location("pathname").should("match", /\/people\/dashboard$/);
+        cy.location("pathname").should("match", /\/v2\/painel$/);
         resetLanding();
     });
 });
