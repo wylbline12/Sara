@@ -196,6 +196,9 @@ module.exports = {
     'finance-deposit-search': './webpack/finance-deposit-search',
     // The feedback page list. The nav badge stays in CRMJSOM.js.
     'community-feedback': './webpack/community-feedback',
+    // SARA: CPF/CEP fields (editors and self-registration).
+    'sara-brasil': './webpack/sara-brasil.js',
+    'family-register': './webpack/family-register.js',
   },
   output: {
     path: path.resolve('./src/skin/v2'),

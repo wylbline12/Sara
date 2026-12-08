@@ -19,6 +19,9 @@
         <column name="per_ID" phpName="Id" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" primaryKey="true"
                 autoIncrement="true" required="true"/>
         <column name="per_igr_ID" phpName="IgrejaId" type="INTEGER" required="true" defaultValue="1" description="Igreja (sede, congregação ou filial) dona do registro"/>
+        <column name="per_CPF" phpName="Cpf" type="VARCHAR" size="14" required="false" description="CPF no formato 000.000.000-00"/>
+        <column name="per_LgpdConsentimentoEm" phpName="LgpdConsentimentoEm" type="TIMESTAMP" required="false" description="Quando a pessoa autorizou o uso dos dados (LGPD)"/>
+        <column name="per_LgpdConsentimentoOrigem" phpName="LgpdConsentimentoOrigem" type="VARCHAR" size="20" required="false" description="Como o consentimento foi registrado: autocadastro ou secretaria"/>
         <column name="per_Title" phpName="Title" type="VARCHAR" size="50"/>
         <column name="per_FirstName" phpName="FirstName" type="VARCHAR" size="50"/>
         <column name="per_MiddleName" phpName="MiddleName" type="VARCHAR" size="50"/>
@@ -100,6 +103,9 @@
         </foreign-key>
         <index name="idx_per_igr_ID">
             <index-column name="per_igr_ID"/>
+        </index>
+        <index name="idx_per_CPF">
+            <index-column name="per_CPF"/>
         </index>
         <vendor type="mysql">
             <parameter name="Engine" value="InnoDB"/>

@@ -57,8 +57,8 @@
         input.inputmask("remove");
       } else {
         // Apply mask based on phone type
-        var phoneType = typeSelect.val();
-        var mask = window.CRM.phoneFormats.home; // default
+        const phoneType = typeSelect.val();
+        let mask = window.CRM.phoneFormats.home; // default
 
         switch (phoneType) {
           case "mobile":
@@ -358,6 +358,7 @@
       Country: $("#familyCountry").val(),
       Zip: $("#familyZip").val(),
       HomePhone: $("#familyHomePhone").val(),
+      lgpdConsentimento: $("#lgpdConsentimento").prop("checked") === true,
       people: [],
     };
 
@@ -667,6 +668,17 @@
   function submitRegistration() {
     const submitBtn = document.getElementById("submit-registration");
     const familyData = buildFamilyObject();
+
+    const consentimento = document.getElementById("lgpdConsentimento");
+    const consentimentoErro = document.getElementById("lgpdConsentimentoErro");
+    if (consentimento?.required && !consentimento.checked) {
+      consentimento.setAttribute("aria-invalid", "true");
+      consentimentoErro?.removeAttribute("hidden");
+      consentimento.focus();
+      return;
+    }
+    consentimento?.removeAttribute("aria-invalid");
+    consentimentoErro?.setAttribute("hidden", "");
 
     // Show loading state
     submitBtn.disabled = true;

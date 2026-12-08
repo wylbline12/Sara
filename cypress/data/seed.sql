@@ -206,6 +206,7 @@ INSERT INTO `config_cfg` (`cfg_name`, `cfg_value`) VALUES ('bAllowPrereleaseUpgr
 ('sDateFormatNoYear','m/d'),
 ('sDateTimeFormat','m/d/Y g:i a'),
 ('sDatePickerFormat','Y-m-d'),
+('bLgpdExigirConsentimento','0'),
 ('sTwoFASecretKey','ChangeThisToASecureRandomStringBeforeUse');
 
 INSERT INTO `deposit_dep` (`dep_ID`, `dep_Date`, `dep_Comment`, `dep_EnteredBy`, `dep_Closed`, `dep_Type`) VALUES (1,'2025-12-13','Updated Test Deposit',NULL,0,'Bank'),

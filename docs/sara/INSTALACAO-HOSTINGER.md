@@ -45,6 +45,16 @@ Sem o cron, as rotinas ainda rodam quando alguém usa o sistema, mas sem horári
 
 *Admin → Configurações → E-mail*: use a conta de e-mail da própria Hostinger (servidor `smtp.hostinger.com`, porta 465, SSL) ou um provedor externo. A Hostinger limita a quantidade de envios por dia.
 
+## 7. Privacidade (LGPD)
+
+Em **Admin → Pessoas → Privacidade (LGPD)**:
+
+- preencha o **Encarregado dos dados** (nome e e-mail ou telefone de quem atende pedidos sobre dados pessoais);
+- revise a **Política de Privacidade**. Vazia, vale o modelo do SARA. Linhas que começam com `# ` viram títulos, e `{igreja}` e `{encarregado}` são trocados pelos dados cadastrados;
+- deixe ligado **Exigir consentimento no autocadastro**.
+
+A política fica pública em `/portal/privacidade`. No cadastro de cada pessoa, a secretaria marca a autorização dada em papel ou de viva voz, e o sistema guarda a data.
+
 ## Atualizar para uma versão nova
 
 1. Faça um backup pelo próprio sistema (*Admin → Backup*) e baixe-o.

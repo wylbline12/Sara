@@ -35,6 +35,9 @@ $app->get('/people', function (Request $request, Response $response): Response {
         'peopleDirectory' => [gettext('Directory'), 'fa-solid fa-address-book', [
             'sDirectoryDisclaimer1', 'sDirectoryDisclaimer2',
         ]],
+        'peoplePrivacidade' => [gettext('Privacidade (LGPD)'), 'fa-solid fa-user-shield', [
+            'bLgpdExigirConsentimento', 'sLgpdEncarregado', 'sLgpdPolitica',
+        ]],
         'peopleConfirmation' => [gettext('Confirmation Letter'), 'fa-solid fa-envelope', [
             'sDear', 'sConfirm1', 'sConfirm2', 'sConfirm3', 'sConfirm4', 'sConfirm5', 'sConfirm6', 'sConfirmSincerely', 'sConfirmSigner',
         ]],
@@ -77,6 +80,9 @@ $app->get('/people', function (Request $request, Response $response): Response {
         'sDirectoryDisclaimer2'                => sprintf(gettext('Disclaimer %d'), 2),
         'iGradePromotionMonth'                 => gettext('Promotion Month'),
         'iGradePromotionDay'                   => gettext('Promotion Day'),
+        'bLgpdExigirConsentimento'             => gettext('Exigir consentimento no autocadastro'),
+        'sLgpdEncarregado'                     => gettext('Encarregado dos dados'),
+        'sLgpdPolitica'                        => gettext('Política de Privacidade'),
     ];
 
     $sections = [];
@@ -99,7 +105,7 @@ $app->get('/people', function (Request $request, Response $response): Response {
                 unset($setting['tooltip']);
             }
 
-            if (in_array($setting['name'], ['sGreeterCustomMsg1', 'sGreeterCustomMsg2', 'sConfirm1', 'sConfirm2', 'sConfirm3', 'sConfirm4', 'sConfirm5', 'sConfirm6', 'sDirectoryDisclaimer1', 'sDirectoryDisclaimer2'], true)) {
+            if (in_array($setting['name'], ['sGreeterCustomMsg1', 'sGreeterCustomMsg2', 'sConfirm1', 'sConfirm2', 'sConfirm3', 'sConfirm4', 'sConfirm5', 'sConfirm6', 'sDirectoryDisclaimer1', 'sDirectoryDisclaimer2', 'sLgpdPolitica'], true)) {
                 $setting['type'] = 'textarea';
             }
             if ($setting['name'] === GeocoderChain::CONFIG_KEY) {

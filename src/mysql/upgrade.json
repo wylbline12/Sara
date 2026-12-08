@@ -188,5 +188,10 @@
     "versions": ["7.9.0"],
     "scripts": ["/mysql/upgrade/7.9.0.1-sara-igrejas.sql"],
     "dbVersion": "7.9.0.1"
+  },
+  "sara-7.9.0.2": {
+    "versions": ["7.9.0.1"],
+    "scripts": ["/mysql/upgrade/7.9.0.2-sara-cpf-lgpd.sql"],
+    "dbVersion": "7.9.0.2"
   }
 }

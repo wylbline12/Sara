@@ -5,6 +5,7 @@ use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\Portal\Auth\EmailChangeChannel;
 use ChurchCRM\Portal\Auth\SignInEmailPolicy;
+use ChurchCRM\Sara\Pessoa\DadosPessoaisService;
 use ChurchCRM\Slim\Middleware\Request\Setting\PublicRegistrationAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\InputUtils;
@@ -34,6 +35,7 @@ $app->group('/public/register', function (RouteCollectorProxy $group): void {
  *         @OA\JsonContent(
  *             required={"Name","Address1","City","State","Country","Zip","people"},
  *             @OA\Property(property="Name", type="string", example="Smith"),
+ *             @OA\Property(property="lgpdConsentimento", type="boolean", description="Autorização LGPD; obrigatória quando bLgpdExigirConsentimento está ligado"),
  *             @OA\Property(property="Address1", type="string", example="123 Main St"),
  *             @OA\Property(property="Address2", type="string", nullable=true, example="Apt 4B"),
  *             @OA\Property(property="City", type="string", example="Seattle"),
@@ -111,6 +113,10 @@ function registerFamilyAPI(Request $request, Response $response, array $args): R
     if (empty($familyMetadata['Name'])) {
         return SlimUtils::renderJSON($response, ['error' => gettext('Family name is required')], 400);
     }
+    $consentiu = DadosPessoaisService::consentiu($familyMetadata['lgpdConsentimento'] ?? null);
+    if (($faltaConsentimento = DadosPessoaisService::erroSemConsentimento($consentiu)) !== null) {
+        return SlimUtils::renderJSON($response, ['error' => $faltaConsentimento, 'message' => $faltaConsentimento], 400);
+    }
     if (!empty($familyMetadata['Email']) && !EmailAddress::isValid($familyMetadata['Email'])) {
         return SlimUtils::renderJSON($response, ['error' => EmailAddress::validationMessage()], 400);
     }
@@ -159,6 +165,7 @@ function registerFamilyAPI(Request $request, Response $response, array $args): R
         $person->setHomePhone($personMetaData['homePhone'] ?? '');
         $person->setWorkPhone($personMetaData['workPhone'] ?? '');
         $person->setFlags(($personMetaData['hideAge'] ?? false) ? 1 : 0);
+        DadosPessoaisService::registrarConsentimento($person, $consentiu, DadosPessoaisService::ORIGEM_AUTOCADASTRO);
 
         $birthday = $personMetaData['birthday'] ?? '';
 
@@ -223,6 +230,7 @@ function registerFamilyAPI(Request $request, Response $response, array $args): R
  *         @OA\JsonContent(
  *             required={"firstName","lastName","gender"},
  *             @OA\Property(property="firstName", type="string", example="Jane"),
+ *             @OA\Property(property="lgpdConsentimento", type="boolean", description="Autorização LGPD; obrigatória quando bLgpdExigirConsentimento está ligado"),
  *             @OA\Property(property="lastName", type="string", example="Doe"),
  *             @OA\Property(property="gender", type="string", enum={"1","2"}, description="1=Male, 2=Female"),
  *             @OA\Property(property="email", type="string", format="email", nullable=true),
@@ -265,8 +273,14 @@ function registerPersonAPI(Request $request, Response $response, array $args): R
         }
     }
 
+    $consentiu = DadosPessoaisService::consentiu($personData['lgpdConsentimento'] ?? null);
+    if (($faltaConsentimento = DadosPessoaisService::erroSemConsentimento($consentiu)) !== null) {
+        return SlimUtils::renderJSON($response, ['error' => $faltaConsentimento, 'message' => $faltaConsentimento], 400);
+    }
+
     $person = new Person();
-    
+    DadosPessoaisService::registrarConsentimento($person, $consentiu, DadosPessoaisService::ORIGEM_AUTOCADASTRO);
+
     // Set sanitized fields manually instead of using fromJSON
     if (isset($personData['firstName'])) {
         $person->setFirstName($personData['firstName']);

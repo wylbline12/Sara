@@ -2,7 +2,7 @@
 
 {#
   Family self-registration: a three-step form (family, members, review) at
-  GET /portal/register. src/skin/js/FamilyRegister.js drives it through the ids
+  GET /portal/register. webpack/family-register.js drives it through the ids
   and `member-*` classes below and posts the result to the public registration
   API, so keep them when a theme overrides this page.
 
@@ -101,7 +101,7 @@
                             </div>
                             <div class="portal-field">
                                 <label class="portal-field-label" for="familyZip">{{ gettext('ZIP Code') }} <span class="portal-required" aria-hidden="true">*</span></label>
-                                <input class="portal-input" id="familyZip" name="familyZip" type="text" autocomplete="postal-code" value="{{ defaults.zip }}" required>
+                                <input class="portal-input" id="familyZip" name="familyZip" type="text" autocomplete="postal-code" inputmode="numeric" value="{{ defaults.zip }}" required data-sara-cep data-sara-endereco="#familyAddress1" data-sara-cidade="#familyCity" data-sara-uf="#familyState" data-sara-pais="#familyCountry">
                                 <p class="portal-field-error" role="alert"></p>
                             </div>
                             <div class="portal-field">
@@ -283,6 +283,16 @@
                             {% endfor %}
                         </div>
 
+                        {% if lgpd.exigir %}
+                        <div class="portal-register-consentimento">
+                            <label class="portal-choice" for="lgpdConsentimento">
+                                <input type="checkbox" id="lgpdConsentimento" name="lgpdConsentimento" required aria-describedby="lgpdConsentimentoErro">
+                                <span>{{ gettext('Li a') }} <a href="{{ url('/portal/privacidade') }}" target="_blank" rel="noopener">{{ gettext('Política de Privacidade') }}</a> {{ gettext('e autorizo a igreja a guardar e usar os dados desta família.') }}</span>
+                            </label>
+                            <p class="portal-field-error" id="lgpdConsentimentoErro" hidden>{{ gettext('Para enviar, marque a autorização de uso dos dados.') }}</p>
+                        </div>
+                        {% endif %}
+
                         <p class="portal-card-text portal-register-next"><strong>{{ gettext('What happens next?') }}</strong>
                             {{ gettext('Once you submit, our team will receive your registration and reach out to personally welcome your family. If anything looks wrong, use the Previous button to go back and make changes.') }}</p>
 
@@ -300,5 +310,6 @@
 
 {% block scripts_extra %}
 <script src="{{ asset('/skin/js/DropdownManager.js') }}"></script>
-<script src="{{ asset('/skin/js/FamilyRegister.js') }}"></script>
+<script src="{{ asset('/skin/v2/family-register.min.js') }}"></script>
+<script src="{{ asset('/skin/v2/sara-brasil.min.js') }}"></script>
 {% endblock %}

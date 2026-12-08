@@ -756,6 +756,18 @@ textarea.portal-input {
     overflow: hidden;
 }
 
+.portal-privacidade .portal-card-title:not(:first-child) {
+    margin-block-start: 1.5rem;
+}
+
+.portal-privacidade .portal-card-text + .portal-card-text {
+    margin-block-start: 0.75rem;
+}
+
+.portal-register-consentimento {
+    margin-block: 1rem;
+}
+
 .portal-stepper .bs-stepper-header {
     justify-content: center;
     padding: 1rem 1.25rem;
