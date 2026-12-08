@@ -93,6 +93,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                     </div>
                     <div class="d-flex flex-wrap gap-2 align-items-center">
                         <a class="btn btn-sm btn-outline-primary" id="questionarioAbrir" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square me-1"></i><?= gettext('Abrir') ?></a>
+                        <a class="btn btn-sm btn-outline-secondary" id="questionarioResultados"><i class="fa-solid fa-chart-column me-1"></i><?= gettext('Resultados') ?></a>
                         <span class="small text-body-secondary" id="questionarioRespostas"></span>
                     </div>
                 </div>

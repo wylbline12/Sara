@@ -3,11 +3,9 @@
  */
 
 import { confirmAction } from "../common/confirm-action";
-import { copyText } from "../common/copy-to-clipboard";
 import { notifyError, notifySuccess } from "../common/notify";
 import { escapeAttribute, escapeHtml } from "../ministries/components/ui";
-
-const t = (texto: string, opcoes?: Record<string, unknown>): string => i18next.t(texto, opcoes);
+import { copiarLink, el, mensagemDe, pedir, respostasTexto, t } from "./api";
 
 type Tipo = "unica" | "multipla" | "escala" | "nps" | "texto" | "paragrafo" | "data";
 type Situacao = "rascunho" | "aberto" | "encerrado";
@@ -55,34 +53,6 @@ const TIPOS: { tipo: Tipo; icone: string; nome: () => string }[] = [
 const COM_OPCOES: Tipo[] = ["unica", "multipla"];
 const COM_ROTULOS: Tipo[] = ["escala", "nps"];
 
-class ErroDaApi extends Error {}
-
-async function pedir<T>(caminho: string, metodo = "GET", corpo?: unknown): Promise<T> {
-  const resposta = await fetch(`${window.CRM?.root ?? ""}/api/questionarios${caminho}`, {
-    method: metodo,
-    credentials: "same-origin",
-    headers: { Accept: "application/json", "Content-Type": "application/json" },
-    body: corpo === undefined ? undefined : JSON.stringify(corpo),
-  });
-  let dados: unknown = null;
-  try {
-    dados = await resposta.json();
-  } catch {
-    dados = null;
-  }
-  if (!resposta.ok) {
-    throw new ErroDaApi(
-      (dados as { message?: string } | null)?.message || t("Não foi possível salvar. Tente de novo."),
-    );
-  }
-  return dados as T;
-}
-
-const mensagemDe = (erro: unknown): string =>
-  erro instanceof Error && erro.message ? erro.message : t("Não foi possível salvar. Tente de novo.");
-
-const el = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
-
 function iconeDoTipo(tipo: Tipo): string {
   return TIPOS.find((item) => item.tipo === tipo)?.icone ?? "fa-question";
 }
@@ -95,18 +65,6 @@ function selo(status: Situacao, aceita: boolean): string {
     return `<span class="badge bg-secondary-lt">${escapeHtml(t("Rascunho"))}</span>`;
   }
   return `<span class="badge bg-orange-lt">${escapeHtml(t("Encerrado"))}</span>`;
-}
-
-function respostasTexto(total: number): string {
-  return total === 1 ? t("1 resposta") : t("{{n}} respostas", { n: total });
-}
-
-async function copiarLink(link: string): Promise<void> {
-  if (await copyText(link)) {
-    notifySuccess(t("Link copiado."));
-  } else {
-    notifyError(t("Não deu para copiar. Selecione o link e copie à mão."));
-  }
 }
 
 /* ---------- Lista ---------- */
@@ -155,7 +113,7 @@ class ListaDeQuestionarios {
               ? `<div class="small text-body-secondary mt-1">${escapeHtml(t("até {{data}}", { data: q.encerraEm.split("-").reverse().join("/") }))}</div>`
               : ""
           }</td>
-          <td class="text-nowrap">${escapeHtml(respostasTexto(q.respostas))}</td>
+          <td class="text-nowrap"><a class="text-reset" href="${raiz}/v2/questionarios/${q.id}/resultados"><i class="fa-solid fa-chart-column me-1 text-body-secondary"></i>${escapeHtml(respostasTexto(q.respostas))}</a></td>
           <td class="text-end">
             <div class="btn-list flex-nowrap justify-content-end">
               ${
@@ -347,6 +305,8 @@ class Construtor {
     cartao.hidden = q.status === "rascunho";
     el<HTMLInputElement>("questionarioLink").value = q.link;
     el<HTMLAnchorElement>("questionarioAbrir").href = q.link;
+    el<HTMLAnchorElement>("questionarioResultados").href =
+      `${window.CRM?.root ?? ""}/v2/questionarios/${q.id}/resultados`;
     let texto = respostasTexto(q.respostas);
     if (q.status === "aberto" && !q.aceitaRespostas) {
       texto += ` · ${t("prazo encerrado")}`;
