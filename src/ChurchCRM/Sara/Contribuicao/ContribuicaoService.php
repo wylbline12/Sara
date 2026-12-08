@@ -410,10 +410,11 @@ final class ContribuicaoService
         }
     }
 
-    public function enviarRecibo(Contribuicao $contribuicao): bool
+    /** Manda o recibo de uma contribuição paga, uma vez; a tesouraria pode pedir de novo. */
+    public function enviarRecibo(Contribuicao $contribuicao, bool $deNovo = false): bool
     {
         $email = (string) $contribuicao->getEmail();
-        if ($email === '' || $contribuicao->getReciboEm() !== null || !SystemConfig::hasValidMailServerSettings()) {
+        if ($email === '' || $contribuicao->getStatus() !== Situacao::PAGA || (!$deNovo && $contribuicao->getReciboEm() !== null) || !SystemConfig::hasValidMailServerSettings()) {
             return false;
         }
         try {
@@ -560,7 +561,7 @@ final class ContribuicaoService
         ];
     }
 
-    private function conferirSemFalhar(Contribuicao $contribuicao, bool $agora): void
+    public function conferirSemFalhar(Contribuicao $contribuicao, bool $agora): void
     {
         try {
             $this->conferir($contribuicao, $agora);

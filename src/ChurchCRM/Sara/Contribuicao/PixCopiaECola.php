@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace ChurchCRM\Sara\Contribuicao;
 
+use Endroid\QrCode\ErrorCorrectionLevel;
+use Endroid\QrCode\QrCode;
+use Endroid\QrCode\Writer\SvgWriter;
+
 /**
  * O código PIX "copia e cola" (BR Code estático do Banco Central): a chave da igreja, o valor e um
  * identificador da contribuição, que aparece no extrato do banco e ajuda a conferir o pagamento.
@@ -96,5 +100,16 @@ final class PixCopiaECola
         }
 
         return strtoupper(str_pad(dechex($crc), 4, '0', STR_PAD_LEFT));
+    }
+
+    /** O QR Code do texto, como imagem SVG em data URI, para pôr direto num <img>. */
+    public static function qrCode(string $texto): string
+    {
+        return (new SvgWriter())->write(new QrCode(
+            data: $texto,
+            errorCorrectionLevel: ErrorCorrectionLevel::Medium,
+            size: 280,
+            margin: 12,
+        ))->getDataUri();
     }
 }

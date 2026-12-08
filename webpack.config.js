@@ -181,6 +181,8 @@ module.exports = {
     // Editor do site no painel (Site da igreja).
     'sara-site-editor': './webpack/site/site-editor.ts',
     'site-celulas': './webpack/site/site-celulas.js',
+    'site-contribuir': './webpack/site/site-contribuir.ts',
+    'sara-contribuicoes': './webpack/contribuicoes/contribuicoes.js',
     'sara-filtros-pessoas': './webpack/pessoas/filtros-pessoas.ts',
     'sara-celulas': './webpack/celulas/celulas.js',
     'sara-questionarios': './webpack/questionarios/questionarios.ts',

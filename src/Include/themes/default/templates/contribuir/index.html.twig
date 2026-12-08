@@ -1,0 +1,72 @@
+{% extends "layout.html.twig" %}
+
+{#
+  SARA — contribuição online pelo portal. Variáveis: `pageTitle`, `fundos` {id: nome},
+  `sugestoes`, `pedirEmail`, `provedor`, `erro`, `valores` {fundo, valor, email},
+  `recentes` [{valor, fundo, data, status, rotulo, url}] e `js`.
+#}
+
+{% block content %}
+<div class="portal-contribuir">
+    <h1 class="portal-page-title">{{ gettext('Contribuir') }}</h1>
+
+    <div class="portal-card-grid">
+        <section class="portal-card">
+            <h2 class="portal-card-title"><i class="fa-solid fa-hand-holding-heart me-2" aria-hidden="true"></i>{{ gettext('Dízimo ou oferta') }}</h2>
+            {% if erro %}<div class="alert alert-danger" role="alert">{{ erro }}</div>{% endif %}
+            <form method="post" action="{{ url('/portal/contribuir') }}" id="portalContribuir">
+                {{ csrf_field() }}
+                {% if fundos|length > 1 %}
+                <div class="mb-3">
+                    <label class="form-label required" for="c-fundo">{{ gettext('Para onde vai') }}</label>
+                    <select class="form-select" id="c-fundo" name="fundo" required>
+                        {% for id, nome in fundos %}<option value="{{ id }}"{% if valores.fundo == id %} selected{% endif %}>{{ nome }}</option>{% endfor %}
+                    </select>
+                </div>
+                {% endif %}
+                <div class="mb-3">
+                    <span class="form-label">{{ gettext('Valor') }}</span>
+                    <div class="d-flex flex-wrap gap-2 mb-2">
+                        {% for s in sugestoes %}<button type="button" class="btn btn-outline-primary portal-contribuir-sugestao" data-valor="{{ s }}">R$ {{ s }}</button>{% endfor %}
+                    </div>
+                    <label class="form-label visually-hidden" for="c-valor">{{ gettext('Outro valor (R$)') }}</label>
+                    <div class="input-group">
+                        <span class="input-group-text">R$</span>
+                        <input class="form-control" id="c-valor" name="valor" inputmode="decimal" maxlength="12" placeholder="0,00" value="{{ valores.valor }}" required>
+                    </div>
+                </div>
+                {% if pedirEmail %}
+                <div class="mb-3">
+                    <label class="form-label required" for="c-email">{{ gettext('E-mail para o recibo') }}</label>
+                    <input class="form-control" type="email" id="c-email" name="email" maxlength="150" autocomplete="email" value="{{ valores.email }}" required>
+                </div>
+                {% endif %}
+                <button type="submit" class="btn btn-primary w-100">{{ provedor == 'infinitepay' ? gettext('Continuar para o pagamento') : gettext('Gerar o PIX') }}</button>
+                <p class="form-text mb-0 mt-2">{{ gettext('A contribuição fica no seu nome e entra no financeiro da igreja depois de confirmada.') }}</p>
+            </form>
+        </section>
+
+        {% if recentes is not empty %}
+        <section class="portal-card">
+            <h2 class="portal-card-title">{{ gettext('Suas últimas contribuições online') }}</h2>
+            <ul class="list-unstyled mb-0">
+                {% for r in recentes %}
+                <li class="d-flex justify-content-between align-items-center gap-2 py-2{% if not loop.last %} border-bottom{% endif %}">
+                    <span>
+                        <span class="fw-medium">{{ r.valor }}</span>{% if r.fundo %} · {{ r.fundo }}{% endif %}
+                        <span class="d-block small text-body-secondary">{{ r.data }}</span>
+                    </span>
+                    {% if r.status == 'pendente' %}
+                        <a class="badge bg-orange-lt text-orange" href="{{ r.url }}">{{ r.rotulo }}</a>
+                    {% else %}
+                        <span class="badge bg-green-lt text-green">{{ r.rotulo }}</span>
+                    {% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+        </section>
+        {% endif %}
+    </div>
+</div>
+<script src="{{ js }}" nonce="{{ nonce() }}" defer></script>
+{% endblock %}

@@ -149,3 +149,9 @@ Assert::same(['handle' => 'igreja-exemplo', 'order_nsu' => 'AbCdEfGhJkMnPqRsTuVw
 Assert::same(Situacao::PENDENTE, (new InfinitePay(clienteCom([new Response(200, [], '{"success":true,"paid":false}')])))->consultar($comFatura, $ip)->status);
 Assert::same(Situacao::PENDENTE, (new InfinitePay(clienteCom([new Response(200, [], '{"success":true,"paid":true,"paid_amount":100}')])))->consultar($comFatura, $ip)->status, 'valor menor não conta');
 Assert::same('cartao', (new InfinitePay(clienteCom([new Response(200, [], '{"paid":true,"paid_amount":5000,"capture_method":"credit_card"}')])))->consultar($comFatura, $ip)->forma);
+
+// QR Code do PIX como imagem SVG embutida.
+Assert::match('data:image/svg+xml;base64,%a%', PixCopiaECola::qrCode(PixCopiaECola::gerar('+5561999998888', 'Igreja', 'Brasilia', 10.0, 'ABC')));
+
+// O endereço /contribuir é do sistema: nenhuma página do site pode usá-lo.
+Assert::true(\ChurchCRM\Sara\Site\SiteService::reservado('contribuir'));
