@@ -30,6 +30,8 @@ use ChurchCRM\model\ChurchCRM\VolunteerTeamQuery;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Volunteer\VolunteerException;
+use ChurchCRM\Sara\Escala\Conflito;
+use ChurchCRM\Sara\Escala\MotorDeConflitos;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Propel;
 use Psr\Log\LoggerInterface;
@@ -105,7 +107,12 @@ class VolunteerAssignmentService
         VolunteerAssignment::STATUS_CANCELLED,
     ];
 
+    /** Tamanho mínimo da justificativa para liberar um conflito de bloqueio. */
+    public const MIN_JUSTIFICATIVA = 10;
+
     private LoggerInterface $logger;
+
+    private MotorDeConflitos $conflicts;
 
     private VolunteerAuthorizationService $authz;
 
@@ -133,6 +140,7 @@ class VolunteerAssignmentService
         $this->schedules = $schedules ?? new VolunteerScheduleService();
         $this->notifications = $notifications ?? new VolunteerNotificationService();
         $this->logger = LoggerUtils::getAppLogger();
+        $this->conflicts = new MotorDeConflitos(null, $this->schedules);
     }
 
     public function getAuthorizationService(): VolunteerAuthorizationService
@@ -171,7 +179,7 @@ class VolunteerAssignmentService
      * on the same occurrence is allowed, unconditionally, with no override flag. The
      * staffing view warns; the API returns 201.
      *
-     * @param array{requirementId?: int|null, allowOutsidePool?: bool, source?: string, notes?: string|null, assignedBy?: int|null, status?: string, confirmAccepted?: bool} $opts
+     * @param array{requirementId?: int|null, allowOutsidePool?: bool, source?: string, notes?: string|null, assignedBy?: int|null, status?: string, confirmAccepted?: bool, justificativa?: string|null} $opts
      *
      * @throws VolunteerException
      */
@@ -197,7 +205,7 @@ class VolunteerAssignmentService
      * The daily top-up comes in here directly (D32): it acts for whoever chose the default,
      * not for whichever user's page load ran the timer jobs.
      *
-     * @param array{requirementId?: int|null, allowOutsidePool?: bool, source?: string, notes?: string|null, assignedBy?: int|null, status?: string, confirmAccepted?: bool} $opts
+     * @param array{requirementId?: int|null, allowOutsidePool?: bool, source?: string, notes?: string|null, assignedBy?: int|null, status?: string, confirmAccepted?: bool, justificativa?: string|null} $opts
      *
      * @throws VolunteerException
      */
@@ -242,6 +250,9 @@ class VolunteerAssignmentService
             ]);
         }
 
+        $bloqueios = $this->conflictBlocks($personId, $occurrence, $source === VolunteerAssignment::SOURCE_COORDINATOR ? (string) ($opts['justificativa'] ?? '') : null);
+        $justificativa = trim((string) ($opts['justificativa'] ?? ''));
+
         $existing = VolunteerAssignmentQuery::create()
             ->filterByOccurrenceId((int) $occurrence->getId())
             ->filterByPositionId((int) $position->getId())
@@ -285,6 +296,16 @@ class VolunteerAssignmentService
             $assignment->setRespondedDate($preAccepted ? DateTimeUtils::getToday() : null);
             $assignment->setNotes($this->normalizeNote($opts['notes'] ?? null));
             $assignment->save($connection);
+
+            if ($bloqueios !== []) {
+                $this->conflicts->registrarLiberacao($assignment, (int) $schedule->getMinistryId(), $bloqueios, $justificativa, $actorPersonId, $connection);
+                $this->logger->info('Volunteer schedule conflict overridden', [
+                    'occurrenceId' => $occurrence->getId(),
+                    'personId' => $personId,
+                    'rules' => array_map(static fn (Conflito $c): string => $c->regra, $bloqueios),
+                    'actor' => $actorPersonId,
+                ]);
+            }
 
             if ($preAccepted) {
                 $this->appendResponse(
@@ -747,6 +768,7 @@ class VolunteerAssignmentService
         // be revoked in between, and the coordinator must not be able to approve a swap
         // that assign() would refuse.
         $this->assertQualified($substitutePersonId, $position);
+        $this->conflictBlocks($substitutePersonId, $occurrence, null);
 
         $existing = VolunteerAssignmentQuery::create()
             ->filterByOccurrenceId((int) $assignment->getOccurrenceId())
@@ -2532,6 +2554,31 @@ class VolunteerAssignmentService
     }
 
     /** @throws VolunteerException */
+    /**
+     * Roda o motor de conflitos. Um bloqueio recusa a escalação, a menos que quem escala
+     * tenha dado uma justificativa; nesse caso os bloqueios voltam para serem registrados.
+     *
+     * @return list<Conflito>
+     *
+     * @throws VolunteerException
+     */
+    private function conflictBlocks(int $personId, VolunteerOccurrence $occurrence, ?string $justificativa): array
+    {
+        $bloqueios = MotorDeConflitos::bloqueios($this->conflicts->verificar($personId, $occurrence));
+        if ($bloqueios === []) {
+            return [];
+        }
+        if ($justificativa !== null && mb_strlen(trim($justificativa)) >= self::MIN_JUSTIFICATIVA) {
+            return $bloqueios;
+        }
+        $motivos = implode(' ', array_map(static fn (Conflito $c): string => $c->mensagem . '.', $bloqueios));
+        $saida = $justificativa === null
+            ? ''
+            : ' ' . sprintf(gettext('Para escalar mesmo assim, escreva uma justificativa (mínimo %d caracteres).'), self::MIN_JUSTIFICATIVA);
+
+        throw VolunteerException::conflict(sprintf(gettext('Conflito na escala: %s'), $motivos) . $saida);
+    }
+
     private function requireOccurrence(VolunteerAssignment $assignment): VolunteerOccurrence
     {
         $occurrence = VolunteerOccurrenceQuery::create()->findPk((int) $assignment->getOccurrenceId());

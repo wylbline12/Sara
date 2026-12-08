@@ -198,5 +198,10 @@
     "versions": ["7.9.0.2"],
     "scripts": ["/mysql/upgrade/7.9.0.3-sara-igreja-cor.sql"],
     "dbVersion": "7.9.0.3"
+  },
+  "sara-7.9.0.4": {
+    "versions": ["7.9.0.3"],
+    "scripts": ["/mysql/upgrade/7.9.0.4-sara-conflitos-escala.sql"],
+    "dbVersion": "7.9.0.4"
   }
 }

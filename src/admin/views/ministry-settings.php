@@ -11,6 +11,7 @@
  */
 
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\InputUtils;
 
 /** @var string $sRootPath */
@@ -25,6 +26,11 @@ use ChurchCRM\Utils\InputUtils;
 /** @var array<int, array{type: string, person: string, lastAttempt: string, error: string}> $aRecentFailures */
 /** @var string $sLastTimerJobsRun */
 /** @var string $sTimerJobsHint */
+/** @var int|null $iIgrejaRegras */
+/** @var array<string, array{nome: string, descricao: string, unidade: ?string}> $aRotulosRegras */
+/** @var array<string, array{ativa: bool, severidade: string, valor: ?int}> $aRegras */
+/** @var list<array{id: int, a: string, b: string}> $aExclusividades */
+/** @var array<int, string> $aMinisterios */
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 ?>
@@ -34,6 +40,98 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
     <div class="col-12 col-xl-7">
       <!-- The Settings Panel component renders and saves these five ConfigItems. -->
       <div id="ministrySettingsPanel"></div>
+
+      <div class="card mb-3" id="conflitos">
+        <div class="card-header">
+          <h3 class="card-title mb-0">
+            <i class="fa-solid fa-triangle-exclamation me-2"></i><?= gettext('Conflitos nas escalas') ?>
+          </h3>
+        </div>
+        <?php if ($iIgrejaRegras === null) : ?>
+          <div class="card-body text-body-secondary">
+            <?= gettext('As regras valem para cada igreja. Escolha uma igreja no topo da página para ajustá-las.') ?>
+          </div>
+        <?php else : ?>
+          <form method="post" action="<?= $sRootPath ?>/admin/ministry-settings/conflitos" id="formRegrasConflito">
+            <?= CSRFUtils::getTokenInputField() ?>
+            <div class="card-body">
+              <p class="text-body-secondary">
+                <?= gettext('Antes de escalar alguém, o sistema olha a pessoa em todos os ministérios e igrejas. Um bloqueio impede a escala, a menos que quem escala escreva uma justificativa, que fica registrada. Um alerta só avisa.') ?>
+              </p>
+              <div class="divide-y">
+                <?php foreach ($aRotulosRegras as $chave => $rotulo) : ?>
+                  <?php $regra = $aRegras[$chave]; ?>
+                  <div class="row g-2 align-items-center py-2" data-regra="<?= InputUtils::escapeAttribute($chave) ?>">
+                    <div class="col-12 col-md-6">
+                      <label class="form-check form-switch mb-0">
+                        <input class="form-check-input" type="checkbox" name="<?= $chave ?>[ativa]" value="1"<?= $regra['ativa'] ? ' checked' : '' ?>>
+                        <span class="form-check-label fw-medium"><?= InputUtils::escapeHTML($rotulo['nome']) ?></span>
+                      </label>
+                      <div class="text-body-secondary small"><?= InputUtils::escapeHTML($rotulo['descricao']) ?></div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                      <select class="form-select form-select-sm" name="<?= $chave ?>[severidade]" aria-label="<?= InputUtils::escapeAttribute(sprintf(gettext('Gravidade: %s'), $rotulo['nome'])) ?>">
+                        <option value="bloqueio"<?= $regra['severidade'] === 'bloqueio' ? ' selected' : '' ?>><?= gettext('Bloqueia') ?></option>
+                        <option value="alerta"<?= $regra['severidade'] !== 'bloqueio' ? ' selected' : '' ?>><?= gettext('Só avisa') ?></option>
+                      </select>
+                    </div>
+                    <div class="col-6 col-md-3">
+                      <?php if ($rotulo['unidade'] !== null) : ?>
+                        <div class="input-group input-group-sm">
+                          <input type="number" class="form-control" min="1" max="1440" name="<?= $chave ?>[valor]" value="<?= (int) $regra['valor'] ?>" aria-label="<?= InputUtils::escapeAttribute($rotulo['nome']) ?>">
+                          <span class="input-group-text"><?= InputUtils::escapeHTML($rotulo['unidade']) ?></span>
+                        </div>
+                      <?php endif; ?>
+                    </div>
+                  </div>
+                <?php endforeach; ?>
+              </div>
+            </div>
+            <div class="card-footer text-end">
+              <button type="submit" class="btn btn-primary"><?= gettext('Salvar regras') ?></button>
+            </div>
+          </form>
+
+          <div class="card-body border-top" id="exclusividades">
+            <h4 class="mb-2"><?= gettext('Ministérios exclusivos') ?></h4>
+            <?php if ($aExclusividades === []) : ?>
+              <p class="text-body-secondary"><?= gettext('Nenhum par cadastrado. Exemplo: quem está na Mídia não serve no Louvor no mesmo culto.') ?></p>
+            <?php else : ?>
+              <ul class="list-group mb-3">
+                <?php foreach ($aExclusividades as $par) : ?>
+                  <li class="list-group-item d-flex align-items-center gap-2">
+                    <span class="flex-grow-1"><?= InputUtils::escapeHTML($par['a']) ?> <i class="fa-solid fa-xmark mx-1 text-body-secondary"></i> <?= InputUtils::escapeHTML($par['b']) ?></span>
+                    <form method="post" action="<?= $sRootPath ?>/admin/ministry-settings/exclusividades/<?= (int) $par['id'] ?>/remover">
+                      <?= CSRFUtils::getTokenInputField() ?>
+                      <button type="submit" class="btn btn-sm btn-ghost-danger" aria-label="<?= InputUtils::escapeAttribute(gettext('Remover par')) ?>"><i class="fa-solid fa-trash"></i></button>
+                    </form>
+                  </li>
+                <?php endforeach; ?>
+              </ul>
+            <?php endif; ?>
+            <?php if (count($aMinisterios) >= 2) : ?>
+              <form method="post" action="<?= $sRootPath ?>/admin/ministry-settings/exclusividades" class="row g-2" id="formExclusividade">
+                <?= CSRFUtils::getTokenInputField() ?>
+                <?php foreach (['a', 'b'] as $lado) : ?>
+                  <div class="col-12 col-sm-5">
+                    <select class="form-select" name="<?= $lado ?>" required aria-label="<?= InputUtils::escapeAttribute(gettext('Ministério')) ?>">
+                      <option value=""><?= gettext('Ministério…') ?></option>
+                      <?php foreach ($aMinisterios as $id => $nome) : ?>
+                        <option value="<?= (int) $id ?>"><?= InputUtils::escapeHTML($nome) ?></option>
+                      <?php endforeach; ?>
+                    </select>
+                  </div>
+                <?php endforeach; ?>
+                <div class="col-12 col-sm-2 d-grid">
+                  <button type="submit" class="btn btn-outline-primary"><?= gettext('Adicionar') ?></button>
+                </div>
+              </form>
+            <?php else : ?>
+              <p class="text-body-secondary mb-0"><?= gettext('É preciso ter pelo menos dois ministérios ativos nesta igreja.') ?></p>
+            <?php endif; ?>
+          </div>
+        <?php endif; ?>
+      </div>
     </div>
 
     <div class="col-12 col-xl-5">
