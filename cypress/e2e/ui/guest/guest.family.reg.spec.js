@@ -45,40 +45,40 @@ describe("Family Reg", () => {
         cy.get("#member-first-name-1").type("Homer");
         cy.get("#member-last-name-1").clear().type("Adam");
         cy.get("#member-email-1").type("homer.adam@example.com");
-        // Set birthday for Homer (05/12/1956)
-        cy.setDatePickerValue("#member-birthday-1", "05/12/1956");
+        // Set birthday for Homer (1956-05-12, in the seed's date-picker format)
+        cy.setDatePickerValue("#member-birthday-1", "1956-05-12");
 
         // Add second member (Marge)
         cy.get("#add-member-btn").click();
         cy.get("#member-first-name-2").type("Marge");
         cy.get("#member-last-name-2").type("Adam");
         cy.get("#member-email-2").type("marge.adam@example.com");
-        // Set birthday for Marge (10/01/1957)
-        cy.setDatePickerValue("#member-birthday-2", "10/01/1957");
+        // Set birthday for Marge (1957-10-01, in the seed's date-picker format)
+        cy.setDatePickerValue("#member-birthday-2", "1957-10-01");
 
         // Add third member (Bart)
         cy.get("#add-member-btn").click();
         cy.get("#member-first-name-3").type("Bart");
         cy.get("#member-last-name-3").type("Adam");
         cy.get("#member-email-3").type("bart.adam@example.com");
-        // Set birthday for Bart (04/01/1980)
-        cy.setDatePickerValue("#member-birthday-3", "04/01/1980");
+        // Set birthday for Bart (1980-04-01, in the seed's date-picker format)
+        cy.setDatePickerValue("#member-birthday-3", "1980-04-01");
 
         // Add fourth member (Lisa)
         cy.get("#add-member-btn").click();
         cy.get("#member-first-name-4").type("Lisa");
         cy.get("#member-last-name-4").type("Adam");
         cy.get("#member-email-4").type("lisa.adam@example.com");
-        // Set birthday for Lisa (05/09/1981)
-        cy.setDatePickerValue("#member-birthday-4", "05/09/1981");
+        // Set birthday for Lisa (1981-05-09, in the seed's date-picker format)
+        cy.setDatePickerValue("#member-birthday-4", "1981-05-09");
 
         // Add fifth member (Maggie)
         cy.get("#add-member-btn").click();
         cy.get("#member-first-name-5").type("Maggie");
         cy.get("#member-last-name-5").type("Adam");
         cy.get("#member-email-5").type("maggie.adam@example.com");
-        // Set birthday for Maggie (01/14/1984)
-        cy.setDatePickerValue("#member-birthday-5", "01/14/1984");
+        // Set birthday for Maggie (1984-01-14, in the seed's date-picker format)
+        cy.setDatePickerValue("#member-birthday-5", "1984-01-14");
 
         // Proceed to review
         cy.get("#members-next").click();

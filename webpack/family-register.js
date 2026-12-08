@@ -7,6 +7,14 @@
     currentMemberCount: 0,
   };
 
+  // A data aparece no formato da igreja; para a API vai sempre em ISO (AAAA-MM-DD)
+  function dataIso($campo) {
+    const data = $campo.val().trim() === "" ? null : $campo.datepicker("getDate");
+    if (!(data instanceof Date) || Number.isNaN(data.getTime())) return "";
+    const doisDigitos = (n) => String(n).padStart(2, "0");
+    return `${data.getFullYear()}-${doisDigitos(data.getMonth() + 1)}-${doisDigitos(data.getDate())}`;
+  }
+
   // ==================== Phone Mask Toggle ====================
 
   /**
@@ -250,7 +258,7 @@
     const birthdayInput = $(`#member-birthday-${memberIndex}`);
     const hideAgeCheckbox = $(`#member-hide-age-${memberIndex}`);
 
-    birthdayInput.datepicker();
+    birthdayInput.datepicker({ format: window.CRM.datePickerformat, autoclose: true });
 
     // Handle Hide Age checkbox - only enable when birthday is selected
     const updateHideAgeState = () => {
@@ -339,7 +347,8 @@
       firstName: $(`#member-first-name-${memberIndex}`).val(),
       lastName: $(`#member-last-name-${memberIndex}`).val(),
       email: $(`#member-email-${memberIndex}`).val(),
-      birthday: $(`#member-birthday-${memberIndex}`).val(),
+      birthday: dataIso($(`#member-birthday-${memberIndex}`)),
+      birthdayTexto: $(`#member-birthday-${memberIndex}`).val(),
       hideAge: $(`#member-hide-age-${memberIndex}`).prop("checked"),
       ...phoneField,
     };
@@ -598,7 +607,7 @@
       $(`#displayFamilyPersonLName${memberNum}`).text(person.lastName);
       $(`#displayFamilyPersonEmail${memberNum}`).text(person.email);
       $(`#displayFamilyPersonPhone${memberNum}`).text(displayPhone);
-      $(`#displayFamilyPersonBDay${memberNum}`).text(person.birthday);
+      $(`#displayFamilyPersonBDay${memberNum}`).text(person.birthdayTexto);
 
       // Show and populate card (mobile)
       $(`#displayFamilyPersonCard${memberNum}`).removeClass("d-none");
@@ -636,8 +645,8 @@
       }
 
       // Show birthday field only if birthday exists
-      if (person.birthday && person.birthday.trim() !== "") {
-        $(`#displayFamilyPersonCardBDay${memberNum}`).text(person.birthday);
+      if (person.birthdayTexto && person.birthdayTexto.trim() !== "") {
+        $(`#displayFamilyPersonCardBDay${memberNum}`).text(person.birthdayTexto);
         $(`#displayFamilyPersonCardBDayBlock${memberNum}`).removeClass("d-none");
       }
     });
@@ -689,7 +698,7 @@
       type: "POST",
       dataType: "json",
       contentType: "application/json",
-      data: JSON.stringify(familyData),
+      data: JSON.stringify({ ...familyData, people: familyData.people.map(({ birthdayTexto, ...pessoa }) => pessoa) }),
     })
       .done(() => {
         document.getElementById("registration-stepper").hidden = true;

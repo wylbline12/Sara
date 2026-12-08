@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use ChurchCRM\Sara\Brasil\Cep;
 use ChurchCRM\Sara\Brasil\Cpf;
+use ChurchCRM\Sara\Pessoa\DataDeNascimento;
 use Tester\Assert;
 
 require dirname(__DIR__, 2) . '/bootstrap.php';
@@ -25,3 +26,9 @@ Assert::true(Cep::valido('30140071'));
 Assert::false(Cep::valido('3014007'));
 Assert::same('30140-071', Cep::formatar('30140071'));
 Assert::same('SW1A 1AA', Cep::formatar('SW1A 1AA'), 'código postal estrangeiro fica como veio');
+
+Assert::same('1985-10-02', DataDeNascimento::paraIso('1985-10-02'));
+Assert::same('1985-10-02', DataDeNascimento::paraIso('10/02/1985'), 'formato antigo MM/DD/AAAA');
+Assert::same('', DataDeNascimento::paraIso('1985-02-30'), 'dia que não existe');
+Assert::same('', DataDeNascimento::paraIso('02/10'));
+Assert::same('', DataDeNascimento::paraIso(''));

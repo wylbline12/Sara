@@ -6,6 +6,7 @@ use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\Portal\Auth\EmailChangeChannel;
 use ChurchCRM\Portal\Auth\SignInEmailPolicy;
 use ChurchCRM\Sara\Pessoa\DadosPessoaisService;
+use ChurchCRM\Sara\Pessoa\DataDeNascimento;
 use ChurchCRM\Slim\Middleware\Request\Setting\PublicRegistrationAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\InputUtils;
@@ -55,7 +56,7 @@ $app->group('/public/register', function (RouteCollectorProxy $group): void {
  *                     @OA\Property(property="firstName", type="string", example="John"),
  *                     @OA\Property(property="lastName", type="string", example="Smith"),
  *                     @OA\Property(property="email", type="string", format="email", nullable=true),
- *                     @OA\Property(property="birthday", type="string", nullable=true, example="10/02/1985", description="Format: MM/DD/YYYY"),
+ *                     @OA\Property(property="birthday", type="string", nullable=true, example="1985-10-02", description="AAAA-MM-DD. MM/DD/AAAA ainda é aceito por compatibilidade."),
  *                     @OA\Property(property="hideAge", type="boolean", default=false),
  *                     @OA\Property(property="cellPhone", type="string", nullable=true),
  *                     @OA\Property(property="homePhone", type="string", nullable=true),
@@ -167,15 +168,12 @@ function registerFamilyAPI(Request $request, Response $response, array $args): R
         $person->setFlags(($personMetaData['hideAge'] ?? false) ? 1 : 0);
         DadosPessoaisService::registrarConsentimento($person, $consentiu, DadosPessoaisService::ORIGEM_AUTOCADASTRO);
 
-        $birthday = $personMetaData['birthday'] ?? '';
-
-        if (!empty($birthday)) {
-            $birthdayDate = DateTime::createFromFormat('m/d/Y', $birthday);
-            if ($birthdayDate !== false) {
-                $person->setBirthDay($birthdayDate->format('d'));
-                $person->setBirthMonth($birthdayDate->format('m'));
-                $person->setBirthYear($birthdayDate->format('Y'));
-            }
+        $birthday = DataDeNascimento::paraIso($personMetaData['birthday'] ?? '');
+        if ($birthday !== '') {
+            [$ano, $mes, $dia] = explode('-', $birthday);
+            $person->setBirthDay((int) $dia);
+            $person->setBirthMonth((int) $mes);
+            $person->setBirthYear((int) $ano);
         }
 
         if (!$person->validate()) {
