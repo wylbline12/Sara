@@ -69,3 +69,12 @@ O site de cada igreja é montado em **Site da igreja**, no menu lateral. Quem n�
 - Publicado, o endereço principal mostra a página inicial do site da **sede** para quem não entrou no sistema. A equipe que já entrou continua indo para o painel, e a entrada fica no link *Entrar* do rodapé (ou em `/session/`).
 - Cada página tem um endereço próprio (`/visite`, `/sobre-nos`). Endereços que o sistema já usa (`/people`, `/admin`, `/api`...) não podem ser escolhidos.
 - Para uma congregação ter o próprio site, aponte um domínio adicional para a **mesma pasta** da instalação (*hPanel → Domínios → Domínio adicional*) e informe esse domínio em *Site da igreja → Domínio próprio*, com a congregação ativa no seletor. O `www.` é aceito automaticamente.
+
+### Fotos do site
+
+As fotos ficam em *Site da igreja → Biblioteca de mídia*. Cada foto enviada é convertida para WebP em até quatro larguras (480, 960, 1600 e 2400 pixels, sem ampliar), e o site entrega a menor que preenche a tela de quem visita. O arquivo original não é guardado.
+
+- Os arquivos ficam em `Images/Site/<número da igreja>/`. O pacote de atualização não traz essa pasta, então as fotos ficam preservadas ao atualizar. Inclua a pasta no seu backup de arquivos.
+- O limite por foto é 15 MB, ou menos se `upload_max_filesize` e `post_max_size` do PHP forem menores. A tela mostra o limite em vigor.
+- A conversão usa a extensão GD do PHP com suporte a WebP, que a Hostinger já traz ligada.
+- Uma foto que ainda aparece em alguma página não pode ser excluída: a tela diz em quais páginas ela está.

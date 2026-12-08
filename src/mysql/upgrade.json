@@ -208,5 +208,10 @@
     "versions": ["7.9.0.4"],
     "scripts": ["/mysql/upgrade/7.9.0.5-sara-site.sql"],
     "dbVersion": "7.9.0.5"
+  },
+  "sara-7.9.0.6": {
+    "versions": ["7.9.0.5"],
+    "scripts": ["/mysql/upgrade/7.9.0.6-sara-midia.sql"],
+    "dbVersion": "7.9.0.6"
   }
 }

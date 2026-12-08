@@ -73,7 +73,7 @@ class Menu
             'Ministries'   => self::getMinistriesMenu($currentUser, $isVolunteerCoordinator),
             'Events'       => self::getEventsMenu($currentUser->isAddEventEnabled(), $canViewEvents, $currentUser->canWriteEvents()),
             'Calendar'     => self::getCalendarMenu($canViewEvents),
-            'Site'         => new MenuItem(gettext('Site da igreja'), 'v2/site', $currentUser->isEditarSiteEnabled(), 'fa-globe'),
+            'Site'         => self::getSiteMenu($currentUser->isEditarSiteEnabled()),
             'Communication' => self::getCommunicationMenu($currentUser->isEmailEnabled(), $isAdmin),
             'Deposits'     => self::getDepositsMenu($isAdmin, $currentUser->isFinanceEnabled()),
             'Fundraiser'   => self::getFundraisersMenu($currentUser->isManageFundraisersEnabled()),
@@ -109,6 +109,15 @@ class Menu
 
         return $menus;
 
+    }
+
+    private static function getSiteMenu(bool $podeEditar): MenuItem
+    {
+        $siteMenu = new MenuItem(gettext('Site da igreja'), '', $podeEditar, 'fa-globe');
+        $siteMenu->addSubMenu(new MenuItem(gettext('Páginas'), 'v2/site', true, 'fa-file-lines'));
+        $siteMenu->addSubMenu(new MenuItem(gettext('Biblioteca de mídia'), 'v2/site/midia', true, 'fa-images'));
+
+        return $siteMenu;
     }
 
     private static function getCalendarMenu(bool $canViewEvents): MenuItem

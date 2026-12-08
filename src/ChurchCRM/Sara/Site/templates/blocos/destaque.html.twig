@@ -1,5 +1,5 @@
 <section class="site-bloco site-destaque{% if b.imagem %} site-destaque-com-foto{% endif %}">
-    {% if b.imagem %}<img class="site-destaque-foto" src="{{ b.imagem }}" alt=""{% if primeiro %} fetchpriority="high"{% else %} loading="lazy"{% endif %}>{% endif %}
+    {% if b.imagem %}{% set conjunto = srcset(b.imagem) %}<img class="site-destaque-foto" src="{{ b.imagem }}"{% if conjunto %} srcset="{{ conjunto }}" sizes="100vw"{% endif %} alt=""{% if primeiro %} fetchpriority="high"{% else %} loading="lazy"{% endif %}>{% endif %}
     <div class="site-largura">
         <div class="site-destaque-texto">
             {% if b.titulo %}{% if primeiro %}<h1>{{ b.titulo }}</h1>{% else %}<h2>{{ b.titulo }}</h2>{% endif %}{% endif %}

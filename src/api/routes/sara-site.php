@@ -1,9 +1,11 @@
 <?php
 
 use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\model\ChurchCRM\Midia;
 use ChurchCRM\model\ChurchCRM\Pagina;
 use ChurchCRM\Sara\Igreja\IgrejaContexto;
 use ChurchCRM\Sara\Site\Blocos;
+use ChurchCRM\Sara\Site\MidiaService;
 use ChurchCRM\Sara\Site\SiteRenderer;
 use ChurchCRM\Sara\Site\SiteService;
 use ChurchCRM\Slim\Middleware\Request\Auth\EditarSiteRoleAuthMiddleware;
@@ -24,6 +26,10 @@ $app->group('/site', function (RouteCollectorProxy $group): void {
     $group->post('/paginas', 'siteSalvarPagina');
     $group->put('/paginas/{id:[0-9]+}', 'siteSalvarPagina');
     $group->delete('/paginas/{id:[0-9]+}', 'siteExcluirPagina');
+    $group->get('/midia', 'siteMidias');
+    $group->post('/midia', 'siteEnviarMidia');
+    $group->put('/midia/{id:[0-9]+}', 'siteSalvarMidia');
+    $group->delete('/midia/{id:[0-9]+}', 'siteExcluirMidia');
 })->add(EditarSiteRoleAuthMiddleware::class);
 
 function siteIgrejaDoEditor(): ?int
@@ -171,4 +177,100 @@ function sitePrevia(Request $request, Response $response): Response
         ->setBlocos((string) json_encode(Blocos::normalizar($dados['blocos'] ?? [])));
 
     return SlimUtils::renderJSON($response, ['html' => (new SiteRenderer($servico))->pagina($site, $igreja, $pagina, true)]);
+}
+
+/** @return array<string, mixed> */
+function siteMidiaParaJson(MidiaService $servico, Midia $midia): array
+{
+    return [
+        'id' => (int) $midia->getId(),
+        'nome' => (string) $midia->getNome(),
+        'alt' => (string) $midia->getAlt(),
+        'url' => $servico->url($midia),
+        'miniatura' => $servico->url($midia, MidiaService::LARGURAS[0] <= (int) $midia->getLargura() ? MidiaService::LARGURAS[0] : null),
+        'largura' => (int) $midia->getLargura(),
+        'altura' => (int) $midia->getAltura(),
+        'bytes' => (int) $midia->getBytes(),
+        'criadoEm' => $midia->getCriadoEm('Y-m-d H:i'),
+    ];
+}
+
+function siteMidias(Request $request, Response $response): Response
+{
+    $igrejaId = siteIgrejaDoEditor();
+    if ($igrejaId === null) {
+        return siteSemIgreja($response);
+    }
+    $servico = new MidiaService();
+
+    return SlimUtils::renderJSON($response, [
+        'midias' => array_map(fn (Midia $m): array => siteMidiaParaJson($servico, $m), $servico->lista($igrejaId)),
+        'limite' => MidiaService::limiteDeEnvio(),
+    ]);
+}
+
+function siteEnviarMidia(Request $request, Response $response): Response
+{
+    $igrejaId = siteIgrejaDoEditor();
+    if ($igrejaId === null) {
+        return siteSemIgreja($response);
+    }
+    $arquivo = $request->getUploadedFiles()['arquivo'] ?? null;
+    if (!$arquivo instanceof \Psr\Http\Message\UploadedFileInterface) {
+        return SlimUtils::renderErrorJSON($response, gettext('Nenhum arquivo chegou. Se a imagem for grande, reduza o tamanho e envie de novo.'), [], 400);
+    }
+    if ($arquivo->getError() === UPLOAD_ERR_INI_SIZE || $arquivo->getError() === UPLOAD_ERR_FORM_SIZE) {
+        return SlimUtils::renderErrorJSON($response, sprintf(gettext('A imagem passa do limite de %d MB do servidor.'), intdiv(MidiaService::limiteDeEnvio(), 1024 * 1024)), [], 400);
+    }
+    if ($arquivo->getError() !== UPLOAD_ERR_OK) {
+        return SlimUtils::renderErrorJSON($response, gettext('O envio falhou. Tente de novo.'), [], 400);
+    }
+    $temporario = tempnam(sys_get_temp_dir(), 'sara-midia-');
+    $servico = new MidiaService();
+    try {
+        $arquivo->moveTo($temporario);
+        $midia = $servico->enviar($igrejaId, $temporario, (string) $arquivo->getClientFilename(), (int) AuthenticationManager::getCurrentUser()->getId());
+    } catch (\InvalidArgumentException $erro) {
+        return SlimUtils::renderErrorJSON($response, $erro->getMessage(), [], 400);
+    } finally {
+        @unlink($temporario);
+    }
+
+    return SlimUtils::renderJSON($response, ['midia' => siteMidiaParaJson($servico, $midia)], 201);
+}
+
+function siteSalvarMidia(Request $request, Response $response, array $args): Response
+{
+    $igrejaId = siteIgrejaDoEditor();
+    if ($igrejaId === null) {
+        return siteSemIgreja($response);
+    }
+    $servico = new MidiaService();
+    $midia = $servico->midia($igrejaId, (int) $args['id']);
+    if ($midia === null) {
+        return SlimUtils::renderErrorJSON($response, gettext('Imagem não encontrada.'), [], 404);
+    }
+    $servico->salvarDescricao($midia, (string) (((array) $request->getParsedBody())['alt'] ?? ''));
+
+    return SlimUtils::renderJSON($response, ['midia' => siteMidiaParaJson($servico, $midia)]);
+}
+
+function siteExcluirMidia(Request $request, Response $response, array $args): Response
+{
+    $igrejaId = siteIgrejaDoEditor();
+    if ($igrejaId === null) {
+        return siteSemIgreja($response);
+    }
+    $servico = new MidiaService();
+    $midia = $servico->midia($igrejaId, (int) $args['id']);
+    if ($midia === null) {
+        return SlimUtils::renderErrorJSON($response, gettext('Imagem não encontrada.'), [], 404);
+    }
+    try {
+        $servico->excluir($midia);
+    } catch (\InvalidArgumentException $erro) {
+        return SlimUtils::renderErrorJSON($response, $erro->getMessage(), [], 409);
+    }
+
+    return SlimUtils::renderSuccessJSON($response);
 }

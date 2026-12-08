@@ -7,6 +7,7 @@
 import { confirmAction } from "../common/confirm-action";
 import { notifyError, notifySuccess } from "../common/notify";
 import { escapeAttribute, escapeHtml } from "../ministries/components/ui";
+import { escolherImagem } from "./midia";
 import {
   type Bloco,
   type Campo,
@@ -216,6 +217,16 @@ class EditorDePagina {
         return `<div class="mb-2">${rotulo}<textarea class="form-control" id="${id}" data-campo="${nome}" rows="${campo.tipo === "longo" ? 7 : 3}">${escapeHtml(texto)}</textarea>${campo.tipo === "longo" ? `<div class="form-text">${escapeHtml(t("Deixe uma linha em branco entre os parágrafos."))}</div>` : ""}</div>`;
       case "url":
         return `<div class="mb-2">${rotulo}<input type="text" inputmode="url" class="form-control" id="${id}" data-campo="${nome}" value="${escapeAttribute(texto)}" placeholder="https://… ${escapeAttribute(t("ou"))} /visite"></div>`;
+      case "imagem":
+        return `<div class="mb-2">${rotulo}
+          <div class="sara-site-imagem">
+            ${texto ? `<img src="${escapeAttribute(texto)}" alt="" class="sara-site-imagem-previa">` : ""}
+            <div class="input-group">
+              <input type="text" inputmode="url" class="form-control" id="${id}" data-campo="${nome}" value="${escapeAttribute(texto)}" placeholder="${escapeAttribute(t("Escolha da biblioteca ou cole um endereço"))}">
+              <button type="button" class="btn btn-outline-primary" data-acao="escolher-imagem" data-campo-alvo="${nome}"><i class="fa-regular fa-image me-1"></i>${escapeHtml(t("Biblioteca"))}</button>
+            </div>
+          </div>
+        </div>`;
       case "sim":
         return `<label class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" id="${id}" data-campo="${nome}" ${valor ? "checked" : ""}><span class="form-check-label">${escapeHtml(campo.rotulo)}</span></label>`;
       case "horarios":
@@ -315,6 +326,21 @@ class EditorDePagina {
       case "adicionar-horario":
         (bloco[botao.dataset.lista ?? ""] as Horario[]).push({ dia: "", hora: "", descricao: "" });
         break;
+      case "escolher-imagem": {
+        const campo = botao.dataset.campoAlvo ?? "";
+        void escolherImagem().then((midia) => {
+          if (!midia) {
+            return;
+          }
+          bloco[campo] = midia.url;
+          if ("alt" in bloco && !bloco.alt && midia.alt) {
+            bloco.alt = midia.alt;
+          }
+          this.mudou();
+          this.desenharBlocos();
+        });
+        return;
+      }
       case "remover-horario": {
         const lista =
           botao.closest<HTMLElement>(".mb-2")?.querySelector<HTMLElement>("[data-lista]")?.dataset.lista ?? "";

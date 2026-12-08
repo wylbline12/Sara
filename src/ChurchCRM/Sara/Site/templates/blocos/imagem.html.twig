@@ -1,7 +1,8 @@
 {% if b.imagem %}
 <section class="site-bloco site-imagem">
     <figure class="site-largura">
-        <img src="{{ b.imagem }}" alt="{{ b.alt }}" loading="lazy">
+        {% set conjunto = srcset(b.imagem) %}
+        <img src="{{ b.imagem }}"{% if conjunto %} srcset="{{ conjunto }}" sizes="(min-width: 1200px) 1152px, calc(100vw - 2.5rem)"{% endif %} alt="{{ b.alt }}" loading="lazy">
         {% if b.legenda %}<figcaption>{{ b.legenda }}</figcaption>{% endif %}
     </figure>
 </section>

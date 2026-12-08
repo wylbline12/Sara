@@ -25,6 +25,7 @@ src/Images/Person/*
 src/Images/church-logo.png
 # Private giving-statement signature (Admin -> Report Settings)
 src/Images/TaxSignatures/*
+src/Images/Site/*
 # Keep the directories for CI/fresh installs
 !src/Images/Family/.gitkeep
 !src/Images/Person/.gitkeep
@@ -33,6 +34,8 @@ src/Images/TaxSignatures/*
 !src/Images/Person/.htaccess
 !src/Images/TaxSignatures/.htaccess
 !src/Images/TaxSignatures/index.html
+!src/Images/Site/.gitkeep
+!src/Images/Site/.htaccess
 
 #skins
 src/skin/v2/

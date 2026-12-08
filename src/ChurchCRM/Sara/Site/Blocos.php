@@ -29,7 +29,7 @@ final class Blocos
                 'campos' => [
                     'titulo' => ['rotulo' => gettext('Título'), 'tipo' => 'texto'],
                     'subtitulo' => ['rotulo' => gettext('Subtítulo'), 'tipo' => 'area'],
-                    'imagem' => ['rotulo' => gettext('Imagem de fundo (endereço)'), 'tipo' => 'url'],
+                    'imagem' => ['rotulo' => gettext('Imagem de fundo'), 'tipo' => 'imagem'],
                     'botaoTexto' => ['rotulo' => gettext('Texto do botão'), 'tipo' => 'texto'],
                     'botaoLink' => ['rotulo' => gettext('Link do botão'), 'tipo' => 'url'],
                 ],
@@ -44,7 +44,7 @@ final class Blocos
             'imagem' => [
                 'nome' => gettext('Imagem'),
                 'campos' => [
-                    'imagem' => ['rotulo' => gettext('Endereço da imagem'), 'tipo' => 'url'],
+                    'imagem' => ['rotulo' => gettext('Imagem'), 'tipo' => 'imagem'],
                     'alt' => ['rotulo' => gettext('Descrição da imagem'), 'tipo' => 'texto'],
                     'legenda' => ['rotulo' => gettext('Legenda'), 'tipo' => 'texto'],
                 ],
@@ -129,7 +129,7 @@ final class Blocos
             'texto' => self::texto($valor, self::CURTO),
             'area' => self::texto($valor, self::MEDIO, true),
             'longo' => self::texto($valor, self::LONGO, true),
-            'url' => self::url($valor),
+            'url', 'imagem' => self::url($valor),
             'sim' => filter_var($valor, FILTER_VALIDATE_BOOLEAN),
             'horarios' => self::horarios($valor),
             default => '',
