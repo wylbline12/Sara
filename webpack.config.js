@@ -188,6 +188,9 @@ module.exports = {
     'portal-profile': './webpack/portal/portal-profile.ts',
     'portal-family': './webpack/portal/portal-family.ts',
     'portal-questionario': './webpack/portal/portal-questionario.ts',
+    // Service worker of the installable portal, served by /portal/app/sw.js.
+    'portal-sw': './webpack/portal/portal-sw.ts',
+    'portal-offline': './webpack/portal/portal-offline.ts',
     'portal-giving': './webpack/portal/portal-giving.ts',
     // Member Portal calendar (#9866): FullCalendar for /portal/calendar. Its own
     // entry so the tiny `portal` bundle every page loads stays tiny.

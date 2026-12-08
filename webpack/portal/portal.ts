@@ -18,6 +18,7 @@
 import { ensureCrmHelpers } from "../common/crm-helpers";
 import { formatTimeElements } from "../ministries/components/ui";
 import { formatWhat, formatWhen } from "./member-ui";
+import { iniciarAplicativo } from "./portal-app";
 import { reloadWhenSignedOut } from "./portal-session";
 import { type PortalToastType, portalToast, wireRenderedToasts } from "./portal-toast";
 import "./portal.scss";
@@ -288,6 +289,7 @@ function start(): void {
   wireNavigationToggle();
   wireAccountMenu();
   wireSubmitOnce();
+  iniciarAplicativo();
   publishToastHelper();
   wireRenderedToasts();
   formatTimeElements();

@@ -130,6 +130,8 @@ class AuthMiddleware implements MiddlewareInterface
      *    the public registration setting.
      *  - /portal/email/confirm/… — the page an email-change link opens (member
      *    sign-in design §9); the token in the link is what identifies the request.
+     *  - /portal/app/… — what a phone needs to install the portal: manifest,
+     *    icons, service worker and offline page. None of it shows personal data.
      *
      * Each is built with the install's root path, so a subdirectory install
      * ('/crm/api/public') matches exactly as a root install does.
@@ -139,7 +141,7 @@ class AuthMiddleware implements MiddlewareInterface
         $path = $request->getUri()->getPath();
         $rootPath = SystemURLs::getRootPath();
 
-        foreach (['/api/public', '/portal/theme', '/portal/login', '/portal/register', '/portal/email/confirm', '/portal/privacidade'] as $publicPrefix) {
+        foreach (['/api/public', '/portal/theme', '/portal/login', '/portal/register', '/portal/email/confirm', '/portal/privacidade', '/portal/app'] as $publicPrefix) {
             $publicPath = $rootPath . $publicPrefix;
             if ($path === $publicPath || str_starts_with($path, $publicPath . '/')) {
                 return true;
