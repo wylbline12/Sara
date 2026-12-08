@@ -1,0 +1,40 @@
+<?php
+
+use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Sara\Igreja\IgrejaContexto;
+use ChurchCRM\Slim\Middleware\Request\Auth\EditarSiteRoleAuthMiddleware;
+use ChurchCRM\view\PageHeader;
+use Psr\Http\Message\ResponseInterface as Response;
+use Psr\Http\Message\ServerRequestInterface as Request;
+use Slim\Routing\RouteCollectorProxy;
+use Slim\Views\PhpRenderer;
+
+$app->group('/site', function (RouteCollectorProxy $group): void {
+    $group->get('', 'verSiteDaIgreja');
+    $group->get('/paginas/nova', 'editarPaginaDoSite');
+    $group->get('/paginas/{id:[0-9]+}', 'editarPaginaDoSite');
+})->add(EditarSiteRoleAuthMiddleware::class);
+
+function verSiteDaIgreja(Request $request, Response $response): Response
+{
+    return (new PhpRenderer('templates/site/'))->render($response, 'site.php', [
+        'sRootPath'  => SystemURLs::getRootPath(),
+        'sPageTitle' => gettext('Site da igreja'),
+        'sPageSubtitle' => gettext('Páginas, endereço e publicação do site público'),
+        'aBreadcrumbs' => PageHeader::breadcrumbs([[gettext('Site da igreja')]]),
+        'semIgreja'  => IgrejaContexto::ativaId() === IgrejaContexto::TODAS,
+    ]);
+}
+
+function editarPaginaDoSite(Request $request, Response $response, array $args): Response
+{
+    $id = isset($args['id']) ? (int) $args['id'] : null;
+
+    return (new PhpRenderer('templates/site/'))->render($response, 'pagina.php', [
+        'sRootPath'  => SystemURLs::getRootPath(),
+        'sPageTitle' => $id === null ? gettext('Nova página') : gettext('Editar página'),
+        'aBreadcrumbs' => PageHeader::breadcrumbs([[gettext('Site da igreja'), '/v2/site'], [$id === null ? gettext('Nova página') : gettext('Editar página')]]),
+        'paginaId'   => $id,
+        'semIgreja'  => IgrejaContexto::ativaId() === IgrejaContexto::TODAS,
+    ]);
+}

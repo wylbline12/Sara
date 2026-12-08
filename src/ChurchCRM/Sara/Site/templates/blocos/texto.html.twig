@@ -1,0 +1,15 @@
+<section class="site-bloco site-texto">
+    <div class="site-largura">
+        {% if b.titulo and not primeiro %}
+            <div class="site-dividido">
+                <h2>{{ b.titulo }}</h2>
+                <div class="site-prosa">{{ b.texto|paragrafos }}</div>
+            </div>
+        {% else %}
+            <div class="site-coluna">
+                {% if b.titulo %}<h1>{{ b.titulo }}</h1>{% endif %}
+                <div class="site-prosa">{{ b.texto|paragrafos }}</div>
+            </div>
+        {% endif %}
+    </div>
+</section>

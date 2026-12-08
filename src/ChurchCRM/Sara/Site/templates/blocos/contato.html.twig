@@ -1,0 +1,19 @@
+<section class="site-bloco site-contato">
+    <div class="site-largura site-contato-grade">
+        <div class="site-contato-intro">
+            <h2>{{ b.titulo ?: gettext('Venha nos visitar') }}</h2>
+            {% if b.texto %}{{ b.texto|paragrafos }}{% endif %}
+        </div>
+        <dl class="site-contato-lista">
+            {% if igreja.endereco %}
+                <div>
+                    <dt>{{ gettext('Endereço') }}</dt>
+                    <dd>{{ igreja.endereco }}</dd>
+                    {% if b.mapa and igreja.mapa %}<dd><a class="site-botao site-botao-contorno" href="{{ igreja.mapa }}" target="_blank" rel="noopener">{{ gettext('Como chegar') }}</a></dd>{% endif %}
+                </div>
+            {% endif %}
+            {% if igreja.telefone %}<div><dt>{{ gettext('Telefone') }}</dt><dd><a href="{{ igreja.telefone|tel }}">{{ igreja.telefone }}</a></dd></div>{% endif %}
+            {% if igreja.email %}<div><dt>{{ gettext('E-mail') }}</dt><dd><a href="mailto:{{ igreja.email }}">{{ igreja.email }}</a></dd></div>{% endif %}
+        </dl>
+    </div>
+</section>

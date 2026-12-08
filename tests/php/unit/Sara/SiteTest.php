@@ -1,0 +1,81 @@
+<?php
+
+declare(strict_types=1);
+
+use ChurchCRM\Sara\Site\Blocos;
+use ChurchCRM\Sara\Site\Paleta;
+use ChurchCRM\Sara\Site\SiteService;
+use Tester\Assert;
+
+require dirname(__DIR__, 2) . '/bootstrap.php';
+
+// Blocos: tipo desconhecido some, campos desconhecidos somem, os que faltam vêm vazios.
+$blocos = Blocos::normalizar([
+    ['tipo' => 'texto', 'titulo' => "  Quem\n somos ", 'texto' => "Um\r\n\r\nDois", 'extra' => 'x'],
+    ['tipo' => 'script', 'html' => '<script>'],
+    'lixo',
+    ['tipo' => 'destaque', 'titulo' => 'Oi'],
+]);
+Assert::same([
+    ['tipo' => 'texto', 'titulo' => 'Quem somos', 'texto' => "Um\n\nDois"],
+    ['tipo' => 'destaque', 'titulo' => 'Oi', 'subtitulo' => '', 'imagem' => '', 'botaoTexto' => '', 'botaoLink' => ''],
+], $blocos);
+Assert::same([], Blocos::normalizar('não é lista'));
+Assert::count(Blocos::MAX_BLOCOS, Blocos::normalizar(array_fill(0, 80, ['tipo' => 'texto'])));
+
+// Textos longos são cortados no tamanho do campo.
+Assert::same(150, mb_strlen(Blocos::normalizar([['tipo' => 'texto', 'titulo' => str_repeat('á', 400)]])[0]['titulo']));
+
+// Endereços: só http(s), mailto, tel e caminhos do próprio site.
+Assert::same('https://exemplo.com/a.jpg', Blocos::url(' https://exemplo.com/a.jpg '));
+Assert::same('/visite', Blocos::url('/visite'));
+Assert::same('mailto:a@b.com', Blocos::url('mailto:a@b.com'));
+Assert::same('tel:+5511999999999', Blocos::url('tel:+5511999999999'));
+Assert::same('', Blocos::url('javascript:alert(1)'));
+Assert::same('', Blocos::url('JaVaScRiPt:alert(1)'));
+Assert::same('', Blocos::url('//outro.com/x'));
+Assert::same('', Blocos::url('data:text/html,oi'));
+Assert::same('', Blocos::url(['https://a.com']));
+
+// Horários: linhas vazias somem, no máximo 20.
+$horarios = Blocos::normalizar([['tipo' => 'horarios', 'titulo' => 'Cultos', 'itens' => [
+    ['dia' => 'Domingo', 'hora' => '19h', 'descricao' => 'Culto'],
+    ['dia' => '', 'hora' => '', 'descricao' => ''],
+    'x',
+]]])[0]['itens'];
+Assert::same([['dia' => 'Domingo', 'hora' => '19h', 'descricao' => 'Culto']], $horarios);
+
+// Interruptor aceita os formatos que o formulário manda.
+Assert::true(Blocos::normalizar([['tipo' => 'contato', 'mapa' => '1']])[0]['mapa']);
+Assert::false(Blocos::normalizar([['tipo' => 'contato', 'mapa' => 'false']])[0]['mapa']);
+
+// Endereço de página: minúsculas, sem acento, com hífens.
+Assert::same('sobre-nos', SiteService::slug('  Sobre Nós! '));
+Assert::same('acao-social-2025', SiteService::slug('Ação social — 2025'));
+Assert::same('', SiteService::slug('!!!'));
+
+// Domínio: sem protocolo, porta, caminho ou www.
+Assert::same('igreja.com.br', SiteService::normalizarDominio('https://www.Igreja.com.br:8080/inicio'));
+Assert::same('igreja.com.br', SiteService::normalizarDominio('igreja.com.br.'));
+Assert::same('', SiteService::normalizarDominio(''));
+
+// Endereços reservados: a lista fixa e qualquer pasta ou arquivo da raiz da instalação.
+$raiz = sys_get_temp_dir() . '/sara-site-' . getmypid();
+@mkdir($raiz . '/people', 0777, true);
+touch($raiz . '/PersonEditor.php');
+Assert::true(SiteService::reservado('painel', $raiz));
+Assert::true(SiteService::reservado('people', $raiz));
+Assert::true(SiteService::reservado('personeditor', $raiz));
+Assert::false(SiteService::reservado('sobre-nos', $raiz));
+unlink($raiz . '/PersonEditor.php');
+rmdir($raiz . '/people');
+rmdir($raiz);
+
+// Paleta: cores claras escurecem até o texto branco ter contraste AA; as escuras ficam como estão.
+foreach (['#f59f00', '#74b816', '#17a2b8', '#ae3ec9', '#066fd1'] as $cor) {
+    $paleta = Paleta::da($cor);
+    Assert::true(Paleta::contraste($paleta['forte'], '#ffffff') >= 4.5, $cor);
+    Assert::true(Paleta::contraste($paleta['clara'], Paleta::FUNDO_ESCURO) >= 4.5, $cor);
+}
+Assert::same('#066fd1', Paleta::da('#066FD1')['forte']);
+Assert::same('#000000', Paleta::da('nada')['cor']);

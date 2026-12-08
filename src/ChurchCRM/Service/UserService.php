@@ -284,6 +284,7 @@ class UserService
             'manageMyMinistries' => isset($body['ManageMyMinistries']) ? 1 : 0,
             'notes'             => isset($body['Notes'])             ? 1 : 0,
             'addEvent'          => isset($body['AddEvent'])          ? 1 : 0,
+            'editarSite'        => isset($body['EditarSite'])        ? 1 : 0,
         ];
     }
 
@@ -358,6 +359,7 @@ class UserService
             // Always write an explicit TRUE/FALSE bAddEvent row for the new user
             // so they never silently inherit the shared default (peronId=0) value.
             $this->saveAddEventPermission($personId, (bool) ($perms['addEvent'] ?? false));
+            $this->saveConfigGrant($personId, 'bEditarSite', (bool) ($perms['editarSite'] ?? false));
             $con->commit();
         } catch (\Throwable $e) {
             $con->rollBack();
@@ -409,6 +411,7 @@ class UserService
             // Write bAddEvent last so the Permissions-card checkbox always wins
             // over the raw User Config table permission dropdown for the same row.
             $this->saveAddEventPermission($personId, (bool) ($perms['addEvent'] ?? false));
+            $this->saveConfigGrant($personId, 'bEditarSite', (bool) ($perms['editarSite'] ?? false));
             $con->commit();
         } catch (\Throwable $e) {
             $con->rollBack();
@@ -486,9 +489,19 @@ class UserService
      */
     public function getAddEventPermission(int $personId): bool
     {
+        return $this->getConfigGrant($personId, 'bAddEvent');
+    }
+
+    public function getEditarSitePermission(int $personId): bool
+    {
+        return $this->getConfigGrant($personId, 'bEditarSite');
+    }
+
+    private function getConfigGrant(int $personId, string $name): bool
+    {
         $row = UserConfigQuery::create()
             ->filterByPeronId($personId)
-            ->filterByName('bAddEvent')
+            ->filterByName($name)
             ->findOne();
         return $row !== null && $row->getPermission() === 'TRUE';
     }
@@ -508,9 +521,14 @@ class UserService
         // No early-return on isEventsEnabled() — always write the explicit row
         // so the user never inherits the shared default (peronId=0) value later
         // when the Events module is re-enabled.
+        $this->saveConfigGrant($personId, 'bAddEvent', $enabled);
+    }
+
+    private function saveConfigGrant(int $personId, string $name, bool $enabled): void
+    {
         $default = UserConfigQuery::create()
             ->filterByPeronId(0)
-            ->filterByName('bAddEvent')
+            ->filterByName($name)
             ->findOne();
         if ($default === null) {
             return;

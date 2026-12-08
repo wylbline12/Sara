@@ -59,6 +59,7 @@ final class AuthorizationService
             'bNotes' => 'notes.read',
             'bAddEvent' => 'events.create',
             'bEmailMailto' => 'email.mailto',
+            'bEditarSite' => 'site.manage',
             default => null,
         };
 
@@ -140,6 +141,7 @@ final class AuthorizationService
             'notes' => $user->isNotes(),
             'events.add' => $this->hasUserConfigGrant($user, 'bAddEvent'),
             'email' => $this->hasUserConfigGrant($user, 'bEmailMailto'),
+            'site.edit' => $this->hasUserConfigGrant($user, 'bEditarSite'),
         ]));
     }
 

@@ -1,0 +1,176 @@
+<?php
+
+namespace ChurchCRM\Sara\Site;
+
+/**
+ * Os tipos de bloco de uma página e os campos de cada um. Tudo que chega do editor passa por
+ * normalizar(): campos desconhecidos somem, textos são aparados e cortados no tamanho, e endereços
+ * só ficam quando são http(s), mailto, tel ou um caminho do próprio site.
+ */
+final class Blocos
+{
+    public const MAX_BLOCOS = 60;
+
+    private const CURTO = 150;
+    private const MEDIO = 300;
+    private const LONGO = 5000;
+    private const MAX_ITENS = 20;
+
+    /**
+     * Tipos de bloco na ordem do menu "Adicionar bloco".
+     *
+     * @return array<string, array{nome: string, campos: array<string, array{rotulo: string, tipo: string}>}>
+     */
+    public static function catalogo(): array
+    {
+        return [
+            'destaque' => [
+                'nome' => gettext('Destaque'),
+                'campos' => [
+                    'titulo' => ['rotulo' => gettext('Título'), 'tipo' => 'texto'],
+                    'subtitulo' => ['rotulo' => gettext('Subtítulo'), 'tipo' => 'area'],
+                    'imagem' => ['rotulo' => gettext('Imagem de fundo (endereço)'), 'tipo' => 'url'],
+                    'botaoTexto' => ['rotulo' => gettext('Texto do botão'), 'tipo' => 'texto'],
+                    'botaoLink' => ['rotulo' => gettext('Link do botão'), 'tipo' => 'url'],
+                ],
+            ],
+            'texto' => [
+                'nome' => gettext('Texto'),
+                'campos' => [
+                    'titulo' => ['rotulo' => gettext('Título'), 'tipo' => 'texto'],
+                    'texto' => ['rotulo' => gettext('Texto'), 'tipo' => 'longo'],
+                ],
+            ],
+            'imagem' => [
+                'nome' => gettext('Imagem'),
+                'campos' => [
+                    'imagem' => ['rotulo' => gettext('Endereço da imagem'), 'tipo' => 'url'],
+                    'alt' => ['rotulo' => gettext('Descrição da imagem'), 'tipo' => 'texto'],
+                    'legenda' => ['rotulo' => gettext('Legenda'), 'tipo' => 'texto'],
+                ],
+            ],
+            'chamada' => [
+                'nome' => gettext('Chamada para ação'),
+                'campos' => [
+                    'titulo' => ['rotulo' => gettext('Título'), 'tipo' => 'texto'],
+                    'texto' => ['rotulo' => gettext('Texto'), 'tipo' => 'area'],
+                    'botaoTexto' => ['rotulo' => gettext('Texto do botão'), 'tipo' => 'texto'],
+                    'botaoLink' => ['rotulo' => gettext('Link do botão'), 'tipo' => 'url'],
+                ],
+            ],
+            'horarios' => [
+                'nome' => gettext('Horários de culto'),
+                'campos' => [
+                    'titulo' => ['rotulo' => gettext('Título'), 'tipo' => 'texto'],
+                    'itens' => ['rotulo' => gettext('Horários'), 'tipo' => 'horarios'],
+                ],
+            ],
+            'contato' => [
+                'nome' => gettext('Contato e endereço'),
+                'campos' => [
+                    'titulo' => ['rotulo' => gettext('Título'), 'tipo' => 'texto'],
+                    'texto' => ['rotulo' => gettext('Texto'), 'tipo' => 'area'],
+                    'mapa' => ['rotulo' => gettext('Mostrar link para o mapa'), 'tipo' => 'sim'],
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * @param mixed $blocos o que veio do editor
+     *
+     * @return list<array<string, mixed>> blocos válidos, cada um com 'tipo'
+     */
+    public static function normalizar(mixed $blocos): array
+    {
+        if (!is_array($blocos)) {
+            return [];
+        }
+        $catalogo = self::catalogo();
+        $resultado = [];
+        foreach (array_values($blocos) as $bloco) {
+            if (count($resultado) >= self::MAX_BLOCOS) {
+                break;
+            }
+            $tipo = is_array($bloco) ? ($bloco['tipo'] ?? null) : null;
+            if (!is_string($tipo) || !isset($catalogo[$tipo])) {
+                continue;
+            }
+            $limpo = ['tipo' => $tipo];
+            foreach ($catalogo[$tipo]['campos'] as $campo => $definicao) {
+                $limpo[$campo] = self::campo($definicao['tipo'], $bloco[$campo] ?? null);
+            }
+            $resultado[] = $limpo;
+        }
+
+        return $resultado;
+    }
+
+    /** Um endereço que pode ir num href ou src, ou '' quando não é seguro. */
+    public static function url(mixed $valor): string
+    {
+        $url = self::texto($valor, 500);
+        if ($url === '') {
+            return '';
+        }
+        if (preg_match('#^/(?!/)#', $url) === 1) {
+            return $url;
+        }
+        if (preg_match('#^(https?://[^\s/]+|mailto:|tel:)#i', $url) === 1) {
+            return $url;
+        }
+
+        return '';
+    }
+
+    private static function campo(string $tipo, mixed $valor): mixed
+    {
+        return match ($tipo) {
+            'texto' => self::texto($valor, self::CURTO),
+            'area' => self::texto($valor, self::MEDIO, true),
+            'longo' => self::texto($valor, self::LONGO, true),
+            'url' => self::url($valor),
+            'sim' => filter_var($valor, FILTER_VALIDATE_BOOLEAN),
+            'horarios' => self::horarios($valor),
+            default => '',
+        };
+    }
+
+    private static function texto(mixed $valor, int $max, bool $multilinha = false): string
+    {
+        if (!is_string($valor) && !is_int($valor) && !is_float($valor)) {
+            return '';
+        }
+        $texto = str_replace(["\r\n", "\r"], "\n", (string) $valor);
+        $texto = preg_replace('/[^\P{C}\n\t]/u', '', $texto) ?? '';
+        if (!$multilinha) {
+            $texto = preg_replace('/\s+/u', ' ', $texto) ?? '';
+        }
+
+        return mb_substr(trim($texto), 0, $max);
+    }
+
+    /** @return list<array{dia: string, hora: string, descricao: string}> */
+    private static function horarios(mixed $valor): array
+    {
+        if (!is_array($valor)) {
+            return [];
+        }
+        $itens = [];
+        foreach (array_values($valor) as $item) {
+            if (!is_array($item) || count($itens) >= self::MAX_ITENS) {
+                continue;
+            }
+            $linha = [
+                'dia' => self::texto($item['dia'] ?? '', 40),
+                'hora' => self::texto($item['hora'] ?? '', 20),
+                'descricao' => self::texto($item['descricao'] ?? '', 100),
+            ];
+            if ($linha['dia'] !== '' || $linha['hora'] !== '' || $linha['descricao'] !== '') {
+                $itens[] = $linha;
+            }
+        }
+
+        return $itens;
+    }
+}

@@ -1,0 +1,8 @@
+{% if b.imagem %}
+<section class="site-bloco site-imagem">
+    <figure class="site-largura">
+        <img src="{{ b.imagem }}" alt="{{ b.alt }}" loading="lazy">
+        {% if b.legenda %}<figcaption>{{ b.legenda }}</figcaption>{% endif %}
+    </figure>
+</section>
+{% endif %}

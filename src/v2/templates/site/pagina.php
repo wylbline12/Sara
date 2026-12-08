@@ -1,0 +1,105 @@
+<?php
+
+use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Utils\InputUtils;
+
+require SystemURLs::getDocumentRoot() . '/Include/Header.php';
+?>
+
+<?php if ($semIgreja) : ?>
+    <div class="alert alert-info"><?= gettext('Escolha uma igreja no seletor do topo para editar o site dela.') ?></div>
+<?php else : ?>
+<div class="row g-3" id="paginaEditor">
+    <div class="col-12 col-xl-5">
+        <form class="card mb-3" id="paginaDados" novalidate>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label required" for="paginaTitulo"><?= gettext('Título') ?></label>
+                    <input type="text" class="form-control" id="paginaTitulo" maxlength="150" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="paginaSlug"><?= gettext('Endereço') ?></label>
+                    <div class="input-group">
+                        <span class="input-group-text">/</span>
+                        <input type="text" class="form-control" id="paginaSlug" maxlength="100" autocomplete="off" spellcheck="false">
+                    </div>
+                    <div class="form-text"><?= gettext('Vazio, usa o título. Só letras minúsculas, números e hífens.') ?></div>
+                </div>
+                <div class="row g-2">
+                    <div class="col-sm-6">
+                        <label class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="paginaInicial">
+                            <span class="form-check-label"><?= gettext('Página inicial') ?></span>
+                        </label>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="paginaNoMenu" checked>
+                            <span class="form-check-label"><?= gettext('Mostrar no menu') ?></span>
+                        </label>
+                    </div>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label" for="paginaOrdem"><?= gettext('Posição no menu') ?></label>
+                    <input type="number" class="form-control sara-site-ordem" id="paginaOrdem" min="0" max="999" value="0">
+                </div>
+                <details class="mt-3">
+                    <summary class="text-body-secondary"><?= gettext('Busca e compartilhamento') ?></summary>
+                    <div class="mt-2 mb-2">
+                        <label class="form-label" for="paginaSeoTitulo"><?= gettext('Título para o Google') ?></label>
+                        <input type="text" class="form-control" id="paginaSeoTitulo" maxlength="150">
+                    </div>
+                    <div>
+                        <label class="form-label" for="paginaSeoDescricao"><?= gettext('Descrição para o Google') ?></label>
+                        <textarea class="form-control" id="paginaSeoDescricao" rows="2" maxlength="300"></textarea>
+                    </div>
+                </details>
+            </div>
+        </form>
+
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><?= gettext('Blocos') ?></h3>
+                <div class="card-actions dropdown">
+                    <button type="button" class="btn btn-sm btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown" id="paginaAdicionar"><i class="fa-solid fa-plus me-1"></i><?= gettext('Adicionar bloco') ?></button>
+                    <div class="dropdown-menu dropdown-menu-end" id="paginaTiposDeBloco"></div>
+                </div>
+            </div>
+            <div class="card-body d-flex flex-column gap-3" id="paginaBlocos">
+                <div class="text-body-secondary"><?= gettext('Carregando…') ?></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-xl-7">
+        <div class="card sara-site-previa">
+            <div class="card-header">
+                <h3 class="card-title"><?= gettext('Pré-visualização') ?></h3>
+                <div class="card-actions btn-group btn-group-sm" role="group" aria-label="<?= InputUtils::escapeAttribute(gettext('Largura da pré-visualização')) ?>">
+                    <button type="button" class="btn active" data-largura="100%" aria-pressed="true"><i class="fa-solid fa-desktop"></i><span class="visually-hidden"><?= gettext('Computador') ?></span></button>
+                    <button type="button" class="btn" data-largura="390px" aria-pressed="false"><i class="fa-solid fa-mobile-screen"></i><span class="visually-hidden"><?= gettext('Celular') ?></span></button>
+                </div>
+            </div>
+            <div class="sara-site-previa-moldura">
+                <iframe id="paginaPrevia" title="<?= InputUtils::escapeAttribute(gettext('Pré-visualização da página')) ?>"></iframe>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="sara-site-barra" id="paginaAcoes">
+    <span class="text-body-secondary small me-auto" id="paginaEstado"></span>
+    <button type="button" class="btn btn-outline-danger d-none" id="paginaExcluir"><i class="fa-solid fa-trash me-1"></i><?= gettext('Excluir') ?></button>
+    <a class="btn btn-outline-secondary d-none" id="paginaVer" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square me-1"></i><?= gettext('Ver no site') ?></a>
+    <button type="button" class="btn btn-outline-primary" id="paginaRascunho"><?= gettext('Salvar rascunho') ?></button>
+    <button type="button" class="btn btn-primary" id="paginaPublicar"><?= gettext('Publicar') ?></button>
+</div>
+
+<script nonce="<?= SystemURLs::getCSPNonce() ?>">
+window.CRM = window.CRM || {};
+window.CRM.sitePagina = <?= InputUtils::jsonEncodeForScript(['id' => $paginaId]) ?>;
+</script>
+<script nonce="<?= SystemURLs::getCSPNonce() ?>" src="<?= SystemURLs::assetVersioned('/skin/v2/sara-site-editor.min.js') ?>"></script>
+<?php endif; ?>
+
+<?php
+require SystemURLs::getDocumentRoot() . '/Include/Footer.php';
