@@ -6,6 +6,7 @@
 
 import { errorMessage } from "../api";
 import { type Conflito, carregarMatriz, type EscalaNaMatriz, type MatrizDeEscala } from "../escala-api";
+import { montarGerador } from "./gerador-escala";
 import { appLocale, escapeAttribute, escapeHtml, isoDate } from "./ui";
 
 function cabecalhoDoDia(iso: string): string {
@@ -105,9 +106,23 @@ function resumo(matriz: MatrizDeEscala): string {
     `<span class="badge ${classe} me-2"><i class="fa-solid ${icone} me-1" aria-hidden="true"></i>${escapeHtml(texto)}</span>`;
 
   return [
-    item("bg-danger-lt text-danger", "fa-ban", i18next.t("{{n}} bloqueios", { n: r.bloqueios })),
-    item("bg-warning-lt text-warning", "fa-triangle-exclamation", i18next.t("{{n}} alertas", { n: r.alertas })),
-    item("bg-secondary-lt", "fa-calendar-xmark", i18next.t("{{n}} dias indisponíveis", { n: r.indisponiveis })),
+    item(
+      "bg-danger-lt text-danger",
+      "fa-ban",
+      r.bloqueios === 1 ? i18next.t("1 bloqueio") : i18next.t("{{n}} bloqueios", { n: r.bloqueios }),
+    ),
+    item(
+      "bg-warning-lt text-warning",
+      "fa-triangle-exclamation",
+      r.alertas === 1 ? i18next.t("1 alerta") : i18next.t("{{n}} alertas", { n: r.alertas }),
+    ),
+    item(
+      "bg-secondary-lt",
+      "fa-calendar-xmark",
+      r.indisponiveis === 1
+        ? i18next.t("1 dia indisponível")
+        : i18next.t("{{n}} dias indisponíveis", { n: r.indisponiveis }),
+    ),
     `<span class="text-body-secondary small">${escapeHtml(
       i18next.t("Azul: este ministério. Cinza: outro ministério. Passe o mouse para ver os detalhes."),
     )}</span>`,
@@ -134,7 +149,13 @@ export function ligarAbaMatriz(ministerioId: number): void {
           <option value="12">${escapeHtml(i18next.t("12 semanas"))}</option>
         </select>
       </div>
+      <div class="col-12 col-md-auto ms-md-auto">
+        <button type="button" class="btn btn-primary w-100" id="gerador-simular">
+          <i class="fa-solid fa-wand-magic-sparkles me-1" aria-hidden="true"></i>${escapeHtml(i18next.t("Gerar escala"))}
+        </button>
+      </div>
     </div>
+    <div id="gerador-resultado"></div>
     <div class="mb-2" id="matriz-resumo"></div>
     <div id="matriz-corpo"></div>`;
   const de = container.querySelector<HTMLInputElement>("#matriz-de");
@@ -164,6 +185,17 @@ export function ligarAbaMatriz(ministerioId: number): void {
         }
       });
   };
+  const botaoGerar = container.querySelector<HTMLButtonElement>("#gerador-simular");
+  const saidaGerador = container.querySelector<HTMLElement>("#gerador-resultado");
+  if (botaoGerar && saidaGerador) {
+    montarGerador(
+      botaoGerar,
+      saidaGerador,
+      ministerioId,
+      () => ({ de: de.value, semanas: Number(semanas.value) }),
+      carregar,
+    );
+  }
   de.addEventListener("change", carregar);
   semanas.addEventListener("change", carregar);
 

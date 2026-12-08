@@ -4,6 +4,7 @@ use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\model\ChurchCRM\IndisponibilidadeQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerMinistry;
+use ChurchCRM\Sara\Escala\GeradorDeEscala;
 use ChurchCRM\Sara\Escala\Indisponibilidades;
 use ChurchCRM\Sara\Escala\MatrizDeEscala;
 use ChurchCRM\Utils\DateTimeUtils;
@@ -17,6 +18,8 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Routing\RouteCollectorProxy;
 
 /**
+ * Rotas do SARA sobre as escalas: avisos de indisponibilidade, matriz e gerador automático.
+ *
  * Avisos de "não posso servir". O voluntário cuida dos seus em /ministries/me (a pessoa vem
  * da sessão, nunca do corpo). O coordenador vê e registra os das pessoas do banco de
  * voluntários do ministério que coordena, por exemplo quando o aviso chega por telefone.
@@ -35,9 +38,11 @@ $app->group('/ministries/ministries/{ministryId:[0-9]+}/indisponibilidades', fun
     $group->delete('/{id:[0-9]+}', 'removerIndisponibilidadeNoMinisterio');
 })->add(new VolunteerMinistryMiddleware())->add(VolunteerCoordinatorRoleAuthMiddleware::class);
 
-$app->get('/ministries/ministries/{ministryId:[0-9]+}/matriz', 'matrizDeEscalaDoMinisterio')
-    ->add(new VolunteerMinistryMiddleware())
-    ->add(VolunteerCoordinatorRoleAuthMiddleware::class);
+$app->group('/ministries/ministries/{ministryId:[0-9]+}', function (RouteCollectorProxy $group): void {
+    $group->get('/matriz', 'matrizDeEscalaDoMinisterio');
+    $group->get('/gerador', 'simularGeradorDeEscala');
+    $group->post('/gerador/publicar', 'publicarGeradorDeEscala');
+})->add(new VolunteerMinistryMiddleware())->add(VolunteerCoordinatorRoleAuthMiddleware::class);
 
 /**
  * @OA\Get(
@@ -243,13 +248,87 @@ function matrizDeEscalaDoMinisterio(Request $request, Response $response): Respo
 {
     /** @var VolunteerMinistry $ministerio */
     $ministerio = $request->getAttribute('volunteerMinistry');
+    [$de, $ate] = escalaPeriodoPedido($request);
+
+    return SlimUtils::renderJSON($response, ['de' => $de, 'ate' => $ate] + (new MatrizDeEscala())->montar((int) $ministerio->getId(), $de, $ate));
+}
+
+/**
+ * @OA\Get(
+ *     path="/ministries/ministries/{ministryId}/gerador",
+ *     operationId="simularGeradorDeEscala",
+ *     summary="Simular o preenchimento automático das vagas do ministério",
+ *     description="Para cada vaga abaixo do mínimo, escolhe entre o banco de voluntários qualificado quem não tem bloqueio no motor de conflitos, com menos escalas recentes e já marcadas, menos alertas e que serviu há mais tempo. Não grava nada.",
+ *     tags={"Volunteer"},
+ *     security={{"ApiKeyAuth":{}}},
+ *     @OA\Parameter(name="ministryId", in="path", required=true, @OA\Schema(type="integer")),
+ *     @OA\Parameter(name="de", in="query", required=false, @OA\Schema(type="string", format="date")),
+ *     @OA\Parameter(name="semanas", in="query", required=false, @OA\Schema(type="integer", minimum=1, maximum=26)),
+ *     @OA\Response(response=200, description="{de, ate, propostas, lacunas, carga, semanasDeHistorico}"),
+ *     @OA\Response(response=403, description="Não coordena este ministério")
+ * )
+ */
+function simularGeradorDeEscala(Request $request, Response $response): Response
+{
+    /** @var VolunteerMinistry $ministerio */
+    $ministerio = $request->getAttribute('volunteerMinistry');
+    [$de, $ate] = escalaPeriodoPedido($request);
+
+    return SlimUtils::renderJSON($response, ['de' => $de, 'ate' => $ate] + (new GeradorDeEscala())->simular((int) $ministerio->getId(), $de, $ate));
+}
+
+/**
+ * @OA\Post(
+ *     path="/ministries/ministries/{ministryId}/gerador/publicar",
+ *     operationId="publicarGeradorDeEscala",
+ *     summary="Gravar as propostas escolhidas da simulação",
+ *     description="Cada proposta vira uma escala pendente de resposta, com as mesmas checagens de uma escala manual. O que mudou desde a simulação é recusado e listado em falhas, sem desfazer as demais.",
+ *     tags={"Volunteer"},
+ *     security={{"ApiKeyAuth":{}}},
+ *     @OA\Parameter(name="ministryId", in="path", required=true, @OA\Schema(type="integer")),
+ *     @OA\RequestBody(required=true, @OA\JsonContent(
+ *         required={"propostas"},
+ *         @OA\Property(property="propostas", type="array", @OA\Items(
+ *             @OA\Property(property="ocorrenciaId", type="integer"),
+ *             @OA\Property(property="posicaoId", type="integer"),
+ *             @OA\Property(property="pessoaId", type="integer")
+ *         ))
+ *     )),
+ *     @OA\Response(response=200, description="{publicadas, falhas}"),
+ *     @OA\Response(response=400, description="Nenhuma proposta")
+ * )
+ */
+function publicarGeradorDeEscala(Request $request, Response $response): Response
+{
+    /** @var VolunteerMinistry $ministerio */
+    $ministerio = $request->getAttribute('volunteerMinistry');
+    $propostas = ((array) $request->getParsedBody())['propostas'] ?? null;
+    if (!is_array($propostas) || $propostas === [] || count($propostas) > GeradorDeEscala::MAX_PUBLICAR) {
+        return SlimUtils::renderErrorJSON($response, gettext('Escolha ao menos uma proposta para publicar.'), [], 400, null, $request);
+    }
+    $limpas = [];
+    foreach ($propostas as $proposta) {
+        if (is_array($proposta)) {
+            $limpas[] = [
+                'ocorrenciaId' => (int) ($proposta['ocorrenciaId'] ?? 0),
+                'posicaoId' => (int) ($proposta['posicaoId'] ?? 0),
+                'pessoaId' => (int) ($proposta['pessoaId'] ?? 0),
+            ];
+        }
+    }
+
+    return SlimUtils::renderJSON($response, (new GeradorDeEscala())->publicar((int) $ministerio->getId(), $limpas, AuthenticationManager::getCurrentUser()));
+}
+
+/** @return array{0: string, 1: string} de e até (ISO) a partir de ?de= e ?semanas= */
+function escalaPeriodoPedido(Request $request): array
+{
     $parametros = $request->getQueryParams();
     $de = DateTimeUtils::parseIsoDate($parametros['de'] ?? '', 2000);
     if ($de === '') {
         $de = DateTimeUtils::getTodayDate();
     }
     $semanas = max(1, min(MatrizDeEscala::MAX_SEMANAS, (int) ($parametros['semanas'] ?? 8)));
-    $ate = (new \DateTimeImmutable($de))->modify('+' . ($semanas * 7 - 1) . ' days')->format('Y-m-d');
 
-    return SlimUtils::renderJSON($response, ['de' => $de, 'ate' => $ate] + (new MatrizDeEscala())->montar((int) $ministerio->getId(), $de, $ate));
+    return [$de, (new \DateTimeImmutable($de))->modify('+' . ($semanas * 7 - 1) . ' days')->format('Y-m-d')];
 }
