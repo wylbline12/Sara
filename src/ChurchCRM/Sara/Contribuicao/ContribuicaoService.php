@@ -16,6 +16,7 @@ use ChurchCRM\model\ChurchCRM\MeioDePagamentoQuery;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\Pledge;
+use ChurchCRM\Sara\Eventos\InscricaoService;
 use ChurchCRM\Sara\Igreja\IgrejaContexto;
 use ChurchCRM\Sara\Pessoa\DadosPessoaisService;
 use ChurchCRM\Service\PledgeWriter;
@@ -247,30 +248,35 @@ final class ContribuicaoService
             throw new \InvalidArgumentException(gettext('Para continuar, marque que concorda com o uso dos seus dados.'));
         }
 
+        return $this->abrirCobranca($meio, $fundo, $valor, $nome, $email, $telefone, $pessoa !== null ? (int) $pessoa->getId() : null, $origem === 'portal' ? 'portal' : 'site', sprintf(gettext('Contribuição: %s'), $fundos[$fundo]), $urlBase);
+    }
+
+    /**
+     * Cria a contribuição e abre a cobrança no provedor da igreja, sem as regras do formulário de
+     * contribuição (fundos permitidos, faixa de valor); quem chama já validou o pedido.
+     *
+     * @throws FalhaNoPagamento
+     */
+    public function abrirCobranca(MeioDePagamento $meio, int $fundo, float $valor, string $nome, string $email, string $telefone, ?int $pessoaId, string $origem, string $descricao, string $urlBase): Contribuicao
+    {
         $contribuicao = (new Contribuicao())
-            ->setIgrejaId($igrejaId)
+            ->setIgrejaId((int) $meio->getIgrejaId())
             ->setCodigo(self::novoCodigo())
-            ->setPessoaId($pessoa !== null ? (int) $pessoa->getId() : null)
+            ->setPessoaId($pessoaId)
             ->setNome($nome)
             ->setEmail($email !== '' ? mb_strtolower($email) : null)
             ->setTelefone($telefone !== '' ? $telefone : null)
             ->setFundoId($fundo)
             ->setValor(number_format($valor, 2, '.', ''))
             ->setProvedor((string) $meio->getProvedor())
-            ->setOrigem($origem === 'portal' ? 'portal' : 'site')
+            ->setOrigem($origem)
             ->setStatus(Situacao::PENDENTE)
             ->setCriadaEm(new \DateTimeImmutable());
 
         $base = rtrim($urlBase, '/');
         $pagina = $base . '/contribuir/' . $contribuicao->getCodigo();
         $aviso = str_starts_with($base, 'https://') ? $base . '/contribuir/aviso/' . $meio->getProvedor() : '';
-        $cobranca = $this->provedor((string) $meio->getProvedor())->cobrar(
-            $contribuicao,
-            $meio,
-            sprintf(gettext('Contribuição: %s'), $fundos[$fundo]),
-            $pagina . '/retorno',
-            $aviso
-        );
+        $cobranca = $this->provedor((string) $meio->getProvedor())->cobrar($contribuicao, $meio, $descricao, $pagina . '/retorno', $aviso);
         $contribuicao
             ->setExternoId($cobranca->externoId)
             ->setPixCopiaCola($cobranca->pixCopiaCola)
@@ -353,6 +359,9 @@ final class ContribuicaoService
         }
         $this->lancar($contribuicao, $confirmadaPor ?? 0);
         $this->enviarRecibo($contribuicao);
+        if ($contribuicao->getOrigem() === 'evento') {
+            (new InscricaoService())->pagamentoConfirmado($contribuicao);
+        }
     }
 
     public function cancelar(Contribuicao $contribuicao): void
@@ -602,7 +611,8 @@ final class ContribuicaoService
         return $deposito;
     }
 
-    private function pessoaPeloEmail(int $igrejaId, string $email): ?int
+    /** A pessoa da igreja com este e-mail, quando há exatamente uma. */
+    public function pessoaPeloEmail(int $igrejaId, string $email): ?int
     {
         if ($email === '') {
             return null;

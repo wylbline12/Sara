@@ -15,7 +15,8 @@ use ChurchCRM\Utils\LoggerUtils;
  * inicial a quem não entrou como equipe (a equipe continua indo ao painel); um endereço de uma
  * palavra que não é do sistema mostra a página com esse endereço; /blog, /pregacoes, /ao-vivo,
  * /sitemap.xml e /robots.txt têm respostas próprias. Sem site publicado, nada muda, exceto os
- * questionários (/questionario/endereço), a contribuição online (/contribuir) e a política de
+ * questionários (/questionario/endereço), a contribuição online (/contribuir), a inscrição em eventos
+ * (/inscricao, /ingresso) e a política de
  * privacidade, que funcionam sem o site.
  */
 final class SitePublico
@@ -26,6 +27,9 @@ final class SitePublico
         $metodo = $_SERVER['REQUEST_METHOD'] ?? 'GET';
         if ($arquivoDoSistema === null && ($slug === 'contribuir' || str_starts_with($slug, 'contribuir/'))) {
             return ContribuicaoNoSite::atender($slug, $metodo);
+        }
+        if ($arquivoDoSistema === null && (str_starts_with($slug, 'inscricao/') || str_starts_with($slug, 'ingresso/'))) {
+            return InscricaoNoSite::atender($slug, $metodo);
         }
         if ($metodo === 'POST' && $slug === 'formulario' && $arquivoDoSistema === null) {
             return self::receberFormulario();

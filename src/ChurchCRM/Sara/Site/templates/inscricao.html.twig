@@ -1,0 +1,108 @@
+{% extends 'base.html.twig' %}
+{% block conteudo %}
+{% set e = tela.evento %}
+<section class="site-bloco site-contribuir site-inscricao">
+    <div class="site-largura site-coluna">
+        <header class="site-questionario-topo">
+            <p class="site-questionario-rotulo">{{ tela.estado == 'ingresso' ? gettext('Ingresso') : gettext('Inscrição') }}</p>
+            <h1>{{ e.titulo }}</h1>
+            <p class="site-inscricao-quando">{{ e.quando }}{% if e.local %} · {{ e.local }}{% endif %}</p>
+        </header>
+
+        {% if tela.estado == 'ingresso' %}
+            {% set i = tela.i %}
+            <dl class="site-contribuir-resumo">
+                <div><dt>{{ gettext('Inscrito') }}</dt><dd>{{ i.nome }}</dd></div>
+                {% if i.lote %}<div><dt>{{ gettext('Lote') }}</dt><dd>{{ i.lote }} · {{ i.valor }}</dd></div>{% endif %}
+                <div><dt>{{ gettext('Situação') }}</dt><dd><span class="site-contribuir-situacao" data-status="{{ i.status == 'confirmada' ? 'paga' : i.status }}">{{ i.rotulo }}</span></dd></div>
+            </dl>
+            {% if i.status == 'confirmada' %}
+                <div class="site-contribuir-pagar site-ingresso">
+                    <img class="site-contribuir-qr" src="{{ i.qr }}" width="280" height="280" alt="{{ gettext('QR Code do ingresso de %s')|format(i.nome) }}">
+                    <p class="site-ingresso-codigo">{{ i.codigo }}</p>
+                    {% if i.checkin %}
+                        <p class="site-contribuir-aviso" role="status">{{ gettext('Check-in feito em %s. Bom evento!')|format(i.checkin) }}</p>
+                    {% else %}
+                        <p class="site-contribuir-aviso">{{ gettext('Mostre este QR Code na entrada. Guarde esta página ou o e-mail com o link do ingresso.') }}</p>
+                    {% endif %}
+                    {% if tela.instrucoes %}<div class="site-prosa">{{ tela.instrucoes|paragrafos }}</div>{% endif %}
+                </div>
+            {% elseif i.status == 'pendente' %}
+                <div class="site-contribuir-pagar" data-contribuir data-situacao="{{ i.situacao }}" data-manual="0">
+                    <p>{{ gettext('Sua vaga está reservada. Falta pagar a inscrição para receber o ingresso.') }}</p>
+                    {% if i.pagar %}<a class="site-botao" href="{{ i.pagar }}">{{ gettext('Pagar a inscrição') }}</a>{% endif %}
+                    <p class="site-contribuir-aviso" role="status" aria-live="polite">{{ gettext('Assim que o pagamento for confirmado, o ingresso aparece aqui e chega no seu e-mail.') }}</p>
+                </div>
+                <script src="{{ contribuirJs }}" defer></script>
+            {% else %}
+                <div class="site-questionario-fim">
+                    <p>{{ gettext('Esta inscrição foi cancelada. Se ainda houver vagas, você pode se inscrever de novo.') }}</p>
+                </div>
+            {% endif %}
+        {% else %}
+            {% if tela.descricao %}<div class="site-prosa site-inscricao-descricao">{{ tela.descricao|paragrafos }}</div>{% endif %}
+            {% if tela.fechada %}
+                <div class="site-questionario-fim">
+                    <p>{{ tela.fechada }}</p>
+                    <a class="site-botao" href="{{ raiz }}/">{{ gettext('Voltar ao site') }}</a>
+                </div>
+            {% else %}
+            {% set v = tela.valores %}
+            {% if tela.vagas is not null or tela.encerra %}
+                <p class="site-form-dica site-inscricao-prazo">
+                    {% if tela.vagas is not null %}{{ ngettext('Resta %d vaga.', 'Restam %d vagas.', tela.vagas)|format(tela.vagas) }}{% endif %}
+                    {% if tela.encerra %}{{ gettext('Inscrições até %s.')|format(tela.encerra) }}{% endif %}
+                </p>
+            {% endif %}
+            <form class="site-form site-questionario-form" method="post" action="{{ tela.acao }}">
+                <input type="hidden" name="token" value="{{ tela.token }}">
+                <div class="site-form-isca" aria-hidden="true">
+                    <label>{{ gettext('Não preencha este campo') }} <input type="text" name="site" tabindex="-1" autocomplete="off"></label>
+                </div>
+                {% if tela.erro %}<p class="site-questionario-erro" role="alert">{{ tela.erro }}</p>{% endif %}
+                <fieldset class="site-pergunta">
+                    <legend>{{ gettext('Lote') }}</legend>
+                    <div class="site-opcoes">
+                        {% for l in tela.lotes %}
+                        <label class="site-opcao site-inscricao-lote">
+                            <input type="radio" name="lote" value="{{ l.id }}"{% if v.lote == l.id or (not v.lote and loop.first) %} checked{% endif %} required>
+                            <span class="site-inscricao-lote-nome">{{ l.nome }}{% if l.ate %} <small>{{ gettext('até %s')|format(l.ate) }}</small>{% endif %}{% if l.restantes is not null and l.restantes <= 10 %} <small>{{ ngettext('última vaga', '%d vagas', l.restantes)|format(l.restantes) }}</small>{% endif %}</span>
+                            <strong>{{ l.preco }}</strong>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+                <fieldset class="site-pergunta site-questionario-quem">
+                    <legend>{{ gettext('Quem vai participar') }}</legend>
+                    <div class="site-campo">
+                        <label for="i-nome">{{ gettext('Nome completo') }}</label>
+                        <input id="i-nome" name="nome" type="text" maxlength="120" autocomplete="name" value="{{ v.nome ?? '' }}" required>
+                    </div>
+                    <div class="site-campo-par">
+                        <div class="site-campo">
+                            <label for="i-email">{{ gettext('E-mail') }}</label>
+                            <input id="i-email" name="email" type="email" maxlength="150" autocomplete="email" value="{{ v.email ?? '' }}" required>
+                        </div>
+                        <div class="site-campo">
+                            <label for="i-telefone">{{ gettext('Telefone ou WhatsApp') }} <span class="site-opcional">{{ gettext('opcional') }}</span></label>
+                            <input id="i-telefone" name="telefone" type="tel" maxlength="30" autocomplete="tel" inputmode="tel" value="{{ v.telefone ?? '' }}">
+                        </div>
+                    </div>
+                    {% if tela.temCupom %}
+                    <div class="site-campo">
+                        <label for="i-cupom">{{ gettext('Cupom de desconto') }} <span class="site-opcional">{{ gettext('opcional') }}</span></label>
+                        <input id="i-cupom" name="cupom" type="text" maxlength="30" autocomplete="off" autocapitalize="characters" value="{{ v.cupom ?? '' }}">
+                    </div>
+                    {% endif %}
+                    <p class="site-form-dica">{{ gettext('O ingresso com o QR Code vai para o seu e-mail.') }}</p>
+                    <label class="site-marcar"><input type="checkbox" name="consentimento" value="1" required> <span>{{ gettext('Concordo que a igreja guarde meu nome e contato junto com esta inscrição.') }} <a href="{{ tela.privacidade }}" target="_blank" rel="noopener">{{ gettext('Política de privacidade') }}</a></span></label>
+                </fieldset>
+                <div class="site-form-fim">
+                    <button type="submit" class="site-botao">{{ gettext('Fazer a inscrição') }}</button>
+                </div>
+            </form>
+            {% endif %}
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

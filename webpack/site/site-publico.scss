@@ -1866,3 +1866,40 @@ main:focus {
         color: #69db7c;
     }
 }
+
+// Inscrição em eventos.
+.site .site-inscricao-quando {
+    margin: 0.5rem 0 0;
+    font: 500 1.0625rem/1.4 var(--grotesca);
+}
+
+.site-inscricao-descricao {
+    margin-bottom: 1.5rem;
+}
+
+.site .site-inscricao-prazo {
+    margin-bottom: 1rem;
+}
+
+.site-inscricao-lote strong {
+    margin-left: auto;
+    white-space: nowrap;
+}
+
+.site-inscricao-lote small {
+    display: block;
+    opacity: 0.75;
+    font-size: 0.8125rem;
+}
+
+.site-ingresso {
+    justify-items: center;
+    text-align: center;
+}
+
+.site .site-ingresso-codigo {
+    margin: 0;
+    font: 500 0.8125rem/1.3 ui-monospace, monospace;
+    letter-spacing: 0.05em;
+    word-break: break-all;
+}

@@ -6,6 +6,7 @@ use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Contribuicao;
 use ChurchCRM\model\ChurchCRM\Igreja;
+use ChurchCRM\model\ChurchCRM\InscricaoQuery;
 use ChurchCRM\model\ChurchCRM\Site;
 use ChurchCRM\Sara\Contribuicao\ContribuicaoService;
 use ChurchCRM\Sara\Contribuicao\FalhaNoPagamento;
@@ -180,6 +181,9 @@ final class ContribuicaoNoSite
                 'situacao' => SystemURLs::getRootPath() . '/contribuir/' . $codigo . '/situacao',
                 'pendente' => $contribuicao->getStatus() === Situacao::PENDENTE,
                 'paga' => $contribuicao->getStatus() === Situacao::PAGA,
+                'ingresso' => ($inscricao = $contribuicao->getOrigem() === 'evento' ? InscricaoQuery::create()->findOneByContribuicaoId((int) $contribuicao->getId()) : null) !== null
+                    ? SystemURLs::getRootPath() . '/ingresso/' . $inscricao->getCodigo()
+                    : '',
             ],
             'agradecimento' => (string) ($meio?->getAgradecimento() ?? ''),
         ]), !AuthenticationManager::validateUserSessionIsActive(false) && !isset($_COOKIE[session_name()]));
