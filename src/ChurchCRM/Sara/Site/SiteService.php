@@ -173,6 +173,7 @@ final class SiteService
         $site->setMenu((string) json_encode($gravar, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES))
             ->setAtualizadoEm(new \DateTimeImmutable())
             ->save();
+        CacheDoSite::limpar($igrejaId);
     }
 
     /**
@@ -198,6 +199,7 @@ final class SiteService
     {
         $site = $this->site($igrejaId) ?? throw new InvalidArgumentException(gettext('Salve a configuração do site antes de mudar a aparência.'));
         self::aplicarAparencia($site, $dados)->setAtualizadoEm(new \DateTimeImmutable())->save();
+        CacheDoSite::limpar($igrejaId);
 
         return $site;
     }
@@ -374,6 +376,7 @@ final class SiteService
             ->setRedes($redes === [] ? null : (string) json_encode($redes, JSON_UNESCAPED_SLASHES))
             ->setAtualizadoEm(new \DateTimeImmutable());
         $site->save();
+        CacheDoSite::limpar($igrejaId);
 
         return $site;
     }
@@ -454,6 +457,7 @@ final class SiteService
                 ->filterByInicial(true)
                 ->update(['Inicial' => false]));
         }
+        CacheDoSite::limpar($igrejaId);
 
         return $pagina;
     }
@@ -466,6 +470,7 @@ final class SiteService
         }
         (new VersoesDaPagina())->excluirDa((int) $pagina->getId());
         $pagina->delete();
+        CacheDoSite::limpar($igrejaId);
 
         return true;
     }

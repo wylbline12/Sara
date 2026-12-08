@@ -33,6 +33,7 @@ final class SitePublico
         if ($raiz && $equipe) {
             return false;
         }
+        $visitante = !$equipe && !isset($_COOKIE[session_name()]);
 
         try {
             $servico = new SiteService();
@@ -42,7 +43,23 @@ final class SitePublico
             if ($site === null || !$site->getPublicado() || $igreja === null) {
                 return false;
             }
+            $chave = $visitante && !$arquivo ? CacheDoSite::chave('/' . $slug, $_GET) : null;
+            if ($chave !== null && ($guardada = CacheDoSite::ler($igrejaId, $chave)) !== null) {
+                header('X-Cache: HIT');
+                self::enviar($guardada, $visitante);
+
+                return true;
+            }
+            $enviar = static function (string $html) use ($igrejaId, $chave, $visitante): void {
+                if ($chave !== null && http_response_code() === 200) {
+                    CacheDoSite::guardar($igrejaId, $chave, $html);
+                }
+                self::enviar($html, $visitante);
+            };
             if ($arquivo) {
+                if ($visitante) {
+                    self::semSessao();
+                }
                 header('X-Content-Type-Options: nosniff');
                 if ($slug === 'robots.txt') {
                     header('Content-Type: text/plain; charset=utf-8');
@@ -69,7 +86,7 @@ final class SitePublico
                     http_response_code(404);
                     $html = $renderer->naoEncontrada($site, $igreja);
                 }
-                self::enviar($html);
+                $enviar($html);
 
                 return true;
             }
@@ -79,7 +96,7 @@ final class SitePublico
                     return false;
                 }
                 http_response_code(404);
-                self::enviar($renderer->naoEncontrada($site, $igreja));
+                self::enviar($renderer->naoEncontrada($site, $igreja), $visitante);
 
                 return true;
             }
@@ -88,7 +105,7 @@ final class SitePublico
 
                 return true;
             }
-            self::enviar($renderer->pagina($site, $igreja, $pagina));
+            $enviar($renderer->pagina($site, $igreja, $pagina));
 
             return true;
         } catch (\Throwable $erro) {
@@ -111,6 +128,9 @@ final class SitePublico
             $igreja = $servico->igreja($igrejaId);
             if ($site === null || !$site->getPublicado() || $igreja === null) {
                 return false;
+            }
+            if (!isset($_COOKIE[session_name()])) {
+                self::semSessao();
             }
             $dados = $_POST;
             $voltar = self::paginaDeOrigem();
@@ -162,8 +182,25 @@ final class SitePublico
         return preg_match('#^/(?!/)[A-Za-z0-9/_.-]*$#', $caminho) === 1 ? $caminho : $raiz;
     }
 
-    private static function enviar(string $html): void
+    /**
+     * Quem chega sem cookie de sessão é visitante: o site não precisa de sessão, então ela não é
+     * criada no navegador (nada de cookie para aviso de LGPD) e a página pode vir do cache.
+     */
+    private static function semSessao(): void
     {
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_destroy();
+        }
+        if (!headers_sent()) {
+            header_remove('Set-Cookie');
+        }
+    }
+
+    private static function enviar(string $html, bool $visitante = false): void
+    {
+        if ($visitante) {
+            self::semSessao();
+        }
         header('Content-Type: text/html; charset=utf-8');
         header('X-Content-Type-Options: nosniff');
         header('Referrer-Policy: strict-origin-when-cross-origin');

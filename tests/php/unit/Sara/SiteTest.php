@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use ChurchCRM\Sara\Site\Aparencia;
 use ChurchCRM\Sara\Site\Blocos;
+use ChurchCRM\Sara\Site\CacheDoSite;
 use ChurchCRM\Sara\Site\ConteudoDoSite;
 use ChurchCRM\Sara\Site\FormularioService;
 use ChurchCRM\Sara\Site\MidiaService;
@@ -220,3 +221,7 @@ Assert::same(
     ['titulo' => 'Sobre nós', 'slug' => 'sobre', 'status' => 'publicada', 'seoTitulo' => '', 'seoDescricao' => '', 'resumo' => '', 'capa' => '', 'blocos' => [['tipo' => 'texto', 'titulo' => 'Oi', 'texto' => '']]],
     VersoesDaPagina::conteudo($pagina)
 );
+
+Assert::same(CacheDoSite::chave('/blog', ['p' => '2']), CacheDoSite::chave('/blog', ['utm_source' => 'x', 'p' => '2']));
+Assert::notSame(CacheDoSite::chave('/blog', []), CacheDoSite::chave('/blog', ['p' => '2']));
+Assert::notSame(CacheDoSite::chave('/pregacoes', ['serie' => 'a']), CacheDoSite::chave('/pregacoes', ['serie' => 'b']));
