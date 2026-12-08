@@ -1,0 +1,49 @@
+// SARA: matriz pessoa × data da aba "Matriz" (webpack/ministries/components/matriz-escala.ts).
+
+.sara-matriz {
+    max-height: 70vh;
+
+    .table {
+        min-width: max-content;
+    }
+
+    th,
+    td {
+        min-width: 7.5rem;
+        max-width: 11rem;
+        vertical-align: top;
+    }
+
+    thead th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: var(--tblr-bg-surface);
+    }
+
+    .sara-matriz-pessoa {
+        position: sticky;
+        left: 0;
+        z-index: 1;
+        min-width: 10rem;
+        background: var(--tblr-bg-surface);
+        font-weight: var(--tblr-font-weight-medium);
+    }
+
+    thead .sara-matriz-pessoa {
+        z-index: 3;
+    }
+
+    .sara-matriz-escala {
+        font-weight: var(--tblr-font-weight-normal);
+        line-height: 1.3;
+    }
+
+    .sara-matriz-indisponivel {
+        background-image: repeating-linear-gradient(
+            -45deg,
+            transparent 0 6px,
+            rgba(var(--tblr-secondary-rgb), 0.12) 6px 12px
+        );
+    }
+}

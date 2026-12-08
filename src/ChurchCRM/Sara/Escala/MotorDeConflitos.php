@@ -37,6 +37,9 @@ class MotorDeConflitos
 
     private ?VolunteerScheduleService $escalas;
 
+    /** @var array<int, ?Servico> serviço já montado por ocorrência */
+    private array $servicos = [];
+
     /** @param list<RegraDeConflito>|null $regras */
     public function __construct(?array $regras = null, ?VolunteerScheduleService $escalas = null)
     {
@@ -75,13 +78,13 @@ class MotorDeConflitos
     public function verificar(int $pessoaId, VolunteerOccurrence $ocorrencia): array
     {
         return IgrejaContexto::semFiltro(function () use ($pessoaId, $ocorrencia): array {
-            $novo = $this->servico($ocorrencia);
+            $novo = $this->servicoDa($ocorrencia);
             if ($novo === null) {
                 return [];
             }
             $config = $this->configuracao($this->igrejaDoMinisterio($novo->ministerioId), $novo->ministerioId);
 
-            return $this->avaliar($novo, $this->outrosServicos($pessoaId, $novo, $config), $this->indisponibilidades($pessoaId), $config);
+            return $this->avaliar($novo, $this->outrosServicos($pessoaId, $novo, $config), $this->indisponibilidadesDe($pessoaId), $config);
         });
     }
 
@@ -139,7 +142,18 @@ class MotorDeConflitos
         return new Configuracao($regras, $pares);
     }
 
-    private function servico(VolunteerOccurrence $ocorrencia): ?Servico
+    /** A ocorrência como o motor a enxerga: data, janela de horário, ministério e descrição. */
+    public function servicoDa(VolunteerOccurrence $ocorrencia): ?Servico
+    {
+        $id = (int) $ocorrencia->getId();
+        if (!array_key_exists($id, $this->servicos)) {
+            $this->servicos[$id] = $this->montarServico($ocorrencia);
+        }
+
+        return $this->servicos[$id];
+    }
+
+    private function montarServico(VolunteerOccurrence $ocorrencia): ?Servico
     {
         $escala = VolunteerScheduleQuery::create()->findPk((int) $ocorrencia->getScheduleId());
         if ($escala === null) {
@@ -172,25 +186,16 @@ class MotorDeConflitos
         $de = min($novo->data->modify('first day of this month'), $novo->data->modify('-' . $semanas . ' weeks'));
         $ate = max($novo->data->modify('last day of this month'), $novo->data->modify('+' . $semanas . ' weeks'));
 
-        $escalacoes = VolunteerAssignmentQuery::create()
-            ->filterByPersonId($pessoaId)
-            ->filterByStatus(self::VIVAS, Criteria::IN)
-            ->useOccurrenceQuery()
-                ->filterByStatus(VolunteerOccurrence::STATUS_SCHEDULED)
-                ->filterByOccurrenceDate(['min' => $de->format('Y-m-d'), 'max' => $ate->format('Y-m-d')])
-            ->endUse()
-            ->find();
-
         $servicos = [];
         $vistas = [];
-        foreach ($escalacoes as $escalacao) {
+        foreach ($this->escalacoesVivas($pessoaId, $de->format('Y-m-d'), $ate->format('Y-m-d')) as $escalacao) {
             $ocorrenciaId = (int) $escalacao->getOccurrenceId();
             if (isset($vistas[$ocorrenciaId])) {
                 continue;
             }
             $vistas[$ocorrenciaId] = true;
             $ocorrencia = $escalacao->getOccurrence();
-            $servico = $ocorrencia === null ? null : $this->servico($ocorrencia);
+            $servico = $ocorrencia === null ? null : $this->servicoDa($ocorrencia);
             if ($servico !== null) {
                 $servicos[] = $servico;
             }
@@ -199,8 +204,26 @@ class MotorDeConflitos
         return $servicos;
     }
 
+    /**
+     * As escalações que ocupam a pessoa entre duas datas ISO, em qualquer ministério e igreja.
+     *
+     * @return list<VolunteerAssignment>
+     */
+    public function escalacoesVivas(int $pessoaId, string $de, string $ate): array
+    {
+        return VolunteerAssignmentQuery::create()
+            ->filterByPersonId($pessoaId)
+            ->filterByStatus(self::VIVAS, Criteria::IN)
+            ->useOccurrenceQuery()
+                ->filterByStatus(VolunteerOccurrence::STATUS_SCHEDULED)
+                ->filterByOccurrenceDate(['min' => $de, 'max' => $ate])
+            ->endUse()
+            ->find()
+            ->getData();
+    }
+
     /** @return list<PeriodoIndisponivel> */
-    private function indisponibilidades(int $pessoaId): array
+    public function indisponibilidadesDe(int $pessoaId): array
     {
         $periodos = [];
         foreach (IndisponibilidadeQuery::create()->filterByPessoaId($pessoaId)->find() as $linha) {
