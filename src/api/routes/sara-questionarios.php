@@ -5,6 +5,8 @@ use ChurchCRM\model\ChurchCRM\Questionario;
 use ChurchCRM\Sara\Igreja\IgrejaContexto;
 use ChurchCRM\Sara\Pesquisa\QuestionarioService;
 use ChurchCRM\Sara\Pesquisa\ResultadosDoQuestionario;
+use ChurchCRM\Sara\Pesquisa\SugestoesDeMinisterio;
+use ChurchCRM\Volunteer\VolunteerException;
 use ChurchCRM\Slim\Middleware\Request\Auth\PesquisasRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -23,6 +25,9 @@ $app->group('/questionarios', function (RouteCollectorProxy $group): void {
     $group->get('/{id:[0-9]+}/respostas', 'questionariosRespostas');
     $group->get('/{id:[0-9]+}/planilha', 'questionariosPlanilha');
     $group->get('/{id:[0-9]+}/qrcode', 'questionariosQrCode');
+    $group->get('/{id:[0-9]+}/sugestoes', 'questionariosSugestoes');
+    $group->post('/{id:[0-9]+}/respostas/{resposta:[0-9]+}/ministerio', 'questionariosIncluirNoMinisterio');
+    $group->put('/{id:[0-9]+}/respostas/{resposta:[0-9]+}/pessoa', 'questionariosLigarPessoa');
     $group->delete('/{id:[0-9]+}/respostas/{resposta:[0-9]+}', 'questionariosExcluirResposta');
 })->add(PesquisasRoleAuthMiddleware::class);
 
@@ -176,6 +181,7 @@ function questionariosResultados(Request $request, Response $response, array $ar
     return SlimUtils::renderJSON($response, (new ResultadosDoQuestionario())->painel($questionario, $filtro) + [
         'filtro' => $filtro,
         'limite' => ResultadosDoQuestionario::LIMITE,
+        'temMinisterios' => SugestoesDeMinisterio::temMinisterios($questionario),
     ]);
 }
 
@@ -243,4 +249,48 @@ function questionariosQrCode(Request $request, Response $response, array $args):
     }
 
     return $response;
+}
+
+function questionariosSugestoes(Request $request, Response $response, array $args): Response
+{
+    $questionario = questionarioDaRota($response, $args);
+    if ($questionario instanceof Response) {
+        return $questionario;
+    }
+
+    return SlimUtils::renderJSON($response, ['sugestoes' => (new SugestoesDeMinisterio())->lista($questionario, AuthenticationManager::getCurrentUser())]);
+}
+
+function questionariosIncluirNoMinisterio(Request $request, Response $response, array $args): Response
+{
+    $questionario = questionarioDaRota($response, $args);
+    if ($questionario instanceof Response) {
+        return $questionario;
+    }
+    $dados = (array) $request->getParsedBody();
+    try {
+        $incluida = (new SugestoesDeMinisterio())->incluir($questionario, (int) $args['resposta'], (int) ($dados['ministerio'] ?? 0), AuthenticationManager::getCurrentUser());
+    } catch (InvalidArgumentException $erro) {
+        return SlimUtils::renderErrorJSON($response, $erro->getMessage(), [], 400);
+    } catch (VolunteerException $erro) {
+        return SlimUtils::renderErrorJSON($response, $erro->getStatusCode() === 403 ? gettext('Só quem cuida deste ministério pode incluir voluntários nele.') : $erro->getMessage(), [], $erro->getStatusCode());
+    }
+
+    return SlimUtils::renderJSON($response, ['incluida' => $incluida]);
+}
+
+function questionariosLigarPessoa(Request $request, Response $response, array $args): Response
+{
+    $questionario = questionarioDaRota($response, $args);
+    if ($questionario instanceof Response) {
+        return $questionario;
+    }
+    $dados = (array) $request->getParsedBody();
+    try {
+        (new SugestoesDeMinisterio())->ligar($questionario, (int) $args['resposta'], (int) ($dados['pessoa'] ?? 0));
+    } catch (InvalidArgumentException $erro) {
+        return SlimUtils::renderErrorJSON($response, $erro->getMessage(), [], 400);
+    }
+
+    return SlimUtils::renderJSON($response, ['ok' => true]);
 }

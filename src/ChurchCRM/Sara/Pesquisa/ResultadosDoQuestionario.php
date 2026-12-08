@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\Sara\Pesquisa;
 
+use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\Questionario;
 use ChurchCRM\model\ChurchCRM\RespostaDoQuestionario;
 use ChurchCRM\model\ChurchCRM\RespostaDoQuestionarioQuery;
@@ -207,7 +208,15 @@ final class ResultadosDoQuestionario
         $pagina = min(max(1, $pagina), $paginas);
         $perguntas = QuestionarioService::perguntasDo($questionario);
         $lista = [];
-        foreach ($consulta->orderByCriadoEm(Criteria::DESC)->orderById(Criteria::DESC)->offset(($pagina - 1) * self::POR_PAGINA)->limit(self::POR_PAGINA)->find() as $resposta) {
+        $respostas = $consulta->orderByCriadoEm(Criteria::DESC)->orderById(Criteria::DESC)->offset(($pagina - 1) * self::POR_PAGINA)->limit(self::POR_PAGINA)->find();
+        $pessoaIds = array_values(array_filter(array_map(static fn (RespostaDoQuestionario $r): int => (int) $r->getPessoaId(), iterator_to_array($respostas))));
+        $pessoas = [];
+        if ($pessoaIds !== []) {
+            foreach (PersonQuery::create()->filterByIgrejaId((int) $questionario->getIgrejaId())->filterById($pessoaIds, Criteria::IN)->find() as $pessoa) {
+                $pessoas[(int) $pessoa->getId()] = ['id' => (int) $pessoa->getId(), 'nome' => $pessoa->getFullName(), 'url' => $pessoa->getViewURI()];
+            }
+        }
+        foreach ($respostas as $resposta) {
             $dadas = self::decodificar($resposta);
             $itens = [];
             foreach ($perguntas as $pergunta) {
@@ -226,6 +235,7 @@ final class ResultadosDoQuestionario
                 'nome' => (string) ($resposta->getNome() ?? ''),
                 'email' => (string) ($resposta->getEmail() ?? ''),
                 'telefone' => (string) ($resposta->getTelefone() ?? ''),
+                'pessoa' => $pessoas[(int) $resposta->getPessoaId()] ?? null,
                 'itens' => $itens,
             ];
         }

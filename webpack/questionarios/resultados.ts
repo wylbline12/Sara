@@ -39,6 +39,23 @@ interface Painel {
   ultima: string;
   resumo: Resumo[];
   limite: number;
+  temMinisterios: boolean;
+}
+
+interface PessoaLigada {
+  id: number;
+  nome: string;
+  url: string;
+}
+
+interface Sugestao {
+  resposta: number;
+  em: string;
+  nome: string;
+  email: string;
+  pessoa: PessoaLigada | null;
+  provavel: PessoaLigada | null;
+  ministerios: { id: number; nome: string; jaServe: boolean; podeIncluir: boolean; semEquipe: boolean }[];
 }
 
 interface Resposta {
@@ -47,6 +64,7 @@ interface Resposta {
   nome: string;
   email: string;
   telefone: string;
+  pessoa: PessoaLigada | null;
   itens: { pergunta: string; resposta: string }[];
 }
 
@@ -198,6 +216,8 @@ class Resultados {
   private readonly quem = el<HTMLSelectElement>("resultadosQuem");
   private readonly resumo = el<HTMLElement>("resultadosResumo");
   private readonly lista = el<HTMLElement>("resultadosLista");
+  private readonly sugestoes = el<HTMLElement>("resultadosMinisterios");
+  private sugestoesCarregadas = false;
 
   constructor(private readonly id: number) {}
 
@@ -207,6 +227,17 @@ class Resultados {
     el("resultadosAbaRespostas").addEventListener("shown.bs.tab", () => {
       if (!this.respostasCarregadas) {
         void this.carregarRespostas();
+      }
+    });
+    el("resultadosAbaMinisterios").addEventListener("shown.bs.tab", () => {
+      if (!this.sugestoesCarregadas) {
+        void this.carregarSugestoes();
+      }
+    });
+    this.sugestoes.addEventListener("click", (evento) => {
+      const botao = (evento.target as HTMLElement).closest<HTMLButtonElement>("button[data-resposta]");
+      if (botao) {
+        void this.agirNaSugestao(botao);
       }
     });
     el("resultadosAnterior").addEventListener("click", () => this.irPara(this.pagina - 1));
@@ -253,6 +284,7 @@ class Resultados {
     if (pedido !== this.pedido) {
       return;
     }
+    el("resultadosAbaMinisteriosItem").hidden = !painel.temMinisterios;
     el("resultadosTotal").textContent = numero(painel.total);
     el("resultadosIdentificadas").textContent = numero(painel.identificadas);
     el("resultadosUltima").textContent = painel.ultima || "–";
@@ -315,11 +347,13 @@ class Resultados {
     this.lista.innerHTML = `<div class="list-group list-group-flush">${dados.respostas
       .map((r) => {
         const contato = [r.telefone, r.email].filter(Boolean).map(escapeHtml).join(" · ");
-        const quem = r.nome
-          ? `<span class="fw-semibold">${escapeHtml(r.nome)}</span>`
-          : contato
-            ? ""
-            : `<span class="text-body-secondary">${escapeHtml(t("Anônima"))}</span>`;
+        const quem = r.pessoa
+          ? `<a class="fw-semibold" href="${escapeAttribute(r.pessoa.url)}" title="${escapeAttribute(t("Ver a ficha"))}"><i class="fa-regular fa-id-card me-1" aria-hidden="true"></i>${escapeHtml(r.pessoa.nome)}</a>`
+          : r.nome
+            ? `<span class="fw-semibold">${escapeHtml(r.nome)}</span>`
+            : contato
+              ? ""
+              : `<span class="text-body-secondary">${escapeHtml(t("Anônima"))}</span>`;
         const itens = r.itens
           .map(
             (item) =>
@@ -336,6 +370,94 @@ class Resultados {
         </article>`;
       })
       .join("")}</div>`;
+  }
+
+  private async carregarSugestoes(): Promise<void> {
+    let lista: Sugestao[];
+    try {
+      ({ sugestoes: lista } = await pedir<{ sugestoes: Sugestao[] }>(`/${this.id}/sugestoes`));
+    } catch (erro) {
+      this.sugestoes.innerHTML = `<div class="card-body text-danger">${escapeHtml(mensagemDe(erro))}</div>`;
+      return;
+    }
+    this.sugestoesCarregadas = true;
+    const explicacao = `<div class="card-body border-bottom small text-body-secondary">${escapeHtml(
+      t(
+        "Quem marcou uma opção ligada a um ministério. Inclua na equipe de voluntários quem você conhece e conversou; a pessoa passa a aparecer nas escalas desse ministério.",
+      ),
+    )}</div>`;
+    if (lista.length === 0) {
+      this.sugestoes.innerHTML = `${explicacao}<div class="card-body text-body-secondary">${escapeHtml(
+        t("Ainda ninguém identificado marcou uma opção ligada a um ministério."),
+      )}</div>`;
+      return;
+    }
+    this.sugestoes.innerHTML = `${explicacao}<div class="list-group list-group-flush">${lista.map((s) => this.sugestao(s)).join("")}</div>`;
+  }
+
+  private sugestao(s: Sugestao): string {
+    let quem: string;
+    let acoes: string;
+    if (s.pessoa) {
+      quem = `<a class="fw-semibold" href="${escapeAttribute(s.pessoa.url)}"><i class="fa-regular fa-id-card me-1" aria-hidden="true"></i>${escapeHtml(s.pessoa.nome)}</a>`;
+      acoes = s.ministerios
+        .map((m) => {
+          if (m.jaServe) {
+            return `<span class="badge bg-success-lt"><i class="fa-solid fa-check me-1" aria-hidden="true"></i>${escapeHtml(t("Já serve em {{m}}", { m: m.nome }))}</span>`;
+          }
+          if (m.semEquipe) {
+            return `<span class="badge bg-secondary-lt" title="${escapeAttribute(t("Este ministério ainda não tem equipe de voluntários. Abra o ministério no painel para criá-la."))}">${escapeHtml(t("{{m}}: sem equipe", { m: m.nome }))}</span>`;
+          }
+          if (!m.podeIncluir) {
+            return `<span class="badge bg-secondary-lt" title="${escapeAttribute(t("Só quem cuida deste ministério pode incluir voluntários nele."))}">${escapeHtml(m.nome)}</span>`;
+          }
+          return `<button type="button" class="btn btn-sm" data-resposta="${s.resposta}" data-ministerio="${m.id}"><i class="fa-solid fa-user-plus me-1" aria-hidden="true"></i>${escapeHtml(t("Incluir em {{m}}", { m: m.nome }))}</button>`;
+        })
+        .join("");
+    } else {
+      const nome = s.nome || s.email;
+      quem = `<span class="fw-semibold">${escapeHtml(nome)}</span> <span class="small text-body-secondary">${escapeHtml(t("sem ficha ligada"))}</span>`;
+      const sugeridos = escapeHtml(t("Sugere: {{lista}}", { lista: s.ministerios.map((m) => m.nome).join(", ") }));
+      acoes = s.provavel
+        ? `<span class="small">${escapeHtml(t("Mesmo e-mail de"))} <a href="${escapeAttribute(s.provavel.url)}">${escapeHtml(s.provavel.nome)}</a></span>
+           <button type="button" class="btn btn-sm" data-resposta="${s.resposta}" data-ligar="${s.provavel.id}"><i class="fa-solid fa-link me-1" aria-hidden="true"></i>${escapeHtml(t("Ligar à ficha"))}</button>
+           <span class="small text-body-secondary">${sugeridos}</span>`
+        : `<span class="small text-body-secondary">${sugeridos}. ${escapeHtml(
+            t("Sem ficha com este contato: cadastre a pessoa ou peça que responda pelo portal do membro."),
+          )}</span>`;
+    }
+
+    return `<div class="list-group-item py-3">
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        ${quem}
+        <span class="small text-body-secondary ms-auto">${escapeHtml(s.em)}</span>
+      </div>
+      <div class="d-flex flex-wrap align-items-center gap-2 mt-2">${acoes}</div>
+    </div>`;
+  }
+
+  private async agirNaSugestao(botao: HTMLButtonElement): Promise<void> {
+    botao.disabled = true;
+    try {
+      if (botao.dataset.ligar) {
+        await pedir(`/${this.id}/respostas/${botao.dataset.resposta}/pessoa`, "PUT", {
+          pessoa: Number(botao.dataset.ligar),
+        });
+        notifySuccess(t("Resposta ligada à ficha."));
+        this.respostasCarregadas = false;
+      } else {
+        const { incluida } = await pedir<{ incluida: boolean }>(
+          `/${this.id}/respostas/${botao.dataset.resposta}/ministerio`,
+          "POST",
+          { ministerio: Number(botao.dataset.ministerio) },
+        );
+        notifySuccess(incluida ? t("Pessoa incluída na equipe de voluntários.") : t("A pessoa já estava na equipe."));
+      }
+      await this.carregarSugestoes();
+    } catch (erro) {
+      notifyError(mensagemDe(erro));
+      botao.disabled = false;
+    }
   }
 
   private apagar(respostaId: number): void {

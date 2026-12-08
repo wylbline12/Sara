@@ -8,6 +8,7 @@ use ChurchCRM\Portal\Auth\PortalContext;
 use ChurchCRM\Portal\Auth\PortalPrincipal;
 use ChurchCRM\Portal\Permissions\CorePortalCapabilities;
 use ChurchCRM\Portal\Permissions\PortalAuthorizationService;
+use ChurchCRM\Sara\Pesquisa\QuestionarioService;
 
 /**
  * The Member Portal navigation model: what this member may see, in order.
@@ -35,6 +36,7 @@ class PortalNav
     public const GIVING = 'giving';
     public const FAMILY = 'family';
     public const PROFILE = 'profile';
+    public const QUESTIONARIOS = 'questionarios';
 
     /**
      * @return array<int, array{id: string, label: string, url: string, icon: string, capability: string|string[]|null, active: bool, badge: string}>
@@ -106,6 +108,23 @@ class PortalNav
                 'capability' => CorePortalCapabilities::PROFILE_EDIT,
             ],
         ];
+
+        // SARA: questionários abertos da igreja, antes do perfil, só quando há algum; o selo
+        // conta os que a pessoa ainda não respondeu.
+        $pessoa = PortalContext::person();
+        $abertos = $pessoa !== null ? (new QuestionarioService())->paraMembro($pessoa) : [];
+        if ($abertos !== []) {
+            $pendentes = count(array_filter($abertos, static fn (array $item): bool => $item['respondidaEm'] === null
+                && $item['questionario']->getIdentificacao() !== QuestionarioService::ANONIMO));
+            array_splice($entries, (int) array_search(self::PROFILE, array_column($entries, 'id'), true), 0, [[
+                'id' => self::QUESTIONARIOS,
+                'label' => gettext('Questionários'),
+                'url' => $rootPath . '/portal/questionarios',
+                'icon' => 'fa-solid fa-clipboard-question',
+                'capability' => null,
+                'badge' => $pendentes > 0 ? (string) $pendentes : '',
+            ]]);
+        }
 
         // Plugin entries (member sign-in design §8.5) go before My Family.
         array_splice($entries, (int) array_search(self::FAMILY, array_column($entries, 'id'), true), 0, PluginManager::getPortalNavItems());

@@ -212,7 +212,7 @@ final class SiteRenderer
             'q' => [
                 'titulo' => (string) $questionario->getTitulo(),
                 'descricao' => $descricao,
-                'perguntas' => self::perguntasComCondicao(QuestionarioService::perguntasDo($questionario)),
+                'perguntas' => QuestionarioService::perguntasParaResponder($questionario),
                 'identificacao' => (string) $questionario->getIdentificacao(),
                 'aberto' => QuestionarioService::aceitaRespostas($questionario),
                 'encerraEm' => $encerraEm === null ? '' : $encerraEm->format('d/m/Y'),
@@ -220,40 +220,13 @@ final class SiteRenderer
                 'acao' => $acao,
                 'token' => FormularioService::token(),
                 'privacidade' => SystemURLs::getRootPath() . '/privacidade',
+                'portal' => SystemURLs::getRootPath() . '/portal/questionarios/' . (int) $questionario->getId(),
             ],
             'erro' => $erro,
             'enviado' => $enviado,
             'valores' => $valores,
             'quem' => $quem,
         ]);
-    }
-
-    /**
-     * Acrescenta a cada pergunta condicional a frase que explica quando respondê-la, para quem
-     * navega sem JavaScript; com JavaScript a pergunta só aparece quando vale.
-     *
-     * @param list<array<string, mixed>> $perguntas
-     *
-     * @return list<array<string, mixed>>
-     */
-    private static function perguntasComCondicao(array $perguntas): array
-    {
-        $numeros = [];
-        foreach ($perguntas as $posicao => $pergunta) {
-            $numeros[$pergunta['id']] = $posicao + 1;
-        }
-        foreach ($perguntas as &$pergunta) {
-            $condicao = $pergunta['condicao'] ?? null;
-            $pergunta['quando'] = is_array($condicao) && isset($numeros[$condicao['pergunta']])
-                ? sprintf(
-                    gettext('Responda se marcou %2$s na pergunta %1$d.'),
-                    $numeros[$condicao['pergunta']],
-                    implode(' ' . gettext('ou') . ' ', array_map(static fn (string $v): string => '“' . $v . '”', $condicao['valores']))
-                )
-                : '';
-        }
-
-        return $perguntas;
     }
 
     public function naoEncontrada(Site $site, Igreja $igreja): string
