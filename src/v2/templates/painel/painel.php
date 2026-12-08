@@ -116,6 +116,54 @@ $cartoes = [];
     <?php $cartoes[] = ['vagas', ob_get_clean()]; ?>
     <?php endif; ?>
 
+    <?php if ($painel['recusas'] !== null) : ?>
+    <?php ob_start(); ?>
+        <div class="card" id="painelRecusas">
+            <div class="card-header">
+                <h3 class="card-title"><?= gettext('Recusas recentes') ?></h3>
+            </div>
+            <?php if ($painel['recusas'] === []) : ?>
+                <div class="card-body text-body-secondary"><?= gettext('Ninguém recusou convite nos últimos 30 dias.') ?></div>
+            <?php else : ?>
+                <div class="list-group list-group-flush">
+                    <?php foreach ($painel['recusas'] as $recusa) : ?>
+                        <a href="<?= InputUtils::escapeAttribute($recusa['url']) ?>" class="list-group-item list-group-item-action d-flex align-items-center gap-2">
+                            <span class="avatar avatar-sm rounded-circle"><?= InputUtils::escapeHTML($iniciais($recusa['nome'])) ?></span>
+                            <span class="flex-grow-1 text-truncate">
+                                <span class="d-block fw-medium text-truncate"><?= InputUtils::escapeHTML($recusa['nome']) ?></span>
+                                <span class="d-block text-body-secondary small text-truncate"><?= InputUtils::escapeHTML($recusa['nota']) ?></span>
+                            </span>
+                        </a>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+        </div>
+    <?php $cartoes[] = ['recusas', ob_get_clean()]; ?>
+    <?php endif; ?>
+
+    <?php if ($painel['carga'] !== null) : ?>
+    <?php ob_start(); ?>
+        <div class="card" id="painelCarga">
+            <div class="card-header">
+                <h3 class="card-title"><?= gettext('Mais escalados no mês') ?></h3>
+            </div>
+            <?php if ($painel['carga'] === []) : ?>
+                <div class="card-body text-body-secondary"><?= gettext('Ninguém escalado neste mês.') ?></div>
+            <?php else : ?>
+                <div class="list-group list-group-flush">
+                    <?php foreach ($painel['carga'] as $voluntario) : ?>
+                        <a href="<?= InputUtils::escapeAttribute($voluntario['url']) ?>" class="list-group-item list-group-item-action d-flex align-items-center gap-2">
+                            <span class="avatar avatar-sm rounded-circle"><?= InputUtils::escapeHTML($iniciais($voluntario['nome'])) ?></span>
+                            <span class="flex-grow-1 text-truncate fw-medium"><?= InputUtils::escapeHTML($voluntario['nome']) ?></span>
+                            <span class="badge bg-secondary-lt text-nowrap"><?= InputUtils::escapeHTML(sprintf(ngettext('%d escala', '%d escalas', $voluntario['escalas']), $voluntario['escalas'])) ?></span>
+                        </a>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+        </div>
+    <?php $cartoes[] = ['carga', ob_get_clean()]; ?>
+    <?php endif; ?>
+
     <?php if ($painel['pessoas'] !== null) : ?>
     <?php ob_start(); ?>
         <div class="card" id="painelPessoas">
@@ -200,7 +248,7 @@ $cartoes = [];
     <?php $cartoes[] = ['depositos', ob_get_clean()]; ?>
     <?php endif; ?>
 <?php
-$lateral = ['vagas', 'aniversarios'];
+$lateral = ['vagas', 'carga', 'aniversarios'];
 if ($painel['escalas'] !== null) {
     $lateral[] = 'pessoas';
 }
