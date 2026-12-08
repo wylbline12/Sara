@@ -323,6 +323,15 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
           <i class="fa-solid fa-user-plus me-1"></i>
           <span class="assign-outside-pool-text"></span>
         </div>
+        <!-- Motor de conflitos do SARA: preenchido por components/conflitos-escala.ts ao escolher a pessoa. -->
+        <div class="d-none" id="assign-escala-conflitos">
+          <ul class="list-unstyled mb-0" id="assign-escala-conflitos-lista"></ul>
+          <div class="d-none" id="assign-justificativa-bloco">
+            <label class="form-label" for="assign-justificativa"><?= gettext('Justificativa para escalar mesmo assim') ?></label>
+            <textarea class="form-control" id="assign-justificativa" rows="2" maxlength="500"></textarea>
+            <div class="form-text"><?= gettext('Fica registrada junto com a escala. Mínimo de 10 caracteres.') ?></div>
+          </div>
+        </div>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-link" data-bs-dismiss="modal"><?= gettext('Cancel') ?></button>

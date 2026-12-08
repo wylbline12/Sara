@@ -26,5 +26,14 @@
                 <span>{{ gettext('Find something to do') }}</span>
             </a>
         </li>
+        <li class="portal-subnav-item">
+            <a class="portal-subnav-link{% if activeTab == 'indisponibilidade' %} is-active{% endif %}"
+               id="portal-volunteer-tab-indisponibilidade"
+               href="{{ url('/portal/volunteer/indisponibilidade') }}"
+               {% if activeTab == 'indisponibilidade' %}aria-current="page"{% endif %}>
+                <i class="fa-solid fa-calendar-xmark" aria-hidden="true"></i>
+                <span>{{ gettext('Quando não posso') }}</span>
+            </a>
+        </li>
     </ul>
 </nav>

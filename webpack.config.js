@@ -171,6 +171,7 @@ module.exports = {
     'ministries-event-staffing': './webpack/ministries/event-staffing',
     'portal-volunteer-schedule': './webpack/portal/volunteer-schedule',
     'portal-volunteer-opportunities': './webpack/portal/volunteer-opportunities',
+    'portal-volunteer-indisponibilidade': './webpack/portal/volunteer-indisponibilidade',
     'email-composer': './webpack/common/email-composer',
     // Member Portal: its own CSS/JS bundle, never part of the RTL-flipped core
     // bundle, so a church theme is not flipped twice (design §3.5).

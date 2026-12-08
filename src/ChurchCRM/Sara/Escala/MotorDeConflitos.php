@@ -204,16 +204,7 @@ class MotorDeConflitos
     {
         $periodos = [];
         foreach (IndisponibilidadeQuery::create()->filterByPessoaId($pessoaId)->find() as $linha) {
-            $periodos[] = new PeriodoIndisponivel(
-                (string) $linha->getTipo(),
-                $linha->getDataInicio('Y-m-d') ?: null,
-                $linha->getDataFim('Y-m-d') ?: null,
-                $linha->getDiaSemana() === null ? null : (int) $linha->getDiaSemana(),
-                $linha->getOrdem() === null ? null : (int) $linha->getOrdem(),
-                $linha->getHoraInicio('H:i:s') ?: null,
-                $linha->getHoraFim('H:i:s') ?: null,
-                (string) $linha->getMotivo(),
-            );
+            $periodos[] = PeriodoIndisponivel::daLinha($linha);
         }
 
         return $periodos;

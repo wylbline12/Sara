@@ -237,7 +237,7 @@ function rootPath(): string {
   return window.CRM?.root ?? "";
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return requestAt(`/api/ministries${path}`, init);
 }
 
@@ -882,7 +882,15 @@ export function listEligiblePeople(
 
 export function createAssignment(
   occurrenceId: number,
-  payload: { positionId: number; personId: number; allowOutsidePool?: boolean; accepted?: boolean; notes?: string },
+  payload: {
+    positionId: number;
+    personId: number;
+    allowOutsidePool?: boolean;
+    accepted?: boolean;
+    notes?: string;
+    /** Libera um bloqueio do motor de conflitos; fica registrada. */
+    justificativa?: string;
+  },
 ): Promise<{ assignment: VolunteerAssignment }> {
   return request(`/occurrences/${occurrenceId}/assignments`, {
     method: "POST",

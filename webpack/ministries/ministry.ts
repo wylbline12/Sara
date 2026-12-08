@@ -1,4 +1,5 @@
 import { confirmAction } from "../common/confirm-action";
+import { ligarAbaIndisponiveis } from "./components/indisponiveis-aba";
 /**
  * S3 — ministry detail (#9715 and #9707, design §5.4 as amended).
  *
@@ -1162,6 +1163,7 @@ function init(): void {
   // requests; this is the whole of its integration with the page.
   // A grant puts the person in the pool (2026-09-18), so the Volunteers grid is stale.
   initVolunteerScopes({ ...config, onChange: () => matrixGrid.invalidate() });
+  ligarAbaIndisponiveis(ministryId);
 }
 
 document.addEventListener("DOMContentLoaded", () => {

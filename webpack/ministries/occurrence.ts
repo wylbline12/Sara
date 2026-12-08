@@ -1,4 +1,5 @@
 import { confirmAction } from "../common/confirm-action";
+import { justificativaDigitada, limparConflitos, mostrarConflitos } from "./components/conflitos-escala";
 /**
  * S4 — the occurrence / staffing view (#9709, design §5.5).
  *
@@ -556,6 +557,7 @@ function refreshWarnings(): void {
         : "";
   }
   show(outside, person !== null && !person.inPool);
+  mostrarConflitos(occurrenceId, person?.personId ?? null);
 }
 
 function openAssignModal(positionId: number, positionName: string): void {
@@ -570,6 +572,7 @@ function openAssignModal(positionId: number, positionName: string): void {
   show(byId("assign-conflict-warning"), false);
   show(byId("assign-outside-pool-warning"), false);
   show(byId("assign-empty"), false);
+  limparConflitos();
   const accepted = byId<HTMLInputElement>("assign-accepted");
   if (accepted) {
     accepted.checked = false;
@@ -651,6 +654,7 @@ function saveAssignment(): void {
     // they cannot act on from here (I3).
     allowOutsidePool: !person.inPool,
     accepted,
+    justificativa: justificativaDigitada(),
   })
     .then(() => {
       hideAssignModal();

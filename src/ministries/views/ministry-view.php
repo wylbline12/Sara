@@ -139,6 +139,11 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         <i class="fa-solid fa-bullhorn me-1"></i><?= gettext('Help Wanted') ?>
       </a>
     </li>
+    <li class="nav-item" role="presentation">
+      <a class="nav-link" id="nav-item-indisponiveis" href="#indisponiveis" data-bs-toggle="tab" role="tab" aria-controls="indisponiveis" aria-selected="false">
+        <i class="fa-solid fa-calendar-xmark me-1"></i><?= gettext('Indisponíveis') ?>
+      </a>
+    </li>
 <?php endif; ?>
   </ul>
 
@@ -696,6 +701,12 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         </div>
         <button type="button" class="btn btn-primary" id="help-wanted-save"><?= gettext('Save') ?></button>
       </div>
+    </div>
+
+    <!-- Avisos de indisponibilidade das pessoas do banco; montado por components/indisponiveis-aba.ts. -->
+    <div class="tab-pane fade" id="indisponiveis" role="tabpanel" aria-labelledby="nav-item-indisponiveis">
+      <p class="text-body-secondary"><?= gettext('Quem avisou que não pode servir, em qualquer ministério. Registre aqui um aviso recebido por telefone ou mensagem.') ?></p>
+      <div id="volunteer-indisponiveis"></div>
     </div>
 <?php endif; ?>
 
