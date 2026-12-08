@@ -104,3 +104,39 @@ export interface MatrizDeEscala {
 export function carregarMatriz(ministerioId: number, de: string, semanas: number): Promise<MatrizDeEscala> {
   return request(`/ministries/${ministerioId}/matriz?de=${encodeURIComponent(de)}&semanas=${semanas}`);
 }
+
+export interface PropostaDeEscala {
+  ocorrenciaId: number;
+  data: string;
+  posicaoId: number;
+  posicao: string;
+  pessoaId: number;
+  nome: string;
+  conflitos: Conflito[];
+}
+
+export interface SimulacaoDeEscala {
+  de: string;
+  ate: string;
+  propostas: PropostaDeEscala[];
+  lacunas: Array<{ ocorrenciaId: number; data: string; posicaoId: number; posicao: string; motivo: string }>;
+  carga: Array<{ pessoaId: number; nome: string; historico: number; propostas: number }>;
+  semanasDeHistorico: number;
+}
+
+export function simularGerador(ministerioId: number, de: string, semanas: number): Promise<SimulacaoDeEscala> {
+  return request(`/ministries/${ministerioId}/gerador?de=${encodeURIComponent(de)}&semanas=${semanas}`);
+}
+
+export function publicarGerador(
+  ministerioId: number,
+  propostas: Array<Pick<PropostaDeEscala, "ocorrenciaId" | "posicaoId" | "pessoaId">>,
+): Promise<{
+  publicadas: number;
+  falhas: Array<{ ocorrenciaId: number; posicaoId: number; pessoaId: number; mensagem: string }>;
+}> {
+  return request(`/ministries/${ministerioId}/gerador/publicar`, {
+    method: "POST",
+    body: JSON.stringify({ propostas }),
+  });
+}

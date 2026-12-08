@@ -81,7 +81,7 @@ require __DIR__ . '/routes/ministries/ministries-schedule.php';
 require __DIR__ . '/routes/ministries/ministries-events.php';
 require __DIR__ . '/routes/ministries/ministries-assignment.php';
 require __DIR__ . '/routes/ministries/ministries-me.php';
-require __DIR__ . '/routes/ministries/ministries-indisponibilidades.php';
+require __DIR__ . '/routes/ministries/ministries-sara-escala.php';
 require __DIR__ . '/routes/ministries/ministries-dashboard.php';
 require __DIR__ . '/routes/cart.php';
 require __DIR__ . '/routes/email.php';
