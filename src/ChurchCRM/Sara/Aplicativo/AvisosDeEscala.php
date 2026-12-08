@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace ChurchCRM\Sara\Aplicativo;
 
 use ChurchCRM\model\ChurchCRM\VolunteerNotification;
+use ChurchCRM\Sara\Aplicativo\WhatsApp\AvisosPorWhatsApp;
 use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Volunteer\Email\VolunteerEmailContext;
 
 /**
- * Os avisos de escala que também vão para o celular: o mesmo fato que o e-mail conta, em
- * duas linhas curtas, com um toque que abre a página certa.
+ * Os avisos de escala que também vão para o celular, por notificação e pelo WhatsApp: o
+ * mesmo fato que o e-mail conta, em duas linhas curtas, com o link da página certa.
  */
 class AvisosDeEscala
 {
@@ -21,35 +22,51 @@ class AvisosDeEscala
     private const RESULTADOS = ['sent', 'failed'];
 
     /**
-     * Manda para o celular o aviso que a fila tratou pela primeira vez: enviado por e-mail,
-     * com o e-mail falhando (o servidor de e-mail fora do ar não atrasa o celular) ou sem
-     * e-mail para mandar. Um aviso pulado por outro motivo (a data passou, a pessoa voltou à
-     * vaga) não vai. Nunca lança: a fila de e-mail segue de qualquer jeito.
+     * Manda para o celular (push e WhatsApp) o aviso que a fila tratou pela primeira vez:
+     * enviado por e-mail, com o e-mail falhando (o servidor de e-mail fora do ar não atrasa o
+     * celular) ou sem e-mail para mandar. Um aviso pulado por outro motivo (a data passou, a
+     * pessoa voltou à vaga) não vai. Nunca lança: a fila de e-mail segue de qualquer jeito, e
+     * um canal com problema não impede o outro.
      *
-     * @param callable(): ?VolunteerEmailContext $contexto montado só se a pessoa tem aparelho
+     * @param callable(): ?VolunteerEmailContext $contexto montado só se algum canal vai ser usado
      */
-    public static function depoisDoEmail(VolunteerNotification $aviso, string $resultado, callable $contexto, ?NotificacoesPush $push = null): void
+    public static function depoisDoEmail(VolunteerNotification $aviso, string $resultado, callable $contexto, ?NotificacoesPush $push = null, ?AvisosPorWhatsApp $whatsapp = null): void
     {
         if (!in_array($resultado, self::RESULTADOS, true) && !($resultado === 'skipped' && in_array((string) $aviso->getLastError(), self::SEM_EMAIL, true))) {
             return;
         }
 
+        $pessoa = (int) $aviso->getPersonId();
+        $canais = [];
         try {
             $push ??= new NotificacoesPush();
-            if (!$push->temAparelho((int) $aviso->getPersonId())) {
+            if ($push->temAparelho($pessoa)) {
+                $canais['push'] = static fn (array $m) => $push->enviar($pessoa, $m['titulo'], $m['corpo'], $m['url'], $aviso->getType() . '-' . (int) $aviso->getId());
+            }
+            $whatsapp ??= new AvisosPorWhatsApp();
+            if ($whatsapp->aceitou($pessoa)) {
+                $canais['whatsapp'] = static fn (array $m) => $whatsapp->enviar($pessoa, $m['titulo'], $m['corpo'], $m['url']);
+            }
+            if ($canais === []) {
                 return;
             }
             $dados = $contexto();
-            if ($dados === null || $dados->hasEnded()) {
-                return;
-            }
-            $mensagem = self::mensagem((string) $aviso->getType(), $dados);
-            if ($mensagem === null) {
-                return;
-            }
-            $push->enviar((int) $aviso->getPersonId(), $mensagem['titulo'], $mensagem['corpo'], $mensagem['url'], $aviso->getType() . '-' . (int) $aviso->getId());
+            $mensagem = $dados === null || $dados->hasEnded() ? null : self::mensagem((string) $aviso->getType(), $dados);
         } catch (\Throwable $e) {
-            LoggerUtils::getAppLogger()->warning('Push notification failed', ['aviso' => $aviso->getId(), 'erro' => $e->getMessage()]);
+            LoggerUtils::getAppLogger()->warning('Phone notification failed', ['aviso' => $aviso->getId(), 'erro' => $e->getMessage()]);
+
+            return;
+        }
+        if ($mensagem === null) {
+            return;
+        }
+
+        foreach ($canais as $canal => $envia) {
+            try {
+                $envia($mensagem);
+            } catch (\Throwable $e) {
+                LoggerUtils::getAppLogger()->warning('Phone notification failed', ['aviso' => $aviso->getId(), 'canal' => $canal, 'erro' => $e->getMessage()]);
+            }
         }
     }
 

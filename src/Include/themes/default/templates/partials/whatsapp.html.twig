@@ -1,0 +1,34 @@
+{#
+  Avisos no WhatsApp, na página de aparelhos. Só aparece quando a igreja configurou a conta.
+  A pessoa vê o número antes de aceitar; o número muda pelo perfil.
+#}
+<section class="portal-card portal-whatsapp" id="portal-whatsapp">
+    <h2 class="portal-card-title">
+        <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+        <span>{{ gettext('Avisos no WhatsApp') }}</span>
+    </h2>
+    {% if whatsapp.aceito %}
+    <p class="portal-card-text" data-whatsapp-estado="aceito">
+        {{ gettext('Os avisos das suas escalas chegam no WhatsApp do número %s.')|format(whatsapp.numero) }}
+    </p>
+    <form class="portal-form-actions" method="post" action="{{ url('/portal/notificacoes/whatsapp/desligar') }}">
+        {{ csrf_field() }}
+        <button class="portal-button portal-button-quiet" type="submit" data-whatsapp-desligar>{{ gettext('Parar de receber no WhatsApp') }}</button>
+    </form>
+    {% elseif whatsapp.numero %}
+    <p class="portal-card-text" data-whatsapp-estado="convite">
+        {{ gettext('Receba no WhatsApp do número %s a escala nova, o lembrete antes de servir e a resposta aos pedidos de troca. Você pode parar quando quiser.')|format(whatsapp.numero) }}
+    </p>
+    <form class="portal-form-actions" method="post" action="{{ url('/portal/notificacoes/whatsapp') }}">
+        {{ csrf_field() }}
+        <button class="portal-button" type="submit" data-whatsapp-aceitar>{{ gettext('Receber no WhatsApp') }}</button>
+    </form>
+    {% else %}
+    <p class="portal-card-text" data-whatsapp-estado="sem-celular">
+        {{ gettext('Cadastre seu celular no perfil para receber os avisos das escalas no WhatsApp.') }}
+    </p>
+    <div class="portal-form-actions">
+        <a class="portal-button portal-button-quiet" href="{{ url('/portal/profile') }}">{{ gettext('Abrir meu perfil') }}</a>
+    </div>
+    {% endif %}
+</section>

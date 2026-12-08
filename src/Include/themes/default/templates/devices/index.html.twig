@@ -65,6 +65,7 @@
     </section>
 
     {% if portal.app.chavePush %}{% include 'partials/notificacoes.html.twig' with {modo: 'ajuste'} %}{% endif %}
+    {% if whatsapp %}{% include 'partials/whatsapp.html.twig' %}{% endif %}
 
     {% if emailToConfirm %}
     <section class="portal-card" id="portal-devices-confirm-email">

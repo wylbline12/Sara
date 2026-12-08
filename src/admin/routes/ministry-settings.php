@@ -5,6 +5,9 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\EventTypeQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerNotification;
 use ChurchCRM\model\ChurchCRM\VolunteerNotificationQuery;
+use ChurchCRM\model\ChurchCRM\ContatoWhatsAppQuery;
+use ChurchCRM\Sara\Aplicativo\WhatsApp\AvisosPorWhatsApp;
+use ChurchCRM\Sara\Aplicativo\WhatsApp\FalhaNoWhatsApp;
 use ChurchCRM\Sara\Escala\RegrasDaIgreja;
 use ChurchCRM\Sara\Igreja\IgrejaContexto;
 use ChurchCRM\Service\FlashService;
@@ -15,6 +18,7 @@ use ChurchCRM\Volunteer\Service\VolunteerEventService;
 use ChurchCRM\Volunteer\Service\VolunteerScheduleService;
 use ChurchCRM\Volunteer\Service\VolunteerScheduleTopUp;
 use ChurchCRM\view\PageHeader;
+use Propel\Runtime\ActiveQuery\Criteria;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Views\PhpRenderer;
@@ -98,6 +102,12 @@ $ministrySettingsHandler = function (Request $request, Response $response): Resp
         // The supported entry point for the outbox drain is the CLI runner —
         // the same command src/cli/timerjobs.php documents.
         'sTimerJobsHint' => '0,15,30,45 * * * * /usr/bin/php /path/to/churchcrm/cli/timerjobs.php',
+        'aWhatsApp' => [
+            'configurado' => AvisosPorWhatsApp::configurado(),
+            'contatos' => ContatoWhatsAppQuery::create()
+                ->_if(IgrejaContexto::filtro() !== null)->filterByIgrejaId(IgrejaContexto::filtro(), Criteria::IN)->_endif()
+                ->count(),
+        ],
     ] + dadosDosConflitos());
 };
 
@@ -163,6 +173,19 @@ $app->post('/ministry-settings/exclusividades/{id:[0-9]+}/remover', function (Re
     }
 
     return voltarParaConflitos($response, [], gettext('Par de ministérios removido.'));
+})->add(new CSRFMiddleware());
+
+$app->post('/ministry-settings/whatsapp/teste', function (Request $request, Response $response): Response {
+    try {
+        (new AvisosPorWhatsApp())->testar((string) (((array) $request->getParsedBody())['telefone'] ?? ''));
+        FlashService::set(gettext('Mensagem de teste enviada. Confira o WhatsApp do número.'));
+    } catch (InvalidArgumentException $e) {
+        FlashService::set($e->getMessage(), 'danger');
+    } catch (FalhaNoWhatsApp $e) {
+        FlashService::set(gettext('O teste não foi entregue:') . ' ' . $e->getMessage(), 'danger');
+    }
+
+    return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/admin/ministry-settings#whatsapp');
 })->add(new CSRFMiddleware());
 
 $app->get('/ministry-settings', $ministrySettingsHandler);

@@ -365,6 +365,12 @@ class   SystemConfig
             // SARA: the VAPID key pair push notifications are signed with, made on first use.
             'sPushChavePublica'                     => new ConfigItem('sPushChavePublica', 'text', ''),
             'sPushChavePrivada'                     => new ConfigItem('sPushChavePrivada', 'password', ''),
+            // SARA: the WhatsApp Business account the reminders go out through (Meta Cloud API).
+            'bWhatsAppAtivo'                        => new ConfigItem('bWhatsAppAtivo', 'boolean', '0', gettext('Envia os avisos de escala também pelo WhatsApp, para quem aceitar recebê-los no portal.')),
+            'sWhatsAppNumeroId'                     => new ConfigItem('sWhatsAppNumeroId', 'text', '', gettext('O "Phone number ID" do número da igreja, na página do WhatsApp do painel de desenvolvedor da Meta.')),
+            'sWhatsAppToken'                        => new ConfigItem('sWhatsAppToken', 'password', '', gettext('O token de acesso permanente de um usuário do sistema da conta empresarial.')),
+            'sWhatsAppModelo'                       => new ConfigItem('sWhatsAppModelo', 'text', 'aviso_escala', gettext('O nome do modelo de mensagem aprovado pela Meta, com três variáveis: título, detalhes e link.')),
+            'sWhatsAppIdioma'                       => new ConfigItem('sWhatsAppIdioma', 'text', 'pt_BR', gettext('O idioma em que o modelo foi aprovado.')),
         ];
     }
 
