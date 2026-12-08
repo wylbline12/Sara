@@ -38,4 +38,12 @@ class VolunteerSwap extends BaseVolunteerSwap
             self::STATUS_WITHDRAWN,
         ];
     }
+
+    /** Igreja do ministério a que este registro pertence; null se o vínculo se perdeu. */
+    public function getIgrejaId(): ?int
+    {
+        $pai = $this->getAssignmentId() === null ? null : VolunteerAssignmentQuery::create()->findPk((int) $this->getAssignmentId());
+
+        return $pai === null ? null : $pai->getIgrejaId();
+    }
 }
