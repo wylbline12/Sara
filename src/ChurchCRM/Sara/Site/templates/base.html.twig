@@ -6,11 +6,24 @@
     {% set titulo = pagina.seoTitulo ?: (pagina.inicial ? site.titulo : pagina.titulo ~ ' | ' ~ site.titulo) %}
     <title>{{ titulo }}</title>
     {% if pagina.seoDescricao %}<meta name="description" content="{{ pagina.seoDescricao }}">{% endif %}
-    {% if previa %}<meta name="robots" content="noindex">{% endif %}
+    {% if previa or pagina.semIndice %}<meta name="robots" content="noindex">{% endif %}
     <meta name="theme-color" content="{{ paleta.forte }}">
-    <meta property="og:title" content="{{ titulo }}">
+    <meta property="og:title" content="{{ pagina.seoTitulo ?: (pagina.inicial ? site.titulo : pagina.titulo) }}">
     <meta property="og:site_name" content="{{ site.titulo }}">
+    <meta property="og:locale" content="pt_BR">
     {% if pagina.seoDescricao %}<meta property="og:description" content="{{ pagina.seoDescricao }}">{% endif %}
+    {% if seo %}
+    <link rel="canonical" href="{{ seo.canonica }}">
+    <meta property="og:url" content="{{ seo.canonica }}">
+    <meta property="og:type" content="{{ seo.tipo }}">
+    {% if seo.imagem %}
+    <meta property="og:image" content="{{ seo.imagem }}">
+    <meta name="twitter:card" content="summary_large_image">
+    {% endif %}
+    {% for dados in seo.jsonld %}
+    <script type="application/ld+json">{{ dados|jsonld }}</script>
+    {% endfor %}
+    {% endif %}
     <link rel="stylesheet" href="{{ css }}">
     <script src="{{ js }}" defer></script>
 </head>

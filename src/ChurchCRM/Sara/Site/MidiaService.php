@@ -216,6 +216,20 @@ final class MidiaService
     }
 
     /**
+     * A versão de até 1600 px de uma imagem da biblioteca, para prévias de link (WhatsApp, redes),
+     * que recusam arquivos grandes. Outro endereço volta como veio.
+     */
+    public static function paraCompartilhar(string $url): string
+    {
+        if (preg_match(self::PADRAO_URL, $url, $partes) !== 1 || (int) $partes[3] <= 1600) {
+            return $url;
+        }
+        $versao = self::pasta((int) $partes[1]) . '/' . $partes[2] . '-1600.webp';
+
+        return is_file($versao) ? substr($url, 0, -strlen($partes[3] . '.webp')) . '1600.webp' : $url;
+    }
+
+    /**
      * Larguras das versões de uma imagem com esta largura: as padrão menores que ela, mais a
      * própria largura quando ela é menor que a maior padrão.
      *

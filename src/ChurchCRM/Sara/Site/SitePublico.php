@@ -9,8 +9,8 @@ use ChurchCRM\Utils\LoggerUtils;
 /**
  * Atende, na raiz do domínio, as páginas do site publicado da igreja. A raiz mostra a página
  * inicial a quem não entrou como equipe (a equipe continua indo ao painel); um endereço de uma
- * palavra que não é do sistema mostra a página com esse endereço; /blog, /pregacoes e /ao-vivo têm
- * páginas próprias. Sem site publicado, nada muda.
+ * palavra que não é do sistema mostra a página com esse endereço; /blog, /pregacoes, /ao-vivo,
+ * /sitemap.xml e /robots.txt têm respostas próprias. Sem site publicado, nada muda.
  */
 final class SitePublico
 {
@@ -25,7 +25,8 @@ final class SitePublico
             return false;
         }
         $secao = preg_match('#^(blog|pregacoes)(?:/([a-z0-9]+(?:-[a-z0-9]+)*))?$#', $slug, $partes) === 1 ? $partes[1] : null;
-        if (!$raiz && $secao === null && preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug) !== 1) {
+        $arquivo = in_array($slug, ['sitemap.xml', 'robots.txt'], true);
+        if (!$raiz && $secao === null && !$arquivo && preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug) !== 1) {
             return false;
         }
         $equipe = AuthenticationManager::validateUserSessionIsActive(false);
@@ -40,6 +41,18 @@ final class SitePublico
             $igreja = $servico->igreja($igrejaId);
             if ($site === null || !$site->getPublicado() || $igreja === null) {
                 return false;
+            }
+            if ($arquivo) {
+                header('X-Content-Type-Options: nosniff');
+                if ($slug === 'robots.txt') {
+                    header('Content-Type: text/plain; charset=utf-8');
+                    echo MapaDoSite::robots($site);
+                } else {
+                    header('Content-Type: application/xml; charset=utf-8');
+                    echo (new MapaDoSite($servico))->xml($site, $igrejaId);
+                }
+
+                return true;
             }
             $renderer = new SiteRenderer($servico);
             if ($secao !== null || $slug === 'ao-vivo') {
