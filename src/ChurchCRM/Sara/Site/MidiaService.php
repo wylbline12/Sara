@@ -260,6 +260,17 @@ final class MidiaService
         return min($limites);
     }
 
+    /** O arquivo no servidor de uma imagem da biblioteca, ou null para endereços de fora dela. */
+    public static function arquivo(string $url): ?string
+    {
+        if (preg_match(self::PADRAO_URL, $url, $partes) !== 1) {
+            return null;
+        }
+        $arquivo = self::pasta((int) $partes[1]) . '/' . $partes[2] . '-' . $partes[3] . '.webp';
+
+        return is_file($arquivo) ? $arquivo : null;
+    }
+
     public static function pasta(int $igrejaId): string
     {
         return SystemURLs::getDocumentRoot() . '/Images/Site/' . $igrejaId;

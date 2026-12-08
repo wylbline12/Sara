@@ -1,0 +1,23 @@
+{#
+  Offer to install the portal as an app on the phone. Hidden until portal.min.js
+  finds that this browser can install it (Android and desktop Chrome/Edge) or
+  that it is Safari on an iPhone, where the steps are shown instead. "Agora não"
+  hides it on this device for a month.
+#}
+<section class="portal-card portal-instalar" id="portal-instalar" hidden>
+    <div class="portal-instalar-icone" aria-hidden="true">
+        <img src="{{ url('/portal/app/icone-192.png') }}?igreja={{ portal.app.igreja }}" alt="" width="48" height="48">
+    </div>
+    <div class="portal-instalar-texto">
+        <h2 class="portal-card-title">{{ gettext('Tenha a igreja no seu celular') }}</h2>
+        <p class="portal-card-text" data-instalar-texto>{{ gettext('Instale o portal como aplicativo: abre direto da tela inicial, com suas escalas a um toque.') }}</p>
+        <ol class="portal-instalar-passos" data-instalar-ios hidden>
+            <li>{{ gettext('Toque em Compartilhar') }} <i class="fa-solid fa-arrow-up-from-bracket" aria-hidden="true"></i></li>
+            <li>{{ gettext('Escolha "Adicionar à Tela de Início"') }}</li>
+        </ol>
+        <div class="portal-form-actions">
+            <button class="portal-button" type="button" data-instalar-sim hidden>{{ gettext('Instalar aplicativo') }}</button>
+            <button class="portal-button portal-button-quiet" type="button" data-instalar-nao>{{ gettext('Agora não') }}</button>
+        </div>
+    </div>
+</section>

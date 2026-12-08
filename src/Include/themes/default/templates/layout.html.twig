@@ -13,6 +13,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>{{ pageTitle|default(gettext('Member Portal')) }} · {{ church.name|default('ChurchCRM') }}</title>
     <link rel="icon" href="{{ url('/favicon.ico') }}" type="image/x-icon">
+    {# The installable app (PWA): manifest, home-screen icon and the system bar colour. #}
+    <link rel="manifest" href="{{ url('/portal/app/manifest.webmanifest') }}?igreja={{ portal.app.igreja }}" data-sw="{{ url('/portal/app/sw.js') }}" data-escopo="{{ url('/portal/') }}">
+    <link rel="apple-touch-icon" href="{{ url('/portal/app/icone-192.png') }}?igreja={{ portal.app.igreja }}">
+    <meta name="theme-color" content="{{ portal.app.cor }}">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="{{ church.name|default(gettext('Member Portal')) }}">
 
     {# Core ChurchCRM bundle: Tabler, Bootstrap 5, jQuery and the shared helpers. #}
     {% if portal.isRTL %}

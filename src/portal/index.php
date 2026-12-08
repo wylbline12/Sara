@@ -42,6 +42,9 @@ require __DIR__ . '/routes/register.php';
 // Public: privacy policy (LGPD), linked from the registration form and the person editor.
 require __DIR__ . '/routes/privacidade.php';
 
+// Public: manifest, icons, service worker and offline page of the installable portal.
+require __DIR__ . '/routes/app.php';
+
 PluginManager::init(SystemURLs::getDocumentRoot() . '/plugins');
 
 // Public: member sign-in by email (member sign-in design §6.1). AuthMiddleware

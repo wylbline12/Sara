@@ -21,6 +21,7 @@ use ChurchCRM\Portal\Auth\PortalPrincipal;
 use ChurchCRM\Portal\Permissions\CorePortalCapabilities;
 use ChurchCRM\Portal\Permissions\PortalAuthorizationService;
 use ChurchCRM\Portal\Permissions\PortalCapabilityRegistry;
+use ChurchCRM\Sara\Aplicativo\AplicativoDoMembro;
 use ChurchCRM\Service\PasskeyService;
 use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\InputUtils;
@@ -216,6 +217,8 @@ class PortalExtension extends AbstractExtension implements GlobalsInterface
                 // The per-user colour mode, so the layout can stamp
                 // `data-bs-theme` before first paint: 'auto', 'light' or 'dark'.
                 'colorMode' => $this->getColorMode(),
+                // The installable app: which church's manifest and icons, and the system bar colour.
+                'app' => $this->getApp(),
                 // Login as Person (member sign-in design §6.5): who is acting for whom,
                 // whether changes are allowed, and Stop. Null otherwise.
                 'loginAsPerson' => LoginAsPerson::banner(),
@@ -301,6 +304,18 @@ class PortalExtension extends AbstractExtension implements GlobalsInterface
     /**
      * @return array<string, mixed>
      */
+    /** @return array{igreja: int, cor: string} */
+    private function getApp(): array
+    {
+        $aplicativo = new AplicativoDoMembro();
+        $person = PortalContext::person();
+        $igreja = $person instanceof Person && (int) $person->getIgrejaId() > 0
+            ? (int) $person->getIgrejaId()
+            : $aplicativo->igrejaDoEndereco((string) ($_SERVER['HTTP_HOST'] ?? ''));
+
+        return ['igreja' => $igreja, 'cor' => $aplicativo->cor($igreja)];
+    }
+
     private function getChurch(): array
     {
         $logoUrl = ChurchMetaData::getChurchLogoURL();
