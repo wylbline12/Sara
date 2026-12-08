@@ -79,7 +79,7 @@ function iniciarFormularios(): void {
           form.classList.add("enviado");
           form.reset();
           for (const campo of form.querySelectorAll<HTMLElement>(
-            ".site-campo, .site-campo-par, .site-marcar, .site-form-dica",
+            ".site-campo, .site-campo-par, .site-marcar, .site-form-dica, .site-pergunta, .site-questionario-erro",
           )) {
             campo.hidden = true;
           }

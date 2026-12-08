@@ -95,5 +95,6 @@ require __DIR__ . '/routes/users/user-settings.php';
 require __DIR__ . '/routes/map.php';
 require __DIR__ . '/routes/sara-site.php';
 require __DIR__ . '/routes/sara-pessoas.php';
+require __DIR__ . '/routes/sara-questionarios.php';
 
 $app->run();

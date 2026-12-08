@@ -285,6 +285,7 @@ class UserService
             'notes'             => isset($body['Notes'])             ? 1 : 0,
             'addEvent'          => isset($body['AddEvent'])          ? 1 : 0,
             'editarSite'        => isset($body['EditarSite'])        ? 1 : 0,
+            'pesquisas'         => isset($body['Pesquisas'])         ? 1 : 0,
         ];
     }
 
@@ -360,6 +361,7 @@ class UserService
             // so they never silently inherit the shared default (peronId=0) value.
             $this->saveAddEventPermission($personId, (bool) ($perms['addEvent'] ?? false));
             $this->saveConfigGrant($personId, 'bEditarSite', (bool) ($perms['editarSite'] ?? false));
+            $this->saveConfigGrant($personId, 'bPesquisas', (bool) ($perms['pesquisas'] ?? false));
             $con->commit();
         } catch (\Throwable $e) {
             $con->rollBack();
@@ -412,6 +414,7 @@ class UserService
             // over the raw User Config table permission dropdown for the same row.
             $this->saveAddEventPermission($personId, (bool) ($perms['addEvent'] ?? false));
             $this->saveConfigGrant($personId, 'bEditarSite', (bool) ($perms['editarSite'] ?? false));
+            $this->saveConfigGrant($personId, 'bPesquisas', (bool) ($perms['pesquisas'] ?? false));
             $con->commit();
         } catch (\Throwable $e) {
             $con->rollBack();
@@ -495,6 +498,11 @@ class UserService
     public function getEditarSitePermission(int $personId): bool
     {
         return $this->getConfigGrant($personId, 'bEditarSite');
+    }
+
+    public function getPesquisasPermission(int $personId): bool
+    {
+        return $this->getConfigGrant($personId, 'bPesquisas');
     }
 
     private function getConfigGrant(int $personId, string $name): bool

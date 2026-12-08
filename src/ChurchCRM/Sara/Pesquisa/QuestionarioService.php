@@ -1,0 +1,475 @@
+<?php
+
+namespace ChurchCRM\Sara\Pesquisa;
+
+use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\model\ChurchCRM\Questionario;
+use ChurchCRM\model\ChurchCRM\QuestionarioQuery;
+use ChurchCRM\model\ChurchCRM\RespostaDoQuestionario;
+use ChurchCRM\model\ChurchCRM\RespostaDoQuestionarioQuery;
+use ChurchCRM\Sara\Igreja\IgrejaContexto;
+use ChurchCRM\Sara\Pessoa\DadosPessoaisService;
+use ChurchCRM\Sara\Site\SiteRenderer;
+use ChurchCRM\Sara\Site\SiteService;
+use ChurchCRM\Service\RateLimiter;
+use ChurchCRM\Utils\DateTimeUtils;
+use InvalidArgumentException;
+use Propel\Runtime\ActiveQuery\Criteria;
+use Propel\Runtime\Propel;
+
+/**
+ * Questionários da igreja: o construtor guarda as perguntas, o site mostra o questionário aberto
+ * e cada envio é conferido contra as perguntas antes de virar uma resposta.
+ */
+final class QuestionarioService
+{
+    public const TIPOS = ['unica', 'multipla', 'escala', 'nps', 'texto', 'paragrafo', 'data'];
+    public const RASCUNHO = 'rascunho';
+    public const ABERTO = 'aberto';
+    public const ENCERRADO = 'encerrado';
+    public const SITUACOES = [self::RASCUNHO, self::ABERTO, self::ENCERRADO];
+    public const ANONIMO = 'anonimo';
+    public const OPCIONAL = 'opcional';
+    public const OBRIGATORIA = 'obrigatoria';
+    public const IDENTIFICACOES = [self::ANONIMO, self::OPCIONAL, self::OBRIGATORIA];
+    public const MAX_PERGUNTAS = 50;
+    public const MAX_OPCOES = 30;
+
+    /** Muita gente responde da mesma rede na igreja: o limite é por endereço, mas folgado. */
+    private const ENVIOS_POR_ENDERECO = 30;
+    private const JANELA_DE_ENVIOS = 600;
+
+    /** Nome de cada tipo de pergunta, no construtor. */
+    public static function nomeDoTipo(string $tipo): string
+    {
+        return match ($tipo) {
+            'unica' => gettext('Escolha única'),
+            'multipla' => gettext('Caixas de seleção'),
+            'escala' => gettext('Escala de 1 a 5'),
+            'nps' => gettext('Nota de 0 a 10'),
+            'texto' => gettext('Resposta curta'),
+            'paragrafo' => gettext('Parágrafo'),
+            'data' => gettext('Data'),
+            default => $tipo,
+        };
+    }
+
+    /**
+     * Confere e limpa as perguntas vindas do construtor.
+     *
+     * @return list<array{id: string, tipo: string, titulo: string, ajuda: string, obrigatoria: bool, opcoes: list<string>, rotuloMin: string, rotuloMax: string}>
+     */
+    public static function normalizarPerguntas(mixed $perguntas): array
+    {
+        if (!is_array($perguntas)) {
+            return [];
+        }
+        $perguntas = array_values($perguntas);
+        if (count($perguntas) > self::MAX_PERGUNTAS) {
+            throw new InvalidArgumentException(sprintf(gettext('Um questionário pode ter até %d perguntas.'), self::MAX_PERGUNTAS));
+        }
+        $usados = [];
+        $limpas = [];
+        foreach ($perguntas as $posicao => $pergunta) {
+            if (!is_array($pergunta)) {
+                continue;
+            }
+            $numero = $posicao + 1;
+            $tipo = (string) ($pergunta['tipo'] ?? '');
+            if (!in_array($tipo, self::TIPOS, true)) {
+                throw new InvalidArgumentException(sprintf(gettext('A pergunta %d tem um tipo desconhecido.'), $numero));
+            }
+            $titulo = self::texto($pergunta['titulo'] ?? '', 300);
+            if ($titulo === '') {
+                throw new InvalidArgumentException(sprintf(gettext('Escreva o texto da pergunta %d.'), $numero));
+            }
+            $id = is_string($pergunta['id'] ?? null) ? $pergunta['id'] : '';
+            if (preg_match('/^[a-z0-9]{1,12}$/', $id) !== 1 || isset($usados[$id])) {
+                do {
+                    $id = 'p' . bin2hex(random_bytes(4));
+                } while (isset($usados[$id]));
+            }
+            $usados[$id] = true;
+
+            $opcoes = [];
+            if (in_array($tipo, ['unica', 'multipla'], true)) {
+                foreach (is_array($pergunta['opcoes'] ?? null) ? $pergunta['opcoes'] : [] as $opcao) {
+                    $opcao = self::texto($opcao, 200);
+                    if ($opcao !== '' && !in_array($opcao, $opcoes, true)) {
+                        $opcoes[] = $opcao;
+                    }
+                }
+                if (count($opcoes) < 2) {
+                    throw new InvalidArgumentException(sprintf(gettext('Dê pelo menos duas opções à pergunta %d.'), $numero));
+                }
+                if (count($opcoes) > self::MAX_OPCOES) {
+                    throw new InvalidArgumentException(sprintf(gettext('A pergunta %1$d pode ter até %2$d opções.'), $numero, self::MAX_OPCOES));
+                }
+            }
+            $comRotulos = in_array($tipo, ['escala', 'nps'], true);
+            $limpas[] = [
+                'id' => $id,
+                'tipo' => $tipo,
+                'titulo' => $titulo,
+                'ajuda' => self::texto($pergunta['ajuda'] ?? '', 500),
+                'obrigatoria' => filter_var($pergunta['obrigatoria'] ?? false, FILTER_VALIDATE_BOOLEAN),
+                'opcoes' => $opcoes,
+                'rotuloMin' => $comRotulos ? self::texto($pergunta['rotuloMin'] ?? '', 40) : '',
+                'rotuloMax' => $comRotulos ? self::texto($pergunta['rotuloMax'] ?? '', 40) : '',
+            ];
+        }
+
+        return $limpas;
+    }
+
+    /**
+     * Confere o envio de quem respondeu contra as perguntas. Lança InvalidArgumentException com
+     * a mensagem para quem está respondendo.
+     *
+     * @param list<array<string, mixed>> $perguntas
+     *
+     * @return array<string, string|int|list<string>> respostas dadas, por pergunta
+     */
+    public static function validarRespostas(array $perguntas, mixed $enviado): array
+    {
+        $enviado = is_array($enviado) ? $enviado : [];
+        $respostas = [];
+        foreach ($perguntas as $pergunta) {
+            $id = (string) $pergunta['id'];
+            $valor = $enviado[$id] ?? null;
+            $resposta = match ((string) $pergunta['tipo']) {
+                'unica' => is_string($valor) && in_array($valor, $pergunta['opcoes'], true) ? $valor : null,
+                'multipla' => self::marcadas($valor, $pergunta['opcoes']),
+                'escala' => self::nota($valor, 1, 5),
+                'nps' => self::nota($valor, 0, 10),
+                'texto' => self::texto($valor, 300),
+                'paragrafo' => self::texto($valor, 5000, true),
+                'data' => DateTimeUtils::parseIsoDate($valor),
+                default => null,
+            };
+            if ($resposta === null || $resposta === '' || $resposta === []) {
+                if ($pergunta['obrigatoria']) {
+                    throw new InvalidArgumentException(sprintf(gettext('Responda: %s'), $pergunta['titulo']));
+                }
+                continue;
+            }
+            $respostas[$id] = $resposta;
+        }
+        if ($respostas === []) {
+            throw new InvalidArgumentException(gettext('Responda pelo menos uma pergunta.'));
+        }
+
+        return $respostas;
+    }
+
+    /**
+     * Nome e contato de quem respondeu, conforme o questionário pede. Num questionário anônimo
+     * nada disso é guardado, mesmo que venha no envio.
+     *
+     * @return array{nome: string, email: string, telefone: string, consentiu: bool}
+     */
+    public static function validarIdentificacao(string $identificacao, array $dados): array
+    {
+        $vazio = ['nome' => '', 'email' => '', 'telefone' => '', 'consentiu' => false];
+        if ($identificacao === self::ANONIMO) {
+            return $vazio;
+        }
+        $nome = self::texto($dados['nome'] ?? '', 120);
+        $email = self::texto($dados['email'] ?? '', 150);
+        $telefone = self::texto($dados['telefone'] ?? '', 30);
+        if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+            throw new InvalidArgumentException(gettext('Confira o e-mail: ele parece incompleto.'));
+        }
+        $digitos = strlen(preg_replace('/\D/', '', $telefone) ?? '');
+        if ($telefone !== '' && ($digitos < 8 || $digitos > 15)) {
+            throw new InvalidArgumentException(gettext('Confira o telefone, com DDD.'));
+        }
+        if ($identificacao === self::OBRIGATORIA) {
+            if ($nome === '') {
+                throw new InvalidArgumentException(gettext('Diga seu nome.'));
+            }
+            if ($email === '' && $telefone === '') {
+                throw new InvalidArgumentException(gettext('Deixe um telefone ou e-mail.'));
+            }
+        }
+        if ($nome === '' && $email === '' && $telefone === '') {
+            return $vazio;
+        }
+        if (!DadosPessoaisService::consentiu($dados['consentimento'] ?? null)) {
+            throw new InvalidArgumentException(gettext('Para enviar seu nome e contato, marque que concorda com o uso dos seus dados.'));
+        }
+
+        return ['nome' => $nome, 'email' => $email, 'telefone' => $telefone, 'consentiu' => true];
+    }
+
+    /**
+     * Cabeçalho do questionário vindo do construtor.
+     *
+     * @return array{titulo: string, slug: string, descricao: string, status: string, identificacao: string, agradecimento: string, encerraEm: string}
+     */
+    public static function normalizarCabecalho(array $dados): array
+    {
+        $titulo = self::texto($dados['titulo'] ?? '', 150);
+        if ($titulo === '') {
+            throw new InvalidArgumentException(gettext('Dê um título ao questionário.'));
+        }
+        $slug = SiteService::slug(self::texto($dados['slug'] ?? '', 80));
+        $slug = substr($slug !== '' ? $slug : SiteService::slug($titulo), 0, 80);
+        $slug = trim($slug, '-');
+        if ($slug === '') {
+            throw new InvalidArgumentException(gettext('Escolha um endereço com letras ou números.'));
+        }
+        $status = (string) ($dados['status'] ?? self::RASCUNHO);
+        $identificacao = (string) ($dados['identificacao'] ?? self::OPCIONAL);
+        $encerraEm = DateTimeUtils::parseIsoDate($dados['encerraEm'] ?? '', 2000);
+
+        return [
+            'titulo' => $titulo,
+            'slug' => $slug,
+            'descricao' => self::texto($dados['descricao'] ?? '', 2000, true),
+            'status' => in_array($status, self::SITUACOES, true) ? $status : self::RASCUNHO,
+            'identificacao' => in_array($identificacao, self::IDENTIFICACOES, true) ? $identificacao : self::OPCIONAL,
+            'agradecimento' => self::texto($dados['agradecimento'] ?? '', 500, true),
+            'encerraEm' => $encerraEm,
+        ];
+    }
+
+    /** Aberto para respostas: publicado e dentro do prazo, se houver um. */
+    public static function aceitaRespostas(Questionario $questionario, ?\DateTimeInterface $agora = null): bool
+    {
+        if ($questionario->getStatus() !== self::ABERTO) {
+            return false;
+        }
+        $fim = $questionario->getEncerraEm();
+
+        return $fim === null || $fim > ($agora ?? new \DateTimeImmutable());
+    }
+
+    /** @return list<array<string, mixed>> */
+    public static function perguntasDo(Questionario $questionario): array
+    {
+        $perguntas = json_decode((string) $questionario->getPerguntas(), true);
+
+        return is_array($perguntas) ? array_values(array_filter($perguntas, 'is_array')) : [];
+    }
+
+    /** Conta o envio do endereço de rede; false quando ele já mandou demais na janela. */
+    public static function dentroDoLimite(): bool
+    {
+        return (new RateLimiter('questionario.ip', self::ENVIOS_POR_ENDERECO, self::JANELA_DE_ENVIOS))
+            ->attempt(RateLimiter::clientIpKey());
+    }
+
+    /**
+     * Endereço público para divulgar. Sem domínio próprio, uma congregação divide o endereço do
+     * sistema com a sede, então o link leva o número da igreja.
+     */
+    public function link(Questionario $questionario): string
+    {
+        $igrejaId = (int) $questionario->getIgrejaId();
+        $site = (new SiteService())->site($igrejaId);
+        $base = $site !== null ? SiteRenderer::urlBase($site) : SystemURLs::getURL();
+        $url = rtrim($base, '/') . '/questionario/' . $questionario->getSlug();
+        if ((string) ($site?->getDominio() ?? '') === '' && $igrejaId !== IgrejaContexto::SEDE) {
+            $url .= '?igreja=' . $igrejaId;
+        }
+
+        return $url;
+    }
+
+    /** @return list<array{questionario: Questionario, respostas: int}> */
+    public function lista(int $igrejaId): array
+    {
+        $questionarios = QuestionarioQuery::create()
+            ->filterByIgrejaId($igrejaId)
+            ->orderByAtualizadoEm(Criteria::DESC)
+            ->find();
+        $contagem = $this->contagem($igrejaId);
+        $lista = [];
+        foreach ($questionarios as $questionario) {
+            $lista[] = ['questionario' => $questionario, 'respostas' => $contagem[(int) $questionario->getId()] ?? 0];
+        }
+
+        return $lista;
+    }
+
+    /** @return array<int, int> respostas por questionário */
+    public function contagem(int $igrejaId): array
+    {
+        $linhas = RespostaDoQuestionarioQuery::create()
+            ->filterByIgrejaId($igrejaId)
+            ->groupByQuestionarioId()
+            ->withColumn('COUNT(*)', 'total')
+            ->select(['QuestionarioId', 'total'])
+            ->find()
+            ->toArray();
+        $contagem = [];
+        foreach ($linhas as $linha) {
+            $contagem[(int) $linha['QuestionarioId']] = (int) $linha['total'];
+        }
+
+        return $contagem;
+    }
+
+    public function questionario(int $igrejaId, int $id): ?Questionario
+    {
+        return QuestionarioQuery::create()->filterByIgrejaId($igrejaId)->findPk($id);
+    }
+
+    /** Questionário que o site pode mostrar: aberto ou encerrado, nunca rascunho. */
+    public function publico(int $igrejaId, string $slug): ?Questionario
+    {
+        return QuestionarioQuery::create()
+            ->filterByIgrejaId($igrejaId)
+            ->filterBySlug($slug)
+            ->filterByStatus([self::ABERTO, self::ENCERRADO], Criteria::IN)
+            ->findOne();
+    }
+
+    public function salvar(int $igrejaId, ?int $id, array $dados, ?int $usuarioId): Questionario
+    {
+        $cabecalho = self::normalizarCabecalho($dados);
+        $perguntas = self::normalizarPerguntas($dados['perguntas'] ?? []);
+        if ($cabecalho['status'] === self::ABERTO && $perguntas === []) {
+            throw new InvalidArgumentException(gettext('Acrescente pelo menos uma pergunta antes de abrir o questionário.'));
+        }
+        $agora = new \DateTimeImmutable();
+        $questionario = $id === null
+            ? (new Questionario())->setIgrejaId($igrejaId)->setCriadoEm($agora)->setCriadoPor($usuarioId)
+            : ($this->questionario($igrejaId, $id) ?? throw new InvalidArgumentException(gettext('Questionário não encontrado.')));
+        $encerraEm = $cabecalho['encerraEm'] === ''
+            ? null
+            : new \DateTimeImmutable($cabecalho['encerraEm'] . ' 23:59:59', DateTimeUtils::getConfiguredTimezone());
+        $questionario->setTitulo($cabecalho['titulo'])
+            ->setSlug($this->slugLivre($igrejaId, $cabecalho['slug'], $id))
+            ->setDescricao($cabecalho['descricao'] !== '' ? $cabecalho['descricao'] : null)
+            ->setPerguntas((string) json_encode($perguntas, JSON_UNESCAPED_UNICODE))
+            ->setStatus($cabecalho['status'])
+            ->setIdentificacao($cabecalho['identificacao'])
+            ->setAgradecimento($cabecalho['agradecimento'] !== '' ? $cabecalho['agradecimento'] : null)
+            ->setEncerraEm($encerraEm)
+            ->setAtualizadoEm($agora)
+            ->save();
+
+        return $questionario;
+    }
+
+    /** Cópia em rascunho, para reaproveitar as perguntas num questionário novo. */
+    public function duplicar(int $igrejaId, int $id, ?int $usuarioId): Questionario
+    {
+        $original = $this->questionario($igrejaId, $id) ?? throw new InvalidArgumentException(gettext('Questionário não encontrado.'));
+
+        return $this->salvar($igrejaId, null, [
+            'titulo' => mb_substr(sprintf(gettext('Cópia de %s'), $original->getTitulo()), 0, 150),
+            'slug' => $original->getSlug(),
+            'descricao' => $original->getDescricao(),
+            'status' => self::RASCUNHO,
+            'identificacao' => $original->getIdentificacao(),
+            'agradecimento' => $original->getAgradecimento(),
+            'perguntas' => self::perguntasDo($original),
+        ], $usuarioId);
+    }
+
+    /** Apaga o questionário e as respostas dele. */
+    public function excluir(int $igrejaId, int $id): bool
+    {
+        $questionario = $this->questionario($igrejaId, $id);
+        if ($questionario === null) {
+            return false;
+        }
+        $conexao = Propel::getWriteConnection('default');
+        $conexao->beginTransaction();
+        try {
+            RespostaDoQuestionarioQuery::create()
+                ->filterByIgrejaId($igrejaId)
+                ->filterByQuestionarioId($id)
+                ->delete($conexao);
+            $questionario->delete($conexao);
+            $conexao->commit();
+        } catch (\Throwable $erro) {
+            $conexao->rollBack();
+            throw $erro;
+        }
+
+        return true;
+    }
+
+    /** Guarda uma resposta enviada pelo site. */
+    public function receber(Questionario $questionario, array $dados): RespostaDoQuestionario
+    {
+        if (!self::aceitaRespostas($questionario)) {
+            throw new InvalidArgumentException(gettext('Este questionário não está recebendo respostas.'));
+        }
+        $respostas = self::validarRespostas(self::perguntasDo($questionario), $dados['r'] ?? []);
+        $quem = self::validarIdentificacao((string) $questionario->getIdentificacao(), $dados);
+        $agora = new \DateTimeImmutable();
+        $resposta = (new RespostaDoQuestionario())
+            ->setQuestionarioId((int) $questionario->getId())
+            ->setIgrejaId((int) $questionario->getIgrejaId())
+            ->setRespostas((string) json_encode($respostas, JSON_UNESCAPED_UNICODE))
+            ->setNome($quem['nome'] !== '' ? $quem['nome'] : null)
+            ->setEmail($quem['email'] !== '' ? $quem['email'] : null)
+            ->setTelefone($quem['telefone'] !== '' ? $quem['telefone'] : null)
+            ->setConsentimentoEm($quem['consentiu'] ? $agora : null)
+            ->setCriadoEm($agora);
+        $resposta->save();
+
+        return $resposta;
+    }
+
+    /** O endereço pedido, ou o mesmo com -2, -3… quando outro questionário da igreja já o usa. */
+    private function slugLivre(int $igrejaId, string $slug, ?int $id): string
+    {
+        $candidato = $slug;
+        for ($n = 2; $n < 1000; $n++) {
+            $consulta = QuestionarioQuery::create()->filterByIgrejaId($igrejaId)->filterBySlug($candidato);
+            if ($id !== null) {
+                $consulta->filterById($id, Criteria::NOT_EQUAL);
+            }
+            if (!$consulta->exists()) {
+                return $candidato;
+            }
+            $sufixo = '-' . $n;
+            $candidato = rtrim(substr($slug, 0, 80 - strlen($sufixo)), '-') . $sufixo;
+        }
+
+        throw new InvalidArgumentException(gettext('Escolha outro endereço.'));
+    }
+
+    /** @param list<string> $opcoes @return list<string> */
+    private static function marcadas(mixed $valor, array $opcoes): array
+    {
+        if (!is_array($valor)) {
+            return [];
+        }
+        $marcadas = [];
+        foreach ($opcoes as $opcao) {
+            if (in_array($opcao, $valor, true)) {
+                $marcadas[] = $opcao;
+            }
+        }
+
+        return $marcadas;
+    }
+
+    private static function nota(mixed $valor, int $minimo, int $maximo): ?int
+    {
+        if (!is_scalar($valor) || preg_match('/^\d{1,2}$/', (string) $valor) !== 1) {
+            return null;
+        }
+        $nota = (int) $valor;
+
+        return $nota >= $minimo && $nota <= $maximo ? $nota : null;
+    }
+
+    private static function texto(mixed $valor, int $maximo, bool $varias = false): string
+    {
+        if (!is_scalar($valor)) {
+            return '';
+        }
+        $valor = str_replace("\r\n", "\n", (string) $valor);
+        $valor = $varias ? trim(preg_replace('/\n{3,}/', "\n\n", $valor) ?? '') : trim(preg_replace('/\s+/u', ' ', $valor) ?? '');
+
+        return mb_substr(strip_tags($valor), 0, $maximo);
+    }
+}

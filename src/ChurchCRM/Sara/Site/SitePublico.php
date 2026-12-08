@@ -4,13 +4,18 @@ namespace ChurchCRM\Sara\Site;
 
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\model\ChurchCRM\Igreja;
+use ChurchCRM\model\ChurchCRM\Site;
+use ChurchCRM\Sara\Igreja\IgrejaContexto;
+use ChurchCRM\Sara\Pesquisa\QuestionarioService;
 use ChurchCRM\Utils\LoggerUtils;
 
 /**
  * Atende, na raiz do domínio, as páginas do site publicado da igreja. A raiz mostra a página
  * inicial a quem não entrou como equipe (a equipe continua indo ao painel); um endereço de uma
  * palavra que não é do sistema mostra a página com esse endereço; /blog, /pregacoes, /ao-vivo,
- * /sitemap.xml e /robots.txt têm respostas próprias. Sem site publicado, nada muda.
+ * /sitemap.xml e /robots.txt têm respostas próprias. Sem site publicado, nada muda, exceto os
+ * questionários (/questionario/endereço) e a política de privacidade, que funcionam sem o site.
  */
 final class SitePublico
 {
@@ -20,6 +25,10 @@ final class SitePublico
         $metodo = $_SERVER['REQUEST_METHOD'] ?? 'GET';
         if ($metodo === 'POST' && $slug === 'formulario' && $arquivoDoSistema === null) {
             return self::receberFormulario();
+        }
+        if ($arquivoDoSistema === null && in_array($metodo, ['GET', 'HEAD', 'POST'], true)
+            && preg_match('#^questionario/([a-z0-9]+(?:-[a-z0-9]+)*)$#', $slug, $questionario) === 1) {
+            return self::atenderQuestionario($questionario[1], $metodo === 'POST');
         }
         if (!in_array($metodo, ['GET', 'HEAD'], true) || $arquivoDoSistema !== null) {
             return false;
@@ -40,6 +49,11 @@ final class SitePublico
             $igrejaId = $servico->igrejaDoDominio((string) ($_SERVER['HTTP_HOST'] ?? ''));
             $site = $servico->site($igrejaId);
             $igreja = $servico->igreja($igrejaId);
+            if ($igreja !== null && $slug === 'privacidade' && ($site === null || !$site->getPublicado())) {
+                self::enviar((new SiteRenderer($servico))->privacidade($site ?? self::siteProvisorio($igreja), $igreja), $visitante);
+
+                return true;
+            }
             if ($site === null || !$site->getPublicado() || $igreja === null) {
                 return false;
             }
@@ -177,6 +191,102 @@ final class SitePublico
 
             return true;
         }
+    }
+
+    /**
+     * Questionário da igreja: mostra (GET) ou recebe as respostas (POST). Funciona mesmo sem o
+     * site publicado. Uma congregação sem domínio próprio é indicada por ?igreja= no endereço.
+     * Envio que parece de robô recebe a mesma resposta de sucesso e não é gravado.
+     */
+    private static function atenderQuestionario(string $slug, bool $envio): bool
+    {
+        try {
+            $servico = new SiteService();
+            $igrejaId = $servico->igrejaDoDominio((string) ($_SERVER['HTTP_HOST'] ?? ''));
+            $pedida = (int) ($_GET['igreja'] ?? 0);
+            if ($igrejaId === IgrejaContexto::SEDE && $pedida > 0) {
+                $igrejaId = $pedida;
+            }
+            $igreja = $servico->igreja($igrejaId);
+            if ($igreja === null) {
+                return false;
+            }
+            $site = $servico->site($igrejaId) ?? self::siteProvisorio($igreja);
+            $equipe = AuthenticationManager::validateUserSessionIsActive(false);
+            $visitante = !$equipe && !isset($_COOKIE[session_name()]);
+            $renderer = new SiteRenderer($servico);
+            $questionarios = new QuestionarioService();
+            $questionario = $questionarios->publico($igrejaId, $slug);
+            if ($questionario === null) {
+                http_response_code(404);
+                self::enviar($renderer->naoEncontrada($site, $igreja), $visitante);
+
+                return true;
+            }
+            $acao = SystemURLs::getRootPath() . '/questionario/' . $slug . ($igrejaId === $pedida ? '?igreja=' . $igrejaId : '');
+            header('Cache-Control: no-store');
+            if (!$envio) {
+                self::enviar($renderer->questionario($site, $igreja, $questionario, $acao), $visitante);
+
+                return true;
+            }
+            if ($visitante) {
+                self::semSessao();
+            }
+            $dados = $_POST;
+            $erro = null;
+            $status = 200;
+            if (!FormularioService::pareceRobo($dados)) {
+                if (!QuestionarioService::dentroDoLimite()) {
+                    $erro = gettext('Muitos envios em pouco tempo. Tente de novo em alguns minutos.');
+                    $status = 429;
+                } else {
+                    try {
+                        $questionarios->receber($questionario, $dados);
+                    } catch (\InvalidArgumentException $invalido) {
+                        $erro = $invalido->getMessage();
+                        $status = 400;
+                    }
+                }
+            }
+            http_response_code($status);
+            if (str_contains((string) ($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json')) {
+                header('Content-Type: application/json; charset=utf-8');
+                $agradecimento = (string) ($questionario->getAgradecimento() ?? '');
+                echo json_encode(['ok' => $erro === null, 'mensagem' => $erro ?? ($agradecimento !== '' ? $agradecimento : gettext('Obrigado! Suas respostas foram enviadas.'))], JSON_UNESCAPED_UNICODE);
+
+                return true;
+            }
+            $quem = [];
+            foreach (['nome', 'email', 'telefone'] as $campo) {
+                $quem[$campo] = is_string($dados[$campo] ?? null) ? mb_substr($dados[$campo], 0, 150) : '';
+            }
+            self::enviar($renderer->questionario(
+                $site,
+                $igreja,
+                $questionario,
+                $acao,
+                $erro,
+                $erro === null,
+                is_array($dados['r'] ?? null) ? $dados['r'] : [],
+                $quem
+            ));
+
+            return true;
+        } catch (\Throwable $erro) {
+            LoggerUtils::getAppLogger()->error('Falha ao atender questionário: ' . $erro->getMessage(), ['endereco' => $slug]);
+
+            return false;
+        }
+    }
+
+    /** Aparência padrão para quando a igreja ainda não montou o site. */
+    private static function siteProvisorio(Igreja $igreja): Site
+    {
+        return (new Site())
+            ->setIgrejaId((int) $igreja->getId())
+            ->setTitulo((string) $igreja->getNome())
+            ->setPublicado(false);
     }
 
     /** O caminho da página que enviou o formulário, se veio deste mesmo site; senão, a raiz. */

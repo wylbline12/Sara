@@ -185,6 +185,11 @@ class User extends BaseUser
         return $this->can('site.manage');
     }
 
+    public function isPesquisasEnabled(): bool
+    {
+        return $this->can('surveys.manage');
+    }
+
     public function isManageMyMinistriesEnabled(): bool
     {
         return $this->can('ministries.access');

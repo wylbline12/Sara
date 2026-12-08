@@ -1,0 +1,101 @@
+{% extends 'base.html.twig' %}
+{% block conteudo %}
+<section class="site-bloco site-questionario">
+    <div class="site-largura site-coluna">
+        <header class="site-questionario-topo">
+            <p class="site-questionario-rotulo">{{ gettext('Questionário') }}</p>
+            <h1>{{ q.titulo }}</h1>
+            {% if q.descricao %}<div class="site-prosa">{{ q.descricao|paragrafos }}</div>{% endif %}
+            {% if q.aberto and q.encerraEm and not enviado %}<p class="site-questionario-prazo">{{ gettext('Recebe respostas até %s.')|format(q.encerraEm) }}</p>{% endif %}
+        </header>
+        {% if enviado %}
+            <div class="site-questionario-fim" role="status">
+                <p>{{ q.agradecimento ?: gettext('Obrigado! Suas respostas foram enviadas.') }}</p>
+                <a class="site-botao" href="{{ raiz }}/">{{ gettext('Voltar ao site') }}</a>
+            </div>
+        {% elseif not q.aberto %}
+            <div class="site-questionario-fim">
+                <p>{{ gettext('Este questionário não está mais recebendo respostas. Obrigado pelo interesse!') }}</p>
+            </div>
+        {% else %}
+        <form class="site-form site-questionario-form" method="post" action="{{ q.acao }}" data-site-form data-enviando="{{ gettext('Enviando…') }}" data-falha="{{ gettext('Não foi possível enviar agora. Confira a internet e tente de novo.') }}">
+            <input type="hidden" name="token" value="{{ q.token }}">
+            <div class="site-form-isca" aria-hidden="true">
+                <label>{{ gettext('Não preencha este campo') }} <input type="text" name="site" tabindex="-1" autocomplete="off"></label>
+            </div>
+            {% if erro %}<p class="site-questionario-erro" role="alert">{{ erro }}</p>{% endif %}
+            {% for p in q.perguntas %}
+                {% set nome = 'r[' ~ p.id ~ ']' %}
+                {% set campo = 'q-' ~ p.id %}
+                {% set valor = valores[p.id] ?? null %}
+                {% set marca %}{% if p.obrigatoria %} <span class="site-obrigatoria" title="{{ gettext('obrigatória') }}">*</span>{% else %} <span class="site-opcional">{{ gettext('opcional') }}</span>{% endif %}{% endset %}
+                {% if p.tipo in ['unica', 'multipla', 'escala', 'nps'] %}
+                <fieldset class="site-pergunta"{% if p.ajuda %} aria-describedby="{{ campo }}-ajuda"{% endif %}>
+                    <legend><span class="site-pergunta-numero">{{ loop.index }}</span>{{ p.titulo }}{{ marca }}</legend>
+                    {% if p.ajuda %}<p class="site-pergunta-ajuda" id="{{ campo }}-ajuda">{{ p.ajuda }}</p>{% endif %}
+                    {% if p.tipo == 'unica' %}
+                        <div class="site-opcoes">
+                            {% for o in p.opcoes %}<label class="site-opcao"><input type="radio" name="{{ nome }}" value="{{ o }}"{% if valor == o %} checked{% endif %}{% if p.obrigatoria %} required{% endif %}> <span>{{ o }}</span></label>{% endfor %}
+                        </div>
+                    {% elseif p.tipo == 'multipla' %}
+                        <div class="site-opcoes">
+                            {% for o in p.opcoes %}<label class="site-opcao"><input type="checkbox" name="{{ nome }}[]" value="{{ o }}"{% if valor is iterable and o in valor %} checked{% endif %}> <span>{{ o }}</span></label>{% endfor %}
+                        </div>
+                    {% else %}
+                        {% set minimo = p.tipo == 'nps' ? 0 : 1 %}
+                        {% set maximo = p.tipo == 'nps' ? 10 : 5 %}
+                        <div class="site-escala site-escala-{{ p.tipo }}">
+                            {% for n in minimo..maximo %}<label class="site-nota"><input type="radio" name="{{ nome }}" value="{{ n }}"{% if valor is not null and valor == n %} checked{% endif %}{% if p.obrigatoria %} required{% endif %}><span>{{ n }}</span></label>{% endfor %}
+                        </div>
+                        {% if p.rotuloMin or p.rotuloMax %}
+                        <div class="site-escala-rotulos" aria-hidden="true"><span>{{ minimo }} · {{ p.rotuloMin }}</span><span>{{ p.rotuloMax }} · {{ maximo }}</span></div>
+                        {% endif %}
+                    {% endif %}
+                </fieldset>
+                {% else %}
+                <div class="site-campo site-pergunta">
+                    <label for="{{ campo }}"><span class="site-pergunta-numero">{{ loop.index }}</span>{{ p.titulo }}{{ marca }}</label>
+                    {% if p.ajuda %}<p class="site-pergunta-ajuda" id="{{ campo }}-ajuda">{{ p.ajuda }}</p>{% endif %}
+                    {% if p.tipo == 'paragrafo' %}
+                        <textarea id="{{ campo }}" name="{{ nome }}" rows="4" maxlength="5000"{% if p.obrigatoria %} required{% endif %}{% if p.ajuda %} aria-describedby="{{ campo }}-ajuda"{% endif %}>{{ valor }}</textarea>
+                    {% elseif p.tipo == 'data' %}
+                        <input id="{{ campo }}" name="{{ nome }}" type="date" value="{{ valor }}"{% if p.obrigatoria %} required{% endif %}{% if p.ajuda %} aria-describedby="{{ campo }}-ajuda"{% endif %}>
+                    {% else %}
+                        <input id="{{ campo }}" name="{{ nome }}" type="text" maxlength="300" value="{{ valor }}"{% if p.obrigatoria %} required{% endif %}{% if p.ajuda %} aria-describedby="{{ campo }}-ajuda"{% endif %}>
+                    {% endif %}
+                </div>
+                {% endif %}
+            {% endfor %}
+            {% if q.identificacao == 'anonimo' %}
+                <p class="site-form-dica site-questionario-anonimo">{{ gettext('Este questionário é anônimo: não pedimos seu nome nem seu contato.') }}</p>
+            {% else %}
+                {% set obrigatoria = q.identificacao == 'obrigatoria' %}
+                <fieldset class="site-pergunta site-questionario-quem">
+                    <legend>{{ gettext('Quem está respondendo') }}{% if not obrigatoria %} <span class="site-opcional">{{ gettext('opcional') }}</span>{% endif %}</legend>
+                    <div class="site-campo">
+                        <label for="q-nome">{{ gettext('Nome') }}</label>
+                        <input id="q-nome" name="nome" type="text" maxlength="120" autocomplete="name" value="{{ quem.nome ?? '' }}"{% if obrigatoria %} required{% endif %}>
+                    </div>
+                    <div class="site-campo-par">
+                        <div class="site-campo">
+                            <label for="q-telefone">{{ gettext('Telefone ou WhatsApp') }}</label>
+                            <input id="q-telefone" name="telefone" type="tel" maxlength="30" autocomplete="tel" inputmode="tel" value="{{ quem.telefone ?? '' }}">
+                        </div>
+                        <div class="site-campo">
+                            <label for="q-email">{{ gettext('E-mail') }}</label>
+                            <input id="q-email" name="email" type="email" maxlength="150" autocomplete="email" value="{{ quem.email ?? '' }}">
+                        </div>
+                    </div>
+                    <p class="site-form-dica">{{ obrigatoria ? gettext('Basta um dos dois.') : gettext('Deixe em branco para responder sem se identificar.') }}</p>
+                    <label class="site-marcar"><input type="checkbox" name="consentimento" value="1"{% if obrigatoria %} required{% endif %}> <span>{{ gettext('Concordo que a igreja guarde meu nome e contato junto com estas respostas.') }} <a href="{{ q.privacidade }}" target="_blank" rel="noopener">{{ gettext('Política de privacidade') }}</a></span></label>
+                </fieldset>
+            {% endif %}
+            <div class="site-form-fim">
+                <button type="submit" class="site-botao">{{ gettext('Enviar respostas') }}</button>
+                <p class="site-form-aviso" role="status" aria-live="polite" tabindex="-1"></p>
+            </div>
+        </form>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

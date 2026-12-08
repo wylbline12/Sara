@@ -60,6 +60,7 @@ final class AuthorizationService
             'bAddEvent' => 'events.create',
             'bEmailMailto' => 'email.mailto',
             'bEditarSite' => 'site.manage',
+            'bPesquisas' => 'surveys.manage',
             default => null,
         };
 
@@ -142,6 +143,7 @@ final class AuthorizationService
             'events.add' => $this->hasUserConfigGrant($user, 'bAddEvent'),
             'email' => $this->hasUserConfigGrant($user, 'bEmailMailto'),
             'site.edit' => $this->hasUserConfigGrant($user, 'bEditarSite'),
+            'surveys.edit' => $this->hasUserConfigGrant($user, 'bPesquisas'),
         ]));
     }
 
