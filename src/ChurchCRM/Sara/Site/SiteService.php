@@ -444,6 +444,7 @@ final class SiteService
             ->setAtualizadoEm($agora)
             ->setAtualizadoPor($usuarioId);
         $pagina->save();
+        (new VersoesDaPagina())->registrar($pagina, $usuarioId);
 
         if ($inicial) {
             IgrejaContexto::semFiltro(fn () => PaginaQuery::create()
@@ -463,6 +464,7 @@ final class SiteService
         if ($pagina === null) {
             return false;
         }
+        (new VersoesDaPagina())->excluirDa((int) $pagina->getId());
         $pagina->delete();
 
         return true;

@@ -14,6 +14,7 @@ use ChurchCRM\Sara\Site\MidiaService;
 use ChurchCRM\Sara\Site\SermaoService;
 use ChurchCRM\Sara\Site\SiteRenderer;
 use ChurchCRM\Sara\Site\SiteService;
+use ChurchCRM\Sara\Site\VersoesDaPagina;
 use ChurchCRM\Slim\Middleware\Request\Auth\EditarSiteRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -43,6 +44,8 @@ $app->group('/site', function (RouteCollectorProxy $group): void {
     $group->delete('/pregacoes/{id:[0-9]+}', 'siteExcluirSermao');
     $group->post('/previa-pregacao', 'sitePreviaSermao');
     $group->get('/paginas/{id:[0-9]+}', 'sitePagina');
+    $group->get('/paginas/{id:[0-9]+}/versoes', 'siteVersoesDaPagina');
+    $group->get('/paginas/{id:[0-9]+}/versoes/{versao:[0-9]+}', 'siteVersaoDaPagina');
     $group->post('/paginas', 'siteSalvarPagina');
     $group->put('/paginas/{id:[0-9]+}', 'siteSalvarPagina');
     $group->delete('/paginas/{id:[0-9]+}', 'siteExcluirPagina');
@@ -604,4 +607,28 @@ function siteExcluirMensagem(Request $request, Response $response, array $args):
     }
 
     return SlimUtils::renderSuccessJSON($response);
+}
+
+function siteVersoesDaPagina(Request $request, Response $response, array $args): Response
+{
+    $igrejaId = siteIgrejaDoEditor();
+    if ($igrejaId === null) {
+        return siteSemIgreja($response);
+    }
+
+    return SlimUtils::renderJSON($response, ['versoes' => (new VersoesDaPagina())->lista($igrejaId, (int) $args['id'])]);
+}
+
+function siteVersaoDaPagina(Request $request, Response $response, array $args): Response
+{
+    $igrejaId = siteIgrejaDoEditor();
+    if ($igrejaId === null) {
+        return siteSemIgreja($response);
+    }
+    $versao = (new VersoesDaPagina())->versao($igrejaId, (int) $args['id'], (int) $args['versao']);
+    if ($versao === null) {
+        return SlimUtils::renderErrorJSON($response, gettext('Versão não encontrada.'), [], 404);
+    }
+
+    return SlimUtils::renderJSON($response, ['versao' => $versao]);
 }
