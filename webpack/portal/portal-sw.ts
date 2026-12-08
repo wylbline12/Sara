@@ -16,16 +16,44 @@ interface EventoDeBusca extends EventoDeEspera {
   respondWith(resposta: Promise<Response> | Response): void;
 }
 
+interface EventoDePush extends EventoDeEspera {
+  readonly data: { json(): unknown } | null;
+}
+
+interface Aviso {
+  readonly data?: { url?: string };
+  close(): void;
+}
+
+interface EventoDeClique extends EventoDeEspera {
+  readonly notification: Aviso;
+}
+
+interface Janela {
+  readonly url: string;
+  focus(): Promise<unknown>;
+  navigate(url: string): Promise<unknown>;
+}
+
 interface Trabalhador {
-  readonly registration: { readonly scope: string };
-  readonly clients: { claim(): Promise<void> };
+  readonly registration: {
+    readonly scope: string;
+    showNotification(titulo: string, opcoes: Record<string, unknown>): Promise<void>;
+  };
+  readonly clients: {
+    claim(): Promise<void>;
+    matchAll(opcoes: { type: "window"; includeUncontrolled: boolean }): Promise<Janela[]>;
+    openWindow(url: string): Promise<unknown>;
+  };
   skipWaiting(): Promise<void>;
   addEventListener(tipo: "install" | "activate", ouvinte: (evento: EventoDeEspera) => void): void;
   addEventListener(tipo: "fetch", ouvinte: (evento: EventoDeBusca) => void): void;
+  addEventListener(tipo: "push", ouvinte: (evento: EventoDePush) => void): void;
+  addEventListener(tipo: "notificationclick", ouvinte: (evento: EventoDeClique) => void): void;
 }
 
 const trabalhador = self as unknown as Trabalhador;
-const VERSAO = "sara-portal-2";
+const VERSAO = "sara-portal-3";
 const PAGINA_OFFLINE = new URL("app/offline", trabalhador.registration.scope).href;
 const ARQUIVOS = `${VERSAO}-arquivos`;
 const BASE = `${VERSAO}-base`;
@@ -91,4 +119,51 @@ trabalhador.addEventListener("fetch", (evento) => {
       }),
     );
   }
+});
+
+interface Mensagem {
+  titulo?: string;
+  corpo?: string;
+  url?: string;
+  marca?: string;
+}
+
+trabalhador.addEventListener("push", (evento) => {
+  let mensagem: Mensagem = {};
+  try {
+    mensagem = (evento.data?.json() as Mensagem) ?? {};
+  } catch {
+    // A message the worker cannot read still shows, with the portal's name.
+  }
+  const escopo = trabalhador.registration.scope;
+  evento.waitUntil(
+    trabalhador.registration.showNotification(mensagem.titulo || "Portal", {
+      body: mensagem.corpo ?? "",
+      icon: new URL("app/icone-192.png", escopo).href,
+      badge: new URL("app/icone-192-mascara.png", escopo).href,
+      tag: mensagem.marca || undefined,
+      data: { url: mensagem.url || escopo },
+      lang: "pt-BR",
+    }),
+  );
+});
+
+trabalhador.addEventListener("notificationclick", (evento) => {
+  evento.notification.close();
+  const escopo = trabalhador.registration.scope;
+  const destino = new URL(evento.notification.data?.url ?? escopo, escopo);
+  if (destino.origin !== location.origin) {
+    return;
+  }
+  evento.waitUntil(
+    trabalhador.clients.matchAll({ type: "window", includeUncontrolled: true }).then(async (janelas) => {
+      const aberta = janelas.find((j) => new URL(j.url).pathname.startsWith(new URL(escopo).pathname));
+      if (aberta) {
+        await aberta.navigate(destino.href);
+        await aberta.focus();
+        return;
+      }
+      await trabalhador.clients.openWindow(destino.href);
+    }),
+  );
 });

@@ -64,6 +64,8 @@
         {% endif %}
     </section>
 
+    {% if portal.app.chavePush %}{% include 'partials/notificacoes.html.twig' with {modo: 'ajuste'} %}{% endif %}
+
     {% if emailToConfirm %}
     <section class="portal-card" id="portal-devices-confirm-email">
         <h2 class="portal-card-title">

@@ -46,6 +46,7 @@
     </section>
 
     {% include 'partials/instalar-app.html.twig' %}
+    {% if portal.app.chavePush and showVolunteering %}{% include 'partials/notificacoes.html.twig' with {modo: 'convite'} %}{% endif %}
 
     <div class="portal-card-grid">
         {% if portal.showCalendar %}
