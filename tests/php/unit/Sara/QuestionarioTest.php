@@ -72,3 +72,34 @@ Assert::true(QuestionarioService::aceitaRespostas((new Questionario())->setStatu
 Assert::false(QuestionarioService::aceitaRespostas((new Questionario())->setStatus('aberto')->setEncerraEm(new DateTime('2027-03-09 23:59:59')), $agora));
 Assert::false(QuestionarioService::aceitaRespostas((new Questionario())->setStatus('rascunho'), $agora));
 Assert::false(QuestionarioService::aceitaRespostas((new Questionario())->setStatus('encerrado'), $agora));
+
+$condicionais = QuestionarioService::normalizarPerguntas([
+    ['id' => 'serve', 'tipo' => 'unica', 'titulo' => 'Serve?', 'obrigatoria' => true, 'opcoes' => ['Sim', 'Não']],
+    ['id' => 'qual', 'tipo' => 'multipla', 'titulo' => 'Onde?', 'obrigatoria' => true, 'opcoes' => ['Louvor', 'Infantil'], 'condicao' => ['pergunta' => 'serve', 'valores' => ['Sim', 'Talvez']]],
+    ['id' => 'inst', 'tipo' => 'texto', 'titulo' => 'Instrumento', 'obrigatoria' => true, 'condicao' => ['pergunta' => 'qual', 'valores' => ['Louvor']]],
+    ['id' => 'quer', 'tipo' => 'unica', 'titulo' => 'Quer?', 'obrigatoria' => true, 'opcoes' => ['Sim', 'Não'], 'condicao' => ['pergunta' => 'serve', 'valores' => ['Não']]],
+    ['id' => 'nota', 'tipo' => 'nps', 'titulo' => 'Nota', 'condicao' => ['pergunta' => '', 'valores' => ['x']]],
+]);
+Assert::same(['pergunta' => 'serve', 'valores' => ['Sim']], $condicionais[1]['condicao']);
+Assert::null($condicionais[0]['condicao']);
+Assert::null($condicionais[4]['condicao']);
+
+Assert::same(['serve' => 'Não', 'quer' => 'Sim'], QuestionarioService::validarRespostas($condicionais, ['serve' => 'Não', 'qual' => ['Louvor'], 'inst' => 'violão', 'quer' => 'Sim']));
+Assert::same(['serve' => 'Sim', 'qual' => ['Infantil']], QuestionarioService::validarRespostas($condicionais, ['serve' => 'Sim', 'qual' => ['Infantil'], 'inst' => 'violão']));
+Assert::exception(static fn () => QuestionarioService::validarRespostas($condicionais, ['serve' => 'Sim', 'qual' => ['Louvor']]), InvalidArgumentException::class, 'Responda: Instrumento');
+Assert::exception(static fn () => QuestionarioService::validarRespostas($condicionais, ['serve' => 'Não']), InvalidArgumentException::class, 'Responda: Quer?');
+Assert::true(QuestionarioService::visivel($condicionais[0], []));
+Assert::false(QuestionarioService::visivel($condicionais[2], ['serve' => 'Não']));
+
+Assert::exception(static fn () => QuestionarioService::normalizarPerguntas([
+    ['id' => 'a', 'tipo' => 'texto', 'titulo' => 'A', 'condicao' => ['pergunta' => 'b', 'valores' => ['S']]],
+    ['id' => 'b', 'tipo' => 'unica', 'titulo' => 'B', 'opcoes' => ['S', 'N']],
+]), InvalidArgumentException::class, 'A pergunta 1 só pode depender de uma escolha única ou de caixas de seleção que venham antes dela.');
+Assert::exception(static fn () => QuestionarioService::normalizarPerguntas([
+    ['id' => 'a', 'tipo' => 'texto', 'titulo' => 'A'],
+    ['id' => 'b', 'tipo' => 'texto', 'titulo' => 'B', 'condicao' => ['pergunta' => 'a', 'valores' => ['S']]],
+]), InvalidArgumentException::class, 'A pergunta 2 só pode depender de uma escolha única ou de caixas de seleção que venham antes dela.');
+Assert::exception(static fn () => QuestionarioService::normalizarPerguntas([
+    ['id' => 'a', 'tipo' => 'unica', 'titulo' => 'A', 'opcoes' => ['S', 'N']],
+    ['id' => 'b', 'tipo' => 'texto', 'titulo' => 'B', 'condicao' => ['pergunta' => 'a', 'valores' => ['Outra']]],
+]), InvalidArgumentException::class, 'Marque a resposta que faz a pergunta 2 aparecer.');
