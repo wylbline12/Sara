@@ -249,7 +249,8 @@ class CelulaService
             ->setEndereco($endereco)
             ->setBairro($bairro)
             ->setCidade($cidade)
-            ->setAtiva(!array_key_exists('ativa', $dados) || (bool) $dados['ativa']);
+            ->setAtiva(!array_key_exists('ativa', $dados) || (bool) $dados['ativa'])
+            ->setNoSite((bool) ($dados['noSite'] ?? false));
 
         if ($latitude !== null) {
             $celula->setLatitude($latitude)->setLongitude($longitude);
@@ -443,6 +444,87 @@ class CelulaService
         }
 
         return $pontos;
+    }
+
+    /** Casas a cerca de 1 km de distância caem no mesmo ponto: o site nunca mostra o endereço de ninguém. */
+    public static function aproximar(float $coordenada): float
+    {
+        return round($coordenada, 2);
+    }
+
+    /**
+     * As células que a igreja mostra no site: nome, bairro, dia e horário, e um ponto aproximado.
+     *
+     * @return list<array{id: int, nome: string, bairro: string, cidade: string, dia: string, horario: string, lat: ?float, lng: ?float}>
+     */
+    public function noSite(int $igrejaId): array
+    {
+        $celulas = CelulaQuery::create()
+            ->filterByIgrejaId($igrejaId)
+            ->filterByAtiva(true)
+            ->filterByNoSite(true)
+            ->orderByDiaDaSemana()
+            ->orderByHorario()
+            ->orderByNome()
+            ->find();
+        $lista = [];
+        foreach ($celulas as $celula) {
+            $temPonto = $celula->getLatitude() !== null && $celula->getLongitude() !== null;
+            $lista[] = [
+                'id' => (int) $celula->getId(),
+                'nome' => (string) $celula->getNome(),
+                'bairro' => (string) ($celula->getBairro() ?? ''),
+                'cidade' => (string) ($celula->getCidade() ?? ''),
+                'dia' => self::nomeDoDia((int) $celula->getDiaDaSemana()),
+                'horario' => (string) $celula->getHorario(),
+                'lat' => $temPonto ? self::aproximar((float) $celula->getLatitude()) : null,
+                'lng' => $temPonto ? self::aproximar((float) $celula->getLongitude()) : null,
+            ];
+        }
+
+        return $lista;
+    }
+
+    /**
+     * Células ativas de que a pessoa participa ou que ela lidera.
+     *
+     * @return list<Celula>
+     */
+    public function daPessoa(Person $pessoa): array
+    {
+        $id = (int) $pessoa->getId();
+        $participa = array_map('intval', MembroDaCelulaQuery::create()->filterByPessoaId($id)->select(['CelulaId'])->find()->toArray());
+
+        return iterator_to_array(CelulaQuery::create()
+            ->filterByIgrejaId((int) $pessoa->getIgrejaId())
+            ->filterByAtiva(true)
+            ->condition('participa', 'Celula.Id IN ?', $participa === [] ? [0] : $participa)
+            ->condition('lidera', 'Celula.LiderId = ?', $id)
+            ->where(['participa', 'lidera'], Criteria::LOGICAL_OR)
+            ->orderByNome()
+            ->find(), false);
+    }
+
+    /**
+     * Quantas das células que a pessoa lidera estão sem o relatório do último encontro.
+     *
+     * @param list<Celula> $celulas
+     */
+    public function relatoriosPendentes(array $celulas, int $liderId, ?\DateTimeInterface $hoje = null): int
+    {
+        $hoje ??= new \DateTimeImmutable();
+        $pendentes = 0;
+        foreach ($celulas as $celula) {
+            if (!self::podeCuidar($celula, $liderId, false)) {
+                continue;
+            }
+            $ultimo = $this->relatorios($celula, 1)[0] ?? null;
+            if (self::situacaoDaSemana((int) $celula->getDiaDaSemana(), $ultimo?->getData(), $celula->getCriadaEm(), $hoje) === 'pendente') {
+                $pendentes++;
+            }
+        }
+
+        return $pendentes;
     }
 
     /** @return array<int, string> outras células da igreja, para escolher a de origem */

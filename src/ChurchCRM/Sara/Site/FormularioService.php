@@ -8,6 +8,7 @@ use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\RespostaDoSite;
 use ChurchCRM\model\ChurchCRM\RespostaDoSiteQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerMinistryQuery;
+use ChurchCRM\Sara\Celulas\CelulaService;
 use ChurchCRM\Sara\Consolidacao\ConsolidacaoService;
 use ChurchCRM\Sara\Igreja\IgrejaContexto;
 use ChurchCRM\Sara\Pessoa\DadosPessoaisService;
@@ -23,7 +24,7 @@ use Propel\Runtime\ActiveQuery\Criteria;
  */
 final class FormularioService
 {
-    public const TIPOS = ['visitante', 'oracao', 'contato', 'ministerio'];
+    public const TIPOS = ['visitante', 'oracao', 'contato', 'ministerio', 'celula'];
     public const NOVA = 'nova';
     public const ATENDIDA = 'atendida';
 
@@ -41,6 +42,7 @@ final class FormularioService
             'oracao' => gettext('Pedido de oração'),
             'contato' => gettext('Contato'),
             'ministerio' => gettext('Quero servir'),
+            'celula' => gettext('Quero participar de uma célula'),
             default => $tipo,
         };
     }
@@ -83,10 +85,11 @@ final class FormularioService
      * Valida e normaliza um envio. Lança InvalidArgumentException com a mensagem para o visitante.
      *
      * @param list<int> $ministerios ministérios ativos da igreja, para o formulário "Quero servir"
+     * @param list<int> $celulas     células do site, para o formulário "Quero participar de uma célula"
      *
      * @return array{tipo: string, nome: string, email: string, telefone: string, mensagem: string, dados: array<string, mixed>}
      */
-    public static function validar(string $tipo, array $dados, array $ministerios = []): array
+    public static function validar(string $tipo, array $dados, array $ministerios = [], array $celulas = []): array
     {
         if (!in_array($tipo, self::TIPOS, true)) {
             throw new InvalidArgumentException(gettext('Formulário desconhecido.'));
@@ -127,9 +130,16 @@ final class FormularioService
                 throw new InvalidArgumentException(gettext('Escolha um ministério.'));
             }
             $extras['ministerio'] = $ministerio;
+        } elseif ($tipo === 'celula') {
+            $celula = (int) ($dados['celula'] ?? 0);
+            if ($celula !== 0 && !in_array($celula, $celulas, true)) {
+                throw new InvalidArgumentException(gettext('Escolha uma célula da lista.'));
+            }
+            $extras['celula'] = $celula;
+            $extras['bairro'] = self::texto($dados['bairro'] ?? '', 80);
         }
 
-        return ['tipo' => $tipo, 'nome' => $nome, 'email' => $email, 'telefone' => $telefone, 'mensagem' => $mensagem, 'dados' => array_filter($extras, static fn ($v): bool => $v !== '' && $v !== false)];
+        return ['tipo' => $tipo, 'nome' => $nome, 'email' => $email, 'telefone' => $telefone, 'mensagem' => $mensagem, 'dados' => array_filter($extras, static fn ($v): bool => $v !== '' && $v !== false && $v !== 0)];
     }
 
     /** Recebe um envio do site da igreja. */
@@ -144,7 +154,11 @@ final class FormularioService
                 ->find()
                 ->toArray()));
         }
-        $valido = self::validar($tipo, $dados, $ministerios);
+        $celulas = $tipo === 'celula' ? array_column((new CelulaService())->noSite($igrejaId), 'nome', 'id') : [];
+        $valido = self::validar($tipo, $dados, $ministerios, array_keys($celulas));
+        if ($tipo === 'celula' && isset($valido['dados']['celula'])) {
+            $valido['dados']['celulaNome'] = $celulas[$valido['dados']['celula']];
+        }
         if ($tipo === 'ministerio') {
             $ministerio = IgrejaContexto::semFiltro(fn () => VolunteerMinistryQuery::create()->findPk($valido['dados']['ministerio']));
             $valido['dados']['ministerioNome'] = (string) $ministerio?->getName();
@@ -252,9 +266,29 @@ final class FormularioService
         $resposta->setPessoaId((int) $pessoa->getId())->save();
         if ($resposta->getTipo() === 'visitante') {
             (new ConsolidacaoService())->iniciar($igrejaId, $pessoa, $usuarioId, 'site', (int) $resposta->getId());
+        } elseif ($resposta->getTipo() === 'celula') {
+            $this->levarParaCelula($igrejaId, $resposta, $pessoa, $usuarioId);
         }
 
         return $pessoa;
+    }
+
+    /**
+     * Quem pediu para participar de uma célula entra nela (quando escolheu uma) e na
+     * consolidação, para a equipe e o líder darem as boas-vindas.
+     */
+    private function levarParaCelula(int $igrejaId, RespostaDoSite $resposta, Person $pessoa, int $usuarioId): void
+    {
+        $dados = json_decode((string) ($resposta->getDados() ?? ''), true);
+        $celulas = new CelulaService();
+        $celula = is_array($dados) && isset($dados['celula']) ? $celulas->celula($igrejaId, (int) $dados['celula']) : null;
+        if ($celula !== null && $celula->getAtiva()) {
+            $celulas->adicionarParticipante($celula, (int) $pessoa->getId());
+        }
+        $nota = $celula !== null
+            ? sprintf(gettext('Pediu pelo site para participar de uma célula: %s.'), $celula->getNome())
+            : gettext('Pediu pelo site ajuda para escolher uma célula.');
+        (new ConsolidacaoService())->iniciar($igrejaId, $pessoa, $usuarioId, 'site', (int) $resposta->getId(), $nota);
     }
 
     public function excluir(int $igrejaId, int $id): bool

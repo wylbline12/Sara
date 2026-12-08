@@ -42,3 +42,7 @@ for ($dia = 1; $dia <= 7; $dia++) {
     Assert::notSame('', CelulaService::nomeDoDia($dia));
 }
 Assert::same('', CelulaService::nomeDoDia(0));
+
+// No site a célula aparece só numa região de cerca de 1 km, nunca no endereço da casa.
+Assert::same(-23.56, CelulaService::aproximar(-23.561478));
+Assert::same(-46.66, CelulaService::aproximar(-46.655981));

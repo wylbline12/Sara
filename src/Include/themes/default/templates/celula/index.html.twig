@@ -1,0 +1,74 @@
+{% extends "layout.html.twig" %}
+
+{#
+  SARA — as células de que o membro participa. Variáveis: `pageTitle`, `enviado`, `cadastrados`
+  e `celulas`, lista de {id, nome, quando, endereco, comoChegar, lider, anfitriao, participantes,
+  souLider}; para o líder, também {situacao, devido, devidoTexto, relatorios[{data, dataTexto,
+  realizada, presentes, visitantes}]}.
+#}
+
+{% block content %}
+<div class="portal-celula">
+    <h1 class="portal-page-title">{{ gettext('Minha célula') }}</h1>
+
+    {% if enviado %}
+    <div class="alert alert-success" role="status">
+        {{ gettext('Relatório enviado. Obrigado!') }}
+        {% if cadastrados > 0 %}{{ ngettext('%s visitante foi cadastrado e a equipe de consolidação vai acompanhar.', '%s visitantes foram cadastrados e a equipe de consolidação vai acompanhar.', cadastrados)|format(cadastrados) }}{% endif %}
+    </div>
+    {% endif %}
+
+    {% if celulas is empty %}
+    <section class="portal-card">
+        <p class="portal-card-text mb-0">{{ gettext('Você ainda não participa de uma célula. Fale com a igreja para encontrar uma perto de você.') }}</p>
+    </section>
+    {% endif %}
+
+    <div class="portal-card-grid portal-celula-grade">
+        {% for c in celulas %}
+        <section class="portal-card portal-celula-cartao">
+            <h2 class="portal-card-title">
+                <i class="fa-solid fa-house-user" aria-hidden="true"></i>
+                <span>{{ c.nome }}</span>
+            </h2>
+            <ul class="portal-team-facts">
+                <li><i class="fa-solid fa-calendar-day" aria-hidden="true"></i>{{ c.quando }}</li>
+                {% if c.endereco %}<li><i class="fa-solid fa-location-dot" aria-hidden="true"></i>{{ c.endereco }}</li>{% endif %}
+                {% if c.lider %}<li><i class="fa-solid fa-user-tie" aria-hidden="true"></i>{{ gettext('Líder: %s')|format(c.lider) }}</li>{% endif %}
+                {% if c.anfitriao %}<li><i class="fa-solid fa-house" aria-hidden="true"></i>{{ gettext('Anfitrião: %s')|format(c.anfitriao) }}</li>{% endif %}
+                <li><i class="fa-solid fa-users" aria-hidden="true"></i>{{ ngettext('%s participante', '%s participantes', c.participantes)|format(c.participantes) }}</li>
+            </ul>
+            {% if c.comoChegar %}
+            <a class="portal-card-link" href="{{ c.comoChegar }}" target="_blank" rel="noopener">{{ gettext('Como chegar') }} <i class="fa-solid fa-arrow-up-right-from-square ms-1" aria-hidden="true"></i></a>
+            {% endif %}
+
+            {% if c.souLider %}
+            <div class="portal-celula-lider">
+                <h3 class="portal-celula-subtitulo">{{ gettext('Você é o líder') }}</h3>
+                {% if c.situacao == 'pendente' %}
+                <div class="alert alert-warning mb-2">{{ gettext('Falta o relatório do encontro de %s.')|format(c.devidoTexto) }}</div>
+                {% else %}
+                <p class="portal-card-text text-success"><i class="fa-solid fa-circle-check me-1" aria-hidden="true"></i>{{ gettext('Relatórios em dia.') }}</p>
+                {% endif %}
+                {% if c.relatorios is not empty %}
+                <ul class="portal-celula-encontros">
+                    {% for r in c.relatorios %}
+                    <li>
+                        <a href="{{ url('/portal/celula/' ~ c.id ~ '/relatorio?data=' ~ r.data) }}">{{ r.dataTexto }}</a>
+                        {% if r.realizada %}
+                        <span>{{ ngettext('%s presente', '%s presentes', r.presentes)|format(r.presentes) }}{% if r.visitantes > 0 %} · {{ ngettext('%s visitante', '%s visitantes', r.visitantes)|format(r.visitantes) }}{% endif %}</span>
+                        {% else %}
+                        <span class="text-secondary">{{ gettext('Não houve') }}</span>
+                        {% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+                <a class="btn btn-primary" href="{{ url('/portal/celula/' ~ c.id ~ '/relatorio' ~ (c.situacao == 'pendente' ? '?data=' ~ c.devido : '')) }}"><i class="fa-solid fa-paper-plane me-1" aria-hidden="true"></i>{{ gettext('Enviar relatório') }}</a>
+            </div>
+            {% endif %}
+        </section>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

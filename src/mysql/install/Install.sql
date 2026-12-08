@@ -2149,6 +2149,7 @@ CREATE TABLE IF NOT EXISTS `celula_cel` (
   `cel_Longitude`   double                         DEFAULT NULL,
   `cel_Mae`         int(11)                        DEFAULT NULL,
   `cel_Ativa`       tinyint(1)            NOT NULL DEFAULT 1,
+  `cel_NoSite`      tinyint(1)            NOT NULL DEFAULT 0,
   `cel_CriadaEm`    datetime              NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`cel_ID`),
   KEY `cel_igreja_idx` (`cel_igr_ID`, `cel_Ativa`),

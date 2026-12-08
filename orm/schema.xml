@@ -2550,6 +2550,7 @@
         <column name="cel_Longitude" phpName="Longitude" type="DOUBLE"/>
         <column name="cel_Mae" phpName="MaeId" type="INTEGER" description="A célula que se multiplicou e deu origem a esta"/>
         <column name="cel_Ativa" phpName="Ativa" type="BOOLEAN" size="1" required="true" defaultValue="true"/>
+        <column name="cel_NoSite" phpName="NoSite" type="BOOLEAN" size="1" required="true" defaultValue="false" description="Aparece no site da igreja, só com bairro, dia e horário"/>
         <column name="cel_CriadaEm" phpName="CriadaEm" type="TIMESTAMP" required="true"/>
         <index name="cel_igreja_idx">
             <index-column name="cel_igr_ID"/>

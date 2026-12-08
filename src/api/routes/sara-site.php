@@ -541,6 +541,8 @@ function siteMensagemParaJson(RespostaDoSite $resposta): array
         'mensagem' => (string) ($resposta->getMensagem() ?? ''),
         'comoConheceu' => (string) ($dados['comoConheceu'] ?? ''),
         'ministerio' => (string) ($dados['ministerioNome'] ?? ''),
+        'celula' => (string) ($resposta->getTipo() === 'celula' ? ($dados['celulaNome'] ?? gettext('Quer ajuda para escolher')) : ''),
+        'bairro' => (string) ($dados['bairro'] ?? ''),
         'privado' => (bool) ($dados['privado'] ?? false),
         'pagina' => (string) ($resposta->getPagina() ?? ''),
         'status' => (string) $resposta->getStatus(),

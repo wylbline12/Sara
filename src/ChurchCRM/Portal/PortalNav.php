@@ -8,6 +8,7 @@ use ChurchCRM\Portal\Auth\PortalContext;
 use ChurchCRM\Portal\Auth\PortalPrincipal;
 use ChurchCRM\Portal\Permissions\CorePortalCapabilities;
 use ChurchCRM\Portal\Permissions\PortalAuthorizationService;
+use ChurchCRM\Sara\Celulas\CelulaService;
 use ChurchCRM\Sara\Pesquisa\QuestionarioService;
 
 /**
@@ -37,6 +38,7 @@ class PortalNav
     public const FAMILY = 'family';
     public const PROFILE = 'profile';
     public const QUESTIONARIOS = 'questionarios';
+    public const CELULA = 'celula';
 
     /**
      * @return array<int, array{id: string, label: string, url: string, icon: string, capability: string|string[]|null, active: bool, badge: string}>
@@ -121,6 +123,21 @@ class PortalNav
                 'label' => gettext('Questionários'),
                 'url' => $rootPath . '/portal/questionarios',
                 'icon' => 'fa-solid fa-clipboard-question',
+                'capability' => null,
+                'badge' => $pendentes > 0 ? (string) $pendentes : '',
+            ]]);
+        }
+
+        // SARA: a célula da pessoa, só para quem participa de alguma; para o líder, o selo marca o
+        // relatório da semana que ainda não chegou.
+        $celulas = $pessoa !== null ? (new CelulaService())->daPessoa($pessoa) : [];
+        if ($celulas !== []) {
+            $pendentes = (new CelulaService())->relatoriosPendentes($celulas, (int) $pessoa->getId());
+            array_splice($entries, (int) array_search(self::PROFILE, array_column($entries, 'id'), true), 0, [[
+                'id' => self::CELULA,
+                'label' => gettext('Minha célula'),
+                'url' => $rootPath . '/portal/celula',
+                'icon' => 'fa-solid fa-house-user',
                 'capability' => null,
                 'badge' => $pendentes > 0 ? (string) $pendentes : '',
             ]]);

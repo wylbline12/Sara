@@ -107,6 +107,16 @@ final class Blocos
                     'botaoLink' => ['rotulo' => gettext('Link do botão'), 'tipo' => 'url'],
                 ],
             ],
+            'celulas' => [
+                'nome' => gettext('Células'),
+                'ajuda' => gettext('Lista as células marcadas para aparecer no site, com bairro, dia e horário, e um mapa com a região aproximada de cada uma. O endereço das casas nunca aparece.'),
+                'campos' => [
+                    'titulo' => ['rotulo' => gettext('Título'), 'tipo' => 'texto'],
+                    'texto' => ['rotulo' => gettext('Texto'), 'tipo' => 'area'],
+                    'botaoTexto' => ['rotulo' => gettext('Texto do botão'), 'tipo' => 'texto'],
+                    'botaoLink' => ['rotulo' => gettext('Link do botão'), 'tipo' => 'url'],
+                ],
+            ],
             'formulario-visitante' => [
                 'nome' => gettext('Formulário: sou visitante'),
                 'ajuda' => gettext('Nome, telefone ou e-mail e como conheceu a igreja. As mensagens chegam em Site da igreja → Mensagens.'),
@@ -126,6 +136,14 @@ final class Blocos
             'formulario-contato' => [
                 'nome' => gettext('Formulário: contato'),
                 'ajuda' => gettext('Nome, telefone ou e-mail e a mensagem. As mensagens chegam em Site da igreja → Mensagens.'),
+                'campos' => [
+                    'titulo' => ['rotulo' => gettext('Título'), 'tipo' => 'texto'],
+                    'texto' => ['rotulo' => gettext('Texto'), 'tipo' => 'area'],
+                ],
+            ],
+            'formulario-celula' => [
+                'nome' => gettext('Formulário: quero participar de uma célula'),
+                'ajuda' => gettext('A pessoa escolhe uma das células do site, ou pede ajuda para escolher, e deixa o contato. As mensagens chegam em Site da igreja → Mensagens. Use "#formulario-celula" como link do botão do bloco Células.'),
                 'campos' => [
                     'titulo' => ['rotulo' => gettext('Título'), 'tipo' => 'texto'],
                     'texto' => ['rotulo' => gettext('Texto'), 'tipo' => 'area'],
@@ -179,7 +197,7 @@ final class Blocos
         if ($url === '') {
             return '';
         }
-        if (preg_match('#^/(?!/)#', $url) === 1) {
+        if (preg_match('#^/(?!/)#', $url) === 1 || preg_match('/^#[A-Za-z][\w-]*$/', $url) === 1) {
             return $url;
         }
         if (preg_match('#^(https?://[^\s/]+|mailto:|tel:)#i', $url) === 1) {

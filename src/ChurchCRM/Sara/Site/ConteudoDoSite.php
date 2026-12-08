@@ -8,6 +8,7 @@ use ChurchCRM\model\ChurchCRM\EventQuery;
 use ChurchCRM\model\ChurchCRM\Pagina;
 use ChurchCRM\model\ChurchCRM\VolunteerMinistry;
 use ChurchCRM\model\ChurchCRM\VolunteerMinistryQuery;
+use ChurchCRM\Sara\Celulas\CelulaService;
 use ChurchCRM\Sara\Igreja\IgrejaContexto;
 use ChurchCRM\Utils\DateTimeUtils;
 use Propel\Runtime\ActiveQuery\Criteria;
@@ -42,6 +43,7 @@ final class ConteudoDoSite
         $ministerios = null;
         $posts = null;
         $sermoes = null;
+        $celulas = null;
         foreach ($blocos as $i => $bloco) {
             if ($bloco['tipo'] === 'eventos') {
                 $blocos[$i]['eventos'] = $eventos ??= $this->eventos($igrejaId);
@@ -55,11 +57,19 @@ final class ConteudoDoSite
                 $sermoes ??= array_map(SermaoService::paraTela(...), (new SermaoService())->publicadas($igrejaId, self::ULTIMOS_POSTS));
                 $blocos[$i]['sermoes'] = $sermoes;
                 $blocos[$i]['todas'] = SystemURLs::getRootPath() . '/pregacoes';
+            } elseif ($bloco['tipo'] === 'celulas') {
+                $blocos[$i]['celulas'] = $celulas ??= (new CelulaService())->noSite($igrejaId);
+                $blocos[$i]['pontos'] = array_values(array_filter($celulas, static fn (array $c): bool => $c['lat'] !== null));
+                $blocos[$i]['mapaJs'] = SystemURLs::assetVersioned('/skin/v2/site-celulas.min.js');
+                $blocos[$i]['mapaCss'] = SystemURLs::assetVersioned('/skin/v2/site-celulas.min.css');
             } elseif (str_starts_with($bloco['tipo'], 'formulario-')) {
                 $blocos[$i]['formulario'] = substr($bloco['tipo'], strlen('formulario-'));
                 $blocos[$i]['acao'] = SystemURLs::getRootPath() . '/formulario';
                 $blocos[$i]['token'] = FormularioService::token();
                 $blocos[$i]['privacidade'] = SystemURLs::getRootPath() . '/privacidade';
+                if ($bloco['tipo'] === 'formulario-celula') {
+                    $blocos[$i]['celulas'] = $celulas ??= (new CelulaService())->noSite($igrejaId);
+                }
                 if ($bloco['tipo'] === 'formulario-ministerio') {
                     $blocos[$i]['ministerios'] = $ministerios ??= $this->ministerios($igrejaId);
                 }

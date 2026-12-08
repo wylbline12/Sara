@@ -46,6 +46,19 @@
                 </select>
             </div>
             {% endif %}
+            {% if f == 'celula' %}
+            <div class="site-campo">
+                <label for="{{ id }}-celula">{{ gettext('Qual célula') }}</label>
+                <select id="{{ id }}-celula" name="celula">
+                    <option value="0">{{ gettext('Me ajudem a escolher') }}</option>
+                    {% for c in b.celulas %}<option value="{{ c.id }}">{{ c.nome }} — {{ c.dia }}, {{ c.horario }}{% if c.bairro %} · {{ c.bairro }}{% endif %}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="site-campo">
+                <label for="{{ id }}-bairro">{{ gettext('Seu bairro') }} <span class="site-opcional">{{ gettext('opcional') }}</span></label>
+                <input id="{{ id }}-bairro" name="bairro" type="text" maxlength="80" autocomplete="address-level3">
+            </div>
+            {% endif %}
             {% if f == 'visitante' %}
             <div class="site-campo">
                 <label for="{{ id }}-como">{{ gettext('Como conheceu a igreja?') }} <span class="site-opcional">{{ gettext('opcional') }}</span></label>

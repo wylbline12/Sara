@@ -68,6 +68,7 @@ $app->group('', function (RouteCollectorProxy $group): void {
     require __DIR__ . '/routes/directory.php';
     require __DIR__ . '/routes/giving.php';
     require __DIR__ . '/routes/questionarios.php';
+    require __DIR__ . '/routes/celula.php';
     require __DIR__ . '/routes/notificacoes.php';
     require __DIR__ . '/routes/login-as-person.php';
     PluginManager::registerPortalRoutes($group, PluginManager::PORTAL_PAGES);
