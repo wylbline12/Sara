@@ -176,6 +176,10 @@ module.exports = {
     // Member Portal: its own CSS/JS bundle, never part of the RTL-flipped core
     // bundle, so a church theme is not flipped twice (design §3.5).
     portal: './webpack/portal/portal.ts',
+    // Site público das igrejas (SARA): CSS próprio, leve, sem Tabler.
+    'site-publico': './webpack/site/site-publico.ts',
+    // Editor do site no painel (Site da igreja).
+    'sara-site-editor': './webpack/site/site-editor.ts',
     // Page-specific portal bundles, loaded by the templates that need them
     // (design §5.2 / #9865) rather than by every portal page.
     'portal-profile': './webpack/portal/portal-profile.ts',

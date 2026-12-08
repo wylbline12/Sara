@@ -170,6 +170,7 @@ $accessMode = $perms['admin'] ? 'admin' : 'custom';
                 // (on the ministry page), and grants nothing over any other ministry.
                 ['name' => 'ManageMyMinistries', 'label' => gettext('Manage My Ministries'),          'checked' => $perms['manageMyMinistries']],
             ];
+            $permissions[] = ['name' => 'EditarSite', 'label' => gettext('Editar o site'), 'checked' => !empty($perms['editarSite'])];
             if ($eventsEnabled) {
                 $permissions[] = ['name' => 'AddEvent', 'label' => gettext('Manage Events'), 'checked' => !empty($perms['addEvent'])];
             }

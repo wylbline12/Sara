@@ -1,0 +1,174 @@
+<?php
+
+use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\model\ChurchCRM\Pagina;
+use ChurchCRM\Sara\Igreja\IgrejaContexto;
+use ChurchCRM\Sara\Site\Blocos;
+use ChurchCRM\Sara\Site\SiteRenderer;
+use ChurchCRM\Sara\Site\SiteService;
+use ChurchCRM\Slim\Middleware\Request\Auth\EditarSiteRoleAuthMiddleware;
+use ChurchCRM\Slim\SlimUtils;
+use Psr\Http\Message\ResponseInterface as Response;
+use Psr\Http\Message\ServerRequestInterface as Request;
+use Slim\Routing\RouteCollectorProxy;
+
+/**
+ * Editor do site público (SARA). Tudo vale para a igreja ativa de quem edita; com "Todas as
+ * igrejas" ativa, o editor pede que se escolha uma.
+ */
+$app->group('/site', function (RouteCollectorProxy $group): void {
+    $group->get('', 'siteResumo');
+    $group->put('', 'siteSalvar');
+    $group->post('/previa', 'sitePrevia');
+    $group->get('/paginas/{id:[0-9]+}', 'sitePagina');
+    $group->post('/paginas', 'siteSalvarPagina');
+    $group->put('/paginas/{id:[0-9]+}', 'siteSalvarPagina');
+    $group->delete('/paginas/{id:[0-9]+}', 'siteExcluirPagina');
+})->add(EditarSiteRoleAuthMiddleware::class);
+
+function siteIgrejaDoEditor(): ?int
+{
+    $ativa = IgrejaContexto::ativaId();
+
+    return $ativa === null || $ativa === IgrejaContexto::TODAS ? null : $ativa;
+}
+
+function siteSemIgreja(Response $response): Response
+{
+    return SlimUtils::renderErrorJSON($response, gettext('Escolha uma igreja no seletor do topo para editar o site dela.'), [], 409);
+}
+
+/** @return array<string, mixed> */
+function sitePaginaParaJson(SiteService $servico, Pagina $pagina, bool $comBlocos): array
+{
+    $dados = [
+        'id' => (int) $pagina->getId(),
+        'titulo' => (string) $pagina->getTitulo(),
+        'slug' => (string) $pagina->getSlug(),
+        'url' => $servico->urlDa($pagina),
+        'status' => (string) $pagina->getStatus(),
+        'inicial' => (bool) $pagina->getInicial(),
+        'noMenu' => (bool) $pagina->getNoMenu(),
+        'ordem' => (int) $pagina->getOrdem(),
+        'seoTitulo' => (string) ($pagina->getSeoTitulo() ?? ''),
+        'seoDescricao' => (string) ($pagina->getSeoDescricao() ?? ''),
+        'atualizadoEm' => $pagina->getAtualizadoEm('Y-m-d H:i'),
+    ];
+    if ($comBlocos) {
+        $dados['blocos'] = $servico->blocosDa($pagina);
+    }
+
+    return $dados;
+}
+
+function siteResumo(Request $request, Response $response): Response
+{
+    $igrejaId = siteIgrejaDoEditor();
+    if ($igrejaId === null) {
+        return siteSemIgreja($response);
+    }
+    $servico = new SiteService();
+    $site = $servico->site($igrejaId);
+    $igreja = $servico->igreja($igrejaId);
+
+    return SlimUtils::renderJSON($response, [
+        'igreja' => ['id' => $igrejaId, 'nome' => (string) $igreja?->getNome()],
+        'site' => [
+            'titulo' => (string) ($site?->getTitulo() ?? $igreja?->getNome() ?? ''),
+            'descricao' => (string) ($site?->getDescricao() ?? ''),
+            'dominio' => (string) ($site?->getDominio() ?? ''),
+            'publicado' => (bool) $site?->getPublicado(),
+            'existe' => $site !== null,
+        ],
+        'paginas' => array_map(fn (Pagina $p): array => sitePaginaParaJson($servico, $p, false), $servico->paginas($igrejaId)),
+        'blocos' => Blocos::catalogo(),
+    ]);
+}
+
+function siteSalvar(Request $request, Response $response): Response
+{
+    $igrejaId = siteIgrejaDoEditor();
+    if ($igrejaId === null) {
+        return siteSemIgreja($response);
+    }
+    try {
+        (new SiteService())->salvarSite($igrejaId, (array) $request->getParsedBody());
+    } catch (\InvalidArgumentException $erro) {
+        return SlimUtils::renderErrorJSON($response, $erro->getMessage(), [], 400);
+    }
+
+    return siteResumo($request, $response);
+}
+
+function sitePagina(Request $request, Response $response, array $args): Response
+{
+    $igrejaId = siteIgrejaDoEditor();
+    if ($igrejaId === null) {
+        return siteSemIgreja($response);
+    }
+    $servico = new SiteService();
+    $pagina = $servico->pagina($igrejaId, (int) $args['id']);
+    if ($pagina === null) {
+        return SlimUtils::renderErrorJSON($response, gettext('Página não encontrada.'), [], 404);
+    }
+
+    return SlimUtils::renderJSON($response, ['pagina' => sitePaginaParaJson($servico, $pagina, true)]);
+}
+
+function siteSalvarPagina(Request $request, Response $response, array $args): Response
+{
+    $igrejaId = siteIgrejaDoEditor();
+    if ($igrejaId === null) {
+        return siteSemIgreja($response);
+    }
+    $servico = new SiteService();
+    try {
+        $pagina = $servico->salvarPagina(
+            $igrejaId,
+            isset($args['id']) ? (int) $args['id'] : null,
+            (array) $request->getParsedBody(),
+            (int) AuthenticationManager::getCurrentUser()->getId()
+        );
+    } catch (\InvalidArgumentException $erro) {
+        return SlimUtils::renderErrorJSON($response, $erro->getMessage(), [], 400);
+    }
+
+    return SlimUtils::renderJSON($response, ['pagina' => sitePaginaParaJson($servico, $pagina, true)], isset($args['id']) ? 200 : 201);
+}
+
+function siteExcluirPagina(Request $request, Response $response, array $args): Response
+{
+    $igrejaId = siteIgrejaDoEditor();
+    if ($igrejaId === null) {
+        return siteSemIgreja($response);
+    }
+    if (!(new SiteService())->excluirPagina($igrejaId, (int) $args['id'])) {
+        return SlimUtils::renderErrorJSON($response, gettext('Página não encontrada.'), [], 404);
+    }
+
+    return SlimUtils::renderSuccessJSON($response);
+}
+
+/** Monta a página com o que está no editor, sem gravar, para a pré-visualização. */
+function sitePrevia(Request $request, Response $response): Response
+{
+    $igrejaId = siteIgrejaDoEditor();
+    if ($igrejaId === null) {
+        return siteSemIgreja($response);
+    }
+    $servico = new SiteService();
+    $igreja = $servico->igreja($igrejaId);
+    if ($igreja === null) {
+        return siteSemIgreja($response);
+    }
+    $dados = (array) $request->getParsedBody();
+    $site = $servico->site($igrejaId) ?? (new \ChurchCRM\model\ChurchCRM\Site())->setTitulo((string) $igreja->getNome());
+    $pagina = (new Pagina())
+        ->setIgrejaId($igrejaId)
+        ->setTitulo(mb_substr(trim((string) ($dados['titulo'] ?? '')), 0, 150) ?: gettext('Sem título'))
+        ->setSlug(SiteService::slug((string) ($dados['slug'] ?? '')))
+        ->setInicial(filter_var($dados['inicial'] ?? false, FILTER_VALIDATE_BOOLEAN))
+        ->setBlocos((string) json_encode(Blocos::normalizar($dados['blocos'] ?? [])));
+
+    return SlimUtils::renderJSON($response, ['html' => (new SiteRenderer($servico))->pagina($site, $igreja, $pagina, true)]);
+}

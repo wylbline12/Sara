@@ -2275,4 +2275,45 @@
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
     </table>
+    <table name="site_sit" idMethod="native" phpName="Site" description="Site público de uma igreja">
+        <column name="sit_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="sit_igr_ID" phpName="IgrejaId" type="INTEGER" required="true"/>
+        <column name="sit_Titulo" phpName="Titulo" type="VARCHAR" size="150" required="true"/>
+        <column name="sit_Descricao" phpName="Descricao" type="VARCHAR" size="300"/>
+        <column name="sit_Dominio" phpName="Dominio" type="VARCHAR" size="190" description="Domínio próprio, sem www (ex.: igrejavilanova.com.br)"/>
+        <column name="sit_Publicado" phpName="Publicado" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0"/>
+        <column name="sit_AtualizadoEm" phpName="AtualizadoEm" type="TIMESTAMP" required="true"/>
+        <unique name="sit_igr_unq">
+            <unique-column name="sit_igr_ID"/>
+        </unique>
+        <unique name="sit_dominio_unq">
+            <unique-column name="sit_Dominio"/>
+        </unique>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+    <table name="pagina_pag" idMethod="native" phpName="Pagina" description="Página do site público, montada por blocos">
+        <column name="pag_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="pag_igr_ID" phpName="IgrejaId" type="INTEGER" required="true"/>
+        <column name="pag_Slug" phpName="Slug" type="VARCHAR" size="100" required="true" description="Endereço da página; vazio na página inicial"/>
+        <column name="pag_Titulo" phpName="Titulo" type="VARCHAR" size="150" required="true"/>
+        <column name="pag_Blocos" phpName="Blocos" type="LONGVARCHAR" sqlType="mediumtext" required="true" description="Lista de blocos em JSON"/>
+        <column name="pag_Status" phpName="Status" type="VARCHAR" size="12" required="true" defaultValue="rascunho" description="rascunho ou publicada"/>
+        <column name="pag_Inicial" phpName="Inicial" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0"/>
+        <column name="pag_NoMenu" phpName="NoMenu" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="1"/>
+        <column name="pag_Ordem" phpName="Ordem" type="INTEGER" required="true" defaultValue="0"/>
+        <column name="pag_SeoTitulo" phpName="SeoTitulo" type="VARCHAR" size="150"/>
+        <column name="pag_SeoDescricao" phpName="SeoDescricao" type="VARCHAR" size="300"/>
+        <column name="pag_CriadoEm" phpName="CriadoEm" type="TIMESTAMP" required="true"/>
+        <column name="pag_AtualizadoEm" phpName="AtualizadoEm" type="TIMESTAMP" required="true"/>
+        <column name="pag_AtualizadoPor" phpName="AtualizadoPor" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <unique name="pag_slug_unq">
+            <unique-column name="pag_igr_ID"/>
+            <unique-column name="pag_Slug"/>
+        </unique>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
 </database>

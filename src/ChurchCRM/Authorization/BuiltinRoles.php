@@ -69,6 +69,9 @@ final class BuiltinRoles
                 'events.create',
                 'calendars.manage',
             ]),
+            'site.edit' => self::grantsFor([
+                'site.manage',
+            ]),
             'email' => self::grantsFor([
                 'email.mailto',
             ]),

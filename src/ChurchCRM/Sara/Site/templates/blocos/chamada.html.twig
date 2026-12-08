@@ -1,0 +1,7 @@
+<section class="site-bloco site-chamada">
+    <div class="site-largura site-estreito">
+        {% if b.titulo %}<h2>{{ b.titulo }}</h2>{% endif %}
+        {% if b.texto %}{{ b.texto|paragrafos }}{% endif %}
+        {% if b.botaoTexto and b.botaoLink %}<a class="site-botao" href="{{ b.botaoLink }}">{{ b.botaoTexto }}</a>{% endif %}
+    </div>
+</section>

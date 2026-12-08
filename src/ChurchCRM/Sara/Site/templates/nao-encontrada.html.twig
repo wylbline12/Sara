@@ -1,0 +1,10 @@
+{% extends 'base.html.twig' %}
+{% block conteudo %}
+    <section class="site-bloco site-texto">
+        <div class="site-largura site-estreito">
+            <h1>{{ gettext('Página não encontrada') }}</h1>
+            <p>{{ gettext('O endereço pode ter mudado ou a página ainda não foi publicada.') }}</p>
+            <p><a class="site-botao" href="{{ raiz }}/">{{ gettext('Ir para o início') }}</a></p>
+        </div>
+    </section>
+{% endblock %}

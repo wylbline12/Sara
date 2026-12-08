@@ -180,6 +180,11 @@ class User extends BaseUser
         return $this->can('ministries.manage');
     }
 
+    public function isEditarSiteEnabled(): bool
+    {
+        return $this->can('site.manage');
+    }
+
     public function isManageMyMinistriesEnabled(): bool
     {
         return $this->can('ministries.access');

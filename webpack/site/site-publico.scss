@@ -1,0 +1,338 @@
+// Site público. A cor de destaque vem de --site-cor, definida pela página com a cor da igreja.
+
+:root {
+    --site-cor: #ae3ec9;
+    --site-texto: #1d2433;
+    --site-suave: #5b6476;
+    --site-fundo: #ffffff;
+    --site-fundo-alt: #f5f6f9;
+    --site-borda: #e3e6ec;
+    --site-fonte: "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --site-fonte-titulo: "Space Grotesk Variable", var(--site-fonte);
+    color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body.site {
+    margin: 0;
+    font-family: var(--site-fonte);
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    color: var(--site-texto);
+    background: var(--site-fundo);
+    -webkit-font-smoothing: antialiased;
+}
+
+.site h1,
+.site h2,
+.site h3 {
+    font-family: var(--site-fonte-titulo);
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    margin: 0 0 0.6em;
+}
+
+.site h1 {
+    font-size: clamp(2rem, 5vw, 3.25rem);
+}
+
+.site h2 {
+    font-size: clamp(1.5rem, 3.5vw, 2.25rem);
+}
+
+.site a {
+    color: var(--site-cor);
+}
+
+.site img {
+    max-width: 100%;
+    height: auto;
+}
+
+.site-largura {
+    width: min(1120px, 100% - 2.5rem);
+    margin-inline: auto;
+}
+
+.site-estreito {
+    width: min(760px, 100% - 2.5rem);
+}
+
+.site-previa {
+    background: #fff3cd;
+    color: #664d03;
+    text-align: center;
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+}
+
+// Topo e menu
+.site-topo {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: rgb(255 255 255 / 92%);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--site-borda);
+}
+
+.site-topo-linha {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 4rem;
+}
+
+.site-marca {
+    font-family: var(--site-fonte-titulo);
+    font-weight: 700;
+    font-size: 1.25rem;
+    color: var(--site-texto) !important;
+    text-decoration: none;
+}
+
+.site-menu-botao {
+    display: none;
+}
+
+.site-menu ul {
+    list-style: none;
+    display: flex;
+    gap: 0.25rem 1.5rem;
+    margin: 0;
+    padding: 0;
+    flex-wrap: wrap;
+}
+
+.site-menu a {
+    color: var(--site-texto);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.site-menu a:hover,
+.site-menu a[aria-current="page"] {
+    color: var(--site-cor);
+}
+
+@media (max-width: 760px) {
+    .site-menu-botao {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        padding: 0.75rem 0.5rem;
+        background: none;
+        border: 0;
+        cursor: pointer;
+    }
+
+    .site-menu-botao span {
+        width: 22px;
+        height: 2px;
+        background: var(--site-texto);
+        border-radius: 2px;
+    }
+
+    .site-menu nav {
+        display: none;
+    }
+
+    .site-menu.aberto nav {
+        display: block;
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 100%;
+        background: var(--site-fundo);
+        border-bottom: 1px solid var(--site-borda);
+        padding: 0.5rem 1.25rem 1rem;
+    }
+
+    .site-menu.aberto ul {
+        flex-direction: column;
+    }
+
+    .site-menu a {
+        display: block;
+        padding: 0.5rem 0;
+    }
+}
+
+// Blocos
+.site-bloco {
+    padding-block: clamp(2.5rem, 6vw, 4.5rem);
+}
+
+.site-bloco:nth-of-type(even):not(.site-destaque, .site-chamada) {
+    background: var(--site-fundo-alt);
+}
+
+.site-botao {
+    display: inline-block;
+    padding: 0.75rem 1.5rem;
+    border-radius: 999px;
+    background: var(--site-cor);
+    color: #fff !important;
+    font-weight: 600;
+    text-decoration: none;
+    transition: filter 0.15s;
+}
+
+.site-botao:hover {
+    filter: brightness(0.92);
+}
+
+.site-destaque {
+    background:
+        linear-gradient(135deg, color-mix(in srgb, var(--site-cor) 92%, #000), color-mix(in srgb, var(--site-cor) 55%, #000));
+    color: #fff;
+    padding-block: clamp(4rem, 12vw, 8rem);
+}
+
+.site-destaque-imagem {
+    background:
+        linear-gradient(rgb(0 0 0 / 45%), rgb(0 0 0 / 55%)),
+        var(--site-imagem) center / cover no-repeat;
+}
+
+.site-destaque h1,
+.site-destaque h2 {
+    max-width: 18ch;
+}
+
+.site-destaque-sub {
+    font-size: 1.2rem;
+    max-width: 46ch;
+    opacity: 0.92;
+    margin-bottom: 1.75rem;
+}
+
+.site-destaque .site-botao {
+    background: #fff;
+    color: var(--site-texto) !important;
+}
+
+.site-imagem figure {
+    margin-block: 0;
+    text-align: center;
+}
+
+.site-imagem img {
+    border-radius: 12px;
+}
+
+.site-imagem figcaption {
+    color: var(--site-suave);
+    font-size: 0.9rem;
+    margin-top: 0.5rem;
+}
+
+.site-chamada {
+    text-align: center;
+    background: color-mix(in srgb, var(--site-cor) 10%, #fff);
+}
+
+.site-horarios-lista {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1rem;
+}
+
+.site-horarios-lista li {
+    background: var(--site-fundo);
+    border: 1px solid var(--site-borda);
+    border-radius: 12px;
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+}
+
+.site-horarios-dia {
+    color: var(--site-suave);
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 600;
+}
+
+.site-horarios-hora {
+    font-family: var(--site-fonte-titulo);
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--site-cor);
+}
+
+.site-contato-lista {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.5rem 1.25rem;
+}
+
+.site-contato-lista dt {
+    font-weight: 600;
+}
+
+.site-contato-lista dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 520px) {
+    .site-contato-lista {
+        grid-template-columns: 1fr;
+    }
+
+    .site-contato-lista dd {
+        margin-bottom: 0.5rem;
+    }
+}
+
+// Rodapé
+.site-rodape {
+    background: #12161f;
+    color: #c4c9d4;
+    padding-block: 2.5rem;
+    font-size: 0.95rem;
+}
+
+.site-rodape a {
+    color: #fff;
+}
+
+.site-rodape-linha {
+    display: flex;
+    justify-content: space-between;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.site-rodape-fim {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.25rem;
+}
+
+@media (max-width: 520px) {
+    .site-rodape-fim {
+        align-items: flex-start;
+    }
+}
+
+.site-oculto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}

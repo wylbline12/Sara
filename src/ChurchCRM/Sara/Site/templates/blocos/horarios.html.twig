@@ -1,0 +1,16 @@
+{% if b.itens is not empty %}
+<section class="site-bloco site-horarios">
+    <div class="site-largura">
+        {% if b.titulo %}<h2>{{ b.titulo }}</h2>{% endif %}
+        <ul class="site-horarios-lista">
+            {% for item in b.itens %}
+                <li>
+                    <span class="site-horarios-dia">{{ item.dia }}</span>
+                    <span class="site-horarios-hora">{{ item.hora }}</span>
+                    {% if item.descricao %}<span class="site-horarios-desc">{{ item.descricao }}</span>{% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+</section>
+{% endif %}

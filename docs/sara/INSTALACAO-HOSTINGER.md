@@ -61,6 +61,11 @@ A política fica pública em `/portal/privacidade`. No cadastro de cada pessoa, 
 2. Extraia o pacote novo **por cima** da pasta atual. `Include/Config.php`, fotos e logos ficam preservados porque não vêm no pacote.
 3. Entre no sistema: as mudanças de banco de dados são aplicadas automaticamente no primeiro acesso.
 
-## Vários domínios (uma igreja por site)
+## Site público e vários domínios
 
-Cada igreja pode ter domínio próprio apontando para a mesma instalação (*Domínios → Domínio adicional* apontando para a mesma pasta). A separação dos sites por igreja chega na Fase 3 (site/CMS).
+O site de cada igreja é montado em **Site da igreja**, no menu lateral. Quem não é administrador precisa da permissão *Editar o site* (Admin → Usuários → editar → permissões individuais), e edita o site da igreja ativa no seletor do topo.
+
+- Enquanto o site não está marcado como **publicado**, nada muda: quem abre o endereço principal vai para a tela de entrada.
+- Publicado, o endereço principal mostra a página inicial do site da **sede** para quem não entrou no sistema. A equipe que já entrou continua indo para o painel, e a entrada fica no link *Entrar* do rodapé (ou em `/session/`).
+- Cada página tem um endereço próprio (`/visite`, `/sobre-nos`). Endereços que o sistema já usa (`/people`, `/admin`, `/api`...) não podem ser escolhidos.
+- Para uma congregação ter o próprio site, aponte um domínio adicional para a **mesma pasta** da instalação (*hPanel → Domínios → Domínio adicional*) e informe esse domínio em *Site da igreja → Domínio próprio*, com a congregação ativa no seletor. O `www.` é aceito automaticamente.

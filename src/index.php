@@ -65,6 +65,11 @@ if ('/' . $shortName === DashboardLandingService::ENTRY_PATH && in_array($_SERVE
 $_idx_isWebRoot = $shortName === '' || strtolower($shortName) === 'index.php';
 $_idx_safeShortPath = PathUtils::resolveSafeRequirePath($shortName);
 
+// SARA: o site publicado da igreja responde na raiz e nos endereços de página.
+if (\ChurchCRM\Sara\Site\SitePublico::atender($shortName, $_idx_isWebRoot, $_idx_safeShortPath)) {
+    exit;
+}
+
 // The web root: a member session goes to the portal. Signed out, it goes where
 // sWebRootLanding points while member sign-in is on, and otherwise to the chooser
 // at /session/, which sends a single door straight there.

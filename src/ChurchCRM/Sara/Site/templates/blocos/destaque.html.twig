@@ -1,0 +1,7 @@
+<section class="site-bloco site-destaque{% if b.imagem %} site-destaque-imagem{% endif %}"{% if b.imagem %} style="--site-imagem: url('{{ b.imagem|e('css') }}')"{% endif %}>
+    <div class="site-largura">
+        {% if b.titulo %}{% if primeiro %}<h1>{{ b.titulo }}</h1>{% else %}<h2>{{ b.titulo }}</h2>{% endif %}{% endif %}
+        {% if b.subtitulo %}<div class="site-destaque-sub">{{ b.subtitulo|paragrafos }}</div>{% endif %}
+        {% if b.botaoTexto and b.botaoLink %}<a class="site-botao" href="{{ b.botaoLink }}">{{ b.botaoTexto }}</a>{% endif %}
+    </div>
+</section>
