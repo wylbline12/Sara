@@ -113,6 +113,15 @@ $dia = $celula === null ? 3 : (int) $celula->getDiaDaSemana();
                 <div class="form-text"><?= gettext('Quando uma célula cresce e se divide, a nova guarda de onde veio.') ?></div>
             </div>
         </div>
+        <div class="card mt-3">
+            <div class="card-body">
+                <label class="form-check form-switch mb-0">
+                    <input class="form-check-input" type="checkbox" name="noSite" value="1" id="celulaNoSite" <?= $celula?->getNoSite() ? 'checked' : '' ?>>
+                    <span class="form-check-label"><?= gettext('Mostrar no site da igreja') ?></span>
+                </label>
+                <div class="form-text"><?= gettext('O site mostra só o nome, o bairro, o dia e o horário, e um ponto aproximado no mapa. O endereço da casa nunca aparece.') ?></div>
+            </div>
+        </div>
         <?php if ($celula !== null) : ?>
             <div class="card mt-3">
                 <div class="card-body">

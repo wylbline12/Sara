@@ -180,6 +180,7 @@ module.exports = {
     'site-publico': './webpack/site/site-publico.ts',
     // Editor do site no painel (Site da igreja).
     'sara-site-editor': './webpack/site/site-editor.ts',
+    'site-celulas': './webpack/site/site-celulas.js',
     'sara-filtros-pessoas': './webpack/pessoas/filtros-pessoas.ts',
     'sara-celulas': './webpack/celulas/celulas.js',
     'sara-questionarios': './webpack/questionarios/questionarios.ts',
@@ -189,6 +190,7 @@ module.exports = {
     'portal-profile': './webpack/portal/portal-profile.ts',
     'portal-family': './webpack/portal/portal-family.ts',
     'portal-questionario': './webpack/portal/portal-questionario.ts',
+    'portal-celula': './webpack/portal/portal-celula.js',
     // Service worker of the installable portal, served by /portal/app/sw.js.
     'portal-sw': './webpack/portal/portal-sw.ts',
     'portal-offline': './webpack/portal/portal-offline.ts',

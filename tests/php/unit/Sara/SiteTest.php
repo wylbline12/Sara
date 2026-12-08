@@ -37,6 +37,8 @@ Assert::same(150, mb_strlen(Blocos::normalizar([['tipo' => 'texto', 'titulo' => 
 // Endereços: só http(s), mailto, tel e caminhos do próprio site.
 Assert::same('https://exemplo.com/a.jpg', Blocos::url(' https://exemplo.com/a.jpg '));
 Assert::same('/visite', Blocos::url('/visite'));
+Assert::same('#formulario-celula', Blocos::url('#formulario-celula'));
+Assert::same('', Blocos::url('#"><script>'));
 Assert::same('mailto:a@b.com', Blocos::url('mailto:a@b.com'));
 Assert::same('tel:+5511999999999', Blocos::url('tel:+5511999999999'));
 Assert::same('', Blocos::url('javascript:alert(1)'));
@@ -225,3 +227,8 @@ Assert::same(
 Assert::same(CacheDoSite::chave('/blog', ['p' => '2']), CacheDoSite::chave('/blog', ['utm_source' => 'x', 'p' => '2']));
 Assert::notSame(CacheDoSite::chave('/blog', []), CacheDoSite::chave('/blog', ['p' => '2']));
 Assert::notSame(CacheDoSite::chave('/pregacoes', ['serie' => 'a']), CacheDoSite::chave('/pregacoes', ['serie' => 'b']));
+
+$querCelula = ['nome' => 'Ana', 'telefone' => '(11) 98888-7777', 'consentimento' => '1'];
+Assert::same(['celula' => 4, 'bairro' => 'Centro'], FormularioService::validar('celula', $querCelula + ['celula' => '4', 'bairro' => 'Centro'], [], [4, 9])['dados']);
+Assert::same([], FormularioService::validar('celula', $querCelula + ['celula' => '0'], [], [4])['dados'], 'quem pede ajuda para escolher não leva célula');
+Assert::exception(fn () => FormularioService::validar('celula', $querCelula + ['celula' => '7'], [], [4]), InvalidArgumentException::class, 'Escolha uma célula da lista.');

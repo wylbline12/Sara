@@ -210,6 +210,8 @@ export interface MensagemDoSite {
   mensagem: string;
   comoConheceu: string;
   ministerio: string;
+  celula: string;
+  bairro: string;
   privado: boolean;
   pagina: string;
   status: "nova" | "atendida";

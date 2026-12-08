@@ -1,0 +1,106 @@
+{% extends "layout.html.twig" %}
+
+{#
+  SARA — o líder manda o relatório do encontro da célula pelo portal. Variáveis: `celula`
+  {id, nome, quando}, `participantes` [{id, nome}], `data`, `hoje`, `realizada`, `presentes`
+  (ids), `outros`, `observacao`, `visitantes` [{nome, telefone}], `consentiram`, `jaEnviado`,
+  `erro`. Os ids celulaRelatorio, celulaDoEncontro, celulaPresentes, celulaContagem,
+  celulaMarcarTodos, celulaVisitantes, celulaVisitanteModelo, celulaMaisVisitante e
+  celulaConsentiram são os que `portal-celula.min.js` lê.
+#}
+
+{% macro visitante(n, v) %}
+<div class="row g-2 mb-2 celula-visitante">
+    <div class="col-7"><input class="form-control" name="visitante_nome[]" maxlength="100" autocomplete="off" value="{{ v.nome ?? '' }}" placeholder="{{ gettext('Nome') }}" aria-label="{{ gettext('Nome do visitante %d')|format(n) }}"></div>
+    <div class="col-5"><input class="form-control" name="visitante_telefone[]" type="tel" maxlength="30" autocomplete="off" value="{{ v.telefone ?? '' }}" placeholder="{{ gettext('Telefone') }}" aria-label="{{ gettext('Telefone do visitante %d')|format(n) }}"></div>
+</div>
+{% endmacro %}
+
+{% block content %}
+<div class="portal-celula">
+    <p class="portal-questionario-voltar"><a href="{{ url('/portal/celula') }}"><i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>{{ gettext('Minha célula') }}</a></p>
+    <h1 class="portal-page-title">{{ gettext('Relatório do encontro') }}</h1>
+    <p class="portal-card-text">{{ celula.nome }} · {{ gettext('Encontros: %s.')|format(celula.quando) }}</p>
+
+    <form method="post" action="{{ url('/portal/celula/' ~ celula.id ~ '/relatorio') }}" id="celulaRelatorio">
+        {{ csrf_field() }}
+        {% if erro %}<div class="alert alert-danger" role="alert">{{ erro }}</div>{% endif %}
+        {% if jaEnviado %}<div class="alert alert-info">{{ gettext('Este encontro já tem relatório. Ao enviar, ele é substituído por este.') }}</div>{% endif %}
+
+        <section class="portal-card">
+            <div class="row g-3">
+                <div class="col-sm-6">
+                    <label class="form-label required" for="celulaRelatorioData">{{ gettext('Data do encontro') }}</label>
+                    <input class="form-control" type="date" id="celulaRelatorioData" name="data" required max="{{ hoje }}" value="{{ data }}">
+                </div>
+                <div class="col-sm-6">
+                    <span class="form-label">{{ gettext('O encontro aconteceu?') }}</span>
+                    <div class="form-selectgroup">
+                        <label class="form-selectgroup-item">
+                            <input type="radio" name="realizada" value="1" class="form-selectgroup-input"{% if realizada %} checked{% endif %}>
+                            <span class="form-selectgroup-label"><i class="fa-solid fa-check me-1" aria-hidden="true"></i>{{ gettext('Sim') }}</span>
+                        </label>
+                        <label class="form-selectgroup-item">
+                            <input type="radio" name="realizada" value="0" class="form-selectgroup-input"{% if not realizada %} checked{% endif %}>
+                            <span class="form-selectgroup-label"><i class="fa-solid fa-xmark me-1" aria-hidden="true"></i>{{ gettext('Não houve') }}</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div id="celulaDoEncontro"{% if not realizada %} hidden{% endif %}>
+            <section class="portal-card">
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                    <h2 class="portal-card-title mb-0">{{ gettext('Quem veio') }}</h2>
+                    {% if participantes is not empty %}<button type="button" class="btn btn-sm btn-ghost-primary" id="celulaMarcarTodos">{{ gettext('Marcar todos') }}</button>{% endif %}
+                </div>
+                {% if participantes is empty %}
+                <p class="portal-card-text mb-0">{{ gettext('A célula ainda não tem participantes. Peça à secretaria da igreja para incluí-los.') }}</p>
+                {% else %}
+                <div class="row" id="celulaPresentes">
+                    {% for p in participantes %}
+                    <div class="col-sm-6">
+                        <label class="form-check">
+                            <input class="form-check-input" type="checkbox" name="presentes[]" value="{{ p.id }}"{% if p.id in presentes %} checked{% endif %}>
+                            <span class="form-check-label">{{ p.nome }}</span>
+                        </label>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="form-text" id="celulaContagem" aria-live="polite"></div>
+                {% endif %}
+            </section>
+
+            <section class="portal-card">
+                <h2 class="portal-card-title">{{ gettext('Visitantes') }}</h2>
+                <p class="portal-card-text">{{ gettext('Quem visitou pela primeira vez e deixou nome e telefone é cadastrado e entra na consolidação, para a equipe acompanhar.') }}</p>
+                <div id="celulaVisitantes">
+                    {% set linhas = visitantes|length > 2 ? visitantes : visitantes|merge([{}, {}])|slice(0, 2) %}
+                    {% for v in linhas %}{{ _self.visitante(loop.index, v) }}{% endfor %}
+                </div>
+                <template id="celulaVisitanteModelo">{{ _self.visitante(0, {}) }}</template>
+                <button type="button" class="btn btn-sm btn-outline-secondary mb-3" id="celulaMaisVisitante"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i>{{ gettext('Mais um visitante') }}</button>
+                <label class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" name="consentiram" value="1" id="celulaConsentiram"{% if consentiram %} checked{% endif %}>
+                    <span class="form-check-label">{{ gettext('Os visitantes concordaram em deixar nome e telefone com a igreja.') }}</span>
+                </label>
+                <label class="form-label" for="celulaOutros">{{ gettext('Outros visitantes, sem nome') }}</label>
+                <input class="form-control portal-campo-curto" type="number" min="0" max="200" id="celulaOutros" name="outros_visitantes" value="{{ outros }}">
+                {% if jaEnviado and outros > 0 %}<div class="form-text">{{ gettext("Os visitantes com nome deste encontro já foram cadastrados; o número acima conta todos eles.") }}</div>{% endif %}
+            </section>
+        </div>
+
+        <section class="portal-card">
+            <label class="form-label" for="celulaObservacao">{{ gettext('Como foi?') }}</label>
+            <textarea class="form-control" id="celulaObservacao" name="observacao" rows="4" maxlength="2000" placeholder="{{ gettext('Pedidos de oração, testemunhos, alguém que precisa de visita… Se não houve encontro, conte o motivo.') }}">{{ observacao }}</textarea>
+        </section>
+
+        <button class="btn btn-primary w-100" type="submit"><i class="fa-solid fa-paper-plane me-1" aria-hidden="true"></i>{{ gettext('Enviar relatório') }}</button>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts_extra %}
+<script nonce="{{ nonce() }}" src="{{ asset('/skin/v2/portal-celula.min.js') }}"></script>
+{% endblock %}

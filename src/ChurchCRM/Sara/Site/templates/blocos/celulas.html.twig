@@ -1,0 +1,34 @@
+{% if b.celulas is not empty or previa %}
+<section class="site-bloco site-celulas">
+    <div class="site-largura">
+        {% if b.titulo or b.texto %}
+        <div class="site-secao-topo">
+            {% if b.titulo %}<h2>{{ b.titulo }}</h2>{% endif %}
+            {% if b.texto %}{{ b.texto|paragrafos }}{% endif %}
+        </div>
+        {% endif %}
+        {% if b.celulas is empty %}
+            <p class="site-vazio">{{ gettext('Nenhuma célula marcada para aparecer no site. Marque "Mostrar no site da igreja" no cadastro da célula. Este bloco não aparece no site enquanto estiver vazio.') }}</p>
+        {% else %}
+        <div class="site-celulas-grade{% if b.pontos is not empty %} com-mapa{% endif %}">
+            {% if b.pontos is not empty %}
+            <link rel="stylesheet" href="{{ b.mapaCss }}">
+            <div class="site-celulas-mapa" data-pontos="{{ b.pontos|json_encode }}" data-atribuicao="{{ gettext('Região aproximada de cada célula') }}" role="img" aria-label="{{ gettext('Mapa com a região aproximada das células') }}"></div>
+            <script src="{{ b.mapaJs }}" defer></script>
+            {% endif %}
+            <ul class="site-celulas-lista">
+                {% for c in b.celulas %}
+                <li class="site-celula" data-celula="{{ c.id }}">
+                    <h3>{{ c.nome }}</h3>
+                    <p class="site-celula-quando"><span>{{ c.dia }}</span> · <span>{{ c.horario }}</span></p>
+                    {% if c.bairro or c.cidade %}<p class="site-celula-onde">{{ [c.bairro, c.cidade]|filter(v => v)|join(', ') }}</p>{% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        <p class="site-celulas-nota">{{ gettext('Os encontros são em casas. O endereço é passado a quem pedir para participar.') }}</p>
+        {% endif %}
+        {% if b.botaoTexto and b.botaoLink %}<p class="site-secao-acao"><a class="site-botao" href="{{ b.botaoLink }}">{{ b.botaoTexto }}</a></p>{% endif %}
+    </div>
+</section>
+{% endif %}

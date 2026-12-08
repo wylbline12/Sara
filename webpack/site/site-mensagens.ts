@@ -95,6 +95,12 @@ export class ListaDeMensagens {
       m.ministerio
         ? `<div><span class="text-body-secondary">${escapeHtml(t("Ministério"))}:</span> ${escapeHtml(m.ministerio)}</div>`
         : "",
+      m.celula
+        ? `<div><span class="text-body-secondary">${escapeHtml(t("Célula"))}:</span> ${escapeHtml(m.celula)}</div>`
+        : "",
+      m.bairro
+        ? `<div><span class="text-body-secondary">${escapeHtml(t("Bairro"))}:</span> ${escapeHtml(m.bairro)}</div>`
+        : "",
       m.comoConheceu
         ? `<div><span class="text-body-secondary">${escapeHtml(t("Como conheceu"))}:</span> ${escapeHtml(m.comoConheceu)}</div>`
         : "",
