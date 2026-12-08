@@ -1,0 +1,19 @@
+{% extends 'base.html.twig' %}
+{% block conteudo %}
+<article class="site-post site-privacidade">
+    <header class="site-bloco site-post-topo">
+        <div class="site-largura site-coluna">
+            <h1>{{ gettext('Política de Privacidade') }}</h1>
+            <p class="site-post-resumo">{{ gettext('Como a igreja trata os dados pessoais de quem visita o site e preenche os formulários.') }}</p>
+        </div>
+    </header>
+    <section class="site-bloco site-texto">
+        <div class="site-largura site-coluna site-prosa">
+            {% for secao in secoes %}
+                {% if secao.titulo %}<h2>{{ secao.titulo }}</h2>{% endif %}
+                {% for paragrafo in secao.paragrafos %}<p>{{ paragrafo }}</p>{% endfor %}
+            {% endfor %}
+        </div>
+    </section>
+</article>
+{% endblock %}

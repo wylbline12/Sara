@@ -9,6 +9,7 @@ use ChurchCRM\model\ChurchCRM\Pagina;
 use ChurchCRM\model\ChurchCRM\Sermao;
 use ChurchCRM\model\ChurchCRM\Site;
 use ChurchCRM\Sara\Igreja\IgrejaContexto;
+use ChurchCRM\Sara\Privacidade\PoliticaPrivacidade;
 use ChurchCRM\Twig\GettextExtension;
 use ChurchCRM\Utils\RequestUtils;
 use Twig\Environment;
@@ -192,6 +193,22 @@ final class SiteRenderer
         return $this->render('nao-encontrada.html.twig', $dados + [
             'pagina' => ['titulo' => gettext('Página não encontrada'), 'slug' => '', 'inicial' => false, 'seoTitulo' => '', 'seoDescricao' => '', 'semIndice' => true],
             'blocos' => [],
+        ]);
+    }
+
+    /** A política de privacidade no visual do site, com o nome desta igreja. */
+    public function privacidade(Site $site, Igreja $igreja): string
+    {
+        return $this->render('privacidade.html.twig', $this->comum($site, $igreja, false) + [
+            'pagina' => [
+                'titulo' => gettext('Política de Privacidade'),
+                'slug' => 'privacidade',
+                'inicial' => false,
+                'seoTitulo' => '',
+                'seoDescricao' => sprintf(gettext('Como %s trata os dados pessoais de quem visita o site.'), (string) $igreja->getNome()),
+            ],
+            'blocos' => [],
+            'secoes' => PoliticaPrivacidade::secoes(null, (string) $igreja->getNome()),
         ]);
     }
 

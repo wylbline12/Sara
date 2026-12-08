@@ -91,6 +91,11 @@ final class SitePublico
                 return true;
             }
             $pagina = $servico->paginaPublicada($igrejaId, $raiz ? '' : $slug);
+            if ($pagina === null && $slug === 'privacidade') {
+                $enviar($renderer->privacidade($site, $igreja));
+
+                return true;
+            }
             if ($pagina === null) {
                 if ($raiz || $equipe) {
                     return false;
