@@ -1,6 +1,8 @@
 // Estilo do site público das igrejas: leve, sem Tabler nem jQuery.
 import "@fontsource-variable/bricolage-grotesque/standard.css";
+import "@fontsource-variable/inter/wght.css";
 import "@fontsource-variable/source-serif-4/wght.css";
+import "@fontsource-variable/space-grotesk/wght.css";
 import "./site-publico.scss";
 import { proximoHorario } from "./horarios";
 

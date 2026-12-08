@@ -4,6 +4,7 @@ use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\model\ChurchCRM\Midia;
 use ChurchCRM\model\ChurchCRM\Pagina;
 use ChurchCRM\Sara\Igreja\IgrejaContexto;
+use ChurchCRM\Sara\Site\Aparencia;
 use ChurchCRM\Sara\Site\Blocos;
 use ChurchCRM\Sara\Site\MidiaService;
 use ChurchCRM\Sara\Site\SiteRenderer;
@@ -22,6 +23,9 @@ $app->group('/site', function (RouteCollectorProxy $group): void {
     $group->get('', 'siteResumo');
     $group->put('', 'siteSalvar');
     $group->post('/previa', 'sitePrevia');
+    $group->put('/menu', 'siteSalvarMenu');
+    $group->put('/aparencia', 'siteSalvarAparencia');
+    $group->post('/previa-aparencia', 'sitePreviaAparencia');
     $group->get('/paginas/{id:[0-9]+}', 'sitePagina');
     $group->post('/paginas', 'siteSalvarPagina');
     $group->put('/paginas/{id:[0-9]+}', 'siteSalvarPagina');
@@ -85,6 +89,17 @@ function siteResumo(Request $request, Response $response): Response
             'dominio' => (string) ($site?->getDominio() ?? ''),
             'publicado' => (bool) $site?->getPublicado(),
             'existe' => $site !== null,
+            'redes' => (object) SiteService::redesDo($site),
+            'tema' => Aparencia::tema($site?->getTema()),
+            'cor' => (string) ($site?->getCor() ?? ''),
+            'logo' => (string) ($site?->getLogo() ?? ''),
+        ],
+        'menu' => $servico->itensDoMenu($igrejaId),
+        'aparencia' => [
+            'temas' => Aparencia::temas(),
+            'cores' => Aparencia::nomesDasCores(),
+            'corDaIgreja' => (string) ($igreja?->getCor() ?? ''),
+            'redes' => array_map(fn (string $r): array => ['id' => $r, 'nome' => Aparencia::nomeDaRede($r)], Aparencia::redesConhecidas()),
         ],
         'paginas' => array_map(fn (Pagina $p): array => sitePaginaParaJson($servico, $p, false), $servico->paginas($igrejaId)),
         'blocos' => Blocos::catalogo(),
@@ -153,6 +168,70 @@ function siteExcluirPagina(Request $request, Response $response, array $args): R
     }
 
     return SlimUtils::renderSuccessJSON($response);
+}
+
+function siteSalvarMenu(Request $request, Response $response): Response
+{
+    $igrejaId = siteIgrejaDoEditor();
+    if ($igrejaId === null) {
+        return siteSemIgreja($response);
+    }
+    try {
+        (new SiteService())->salvarMenu($igrejaId, ((array) $request->getParsedBody())['itens'] ?? []);
+    } catch (\InvalidArgumentException $erro) {
+        return SlimUtils::renderErrorJSON($response, $erro->getMessage(), [], 400);
+    }
+
+    return siteResumo($request, $response);
+}
+
+function siteSalvarAparencia(Request $request, Response $response): Response
+{
+    $igrejaId = siteIgrejaDoEditor();
+    if ($igrejaId === null) {
+        return siteSemIgreja($response);
+    }
+    try {
+        (new SiteService())->salvarAparencia($igrejaId, (array) $request->getParsedBody());
+    } catch (\InvalidArgumentException $erro) {
+        return SlimUtils::renderErrorJSON($response, $erro->getMessage(), [], 400);
+    }
+
+    return siteResumo($request, $response);
+}
+
+/** A página inicial com estilo, cor e logo do editor de aparência, sem gravar. */
+function sitePreviaAparencia(Request $request, Response $response): Response
+{
+    $igrejaId = siteIgrejaDoEditor();
+    if ($igrejaId === null) {
+        return siteSemIgreja($response);
+    }
+    $servico = new SiteService();
+    $igreja = $servico->igreja($igrejaId);
+    $site = $servico->site($igrejaId);
+    if ($igreja === null || $site === null) {
+        return SlimUtils::renderErrorJSON($response, gettext('Salve a configuração do site antes de mudar a aparência.'), [], 400);
+    }
+    SiteService::aplicarAparencia($site, (array) $request->getParsedBody());
+    $inicial = null;
+    foreach ($servico->paginas($igrejaId) as $pagina) {
+        if ($pagina->getInicial()) {
+            $inicial = $pagina;
+            break;
+        }
+    }
+    $inicial ??= (new Pagina())
+        ->setIgrejaId($igrejaId)
+        ->setTitulo((string) $site->getTitulo())
+        ->setInicial(true)
+        ->setBlocos((string) json_encode(Blocos::normalizar([
+            ['tipo' => 'texto', 'dados' => ['titulo' => (string) $site->getTitulo(), 'texto' => gettext('Crie a página inicial para ver aqui como o site vai ficar.')]],
+        ])));
+    $html = (new SiteRenderer($servico))->pagina($site, $igreja, $inicial, true);
+    $site->reload();
+
+    return SlimUtils::renderJSON($response, ['html' => $html]);
 }
 
 /** Monta a página com o que está no editor, sem gravar, para a pré-visualização. */

@@ -17,31 +17,13 @@ use Twig\TwigFunction;
 /** Monta o HTML de uma página do site público com os modelos Twig desta pasta. */
 final class SiteRenderer
 {
-    /** Tons das cores de destaque do Tabler que a igreja pode escolher. */
-    private const CORES = [
-        'blue' => '#066fd1', 'azure' => '#4299e1', 'indigo' => '#4263eb', 'purple' => '#ae3ec9',
-        'pink' => '#d6336c', 'red' => '#d63939', 'orange' => '#f76707', 'yellow' => '#f59f00',
-        'lime' => '#74b816', 'green' => '#2fb344', 'teal' => '#0ca678', 'cyan' => '#17a2b8',
-    ];
-    private const COR_PADRAO = '#ae3ec9';
-
     public function __construct(private readonly SiteService $site = new SiteService())
     {
     }
 
     public function pagina(Site $site, Igreja $igreja, Pagina $pagina, bool $previa = false): string
     {
-        $igrejaId = (int) $igreja->getId();
-
-        return $this->twig()->render('pagina.html.twig', [
-            'raiz' => SystemURLs::getRootPath(),
-            'site' => [
-                'titulo' => (string) $site->getTitulo(),
-                'descricao' => (string) $site->getDescricao(),
-            ],
-            'igreja' => self::dadosDaIgreja($igreja),
-            'paleta' => Paleta::da(self::CORES[(string) $igreja->getCor()] ?? self::COR_PADRAO),
-            'menu' => $this->site->menu($igrejaId),
+        return $this->twig()->render('pagina.html.twig', $this->comum($site, $igreja, $previa) + [
             'pagina' => [
                 'titulo' => (string) $pagina->getTitulo(),
                 'slug' => (string) $pagina->getSlug(),
@@ -50,28 +32,45 @@ final class SiteRenderer
                 'seoDescricao' => (string) ($pagina->getSeoDescricao() ?: $site->getDescricao() ?: ''),
             ],
             'blocos' => $this->site->blocosDa($pagina),
-            'previa' => $previa,
-            'css' => SystemURLs::assetVersioned('/skin/v2/site-publico.min.css'),
-            'js' => SystemURLs::assetVersioned('/skin/v2/site-publico.min.js'),
-            'ano' => (new \DateTimeImmutable())->format('Y'),
         ]);
     }
 
     public function naoEncontrada(Site $site, Igreja $igreja): string
     {
-        return $this->twig()->render('nao-encontrada.html.twig', [
-            'raiz' => SystemURLs::getRootPath(),
-            'site' => ['titulo' => (string) $site->getTitulo(), 'descricao' => ''],
-            'igreja' => self::dadosDaIgreja($igreja),
-            'paleta' => Paleta::da(self::CORES[(string) $igreja->getCor()] ?? self::COR_PADRAO),
-            'menu' => $this->site->menu((int) $igreja->getId()),
+        $dados = $this->comum($site, $igreja, false);
+        $dados['site']['descricao'] = '';
+
+        return $this->twig()->render('nao-encontrada.html.twig', $dados + [
             'pagina' => ['titulo' => gettext('Página não encontrada'), 'slug' => '', 'inicial' => false, 'seoTitulo' => '', 'seoDescricao' => ''],
             'blocos' => [],
-            'previa' => false,
+        ]);
+    }
+
+    /** @return array<string, mixed> o que toda página do site usa: cabeçalho, rodapé e aparência */
+    private function comum(Site $site, Igreja $igreja, bool $previa): array
+    {
+        $redes = [];
+        foreach (SiteService::redesDo($site) as $rede => $url) {
+            $redes[] = ['nome' => Aparencia::nomeDaRede($rede), 'url' => $url];
+        }
+
+        return [
+            'raiz' => SystemURLs::getRootPath(),
+            'site' => [
+                'titulo' => (string) $site->getTitulo(),
+                'descricao' => (string) $site->getDescricao(),
+                'logo' => (string) $site->getLogo(),
+                'tema' => Aparencia::tema($site->getTema()),
+            ],
+            'igreja' => self::dadosDaIgreja($igreja),
+            'paleta' => Paleta::da(Aparencia::hex($site->getCor(), $igreja->getCor())),
+            'menu' => $this->site->menu((int) $igreja->getId()),
+            'redes' => $redes,
+            'previa' => $previa,
             'css' => SystemURLs::assetVersioned('/skin/v2/site-publico.min.css'),
             'js' => SystemURLs::assetVersioned('/skin/v2/site-publico.min.js'),
             'ano' => (new \DateTimeImmutable())->format('Y'),
-        ]);
+        ];
     }
 
     /**

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use ChurchCRM\Sara\Site\Aparencia;
 use ChurchCRM\Sara\Site\Blocos;
 use ChurchCRM\Sara\Site\MidiaService;
 use ChurchCRM\Sara\Site\Paleta;
@@ -94,3 +95,32 @@ Assert::same('', MidiaService::srcset('/Images/Site/1/naoexiste00000000-960.webp
 // Campo de imagem passa pelo mesmo filtro de endereços.
 Assert::same('', Blocos::normalizar([['tipo' => 'imagem', 'imagem' => 'javascript:alert(1)']])[0]['imagem']);
 Assert::same('/Images/Site/1/abcdef0123456789-960.webp', Blocos::normalizar([['tipo' => 'imagem', 'imagem' => '/Images/Site/1/abcdef0123456789-960.webp']])[0]['imagem']);
+
+// Aparência: estilo e cor desconhecidos voltam ao padrão; a cor do site vence a da igreja.
+Assert::same('classico', Aparencia::tema('classico'));
+Assert::same(Aparencia::TEMA_PADRAO, Aparencia::tema('<script>'));
+Assert::same(Aparencia::TEMA_PADRAO, Aparencia::tema(null));
+Assert::null(Aparencia::cor('roxo-neon'));
+Assert::same('teal', Aparencia::cor('teal'));
+Assert::same(Aparencia::CORES['teal'], Aparencia::hex('teal', 'blue'));
+Assert::same(Aparencia::CORES['blue'], Aparencia::hex(null, 'blue'));
+Assert::same(Aparencia::COR_PADRAO, Aparencia::hex(null, null));
+
+// Redes: @perfil vira link, WhatsApp ganha o 55, e o que não é endereço seguro é descartado.
+Assert::same([
+    'instagram' => 'https://www.instagram.com/igreja.viva',
+    'youtube' => 'https://www.youtube.com/@igreja',
+    'tiktok' => 'https://www.tiktok.com/@igreja_viva',
+    'whatsapp' => 'https://wa.me/5511912345678',
+], Aparencia::redes([
+    'whatsapp' => '(11) 91234-5678',
+    'instagram' => '@igreja.viva',
+    'youtube' => 'https://www.youtube.com/@igreja',
+    'tiktok' => 'igreja_viva',
+    'facebook' => 'javascript:alert(1)',
+    'spotify' => 'open.spotify.com/show/x',
+    'outra' => 'https://exemplo.com',
+]));
+Assert::same([], Aparencia::redes('nada'));
+Assert::same([], Aparencia::redes(['whatsapp' => '123']));
+Assert::same(['whatsapp' => 'https://wa.me/5511912345678'], Aparencia::redes(['whatsapp' => 'https://wa.me/5511912345678']));

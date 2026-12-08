@@ -1,9 +1,5 @@
 // Editor do site público (Site da igreja → página).
 
-.sara-site-ordem {
-    max-width: 8rem;
-}
-
 .sara-site-bloco .card-header {
     gap: 0.5rem;
 }
@@ -22,7 +18,8 @@
     border-bottom-right-radius: inherit;
 }
 
-#paginaPrevia {
+#paginaPrevia,
+.sara-site-previa-quadro {
     width: 100%;
     max-width: 100%;
     height: min(78vh, 900px);
@@ -53,7 +50,8 @@
         position: static;
     }
 
-    #paginaPrevia {
+    #paginaPrevia,
+    .sara-site-previa-quadro {
         height: 70vh;
     }
 }
@@ -157,4 +155,66 @@
 
 .sara-midia-barra {
     width: 0;
+}
+
+// Editor de menu (Site da igreja).
+
+.sara-site-menu .list-group-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+}
+
+.sara-site-menu .list-group-item[draggable="true"] {
+    cursor: grab;
+}
+
+.sara-site-menu .sara-site-menu-arrastando {
+    opacity: 0.5;
+}
+
+.sara-site-menu .sara-site-menu-alvo {
+    box-shadow: inset 0 2px 0 var(--tblr-primary);
+}
+
+.sara-site-menu-alca {
+    color: var(--tblr-secondary);
+}
+
+// Aparência do site.
+
+.sara-site-tema {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    padding: 0.75rem;
+    border: 1px solid var(--tblr-border-color);
+    border-radius: var(--tblr-border-radius);
+    cursor: pointer;
+}
+
+.sara-site-tema:has(input:checked) {
+    border-color: var(--tblr-primary);
+    box-shadow: 0 0 0 1px var(--tblr-primary);
+}
+
+.sara-site-tema input {
+    margin-top: 0.2rem;
+}
+
+.sara-site-logo-caixa {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 4.5rem;
+    padding: 0.75rem;
+    border: 1px dashed var(--tblr-border-color);
+    border-radius: var(--tblr-border-radius);
+    background: var(--tblr-bg-surface-secondary);
+}
+
+.sara-site-logo-caixa img {
+    max-height: 3rem;
+    max-width: 100%;
 }

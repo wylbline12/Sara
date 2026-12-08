@@ -14,6 +14,7 @@ $app->group('/site', function (RouteCollectorProxy $group): void {
     $group->get('/paginas/nova', 'editarPaginaDoSite');
     $group->get('/paginas/{id:[0-9]+}', 'editarPaginaDoSite');
     $group->get('/midia', 'verMidiaDoSite');
+    $group->get('/aparencia', 'verAparenciaDoSite');
 })->add(EditarSiteRoleAuthMiddleware::class);
 
 function verSiteDaIgreja(Request $request, Response $response): Response
@@ -47,6 +48,17 @@ function verMidiaDoSite(Request $request, Response $response): Response
         'sPageTitle' => gettext('Biblioteca de mídia'),
         'sPageSubtitle' => gettext('Fotos para usar nas páginas do site'),
         'aBreadcrumbs' => PageHeader::breadcrumbs([[gettext('Site da igreja'), '/v2/site'], [gettext('Biblioteca de mídia')]]),
+        'semIgreja'  => IgrejaContexto::ativaId() === IgrejaContexto::TODAS,
+    ]);
+}
+
+function verAparenciaDoSite(Request $request, Response $response): Response
+{
+    return (new PhpRenderer('templates/site/'))->render($response, 'aparencia.php', [
+        'sRootPath'  => SystemURLs::getRootPath(),
+        'sPageTitle' => gettext('Aparência do site'),
+        'sPageSubtitle' => gettext('Estilo, cor e logo do site público'),
+        'aBreadcrumbs' => PageHeader::breadcrumbs([[gettext('Site da igreja'), '/v2/site'], [gettext('Aparência')]]),
         'semIgreja'  => IgrejaContexto::ativaId() === IgrejaContexto::TODAS,
     ]);
 }
