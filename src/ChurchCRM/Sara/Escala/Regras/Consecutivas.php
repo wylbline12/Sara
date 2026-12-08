@@ -35,6 +35,6 @@ final class Consecutivas implements RegraDeConflito
             return [];
         }
 
-        return [$config->conflito($this->chave(), sprintf(gettext('Ficaria %1$d semanas seguidas servindo (limite %2$d)'), $seguidas, $limite))];
+        return [$config->conflito($this->chave(), sprintf(gettext('%1$d semanas seguidas servindo (limite %2$d)'), $seguidas, $limite))];
     }
 }

@@ -33,8 +33,8 @@ final class LimiteMensal implements RegraDeConflito
             return [];
         }
         $mensagem = $soMinisterio
-            ? gettext('Ficaria com %1$d escalas neste ministério no mês (limite %2$d)')
-            : gettext('Ficaria com %1$d escalas no mês (limite %2$d)');
+            ? gettext('%1$d escalas neste ministério no mês (limite %2$d)')
+            : gettext('%1$d escalas no mês (limite %2$d)');
 
         return [$config->conflito($this->chave(), sprintf($mensagem, $total, $limite))];
     }
