@@ -2631,4 +2631,70 @@
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
     </table>
+    <table name="meio_pagamento_mpg" idMethod="native" phpName="MeioDePagamento" description="Como cada igreja recebe contribuições online: PIX com conferência manual, Mercado Pago ou InfinitePay">
+        <column name="mpg_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="mpg_igr_ID" phpName="IgrejaId" type="INTEGER" required="true"/>
+        <column name="mpg_Provedor" phpName="Provedor" type="VARCHAR" size="20" required="true" defaultValue="manual" description="manual, mercadopago ou infinitepay"/>
+        <column name="mpg_Ativo" phpName="Ativo" type="BOOLEAN" size="1" required="true" defaultValue="false"/>
+        <column name="mpg_PixChave" phpName="PixChave" type="VARCHAR" size="77"/>
+        <column name="mpg_PixNome" phpName="PixNome" type="VARCHAR" size="25" description="Nome do recebedor no PIX, até 25 letras"/>
+        <column name="mpg_PixCidade" phpName="PixCidade" type="VARCHAR" size="15"/>
+        <column name="mpg_MpToken" phpName="MpToken" type="VARCHAR" size="255" description="Access Token da conta Mercado Pago da igreja"/>
+        <column name="mpg_MpSegredo" phpName="MpSegredo" type="VARCHAR" size="255" description="Assinatura secreta das notificações do Mercado Pago"/>
+        <column name="mpg_InfiniteTag" phpName="InfiniteTag" type="VARCHAR" size="80"/>
+        <column name="mpg_Fundos" phpName="Fundos" type="VARCHAR" size="255" description="Fundos oferecidos, ids separados por vírgula; vazio = todos os ativos"/>
+        <column name="mpg_Agradecimento" phpName="Agradecimento" type="LONGVARCHAR"/>
+        <column name="mpg_AtualizadoEm" phpName="AtualizadoEm" type="TIMESTAMP" required="true"/>
+        <unique name="mpg_igreja">
+            <unique-column name="mpg_igr_ID"/>
+        </unique>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+    <table name="contribuicao_ctb" idMethod="native" phpName="Contribuicao" description="Uma contribuição online, do pedido de pagamento ao lançamento no financeiro">
+        <column name="ctb_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="ctb_igr_ID" phpName="IgrejaId" type="INTEGER" required="true"/>
+        <column name="ctb_Codigo" phpName="Codigo" type="CHAR" size="25" required="true" description="Identificador público: endereço da página, txid do PIX e referência no provedor"/>
+        <column name="ctb_per_ID" phpName="PessoaId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <column name="ctb_Nome" phpName="Nome" type="VARCHAR" size="120" required="true"/>
+        <column name="ctb_Email" phpName="Email" type="VARCHAR" size="150"/>
+        <column name="ctb_Telefone" phpName="Telefone" type="VARCHAR" size="30"/>
+        <column name="ctb_fun_ID" phpName="FundoId" type="TINYINT" size="3" required="true"/>
+        <column name="ctb_Valor" phpName="Valor" type="DECIMAL" size="10" scale="2" required="true"/>
+        <column name="ctb_Provedor" phpName="Provedor" type="VARCHAR" size="20" required="true"/>
+        <column name="ctb_Origem" phpName="Origem" type="VARCHAR" size="10" required="true" defaultValue="site" description="site ou portal"/>
+        <column name="ctb_Status" phpName="Status" type="VARCHAR" size="12" required="true" defaultValue="pendente" description="pendente, paga, cancelada ou expirada"/>
+        <column name="ctb_Forma" phpName="Forma" type="VARCHAR" size="10" description="pix ou cartao, quando o provedor informa"/>
+        <column name="ctb_ExternoId" phpName="ExternoId" type="VARCHAR" size="64" description="Id do pagamento no Mercado Pago ou slug da fatura na InfinitePay"/>
+        <column name="ctb_Transacao" phpName="Transacao" type="VARCHAR" size="64" description="transaction_nsu da InfinitePay"/>
+        <column name="ctb_PixCopiaCola" phpName="PixCopiaCola" type="LONGVARCHAR"/>
+        <column name="ctb_Link" phpName="Link" type="VARCHAR" size="500" description="Página de pagamento do provedor"/>
+        <column name="ctb_Comprovante" phpName="Comprovante" type="VARCHAR" size="500"/>
+        <column name="ctb_CriadaEm" phpName="CriadaEm" type="TIMESTAMP" required="true"/>
+        <column name="ctb_ExpiraEm" phpName="ExpiraEm" type="TIMESTAMP"/>
+        <column name="ctb_ConferidaEm" phpName="ConferidaEm" type="TIMESTAMP" description="Última consulta ao provedor"/>
+        <column name="ctb_PagaEm" phpName="PagaEm" type="TIMESTAMP"/>
+        <column name="ctb_ConfirmadaPor" phpName="ConfirmadaPor" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" description="Quem confirmou à mão um PIX manual"/>
+        <column name="ctb_GrupoLancamento" phpName="GrupoLancamento" type="VARCHAR" size="64" description="plg_GroupKey do lançamento no financeiro"/>
+        <column name="ctb_ReciboEm" phpName="ReciboEm" type="TIMESTAMP"/>
+        <unique name="ctb_codigo">
+            <unique-column name="ctb_Codigo"/>
+        </unique>
+        <index name="ctb_igreja_idx">
+            <index-column name="ctb_igr_ID"/>
+            <index-column name="ctb_Status"/>
+            <index-column name="ctb_CriadaEm"/>
+        </index>
+        <index name="ctb_externo_idx">
+            <index-column name="ctb_Provedor"/>
+            <index-column name="ctb_ExternoId"/>
+        </index>
+        <index name="ctb_pessoa_idx">
+            <index-column name="ctb_per_ID"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
 </database>
