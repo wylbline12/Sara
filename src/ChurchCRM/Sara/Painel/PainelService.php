@@ -10,6 +10,7 @@ use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use ChurchCRM\model\ChurchCRM\User;
+use ChurchCRM\model\ChurchCRM\VolunteerAssignmentQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerMinistryQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerOccurrenceQuery;
 use ChurchCRM\Sara\Igreja\IgrejaContexto;
@@ -33,6 +34,8 @@ class PainelService
     private const DIAS_NOVOS = 30;
     private const DIAS_ANIVERSARIO = 7;
     private const LIMITE_LISTA = 6;
+    private const DIAS_TAXA = 90;
+    private const DIAS_RECUSAS = 30;
 
     /** @return array<string, string> papel => rótulo, só os que o usuário pode abrir */
     public static function papeisDe(User $user): array
@@ -75,6 +78,8 @@ class PainelService
      *     indicadores: list<array{rotulo: string, valor: string, nota: string, url: ?string}>,
      *     escalas: ?list<array{data: string, dia: string, nome: string, ministerio: string, vagas: int, pendentes: int}>,
      *     vagas: ?list<array{data: string, escala: string, funcao: string, faltam: int}>,
+     *     recusas: ?list<array{nome: string, url: string, nota: string}>,
+     *     carga: ?list<array{nome: string, url: string, escalas: int}>,
      *     pessoas: ?array{titulo: string, vazio: string, url: string, itens: list<array{nome: string, url: string, nota: string}>},
      *     aniversarios: ?list<array{nome: string, url: string, quando: string}>,
      *     depositos: ?list<array{id: int, data: string, nome: string, total: string, aberto: bool, url: string}>
@@ -82,19 +87,28 @@ class PainelService
      */
     public function montar(User $user, string $papel): array
     {
-        $painel = ['indicadores' => [], 'escalas' => null, 'vagas' => null, 'pessoas' => null, 'aniversarios' => null, 'depositos' => null];
+        $painel = ['indicadores' => [], 'escalas' => null, 'vagas' => null, 'recusas' => null, 'carga' => null, 'pessoas' => null, 'aniversarios' => null, 'depositos' => null];
         $raiz = SystemURLs::getRootPath();
 
         switch ($papel) {
             case 'lider':
                 $escalas = $this->escalas($user);
+                $respostas = $this->respostas($user);
                 $painel['escalas'] = $escalas['lista'];
                 $painel['vagas'] = $escalas['vagas'];
+                $painel['recusas'] = $respostas['recusas'];
+                $painel['carga'] = $respostas['carga'];
                 $painel['indicadores'] = [
-                    $this->indicador(gettext('Ministérios'), (string) $escalas['ministerios'], gettext('ativos nesta igreja'), $raiz . '/ministries/dashboard'),
-                    $this->indicador(gettext('Escalas'), (string) count($escalas['lista']), sprintf(gettext('próximos %d dias'), self::DIAS_ESCALA)),
-                    $this->indicador(gettext('Vagas abertas'), (string) $escalas['totalVagas'], gettext('funções sem voluntário')),
+                    $this->indicador(gettext('Vagas abertas'), (string) $escalas['totalVagas'], sprintf(gettext('próximos %d dias'), self::DIAS_ESCALA), $raiz . '/ministries/dashboard'),
                     $this->indicador(gettext('Aguardando resposta'), (string) $escalas['totalPendentes'], gettext('convites sem confirmação')),
+                    $this->indicador(
+                        gettext('Taxa de confirmação'),
+                        $respostas['taxa'] === null ? '—' : $respostas['taxa'] . '%',
+                        $respostas['taxa'] === null
+                            ? sprintf(gettext('sem respostas nos últimos %d dias'), self::DIAS_TAXA)
+                            : sprintf(ngettext('%1$d resposta em %2$d dias', '%1$d respostas em %2$d dias', $respostas['respondidas']), $respostas['respondidas'], self::DIAS_TAXA)
+                    ),
+                    $this->indicador(gettext('Recusas'), (string) $respostas['totalRecusas'], sprintf(gettext('últimos %d dias'), self::DIAS_RECUSAS)),
                 ];
                 break;
 
@@ -302,37 +316,15 @@ class PainelService
     {
         $vazio = ['ministerios' => 0, 'totalVagas' => 0, 'totalPendentes' => 0, 'lista' => [], 'vagas' => []];
 
-        $ministerios = VolunteerMinistryQuery::create()->filterByActive(true)->find()->toKeyValue('Id', 'Name');
+        $ministerios = $this->ministeriosAtivos();
         $vazio['ministerios'] = count($ministerios);
-        if ($ministerios === []) {
-            return $vazio;
-        }
 
         $hoje = DateTimeUtils::getStartOfToday();
-        $consulta = VolunteerOccurrenceQuery::create()
-            ->filterByStatus('scheduled')
-            ->filterByOccurrenceDate(['min' => $hoje->format('Y-m-d'), 'max' => (clone $hoje)->modify('+' . self::DIAS_ESCALA . ' days')->format('Y-m-d')])
-            ->useScheduleQuery()
-                ->filterByMinistryId(array_keys($ministerios), Criteria::IN)
-            ->endUse()
-            ->joinWithSchedule()
-            ->orderByOccurrenceDate()
-            ->limit(100);
-
-        $autorizacao = new VolunteerAuthorizationService();
-        if (!$autorizacao->isGlobalManager($user)) {
-            $proprios = $autorizacao->getManagedMinistryIds($user);
-            $equipes = $autorizacao->getManagedTeamIds($user);
-            if ($proprios === [] && $equipes === []) {
-                return $vazio;
-            }
-            $consulta
-                ->condition('porMinisterio', 'VolunteerSchedule.MinistryId IN ?', $proprios === [] ? [0] : $proprios)
-                ->condition('porEquipe', 'VolunteerSchedule.TeamId IN ?', $equipes === [] ? [0] : $equipes)
-                ->where(['porMinisterio', 'porEquipe'], Criteria::LOGICAL_OR);
+        $consulta = $this->ocorrenciasDoLider($user, $ministerios, $hoje, (clone $hoje)->modify('+' . self::DIAS_ESCALA . ' days'));
+        if ($consulta === null) {
+            return $vazio;
         }
-
-        $ocorrencias = $consulta->find();
+        $ocorrencias = $consulta->orderByOccurrenceDate()->limit(100)->find();
         if ($ocorrencias->count() === 0) {
             return $vazio;
         }
@@ -371,6 +363,149 @@ class PainelService
         }
         $resultado['lista'] = array_slice($resultado['lista'], 0, self::LIMITE_LISTA * 2);
         $resultado['vagas'] = array_slice($resultado['vagas'], 0, self::LIMITE_LISTA * 2);
+
+        return $resultado;
+    }
+
+    /** @return array<int, string> id => nome dos ministérios ativos da igreja ativa */
+    private function ministeriosAtivos(): array
+    {
+        return VolunteerMinistryQuery::create()->filterByActive(true)->find()->toKeyValue('Id', 'Name');
+    }
+
+    /**
+     * Ocorrências não canceladas no período, dos ministérios que o usuário coordena (ou das equipes
+     * que ele lidera). Null quando ele não coordena nada.
+     *
+     * @param array<int, string> $ministerios
+     */
+    private function ocorrenciasDoLider(User $user, array $ministerios, \DateTimeInterface $de, \DateTimeInterface $ate): ?VolunteerOccurrenceQuery
+    {
+        if ($ministerios === []) {
+            return null;
+        }
+        $consulta = VolunteerOccurrenceQuery::create()
+            ->filterByStatus('scheduled')
+            ->filterByOccurrenceDate(['min' => $de->format('Y-m-d'), 'max' => $ate->format('Y-m-d')])
+            ->useScheduleQuery()
+                ->filterByMinistryId(array_keys($ministerios), Criteria::IN)
+            ->endUse()
+            ->joinWithSchedule();
+
+        $autorizacao = new VolunteerAuthorizationService();
+        if (!$autorizacao->isGlobalManager($user)) {
+            $proprios = $autorizacao->getManagedMinistryIds($user);
+            $equipes = $autorizacao->getManagedTeamIds($user);
+            if ($proprios === [] && $equipes === []) {
+                return null;
+            }
+            $consulta
+                ->condition('porMinisterio', 'VolunteerSchedule.MinistryId IN ?', $proprios === [] ? [0] : $proprios)
+                ->condition('porEquipe', 'VolunteerSchedule.TeamId IN ?', $equipes === [] ? [0] : $equipes)
+                ->where(['porMinisterio', 'porEquipe'], Criteria::LOGICAL_OR);
+        }
+
+        return $consulta;
+    }
+
+    /**
+     * Como os voluntários responderam aos convites: taxa de confirmação dos últimos DIAS_TAXA dias,
+     * recusas recentes e quem está mais escalado no mês.
+     *
+     * @return array{
+     *     taxa: ?int, respondidas: int, totalRecusas: int,
+     *     recusas: list<array{nome: string, url: string, nota: string}>,
+     *     carga: list<array{nome: string, url: string, escalas: int}>
+     * }
+     */
+    private function respostas(User $user): array
+    {
+        $resultado = ['taxa' => null, 'respondidas' => 0, 'totalRecusas' => 0, 'recusas' => [], 'carga' => []];
+        $ministerios = $this->ministeriosAtivos();
+        $hoje = DateTimeUtils::getStartOfToday();
+        $inicioTaxa = (clone $hoje)->modify('-' . self::DIAS_TAXA . ' days');
+        $inicioMes = new \DateTimeImmutable($hoje->format('Y-m-01'));
+        $fimMes = new \DateTimeImmutable($hoje->format('Y-m-t'));
+        $de = $inicioTaxa < $inicioMes ? $inicioTaxa : $inicioMes;
+        $ate = max($fimMes, (clone $hoje)->modify('+' . self::DIAS_TAXA . ' days'));
+
+        $consulta = $this->ocorrenciasDoLider($user, $ministerios, $de, $ate);
+        if ($consulta === null) {
+            return $resultado;
+        }
+        $ocorrencias = [];
+        foreach ($consulta->find() as $ocorrencia) {
+            $ocorrencias[(int) $ocorrencia->getId()] = $ocorrencia;
+        }
+        if ($ocorrencias === []) {
+            return $resultado;
+        }
+
+        $escalacoes = VolunteerAssignmentQuery::create()
+            ->filterByOccurrenceId(array_keys($ocorrencias), Criteria::IN)
+            ->filterByStatus(['pending', 'accepted', 'declined', 'completed'], Criteria::IN)
+            ->joinWithPerson()
+            ->joinWithPosition()
+            ->find();
+
+        $aceitas = 0;
+        $recusadas = 0;
+        $limiteRecusa = (clone $hoje)->modify('-' . self::DIAS_RECUSAS . ' days');
+        $recusas = [];
+        $carga = [];
+        foreach ($escalacoes as $escalacao) {
+            $ocorrencia = $ocorrencias[(int) $escalacao->getOccurrenceId()];
+            $data = \DateTimeImmutable::createFromInterface($ocorrencia->getOccurrenceDate());
+            $status = $escalacao->getStatus();
+            $pessoa = $escalacao->getPerson();
+
+            if ($data >= $inicioTaxa && $data <= $hoje) {
+                if ($status === 'accepted' || $status === 'completed') {
+                    $aceitas++;
+                } elseif ($status === 'declined') {
+                    $recusadas++;
+                }
+            }
+
+            $respondida = $escalacao->getRespondedDate();
+            if ($status === 'declined' && $respondida !== null && $respondida >= $limiteRecusa) {
+                $recusas[] = [
+                    'quando' => $respondida->getTimestamp(),
+                    'nome' => $pessoa->getFullName(),
+                    'url' => $pessoa->getViewURI(),
+                    'nota' => implode(' · ', array_filter([
+                        (string) $escalacao->getPosition()->getName(),
+                        (string) ($ministerios[$ocorrencia->getSchedule()->getMinistryId()] ?? ''),
+                        $data->format('d/m'),
+                    ])),
+                ];
+            }
+
+            if ($status !== 'declined' && $data >= $inicioMes && $data <= $fimMes) {
+                $id = (int) $pessoa->getId();
+                $carga[$id] ??= ['nome' => $pessoa->getFullName(), 'url' => $pessoa->getViewURI(), 'ocorrencias' => []];
+                $carga[$id]['ocorrencias'][$ocorrencia->getId()] = true;
+            }
+        }
+
+        usort($recusas, static fn (array $a, array $b): int => $b['quando'] <=> $a['quando']);
+        $resultado['totalRecusas'] = count($recusas);
+        $resultado['recusas'] = array_map(
+            static fn (array $r): array => ['nome' => $r['nome'], 'url' => $r['url'], 'nota' => $r['nota']],
+            array_slice($recusas, 0, self::LIMITE_LISTA)
+        );
+
+        $lista = array_map(
+            static fn (array $c): array => ['nome' => $c['nome'], 'url' => $c['url'], 'escalas' => count($c['ocorrencias'])],
+            array_values($carga)
+        );
+        usort($lista, static fn (array $a, array $b): int => [$b['escalas'], $a['nome']] <=> [$a['escalas'], $b['nome']]);
+        $resultado['carga'] = array_slice($lista, 0, self::LIMITE_LISTA);
+
+        $resultado['respondidas'] = $aceitas + $recusadas;
+        if ($resultado['respondidas'] > 0) {
+            $resultado['taxa'] = (int) round(100 * $aceitas / $resultado['respondidas']);
+        }
 
         return $resultado;
     }
