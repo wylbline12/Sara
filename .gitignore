@@ -82,7 +82,6 @@ playwright/.playwright-output
 playwright-report
 test-results
 
-.claude/settings.json
 cy.log
 /MEMORY.md
 
