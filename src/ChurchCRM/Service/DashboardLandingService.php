@@ -15,9 +15,10 @@ use ChurchCRM\Utils\RedirectUtils;
 class DashboardLandingService
 {
     public const SETTING = 'ui.landing';
-    public const DEFAULT_KEY = 'people';
+    public const DEFAULT_KEY = 'painel';
     public const ENTRY_PATH = '/dashboard';
-    public const DEFAULT_PATH = '/people/dashboard';
+    public const DEFAULT_PATH = '/v2/painel';
+    public const PEOPLE_PATH = '/people/dashboard';
     public const SETUP_PATH = '/admin/setup';
 
     /**
@@ -25,7 +26,10 @@ class DashboardLandingService
      */
     public static function tabsFor(User $user): array
     {
-        $tabs = ['people' => [self::DEFAULT_PATH, gettext('People'), 'fa-users']];
+        $tabs = [
+            'painel' => [self::DEFAULT_PATH, gettext('Início'), 'fa-house'],
+            'people' => [self::PEOPLE_PATH, gettext('People'), 'fa-users'],
+        ];
         if ($user->isManageGroupsEnabled()) {
             $tabs['groups'] = ['/groups/dashboard', gettext('Groups'), 'fa-user-group'];
             if (SystemConfig::getBooleanValue('bEnabledSundaySchool')) {
@@ -54,7 +58,7 @@ class DashboardLandingService
         return isset(self::tabsFor($user)[$saved]) ? $saved : self::DEFAULT_KEY;
     }
 
-    /** Path relative to the install root, e.g. /people/dashboard. */
+    /** Path relative to the install root, e.g. /v2/painel. */
     public static function pathFor(User $user): string
     {
         return self::tabsFor($user)[self::keyFor($user)][0];
