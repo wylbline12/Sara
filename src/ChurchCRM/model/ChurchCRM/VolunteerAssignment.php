@@ -63,4 +63,12 @@ class VolunteerAssignment extends BaseVolunteerAssignment
             self::SOURCE_SUBSTITUTE,
         ];
     }
+
+    /** Igreja do ministério a que este registro pertence; null se o vínculo se perdeu. */
+    public function getIgrejaId(): ?int
+    {
+        $pai = $this->getOccurrenceId() === null ? null : VolunteerOccurrenceQuery::create()->findPk((int) $this->getOccurrenceId());
+
+        return $pai === null ? null : $pai->getIgrejaId();
+    }
 }

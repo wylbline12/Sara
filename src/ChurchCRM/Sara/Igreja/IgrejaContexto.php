@@ -50,15 +50,16 @@ final class IgrejaContexto
     /**
      * Se o usuário logado pode abrir este registro pelo endereço direto: ele pertence a uma das
      * igrejas que o usuário acessa (não só a ativa), ou é o próprio cadastro ou a própria família.
-     * Registros sem igreja sempre passam.
+     * Registros sem igreja (ou cuja igreja não se pode determinar) sempre passam.
      */
     public static function alcanca(object $registro): bool
     {
         if (!method_exists($registro, 'getIgrejaId')) {
             return true;
         }
+        $igreja = $registro->getIgrejaId();
         $acessiveis = self::idsAcessiveis();
-        if ($acessiveis === null || in_array((int) $registro->getIgrejaId(), $acessiveis, true)) {
+        if ($igreja === null || $acessiveis === null || in_array((int) $igreja, $acessiveis, true)) {
             return true;
         }
         $eu = self::$usuarioCache;

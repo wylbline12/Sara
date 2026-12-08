@@ -33,4 +33,12 @@ class VolunteerOccurrence extends BaseVolunteerOccurrence
             self::STATUS_CANCELLED,
         ];
     }
+
+    /** Igreja do ministério a que este registro pertence; null se o vínculo se perdeu. */
+    public function getIgrejaId(): ?int
+    {
+        $pai = $this->getScheduleId() === null ? null : VolunteerScheduleQuery::create()->findPk((int) $this->getScheduleId());
+
+        return $pai === null ? null : $pai->getIgrejaId();
+    }
 }

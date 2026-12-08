@@ -30,4 +30,12 @@ class VolunteerTeam extends BaseVolunteerTeam
         VolunteerClassLinkService::forgetLinkedTeams();
         parent::postDelete($con);
     }
+
+    /** Igreja do ministério a que este registro pertence; null se o vínculo se perdeu. */
+    public function getIgrejaId(): ?int
+    {
+        $pai = $this->getMinistryId() === null ? null : VolunteerMinistryQuery::create()->findPk((int) $this->getMinistryId());
+
+        return $pai === null ? null : $pai->getIgrejaId();
+    }
 }
