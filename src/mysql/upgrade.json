@@ -258,5 +258,10 @@
     "versions": ["7.9.0.14"],
     "scripts": ["/mysql/upgrade/7.9.0.15-sara-whatsapp.sql"],
     "dbVersion": "7.9.0.15"
+  },
+  "sara-7.9.0.16": {
+    "versions": ["7.9.0.15"],
+    "scripts": ["/mysql/upgrade/7.9.0.16-sara-consolidacao.sql"],
+    "dbVersion": "7.9.0.16"
   }
 }
