@@ -283,5 +283,10 @@
     "versions": ["7.9.0.19"],
     "scripts": ["/mysql/upgrade/7.9.0.20-sara-inscricoes.sql"],
     "dbVersion": "7.9.0.20"
+  },
+  "sara-7.9.0.21": {
+    "versions": ["7.9.0.20"],
+    "scripts": ["/mysql/upgrade/7.9.0.21-sara-checkin-infantil.sql"],
+    "dbVersion": "7.9.0.21"
   }
 }
