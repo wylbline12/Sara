@@ -298,5 +298,10 @@
     "versions": ["7.9.0.22"],
     "scripts": ["/mysql/upgrade/7.9.0.23-sara-recursos.sql"],
     "dbVersion": "7.9.0.23"
+  },
+  "sara-7.9.0.24": {
+    "versions": ["7.9.0.23"],
+    "scripts": ["/mysql/upgrade/7.9.0.24-sara-discipulado.sql"],
+    "dbVersion": "7.9.0.24"
   }
 }

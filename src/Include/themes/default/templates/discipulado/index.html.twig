@@ -1,0 +1,59 @@
+{% extends "layout.html.twig" %}
+
+{#
+  SARA — as trilhas de discipulado do membro. Variáveis: `pageTitle` e `trilhas`, lista de
+  {id, nome, descricao, status, feitas, total, percentual, mentor, concluidaEm, certificado,
+  etapas[{nome, descricao, feitaEm, proxima}]}.
+#}
+
+{% block content %}
+<div class="portal-discipulado">
+    <h1 class="portal-page-title">{{ gettext('Meu discipulado') }}</h1>
+
+    {% if trilhas is empty %}
+    <section class="portal-card">
+        <p class="portal-card-text mb-0">{{ gettext('Você ainda não começou uma trilha de discipulado. Fale com a igreja para dar o próximo passo.') }}</p>
+    </section>
+    {% endif %}
+
+    <div class="portal-card-grid">
+        {% for t in trilhas %}
+        <section class="portal-card portal-discipulado-trilha">
+            <h2 class="portal-card-title">
+                <i class="fa-solid fa-shoe-prints" aria-hidden="true"></i>
+                <span>{{ t.nome }}</span>
+            </h2>
+            {% if t.status == 'concluida' %}
+            <p class="portal-card-text text-success"><i class="fa-solid fa-circle-check me-1" aria-hidden="true"></i>{{ gettext('Concluída em %s')|format(t.concluidaEm) }}</p>
+            {% elseif t.status == 'pausada' %}
+            <p class="portal-card-text text-warning">{{ gettext('Pausada por enquanto.') }}</p>
+            {% endif %}
+            <div class="portal-discipulado-progresso">
+                <div class="progress" role="progressbar" aria-valuenow="{{ t.percentual }}" aria-valuemin="0" aria-valuemax="100" aria-label="{{ gettext('Progresso') }}">
+                    <div class="progress-bar{% if t.status == 'concluida' %} bg-success{% endif %}" style="width: {{ t.percentual }}%"></div>
+                </div>
+                <span>{{ gettext('%1$s de %2$s etapas')|format(t.feitas, t.total) }}</span>
+            </div>
+            {% if t.mentor %}
+            <p class="portal-card-text"><i class="fa-solid fa-user-group me-1" aria-hidden="true"></i>{{ gettext('Quem acompanha você: %s')|format(t.mentor) }}</p>
+            {% endif %}
+            <ol class="portal-discipulado-etapas">
+                {% for e in t.etapas %}
+                <li class="{% if e.feitaEm %}feita{% elseif e.proxima and t.status == 'andamento' %}proxima{% endif %}">
+                    <span class="portal-discipulado-marca" aria-hidden="true">{% if e.feitaEm %}<i class="fa-solid fa-check"></i>{% else %}{{ loop.index }}{% endif %}</span>
+                    <span>
+                        <strong>{{ e.nome }}</strong>
+                        {% if e.feitaEm %}<small>{{ gettext('Concluída em %s')|format(e.feitaEm) }}</small>{% elseif e.proxima and t.status == 'andamento' %}<small>{{ gettext('Próximo passo') }}</small>{% endif %}
+                        {% if e.descricao and not e.feitaEm %}<small class="text-secondary">{{ e.descricao }}</small>{% endif %}
+                    </span>
+                </li>
+                {% endfor %}
+            </ol>
+            {% if t.certificado %}
+            <a class="btn btn-success" href="{{ url('/portal/discipulado/' ~ t.id ~ '/certificado') }}" target="_blank" rel="noopener"><i class="fa-solid fa-certificate me-1" aria-hidden="true"></i>{{ gettext('Ver certificado') }}</a>
+            {% endif %}
+        </section>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

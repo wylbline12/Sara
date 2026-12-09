@@ -1,0 +1,204 @@
+/* Discipulado (SARA): progresso nas listas, etapas numeradas e o certificado impresso. */
+
+.discipulado-progresso-curto {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 12rem;
+}
+
+.discipulado-progresso-curto .progress {
+  flex: 1 1 auto;
+  min-width: 4rem;
+}
+
+.discipulado-descricao {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.discipulado-descricao-longa {
+  max-width: 48rem;
+}
+
+.discipulado-numero {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-right: 0.5rem;
+  border-radius: 50%;
+  background: var(--tblr-primary-lt, rgba(32, 107, 196, 0.1));
+  color: var(--tblr-primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.discipulado-etapas li + li {
+  margin-top: 0.75rem;
+}
+
+.discipulado-etapa-acoes .btn {
+  padding: 0.25rem 0.5rem;
+}
+
+.discipulado-linha-do-tempo .discipulado-marca {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  border: 2px solid var(--tblr-border-color);
+  color: var(--tblr-secondary);
+  font-weight: 600;
+}
+
+.discipulado-passo.feito .discipulado-marca {
+  border-color: var(--tblr-success);
+  background: var(--tblr-success);
+  color: #fff;
+}
+
+.discipulado-passo.atual .discipulado-marca {
+  border-color: var(--tblr-primary);
+  color: var(--tblr-primary);
+}
+
+.discipulado-passo summary {
+  cursor: pointer;
+}
+
+@media (max-width: 575.98px) {
+  .discipulado-progresso-curto {
+    min-width: 100%;
+  }
+}
+
+/* Certificado: A4 deitado, só a moldura vai para o papel. */
+.discipulado-certificado-pagina {
+  background: #e9ecef;
+  color: #1f2937;
+}
+
+.discipulado-certificado {
+  display: flex;
+  justify-content: center;
+  padding: 0 1rem 2rem;
+}
+
+.discipulado-certificado-moldura {
+  position: relative;
+  width: 100%;
+  max-width: 277mm;
+  aspect-ratio: 297 / 210;
+  padding: 7% 9%;
+  background: #fff;
+  border: 3px double var(--tblr-primary, #206bc4);
+  outline: 10px solid #fff;
+  box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.12);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.9rem;
+}
+
+.discipulado-certificado-igreja {
+  font-size: clamp(0.85rem, 1.6vw, 1.1rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #4b5563;
+}
+
+.discipulado-certificado-titulo {
+  font-family: "Space Grotesk", var(--tblr-font-sans-serif);
+  font-size: clamp(2rem, 6vw, 3.75rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--tblr-primary, #206bc4);
+  margin: 0 0 0.5rem;
+}
+
+.discipulado-certificado-intro {
+  margin: 0;
+  font-size: clamp(0.9rem, 1.8vw, 1.15rem);
+}
+
+.discipulado-certificado-nome {
+  margin: 0;
+  font-family: "Space Grotesk", var(--tblr-font-sans-serif);
+  font-size: clamp(1.5rem, 4.5vw, 2.6rem);
+  font-weight: 600;
+  border-bottom: 1px solid #d1d5db;
+  padding-bottom: 0.3rem;
+  align-self: center;
+  min-width: 60%;
+}
+
+.discipulado-certificado-texto {
+  margin: 0 auto;
+  max-width: 85%;
+  font-size: clamp(0.9rem, 1.8vw, 1.15rem);
+}
+
+.discipulado-certificado-data {
+  margin: 0.5rem 0 0;
+  color: #4b5563;
+}
+
+.discipulado-certificado-assinaturas {
+  display: flex;
+  justify-content: space-around;
+  gap: 2rem;
+  margin-top: 6%;
+  font-size: clamp(0.75rem, 1.4vw, 0.95rem);
+}
+
+.discipulado-certificado-assinaturas div {
+  flex: 0 1 35%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.discipulado-certificado-assinaturas span {
+  border-top: 1px solid #6b7280;
+}
+
+.discipulado-certificado-codigo {
+  position: absolute;
+  bottom: 4%;
+  right: 5%;
+  font-size: 0.7rem;
+  color: #6b7280;
+  font-family: var(--tblr-font-monospace, monospace);
+}
+
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+
+  .discipulado-certificado-pagina {
+    background: #fff;
+  }
+
+  .discipulado-certificado {
+    padding: 0;
+  }
+
+  .discipulado-certificado-moldura {
+    box-shadow: none;
+    max-width: none;
+    width: 277mm;
+    height: 190mm;
+    aspect-ratio: auto;
+  }
+}
