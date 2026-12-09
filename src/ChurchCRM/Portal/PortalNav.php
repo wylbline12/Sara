@@ -10,6 +10,7 @@ use ChurchCRM\Portal\Permissions\CorePortalCapabilities;
 use ChurchCRM\Portal\Permissions\PortalAuthorizationService;
 use ChurchCRM\Sara\Celulas\CelulaService;
 use ChurchCRM\Sara\Discipulado\DiscipuladoService;
+use ChurchCRM\Sara\Oracao\OracaoService;
 use ChurchCRM\Sara\Contribuicao\ContribuicaoService;
 use ChurchCRM\Sara\Pesquisa\QuestionarioService;
 
@@ -42,6 +43,7 @@ class PortalNav
     public const QUESTIONARIOS = 'questionarios';
     public const CELULA = 'celula';
     public const DISCIPULADO = 'discipulado';
+    public const ORACAO = 'oracao';
     public const CONTRIBUIR = 'contribuir';
 
     /**
@@ -156,6 +158,21 @@ class PortalNav
                 'icon' => 'fa-solid fa-shoe-prints',
                 'capability' => null,
                 'badge' => '',
+            ]]);
+        }
+
+        // SARA: pedidos de oração, para todo membro; o selo conta, para quem está na equipe de
+        // intercessão, os pedidos pelos quais ainda não orou hoje.
+        if ($pessoa !== null) {
+            $igrejaDaPessoa = (int) $pessoa->getIgrejaId();
+            $pendentes = OracaoService::eIntercessor($igrejaDaPessoa, (int) $pessoa->getId()) ? (new OracaoService())->pendentesHoje($igrejaDaPessoa, (int) $pessoa->getId()) : 0;
+            array_splice($entries, (int) array_search(self::PROFILE, array_column($entries, 'id'), true), 0, [[
+                'id' => self::ORACAO,
+                'label' => gettext('Oração'),
+                'url' => $rootPath . '/portal/oracao',
+                'icon' => 'fa-solid fa-hands-praying',
+                'capability' => null,
+                'badge' => $pendentes > 0 ? (string) $pendentes : '',
             ]]);
         }
 

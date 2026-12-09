@@ -1,0 +1,23 @@
+/* Pedidos de oração (SARA). */
+
+.oracao-trecho {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: pre-line;
+}
+
+.oracao-texto {
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+.oracao-busca {
+  min-width: 12rem;
+}
+
+.oracao-filtro {
+  width: auto;
+  max-width: 100%;
+}

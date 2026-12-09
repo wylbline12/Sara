@@ -3117,4 +3117,62 @@
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
     </table>
+    <table name="pedido_ora" idMethod="native" phpName="PedidoDeOracao" description="Um pedido de oração, com o nível de privacidade de quem pediu">
+        <column name="ora_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="ora_igr_ID" phpName="IgrejaId" type="INTEGER" required="true"/>
+        <column name="ora_per_ID" phpName="PessoaId" type="SMALLINT" sqlType="mediumint(9) unsigned"/>
+        <column name="ora_Nome" phpName="Nome" type="VARCHAR" size="100" required="true" defaultValue="" description="Quem pediu, quando não é alguém cadastrado"/>
+        <column name="ora_Contato" phpName="Contato" type="VARCHAR" size="100" required="true" defaultValue=""/>
+        <column name="ora_Categoria" phpName="Categoria" type="CHAR" sqlType="enum('saude','familia','financas','trabalho','espiritual','luto','gratidao','outro')" required="true" defaultValue="outro"/>
+        <column name="ora_Texto" phpName="Texto" type="LONGVARCHAR" required="true"/>
+        <column name="ora_Privacidade" phpName="Privacidade" type="CHAR" sqlType="enum('equipe','pastoral')" required="true" defaultValue="equipe"/>
+        <column name="ora_Anonimo" phpName="Anonimo" type="BOOLEAN" size="1" required="true" defaultValue="false"/>
+        <column name="ora_Status" phpName="Status" type="CHAR" sqlType="enum('aberto','respondido','encerrado')" required="true" defaultValue="aberto"/>
+        <column name="ora_Testemunho" phpName="Testemunho" type="VARCHAR" size="1000" required="true" defaultValue=""/>
+        <column name="ora_Origem" phpName="Origem" type="CHAR" sqlType="enum('painel','portal')" required="true" defaultValue="painel"/>
+        <column name="ora_ValidoAte" phpName="ValidoAte" type="DATE" required="true" description="Até quando a equipe ora por ele; quem pediu pode renovar"/>
+        <column name="ora_CriadoPor" phpName="CriadoPor" type="INTEGER"/>
+        <column name="ora_CriadoEm" phpName="CriadoEm" type="TIMESTAMP" required="true"/>
+        <column name="ora_AtualizadoEm" phpName="AtualizadoEm" type="TIMESTAMP" required="true"/>
+        <column name="ora_EncerradoEm" phpName="EncerradoEm" type="TIMESTAMP"/>
+        <index name="ora_igreja">
+            <index-column name="ora_igr_ID"/>
+            <index-column name="ora_Status"/>
+            <index-column name="ora_Privacidade"/>
+            <index-column name="ora_CriadoEm"/>
+        </index>
+        <index name="ora_pessoa">
+            <index-column name="ora_per_ID"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+    <table name="intercessor_itc" idMethod="native" phpName="Intercessor" description="Quem faz parte da equipe de intercessão de uma igreja">
+        <column name="itc_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="itc_igr_ID" phpName="IgrejaId" type="INTEGER" required="true"/>
+        <column name="itc_per_ID" phpName="PessoaId" type="SMALLINT" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="itc_Desde" phpName="Desde" type="DATE" required="true"/>
+        <unique name="itc_igreja_pessoa">
+            <unique-column name="itc_igr_ID"/>
+            <unique-column name="itc_per_ID"/>
+        </unique>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+    <table name="oracao_orr" idMethod="native" phpName="Oracao" description="Alguém da equipe orou por um pedido num dia">
+        <column name="orr_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="orr_ora_ID" phpName="PedidoId" type="INTEGER" required="true"/>
+        <column name="orr_per_ID" phpName="PessoaId" type="SMALLINT" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="orr_Dia" phpName="Dia" type="DATE" required="true"/>
+        <unique name="orr_pedido_pessoa_dia">
+            <unique-column name="orr_ora_ID"/>
+            <unique-column name="orr_per_ID"/>
+            <unique-column name="orr_Dia"/>
+        </unique>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
 </database>

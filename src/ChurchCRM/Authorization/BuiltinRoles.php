@@ -75,6 +75,9 @@ final class BuiltinRoles
             'surveys.edit' => self::grantsFor([
                 'surveys.manage',
             ]),
+            'pastoral.edit' => self::grantsFor([
+                'pastoral.manage',
+            ]),
             'email' => self::grantsFor([
                 'email.mailto',
             ]),

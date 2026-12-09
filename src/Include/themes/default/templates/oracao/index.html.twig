@@ -1,0 +1,132 @@
+{% extends "layout.html.twig" %}
+
+{#
+  SARA — pedidos de oração do membro e, para a equipe de intercessão, os pedidos pelos quais orar.
+  Variáveis: `pageTitle`, `categorias`, `meus`, `intercessor`, `equipe`, `dados`, `erros`, `feito`,
+  `validade`.
+#}
+
+{% block content %}
+<div class="portal-oracao">
+    <h1 class="portal-page-title">{{ gettext('Oração') }}</h1>
+
+    {% if feito == 'enviado' %}
+    <div class="alert alert-success" role="status">{{ gettext('Pedido enviado. Estamos orando com você.') }}</div>
+    {% elseif feito == 'responder' %}
+    <div class="alert alert-success" role="status">{{ gettext('Que alegria! Obrigado por contar.') }}</div>
+    {% elseif feito == 'renovar' %}
+    <div class="alert alert-success" role="status">{{ gettext('A equipe vai continuar orando por mais %s dias.')|format(validade) }}</div>
+    {% elseif feito == 'encerrar' %}
+    <div class="alert alert-info" role="status">{{ gettext('Pedido encerrado.') }}</div>
+    {% endif %}
+
+    {% if intercessor %}
+    <section class="portal-card" id="oracaoEquipe">
+        <h2 class="portal-card-title"><i class="fa-solid fa-people-group" aria-hidden="true"></i><span>{{ gettext('Pedidos para orar') }}</span></h2>
+        {% if equipe is empty %}
+        <p class="portal-card-text mb-0">{{ gettext('Nenhum pedido aberto agora.') }}</p>
+        {% else %}
+        <ul class="portal-oracao-lista">
+            {% for p in equipe %}
+            <li id="pedido-{{ p.id }}">
+                <div class="portal-oracao-topo">
+                    <strong>{{ p.nome }}</strong>
+                    <span class="badge bg-secondary-lt">{{ p.categoria }}</span>
+                    <small>{{ p.data }}</small>
+                </div>
+                <p class="portal-oracao-texto">{{ p.texto }}</p>
+                <div class="portal-oracao-acoes">
+                    {% if p.oreiHoje %}
+                    <span class="text-success"><i class="fa-solid fa-heart me-1" aria-hidden="true"></i>{{ gettext('Você orou hoje') }}</span>
+                    {% elseif not p.meu %}
+                    <form method="post" action="{{ url('/portal/oracao/' ~ p.id ~ '/orei') }}">
+                        {{ csrf_field() }}
+                        <button type="submit" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-hands-praying me-1" aria-hidden="true"></i>{{ gettext('Orei') }}</button>
+                    </form>
+                    {% endif %}
+                    {% if p.oracoes > 0 %}<small>{{ ngettext('%s oração', '%s orações', p.oracoes)|format(p.oracoes) }}</small>{% endif %}
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    </section>
+    {% endif %}
+
+    <section class="portal-card" id="oracaoPedir">
+        <h2 class="portal-card-title"><i class="fa-solid fa-hands-praying" aria-hidden="true"></i><span>{{ gettext('Fazer um pedido') }}</span></h2>
+        <form method="post" action="{{ url('/portal/oracao') }}">
+            {{ csrf_field() }}
+            <div class="mb-3">
+                <label class="form-label" for="oracaoCategoria">{{ gettext('Sobre o quê') }}</label>
+                <select class="form-select" id="oracaoCategoria" name="categoria">
+                    {% for chave, rotulo in categorias %}
+                    <option value="{{ chave }}" {% if (dados.categoria ?? 'outro') == chave %}selected{% endif %}>{{ rotulo }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="oracaoTexto">{{ gettext('Seu pedido') }}</label>
+                <textarea class="form-control{% if erros.texto is defined %} is-invalid{% endif %}" id="oracaoTexto" name="texto" rows="4" maxlength="2000" required>{{ dados.texto ?? '' }}</textarea>
+                {% if erros.texto is defined %}<div class="invalid-feedback">{{ erros.texto }}</div>{% endif %}
+            </div>
+            <fieldset class="mb-3">
+                <legend class="form-label">{{ gettext('Quem pode ver') }}</legend>
+                <label class="form-check">
+                    <input class="form-check-input" type="radio" name="privacidade" value="equipe" {% if (dados.privacidade ?? 'equipe') != 'pastoral' %}checked{% endif %}>
+                    <span class="form-check-label">{{ gettext('A equipe de intercessão, que vai orar por você') }}</span>
+                </label>
+                <label class="form-check">
+                    <input class="form-check-input" type="radio" name="privacidade" value="pastoral" {% if (dados.privacidade ?? '') == 'pastoral' %}checked{% endif %}>
+                    <span class="form-check-label">{{ gettext('Só os pastores (assunto delicado)') }}</span>
+                </label>
+            </fieldset>
+            <label class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" name="anonimo" value="1" {% if (dados.anonimo ?? '') == '1' %}checked{% endif %}>
+                <span class="form-check-label">{{ gettext('Não mostrar meu nome para a equipe') }}</span>
+            </label>
+            <button type="submit" class="btn btn-primary">{{ gettext('Enviar pedido') }}</button>
+        </form>
+    </section>
+
+    {% if meus is not empty %}
+    <section class="portal-card" id="oracaoMeus">
+        <h2 class="portal-card-title"><i class="fa-solid fa-list-check" aria-hidden="true"></i><span>{{ gettext('Meus pedidos') }}</span></h2>
+        <ul class="portal-oracao-lista">
+            {% for p in meus %}
+            <li>
+                <div class="portal-oracao-topo">
+                    <span class="badge bg-secondary-lt">{{ p.categoria }}</span>
+                    {% if p.pastoral %}<span class="badge bg-warning-lt"><i class="fa-solid fa-lock me-1" aria-hidden="true"></i>{{ gettext('Só os pastores') }}</span>{% endif %}
+                    {% if p.status == 'respondido' %}<span class="badge bg-success-lt">{{ gettext('Respondido') }}</span>{% elseif p.status == 'encerrado' %}<span class="badge bg-secondary-lt">{{ gettext('Encerrado') }}</span>{% endif %}
+                    <small>{{ p.data }}</small>
+                </div>
+                <p class="portal-oracao-texto">{{ p.texto }}</p>
+                {% if p.status == 'respondido' and p.testemunho %}<p class="portal-oracao-testemunho"><i class="fa-solid fa-circle-check me-1" aria-hidden="true"></i>{{ p.testemunho }}</p>{% endif %}
+                <div class="portal-oracao-acoes">
+                    {% if p.oracoes > 0 %}<small class="text-pink"><i class="fa-solid fa-heart me-1" aria-hidden="true"></i>{{ ngettext('A equipe orou %s vez', 'A equipe orou %s vezes', p.oracoes)|format(p.oracoes) }}</small>{% endif %}
+                    {% if p.status == 'aberto' and not p.pastoral %}<small>{{ p.vencido ? gettext('O prazo da equipe terminou') : gettext('A equipe ora até %s')|format(p.validoAte) }}</small>{% endif %}
+                </div>
+                {% if p.status == 'aberto' %}
+                <details class="portal-oracao-mais">
+                    <summary>{{ gettext('Deus respondeu?') }}</summary>
+                    <form method="post" action="{{ url('/portal/oracao/' ~ p.id ~ '/responder') }}">
+                        {{ csrf_field() }}
+                        <textarea class="form-control mb-2" name="testemunho" rows="3" maxlength="1000" placeholder="{{ gettext('Conte como foi (opcional)') }}" aria-label="{{ gettext('Testemunho') }}"></textarea>
+                        <button type="submit" class="btn btn-sm btn-success">{{ gettext('Marcar como respondido') }}</button>
+                    </form>
+                </details>
+                <div class="portal-oracao-acoes">
+                    {% if p.vencido %}
+                    <form method="post" action="{{ url('/portal/oracao/' ~ p.id ~ '/renovar') }}">{{ csrf_field() }}<button type="submit" class="btn btn-sm btn-outline-primary">{{ gettext('Continuar orando') }}</button></form>
+                    {% endif %}
+                    <form method="post" action="{{ url('/portal/oracao/' ~ p.id ~ '/encerrar') }}">{{ csrf_field() }}<button type="submit" class="btn btn-sm btn-ghost-secondary">{{ gettext('Encerrar') }}</button></form>
+                </div>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

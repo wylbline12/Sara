@@ -50,6 +50,7 @@ $catalog = [
     ['places.manage', null, 'ordinary'],
     ['site.manage', null, 'ordinary'],
     ['surveys.manage', null, 'ordinary'],
+    ['pastoral.manage', null, 'sensitive'],
     ['email.mailto', null, 'ordinary'],
     ['system.admin', null, 'ordinary'],
     ['roles.assign', null, 'ordinary'],

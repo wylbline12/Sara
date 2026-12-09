@@ -61,6 +61,7 @@ final class AuthorizationService
             'bEmailMailto' => 'email.mailto',
             'bEditarSite' => 'site.manage',
             'bPesquisas' => 'surveys.manage',
+            'bPastoral' => 'pastoral.manage',
             default => null,
         };
 
@@ -144,6 +145,7 @@ final class AuthorizationService
             'email' => $this->hasUserConfigGrant($user, 'bEmailMailto'),
             'site.edit' => $this->hasUserConfigGrant($user, 'bEditarSite'),
             'surveys.edit' => $this->hasUserConfigGrant($user, 'bPesquisas'),
+            'pastoral.edit' => $this->hasUserConfigGrant($user, 'bPastoral'),
         ]));
     }
 
