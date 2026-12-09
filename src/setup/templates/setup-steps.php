@@ -30,8 +30,8 @@ require_once __DIR__ . '/header.php';
 
 <div class="setup-container">
     <div class="setup-hero">
-        <img src="<?= $rootPath ?>/Images/churchcrm-logo-ink-blue.svg" alt="ChurchCRM" class="setup-logo">
-        <h1 class="setup-title"><?= gettext('Install ChurchCRM') ?></h1>
+        <img src="<?= $rootPath ?>/Images/churchcrm-logo-ink-blue.svg" alt="SARA" class="setup-logo">
+        <h1 class="setup-title"><?= gettext('Instalar o SARA') ?></h1>
         <p class="setup-lead"><?= gettext('You need the database details from your web host, or from whoever set up your server.') ?></p>
     </div>
 
@@ -67,7 +67,7 @@ require_once __DIR__ . '/header.php';
                     <div class="check-list">
                         <div class="check-row">
                             <button type="button" class="check-header" data-bs-toggle="collapse" data-bs-target="#php-extensions-collapse" aria-expanded="false">
-                                <span class="check-title"><?= gettext('Server software ChurchCRM needs') ?></span>
+                                <span class="check-title"><?= gettext('Programas do servidor que o SARA precisa') ?></span>
                                 <span class="check-status" id="php-extensions-status"><i class="fa-solid fa-spinner fa-spin text-secondary"></i></span>
                             </button>
                             <div id="php-extensions-collapse" class="collapse check-details">
@@ -85,7 +85,7 @@ require_once __DIR__ . '/header.php';
                         </div>
                         <div class="check-row">
                             <button type="button" class="check-header" data-bs-toggle="collapse" data-bs-target="#integrity-collapse" aria-expanded="false">
-                                <span class="check-title"><?= gettext('ChurchCRM files match the release') ?></span>
+                                <span class="check-title"><?= gettext('Arquivos do SARA iguais aos da versão publicada') ?></span>
                                 <span class="check-status" id="integrity-status"><i class="fa-solid fa-spinner fa-spin text-secondary"></i></span>
                             </button>
                             <div id="integrity-collapse" class="collapse check-details">
@@ -189,7 +189,7 @@ require_once __DIR__ . '/header.php';
             </div>
             <div class="card-footer">
                 <button type="button" class="btn btn-primary btn-lg w-100" id="submit-setup" aria-describedby="db-connection-result" data-connecting-label="<?= InputUtils::escapeAttribute(gettext('Connecting to your database…')) ?>">
-                    <?= gettext('Install ChurchCRM') ?>
+                    <?= gettext('Instalar o SARA') ?>
                 </button>
             </div>
         </section>
@@ -202,9 +202,6 @@ require_once __DIR__ . '/header.php';
             <a href="<?= InputUtils::escapeAttribute(SystemURLs::attributed('https://docs.churchcrm.io/administration/troubleshooting', 'setup_troubleshooting')) ?>" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-life-ring me-1"></i><?= gettext('Troubleshooting') ?></a>
             <a href="https://discord.gg/tuWyFzj3Nj" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-discord me-1"></i><?= gettext('Ask on Discord') ?></a>
             <a href="https://github.com/ChurchCRM/CRM/issues" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-github me-1"></i><?= gettext('Report a problem') ?></a>
-        </p>
-        <p class="setup-help-social mb-0">
-            <?php $socialLinkSeparator = ''; require __DIR__ . '/../../Include/partials/social-links.php'; ?>
         </p>
     </footer>
 </div>
@@ -224,10 +221,6 @@ require_once __DIR__ . '/header.php';
                         <p id="db-version-message"></p>
                         <p class="mb-0"><?= gettext('Administrators will see this warning on every page until the database is moved to a version that still gets security fixes. Moving now, while there is little data, is easiest.') ?></p>
                     </div>
-                    <p class="text-body-secondary small"><?= gettext('Send error reports, install/upgrade events and system info so problems can be fixed. No page views, no church data.') ?></p>
-                    <p class="text-body-secondary small"><?= gettext('A daily check-in while in use, software and database versions, locale, country, installation type and a random installation ID help count active installs.') ?></p>
-                    <p class="text-body-secondary small"><?= gettext('In Admin → Telemetry, turn on Share which pages are used to select Full. Full also sends page views.') ?></p>
-                    <p class="text-body-secondary small"><?= gettext('No tier sends people, donors, giving, content, church contact details, your web address or server name.') ?></p>
                     <div class="card bg-surface-secondary mb-4">
                         <div class="card-body">
                             <p class="text-body-secondary mb-2"><?= gettext('Sign in with your admin account') ?>:</p>

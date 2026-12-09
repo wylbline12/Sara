@@ -60,6 +60,7 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           name: sara-pacote
@@ -67,4 +68,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
-        run: gh release create "$TAG" SARA-*.zip --repo "$GITHUB_REPOSITORY" --title "SARA $TAG" --generate-notes
+        run: |
+          NOME="$(node -p "require('./src/sara-version.json').version")"
+          PRE=""
+          case "$NOME" in *-*) PRE="--prerelease" ;; esac
+          gh release create "$TAG" SARA-*.zip --repo "$GITHUB_REPOSITORY" --title "SARA $NOME" $PRE --generate-notes

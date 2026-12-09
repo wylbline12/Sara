@@ -4,6 +4,7 @@ use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Plugin\PluginManager;
 use ChurchCRM\Utils\InputUtils;
+use ChurchCRM\Utils\VersionUtils;
 
 $rootPath = InputUtils::escapeAttribute(SystemURLs::getRootPath());
 ?>
@@ -14,7 +15,7 @@ $rootPath = InputUtils::escapeAttribute(SystemURLs::getRootPath());
       <div class="container-xl">
         <div class="row text-center align-items-center flex-row-reverse">
           <div class="col-lg-auto ms-lg-auto">
-            <b><?= InputUtils::escapeHTML(gettext('Version')) ?></b> <?= InputUtils::escapeHTML((string) ($_SESSION['sSoftwareInstalledVersion'] ?? '')) ?>
+            <b><?= InputUtils::escapeHTML(gettext('Version')) ?></b> <span title="<?= InputUtils::escapeAttribute((string) ($_SESSION['sSoftwareInstalledVersion'] ?? '')) ?>"><?= InputUtils::escapeHTML(VersionUtils::getDisplayVersion()) ?></span>
             &nbsp;&nbsp;
             <?php $socialLinkSeparator = "\n&nbsp;\n"; require __DIR__ . '/partials/social-links.php'; ?>
           </div>

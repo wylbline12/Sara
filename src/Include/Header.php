@@ -389,7 +389,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
         $demoDataLoaded = InstallSetupService::isDemoDataLoaded();
         $twoFAGrace = $currentUser->getTwoFactorGraceStatus() === 'within-grace';
         $twoFADaysLeft = $twoFAGrace ? $currentUser->getTwoFactorGraceDaysRemaining() : 0;
-        $telemetryPrompt = $currentUser->isAdmin() && !$setupMode
+        $telemetryPrompt = TelemetryService::isEnabled() && $currentUser->isAdmin() && !$setupMode
             && !TelemetryService::capturesPageViews()
             && SystemConfig::getValue('sTelemetryAskedVersion') === '';
         $centerCount = count($centerNotifications) + ($demoDataLoaded ? 1 : 0) + ($twoFAGrace ? 1 : 0) + ($telemetryPrompt ? 1 : 0);
