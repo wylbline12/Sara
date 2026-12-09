@@ -3175,4 +3175,84 @@
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
     </table>
+    <table name="atendimento_atd" idMethod="native" phpName="Atendimento" description="Um atendimento do gabinete pastoral: pedido pelo portal ou marcado no painel">
+        <column name="atd_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="atd_igr_ID" phpName="IgrejaId" type="INTEGER" required="true"/>
+        <column name="atd_per_ID" phpName="PessoaId" type="SMALLINT" sqlType="mediumint(9) unsigned"/>
+        <column name="atd_Nome" phpName="Nome" type="VARCHAR" size="100" required="true" defaultValue="" description="Quem é atendido, quando não é alguém cadastrado"/>
+        <column name="atd_Contato" phpName="Contato" type="VARCHAR" size="100" required="true" defaultValue=""/>
+        <column name="atd_Pastor" phpName="PastorId" type="SMALLINT" sqlType="mediumint(9) unsigned" description="Pessoa (e usuário) que atende"/>
+        <column name="atd_Tipo" phpName="Tipo" type="CHAR" sqlType="enum('aconselhamento','visita','casal','oracao','discipulado','outro')" required="true" defaultValue="aconselhamento"/>
+        <column name="atd_Status" phpName="Status" type="CHAR" sqlType="enum('solicitado','agendado','realizado','cancelado','faltou')" required="true" defaultValue="agendado"/>
+        <column name="atd_Inicio" phpName="Inicio" type="TIMESTAMP"/>
+        <column name="atd_Duracao" phpName="Duracao" type="SMALLINT" required="true" defaultValue="60"/>
+        <column name="atd_Local" phpName="Local" type="VARCHAR" size="100" required="true" defaultValue=""/>
+        <column name="atd_Motivo" phpName="Motivo" type="VARCHAR" size="500" required="true" defaultValue=""/>
+        <column name="atd_Preferencia" phpName="Preferencia" type="VARCHAR" size="200" required="true" defaultValue="" description="Dias e horários que a pessoa prefere, quando pede pelo portal"/>
+        <column name="atd_Origem" phpName="Origem" type="CHAR" sqlType="enum('painel','portal')" required="true" defaultValue="painel"/>
+        <column name="atd_CriadoPor" phpName="CriadoPor" type="INTEGER"/>
+        <column name="atd_CriadoEm" phpName="CriadoEm" type="TIMESTAMP" required="true"/>
+        <column name="atd_AtualizadoEm" phpName="AtualizadoEm" type="TIMESTAMP" required="true"/>
+        <index name="atd_agenda">
+            <index-column name="atd_igr_ID"/>
+            <index-column name="atd_Status"/>
+            <index-column name="atd_Inicio"/>
+        </index>
+        <index name="atd_pastor">
+            <index-column name="atd_Pastor"/>
+            <index-column name="atd_Inicio"/>
+        </index>
+        <index name="atd_pessoa">
+            <index-column name="atd_per_ID"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+    <table name="anotacao_ant" idMethod="native" phpName="AnotacaoPastoral" description="Anotação confidencial do gabinete pastoral sobre uma pessoa ou um atendimento">
+        <column name="ant_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="ant_igr_ID" phpName="IgrejaId" type="INTEGER" required="true"/>
+        <column name="ant_per_ID" phpName="PessoaId" type="SMALLINT" sqlType="mediumint(9) unsigned"/>
+        <column name="ant_atd_ID" phpName="AtendimentoId" type="INTEGER"/>
+        <column name="ant_Autor" phpName="AutorId" type="INTEGER" required="true"/>
+        <column name="ant_Texto" phpName="Texto" type="LONGVARCHAR" required="true"/>
+        <column name="ant_Sigilo" phpName="Sigilo" type="CHAR" sqlType="enum('autor','pastoral')" required="true" defaultValue="autor" description="autor: só quem escreveu lê; pastoral: todo o cuidado pastoral da igreja"/>
+        <column name="ant_CriadaEm" phpName="CriadaEm" type="TIMESTAMP" required="true"/>
+        <column name="ant_AtualizadaEm" phpName="AtualizadaEm" type="TIMESTAMP" required="true"/>
+        <index name="ant_pessoa">
+            <index-column name="ant_igr_ID"/>
+            <index-column name="ant_per_ID"/>
+        </index>
+        <index name="ant_atendimento">
+            <index-column name="ant_atd_ID"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+    <table name="acesso_sensivel_acs" idMethod="native" phpName="AcessoSensivel" description="Quem leu ou mudou um dado sensível, e quando">
+        <column name="acs_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="acs_igr_ID" phpName="IgrejaId" type="INTEGER"/>
+        <column name="acs_usr_ID" phpName="UsuarioId" type="INTEGER" required="true"/>
+        <column name="acs_Tipo" phpName="Tipo" type="VARCHAR" size="30" required="true"/>
+        <column name="acs_Acao" phpName="Acao" type="VARCHAR" size="20" required="true"/>
+        <column name="acs_per_ID" phpName="PessoaId" type="SMALLINT" sqlType="mediumint(9) unsigned"/>
+        <column name="acs_Registro" phpName="RegistroId" type="INTEGER"/>
+        <column name="acs_IP" phpName="Ip" type="VARCHAR" size="45" required="true" defaultValue=""/>
+        <column name="acs_Em" phpName="Em" type="TIMESTAMP" required="true"/>
+        <index name="acs_pessoa">
+            <index-column name="acs_per_ID"/>
+            <index-column name="acs_Em"/>
+        </index>
+        <index name="acs_usuario">
+            <index-column name="acs_usr_ID"/>
+            <index-column name="acs_Em"/>
+        </index>
+        <index name="acs_em">
+            <index-column name="acs_Em"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
 </database>

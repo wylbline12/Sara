@@ -1,0 +1,92 @@
+{% extends "layout.html.twig" %}
+
+{#
+  SARA — pedir uma conversa com o pastor e acompanhar os pedidos e horários marcados.
+  Variáveis: `pageTitle`, `tipos`, `meus`, `dados`, `erros`, `feito`.
+#}
+
+{% block content %}
+<div class="portal-gabinete">
+    <h1 class="portal-page-title">{{ gettext('Falar com um pastor') }}</h1>
+
+    {% if feito == 'pedido' %}
+    <div class="alert alert-success" role="status">{{ gettext('Pedido enviado. O gabinete vai marcar um horário e você recebe um aviso.') }}</div>
+    {% elseif feito == 'cancelado' %}
+    <div class="alert alert-info" role="status">{{ gettext('Cancelado. Quando quiser, é só pedir de novo.') }}</div>
+    {% endif %}
+
+    {% set proximos = meus|filter(m => m.status in ['solicitado', 'agendado'] and m.futuro) %}
+    {% if proximos is not empty %}
+    <section class="portal-card" id="gabineteProximos">
+        <h2 class="portal-card-title"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i><span>{{ gettext('Seus horários') }}</span></h2>
+        <ul class="portal-gabinete-lista">
+            {% for m in proximos %}
+            <li>
+                <div class="portal-gabinete-topo">
+                    <strong>{{ m.tipo }}</strong>
+                    {% if m.status == 'solicitado' %}
+                    <span class="badge bg-warning-lt">{{ gettext('Esperando horário') }}</span>
+                    {% else %}
+                    <span class="badge bg-primary-lt">{{ gettext('Marcado') }}</span>
+                    {% endif %}
+                </div>
+                {% if m.status == 'agendado' %}
+                <p class="portal-gabinete-quando"><i class="fa-regular fa-clock me-1" aria-hidden="true"></i>{{ m.quando }}{% if m.pastor %} · {{ m.pastor }}{% endif %}</p>
+                {% if m.local %}<p class="portal-gabinete-detalhe"><i class="fa-solid fa-location-dot me-1" aria-hidden="true"></i>{{ m.local }}</p>{% endif %}
+                {% else %}
+                <p class="portal-gabinete-detalhe">{{ gettext('Pedido em %s. Você disse que pode: %s')|format(m.pedidoEm, m.preferencia) }}</p>
+                {% endif %}
+                <form method="post" action="{{ url('/portal/gabinete/' ~ m.id ~ '/cancelar') }}">
+                    {{ csrf_field() }}
+                    <button type="submit" class="btn btn-sm btn-ghost-secondary">{{ m.status == 'solicitado' ? gettext('Desistir do pedido') : gettext('Não vou poder ir') }}</button>
+                </form>
+            </li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
+
+    <section class="portal-card" id="gabinetePedir">
+        <h2 class="portal-card-title"><i class="fa-solid fa-user-tie" aria-hidden="true"></i><span>{{ gettext('Pedir uma conversa') }}</span></h2>
+        <p class="portal-card-text">{{ gettext('O que você contar aqui fica só com o gabinete pastoral.') }}</p>
+        <form method="post" action="{{ url('/portal/gabinete') }}">
+            {{ csrf_field() }}
+            <div class="mb-3">
+                <label class="form-label" for="gabineteTipo">{{ gettext('Tipo de conversa') }}</label>
+                <select class="form-select{% if erros.tipo is defined %} is-invalid{% endif %}" id="gabineteTipo" name="tipo">
+                    {% for chave, rotulo in tipos %}
+                    <option value="{{ chave }}" {% if (dados.tipo ?? 'aconselhamento') == chave %}selected{% endif %}>{{ rotulo }}</option>
+                    {% endfor %}
+                </select>
+                {% if erros.tipo is defined %}<div class="invalid-feedback">{{ erros.tipo }}</div>{% endif %}
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="gabinetePreferencia">{{ gettext('Quando você pode') }}</label>
+                <input type="text" class="form-control{% if erros.preferencia is defined %} is-invalid{% endif %}" id="gabinetePreferencia" name="preferencia" maxlength="200" required value="{{ dados.preferencia ?? '' }}" placeholder="{{ gettext('Ex.: terça ou quinta à noite') }}">
+                {% if erros.preferencia is defined %}<div class="invalid-feedback">{{ erros.preferencia }}</div>{% endif %}
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="gabineteMotivo">{{ gettext('Sobre o que quer conversar (opcional)') }}</label>
+                <textarea class="form-control" id="gabineteMotivo" name="motivo" rows="3" maxlength="500">{{ dados.motivo ?? '' }}</textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">{{ gettext('Pedir conversa') }}</button>
+        </form>
+    </section>
+
+    {% set passados = meus|filter(m => not (m.status in ['solicitado', 'agendado'] and m.futuro)) %}
+    {% if passados is not empty %}
+    <section class="portal-card" id="gabineteHistorico">
+        <h2 class="portal-card-title"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i><span>{{ gettext('Conversas anteriores') }}</span></h2>
+        <ul class="portal-gabinete-lista">
+            {% for m in passados %}
+            <li class="portal-gabinete-topo">
+                <span>{{ m.tipo }}</span>
+                <small>{{ m.quando ?: m.pedidoEm }}</small>
+                {% if m.status == 'cancelado' %}<span class="badge bg-secondary-lt">{{ gettext('Cancelado') }}</span>{% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

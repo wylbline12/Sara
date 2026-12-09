@@ -24,5 +24,6 @@ require __DIR__ . '/routes/louvor.php';
 require __DIR__ . '/routes/recursos.php';
 require __DIR__ . '/routes/discipulado.php';
 require __DIR__ . '/routes/oracao.php';
+require __DIR__ . '/routes/gabinete.php';
 
 $app->run();
