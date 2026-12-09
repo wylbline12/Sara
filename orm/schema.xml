@@ -2923,4 +2923,110 @@
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
     </table>
+    <table name="recurso_rec" idMethod="native" phpName="Recurso" description="Uma sala ou um equipamento do patrimônio da igreja">
+        <column name="rec_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="rec_igr_ID" phpName="IgrejaId" type="INTEGER" required="true"/>
+        <column name="rec_Tipo" phpName="Tipo" type="CHAR" sqlType="enum('sala','equipamento')" required="true"/>
+        <column name="rec_Nome" phpName="Nome" type="VARCHAR" size="100" required="true"/>
+        <column name="rec_Descricao" phpName="Descricao" type="VARCHAR" size="255" required="true" defaultValue=""/>
+        <column name="rec_Categoria" phpName="Categoria" type="VARCHAR" size="60" required="true" defaultValue=""/>
+        <column name="rec_Local" phpName="Local" type="VARCHAR" size="100" required="true" defaultValue="" description="Onde fica: prédio, andar"/>
+        <column name="rec_Capacidade" phpName="Capacidade" type="SMALLINT"/>
+        <column name="rec_Patrimonio" phpName="Patrimonio" type="VARCHAR" size="40" required="true" defaultValue="" description="Número de tombamento"/>
+        <column name="rec_Estado" phpName="Estado" type="CHAR" sqlType="enum('bom','regular','ruim')" required="true" defaultValue="bom"/>
+        <column name="rec_DataAquisicao" phpName="DataAquisicao" type="DATE"/>
+        <column name="rec_Valor" phpName="Valor" type="DECIMAL" size="10" scale="2"/>
+        <column name="rec_Reservavel" phpName="Reservavel" type="BOOLEAN" size="1" required="true" defaultValue="true"/>
+        <column name="rec_Emprestavel" phpName="Emprestavel" type="BOOLEAN" size="1" required="true" defaultValue="false"/>
+        <column name="rec_Folga" phpName="Folga" type="SMALLINT" required="true" defaultValue="0" description="Minutos livres entre uma reserva e outra (arrumação, limpeza)"/>
+        <column name="rec_Ativo" phpName="Ativo" type="BOOLEAN" size="1" required="true" defaultValue="true"/>
+        <column name="rec_CriadoEm" phpName="CriadoEm" type="TIMESTAMP" required="true"/>
+        <column name="rec_AtualizadoEm" phpName="AtualizadoEm" type="TIMESTAMP" required="true"/>
+        <index name="rec_igreja">
+            <index-column name="rec_igr_ID"/>
+            <index-column name="rec_Ativo"/>
+            <index-column name="rec_Tipo"/>
+            <index-column name="rec_Nome"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+    <table name="reserva_rsv" idMethod="native" phpName="Reserva" description="Uma sala ou um equipamento reservado num horário">
+        <column name="rsv_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="rsv_igr_ID" phpName="IgrejaId" type="INTEGER" required="true"/>
+        <column name="rsv_rec_ID" phpName="RecursoId" type="INTEGER" required="true"/>
+        <column name="rsv_Titulo" phpName="Titulo" type="VARCHAR" size="150" required="true"/>
+        <column name="rsv_Inicio" phpName="Inicio" type="TIMESTAMP" required="true"/>
+        <column name="rsv_Fim" phpName="Fim" type="TIMESTAMP" required="true"/>
+        <column name="rsv_event_ID" phpName="EventoId" type="INTEGER"/>
+        <column name="rsv_per_ID" phpName="ResponsavelId" type="SMALLINT" sqlType="mediumint(9) unsigned"/>
+        <column name="rsv_Pessoas" phpName="Pessoas" type="SMALLINT"/>
+        <column name="rsv_Observacao" phpName="Observacao" type="VARCHAR" size="255" required="true" defaultValue=""/>
+        <column name="rsv_Status" phpName="Status" type="CHAR" sqlType="enum('confirmada','cancelada')" required="true" defaultValue="confirmada"/>
+        <column name="rsv_Justificativa" phpName="Justificativa" type="VARCHAR" size="255" description="Por que a reserva foi feita apesar do choque de horário"/>
+        <column name="rsv_LiberadaPor" phpName="LiberadaPor" type="INTEGER"/>
+        <column name="rsv_CriadaEm" phpName="CriadaEm" type="TIMESTAMP" required="true"/>
+        <column name="rsv_CriadaPor" phpName="CriadaPor" type="INTEGER"/>
+        <column name="rsv_CanceladaEm" phpName="CanceladaEm" type="TIMESTAMP"/>
+        <column name="rsv_CanceladaPor" phpName="CanceladaPor" type="INTEGER"/>
+        <index name="rsv_recurso">
+            <index-column name="rsv_rec_ID"/>
+            <index-column name="rsv_Status"/>
+            <index-column name="rsv_Inicio"/>
+        </index>
+        <index name="rsv_igreja">
+            <index-column name="rsv_igr_ID"/>
+            <index-column name="rsv_Inicio"/>
+        </index>
+        <index name="rsv_evento">
+            <index-column name="rsv_event_ID"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+    <table name="emprestimo_emp" idMethod="native" phpName="Emprestimo" description="Um equipamento que saiu emprestado e a devolução">
+        <column name="emp_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="emp_igr_ID" phpName="IgrejaId" type="INTEGER" required="true"/>
+        <column name="emp_rec_ID" phpName="RecursoId" type="INTEGER" required="true"/>
+        <column name="emp_per_ID" phpName="PessoaId" type="SMALLINT" sqlType="mediumint(9) unsigned"/>
+        <column name="emp_Nome" phpName="Nome" type="VARCHAR" size="100" required="true"/>
+        <column name="emp_Telefone" phpName="Telefone" type="VARCHAR" size="30" required="true" defaultValue=""/>
+        <column name="emp_Saida" phpName="Saida" type="TIMESTAMP" required="true"/>
+        <column name="emp_PrevistoPara" phpName="PrevistoPara" type="TIMESTAMP" required="true"/>
+        <column name="emp_DevolvidoEm" phpName="DevolvidoEm" type="TIMESTAMP"/>
+        <column name="emp_Observacao" phpName="Observacao" type="VARCHAR" size="255" required="true" defaultValue=""/>
+        <column name="emp_RegistradoPor" phpName="RegistradoPor" type="INTEGER"/>
+        <column name="emp_RecebidoPor" phpName="RecebidoPor" type="INTEGER"/>
+        <index name="emp_recurso">
+            <index-column name="emp_rec_ID"/>
+            <index-column name="emp_DevolvidoEm"/>
+        </index>
+        <index name="emp_igreja">
+            <index-column name="emp_igr_ID"/>
+            <index-column name="emp_DevolvidoEm"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+    <table name="manutencao_man" idMethod="native" phpName="Manutencao" description="Uma manutenção de sala ou equipamento; sem fim, o item está parado">
+        <column name="man_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="man_igr_ID" phpName="IgrejaId" type="INTEGER" required="true"/>
+        <column name="man_rec_ID" phpName="RecursoId" type="INTEGER" required="true"/>
+        <column name="man_Inicio" phpName="Inicio" type="DATE" required="true"/>
+        <column name="man_Fim" phpName="Fim" type="DATE"/>
+        <column name="man_Descricao" phpName="Descricao" type="VARCHAR" size="255" required="true"/>
+        <column name="man_Fornecedor" phpName="Fornecedor" type="VARCHAR" size="100" required="true" defaultValue=""/>
+        <column name="man_Custo" phpName="Custo" type="DECIMAL" size="10" scale="2"/>
+        <column name="man_RegistradoPor" phpName="RegistradoPor" type="INTEGER"/>
+        <index name="man_recurso">
+            <index-column name="man_rec_ID"/>
+            <index-column name="man_Inicio"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
 </database>

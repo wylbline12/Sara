@@ -186,6 +186,7 @@ module.exports = {
     'sara-inscricoes': './webpack/eventos/inscricoes.js',
     'sara-infantil': './webpack/infantil/infantil.js',
     'sara-louvor': './webpack/louvor/louvor.js',
+    'sara-recursos': './webpack/recursos/recursos.js',
     'sara-filtros-pessoas': './webpack/pessoas/filtros-pessoas.ts',
     'sara-celulas': './webpack/celulas/celulas.js',
     'sara-questionarios': './webpack/questionarios/questionarios.ts',

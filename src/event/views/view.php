@@ -1,8 +1,10 @@
 <?php
 
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Person;
+use ChurchCRM\Sara\Recursos\RecursosService;
 use ChurchCRM\Utils\InputUtils;
 
 $sRootPath = $sRootPath ?? SystemURLs::getRootPath();
@@ -85,6 +87,11 @@ $inactive = (int) $event->getInActive() === 1;
           <a href="<?= $sRootPath ?>/v2/eventos/<?= $eventId ?>/inscritos" class="btn btn-outline-primary">
             <i class="fa-solid fa-ticket-simple me-1"></i><?= gettext('Inscrições') ?>
           </a>
+          <?php if (RecursosService::podeReservar(AuthenticationManager::getCurrentUser())): ?>
+            <a href="<?= $sRootPath ?>/v2/recursos/reservar?evento=<?= $eventId ?>" class="btn btn-outline-primary">
+              <i class="fa-solid fa-door-open me-1"></i><?= gettext('Reservar sala') ?>
+            </a>
+          <?php endif; ?>
           <?php if ($canEditEvents): ?>
             <?php if ($inactive): ?>
               <button type="button" class="btn btn-outline-success activate-event" data-event_id="<?= $eventId ?>">
