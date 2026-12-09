@@ -49,7 +49,7 @@ class Menu
             'Questionarios' => gettext('Pesquisas'),
             'Communication' => gettext('Comunicação'),
             'Deposits', 'Fundraiser' => gettext('Finanças'),
-            'Reports' => gettext('Relatórios'),
+            'Indicadores', 'Reports' => gettext('Relatórios'),
             'Admin' => gettext('Administração'),
             default => null,
         };
@@ -86,6 +86,7 @@ class Menu
             'Communication' => self::getCommunicationMenu($currentUser->isEmailEnabled(), $isAdmin),
             'Deposits'     => self::getDepositsMenu($isAdmin, $currentUser->isFinanceEnabled()),
             'Fundraiser'   => self::getFundraisersMenu($currentUser->isManageFundraisersEnabled()),
+            'Indicadores'  => new MenuItem(gettext('Indicadores da rede'), 'v2/indicadores', $isAdmin, 'fa-chart-column'),
             'Reports'      => self::getReportsMenu($isAdmin, $currentUser->isFinanceEnabled()),
         ];
 
