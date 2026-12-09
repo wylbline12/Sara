@@ -72,6 +72,7 @@ $app->group('', function (RouteCollectorProxy $group): void {
     require __DIR__ . '/routes/discipulado.php';
     require __DIR__ . '/routes/oracao.php';
     require __DIR__ . '/routes/gabinete.php';
+    require __DIR__ . '/routes/meus-dados.php';
     require __DIR__ . '/routes/contribuir.php';
     require __DIR__ . '/routes/notificacoes.php';
     require __DIR__ . '/routes/login-as-person.php';

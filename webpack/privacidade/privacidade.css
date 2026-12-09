@@ -1,0 +1,24 @@
+/* Privacidade (SARA). */
+
+.privacidade-texto {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.privacidade-perigo {
+  border: 1px solid var(--tblr-danger-border-subtle, var(--tblr-border-color));
+}
+
+.privacidade-abas {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.privacidade-abas .nav-link {
+  white-space: nowrap;
+}
+
+.privacidade-abas-cartao .card-header {
+  border-bottom: 0;
+}

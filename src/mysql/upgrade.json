@@ -318,5 +318,10 @@
     "versions": ["7.9.0.26"],
     "scripts": ["/mysql/upgrade/7.9.0.27-sara-financeiro.sql"],
     "dbVersion": "7.9.0.27"
+  },
+  "sara-7.9.0.28": {
+    "versions": ["7.9.0.27"],
+    "scripts": ["/mysql/upgrade/7.9.0.28-sara-lgpd.sql"],
+    "dbVersion": "7.9.0.28"
   }
 }

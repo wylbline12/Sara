@@ -112,6 +112,42 @@ class CustomFieldService
         return $values;
     }
 
+    /**
+     * Every person custom field with its stored value, by field name, for the person's own copy
+     * of their data (LGPD, art. 18). Field security limits what staff see, not what the data
+     * subject receives, so it does not apply here.
+     *
+     * @return array<string, string>
+     */
+    public function personValuesForDataSubject(int $personId): array
+    {
+        $fields = iterator_to_array(PersonCustomMasterQuery::create()->orderByOrder()->find());
+        if ($fields === []) {
+            return [];
+        }
+        $query = PersonCustomQuery::create();
+        foreach ($fields as $field) {
+            $this->assertColumn($field->getId());
+            $query->addAsColumn($field->getId(), $field->getId());
+        }
+        $record = $query->findOneByPerId($personId);
+        $values = [];
+        foreach ($fields as $field) {
+            $value = (string) ($record?->getVirtualColumn($field->getId()) ?? '');
+            if ($value !== '') {
+                $values[(string) $field->getName()] = $value;
+            }
+        }
+
+        return $values;
+    }
+
+    /** Removes every custom field value of a person (anonymisation on the data subject's request). */
+    public function clearPersonValues(int $personId): void
+    {
+        PersonCustomQuery::create()->filterByPerId($personId)->delete();
+    }
+
     public function getFamilyValues(int $familyId): array
     {
         $fields = $this->getVisibleFamilyFields();
