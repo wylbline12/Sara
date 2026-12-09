@@ -264,19 +264,20 @@ describe("Member Portal header logo (#10423)", () => {
         cy.makePrivateAdminAPICall("DELETE", LOGO_API_URL, null, 200);
     });
 
-    it("Falls back to ChurchCRM's light-on-dark mark on the dark header", () => {
+    it("Falls back to ChurchCRM's mark, with the light-on-dark one kept for dark mode", () => {
         cy.makePrivateAdminAPICall("DELETE", LOGO_API_URL, null, 200);
         login();
-        cy.get(".portal-header .portal-brand-logo")
-            .should("have.attr", "src")
+        cy.get(".portal-header .portal-brand-logo-claro").should("be.visible").and("have.prop", "naturalWidth").and("be.greaterThan", 0);
+        cy.get(".portal-header .portal-brand-logo-escuro")
+            .should("not.be.visible")
+            .and("have.attr", "src")
             .and("include", "/Images/churchcrm-symbol-paper-blue.svg");
-        cy.get(".portal-header .portal-brand-logo").should("have.prop", "naturalWidth").and("be.greaterThan", 0);
     });
 
     it("Shows an uploaded church logo unchanged", () => {
         cy.makePrivateAdminAPICall("POST", LOGO_API_URL, { imgBase64: LOGO_PNG }, 200);
         login();
-        cy.get(".portal-header .portal-brand-logo")
+        cy.get(".portal-header .portal-brand-logo-claro")
             .should("have.attr", "src")
             .and("include", "/Images/church-logo.png");
     });
