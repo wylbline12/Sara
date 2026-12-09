@@ -120,7 +120,7 @@ function writeJson(ctx) {
  */
 function writeCatalogs(ctx, entries) {
     const { paths: p, translations, shapes, poText, target } = ctx;
-    const header = files.poHeader(target.languageCode, ctx.forms.length);
+    const header = files.poHeader(target.languageCode, ctx.forms);
     const po = files.renderLocalePo(poText, entries, shapes, translations, header);
     const mo = compileMo(po.text);
     const currentMo = readIfPresent(p.mo);

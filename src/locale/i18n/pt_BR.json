@@ -1022,12 +1022,12 @@
   "Search Calendar Events": "Buscar eventos no calendário",
   "Maximum number of Calendar Events": "Número máximo de eventos no calendário",
   "%d month old": {
-    "one": "%d mês atrás",
-    "other": "%d meses atrás"
+    "one": "%d mês",
+    "other": "%d meses"
   },
   "%d year old": {
-    "one": "%d ano atrás",
-    "other": "%d anos atrás"
+    "one": "%d ano",
+    "other": "%d anos"
   },
   "Missing PHP ZipArchive": "PHP ZipArchive ausente",
   "Database Reset Functions": "Funções de redefinição do banco de dados",
