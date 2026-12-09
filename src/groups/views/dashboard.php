@@ -20,7 +20,7 @@ $totalMemberships = Person2group2roleP2g2rQuery::create()->count();
 
 
     <!-- Stat Cards Row -->
-    <div class="row row-cards mb-3 g-2">
+    <div class="row row-cards mb-3 g-2 sara-painel-numeros">
         <div class="col-6 col-lg-3">
             <div class="card card-sm">
                 <div class="card-body">
@@ -96,12 +96,11 @@ $totalMemberships = Person2group2roleP2g2rQuery::create()->count();
         <div class="col-12">
 
             <!-- Add Group -->
-            <div class="card shadow-sm border-0 mb-4">
-                <div class="card-status-top bg-primary"></div>
-                <div class="card-header py-2">
-                    <h5 class="mb-0">
-                        <i class="fa-solid fa-circle-plus"></i> <?= gettext('Add New Group') ?>
-                    </h5>
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fa-solid fa-circle-plus me-2 text-body-secondary"></i><?= gettext('Add New Group') ?>
+                    </h3>
                 </div>
                 <div class="card-body">
                     <div class="row g-3 align-items-end">
@@ -129,7 +128,7 @@ $totalMemberships = Person2group2roleP2g2rQuery::create()->count();
                         </div>
                         <div class="col-12 col-md-3">
                             <button type="button" class="btn btn-primary w-100" id="addNewGroup">
-                                <i class="fa fa-plus"></i><?= gettext('Add Group') ?>
+                                <i class="fa-solid fa-plus me-1"></i><?= gettext('Add Group') ?>
                             </button>
                         </div>
                     </div>
@@ -137,12 +136,11 @@ $totalMemberships = Person2group2roleP2g2rQuery::create()->count();
             </div>
 
             <!-- Groups Table -->
-            <div class="card shadow-sm border-0 mb-4">
-                <div class="card-status-top bg-secondary"></div>
-                <div class="card-header py-2">
-                    <h5 class="mb-0">
-                        <i class="fa-solid fa-sitemap"></i> <?= gettext('Groups') ?>
-                    </h5>
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fa-solid fa-sitemap me-2 text-body-secondary"></i><?= gettext('Groups') ?>
+                    </h3>
                 </div>
                 <div class="card-body overflow-visible">
                     <table class="table" id="groupsTable"></table>

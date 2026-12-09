@@ -32,7 +32,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         <div></div>
       <?php endif; ?>
       <div class="d-flex gap-2">
-        <a href="<?= $sRootPath ?>/event/dashboard" class="btn btn-secondary">
+        <a href="<?= $sRootPath ?>/event/dashboard" class="btn btn-ghost-secondary">
           <i class="fa-solid fa-xmark me-1"></i><?= gettext('Cancel') ?>
         </a>
         <button type="button" class="btn btn-primary" id="event-editor-save" disabled>

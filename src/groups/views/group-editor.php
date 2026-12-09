@@ -31,14 +31,12 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
   </div>
   <div class="card-body p-4">
     <form name="groupEditForm" id="groupEditForm">
-      <div class="row mb-4">
-        <div class="col-sm-4">
+      <div class="row g-3 mb-3">
+        <div class="col-12 col-md-6">
           <label for="Name" class="form-label"><?= gettext('Name') ?>:</label>
           <input class="form-control" type="text" Name="Name" value="<?= InputUtils::escapeAttribute($thisGroup->getName()) ?>">
         </div>
-      </div>
-      <div class="row mb-4">
-        <div class="col-sm-3">
+        <div class="col-12 col-md-6">
           <label for="GroupType" class="form-label"><?= gettext('Type of Group') ?>:</label>
           <?php if ($thisGroup->isSundaySchool()): ?>
           <select class="form-select input-small d-none" name="GroupType">
@@ -52,7 +50,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             <?php endforeach; ?>
           </select>
           <?php if ($thisGroup->isSundaySchool()): ?>
-              <div class="mt-3">
+              <div class="mt-1">
                 <p class="fw-semibold mb-2"><?= gettext('Sunday School') ?></p>
                 <p class="text-muted small"><?= gettext("A Sunday School group can't be modified except in these two cases") ?>:</p>
                 <ul class="ps-3">
@@ -62,11 +60,9 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
               </div>
           <?php endif; ?>
         </div>
-      </div>
-      <div class="row mb-4">
-        <div class="col-sm-4">
+        <div class="col-12">
           <label for="Description" class="form-label"><?= gettext('Description') ?>:</label>
-          <textarea class="form-control" name="Description" cols="40" rows="5"><?= InputUtils::escapeAttribute($thisGroup->getDescription()) ?></textarea>
+          <textarea class="form-control" name="Description" rows="4"><?= InputUtils::escapeAttribute($thisGroup->getDescription()) ?></textarea>
         </div>
       </div>
       <div class="row">
@@ -111,15 +107,15 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 <div class="card">
   <div class="card-header d-flex align-items-center justify-content-between">
     <h3 class="card-title"><?= gettext('Group Roles') ?>:</h3>
-    <button type="button" class="btn btn-success" id="addNewRoleBtn" data-bs-toggle="modal" data-bs-target="#addRoleModal">
+    <button type="button" class="btn btn-outline-primary" id="addNewRoleBtn" data-bs-toggle="modal" data-bs-target="#addRoleModal">
       <i class="fa-solid fa-plus me-1"></i><?= gettext('Add Role') ?>
     </button>
   </div>
   <div class="card-body p-4">
-    <div class="alert alert-info alert-dismissable mb-4">
-      <i class="fa-solid fa-info"></i>
-      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-      <strong></strong><?= gettext('Group role name changes are saved as soon as the box loses focus') ?>
+    <div class="alert alert-info alert-dismissible d-flex align-items-center gap-2 mb-4" role="alert">
+      <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+      <div><?= gettext('Group role name changes are saved as soon as the box loses focus') ?></div>
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="<?= gettext('Close') ?>"></button>
     </div>
     <div class="table-responsive">
       <table class="table" id="groupRoleTable">
@@ -144,7 +140,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= gettext('Cancel') ?></button>
-        <button type="button" id="submitNewRole" class="btn btn-success" disabled>
+        <button type="button" id="submitNewRole" class="btn btn-primary" disabled>
           <i class="fa-solid fa-plus me-1"></i><?= gettext('Add Role') ?>
         </button>
       </div>

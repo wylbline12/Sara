@@ -5,10 +5,13 @@
     display: none;
 }
 
+// :has() não pode conter outro :has(), por isso a regra olha o irmão: a coluna lateral vem antes
+// (ficha da pessoa) ou depois (família, evento) da principal.
 @media (min-width: 1200px) {
-    .row:has(> .sara-ficha-lateral:not(:has(.card))) > .sara-ficha-principal {
-        flex: 0 0 100%;
-        max-width: 100%;
+    .sara-ficha-lateral:not(:has(.card)) + .sara-ficha-principal,
+    .sara-ficha-principal:not(:has(+ .sara-ficha-lateral .card)):has(+ .sara-ficha-lateral) {
+        flex: 0 0 auto;
+        width: 100%;
     }
 }
 
