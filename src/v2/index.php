@@ -21,5 +21,6 @@ require __DIR__ . '/routes/contribuicoes.php';
 require __DIR__ . '/routes/eventos.php';
 require __DIR__ . '/routes/infantil.php';
 require __DIR__ . '/routes/louvor.php';
+require __DIR__ . '/routes/recursos.php';
 
 $app->run();
