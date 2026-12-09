@@ -190,6 +190,7 @@ module.exports = {
     'sara-discipulado': './webpack/discipulado/discipulado.js',
     'sara-oracao': './webpack/oracao/oracao.js',
     'sara-gabinete': './webpack/gabinete/gabinete.js',
+    'sara-financeiro': './webpack/financeiro/financeiro.js',
     'sara-filtros-pessoas': './webpack/pessoas/filtros-pessoas.ts',
     'sara-celulas': './webpack/celulas/celulas.js',
     'sara-questionarios': './webpack/questionarios/questionarios.ts',

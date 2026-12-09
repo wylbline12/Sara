@@ -500,6 +500,9 @@ class Menu
         $depositsMenu->addSubMenu(new MenuItem(gettext('Dashboard'), 'finance/', $isFinanceEnabled, 'fa-gauge'));
         $depositsMenu->addSubMenu(new MenuItem(gettext('View All Deposits'), 'finance/deposit/search', $isFinanceEnabled, 'fa-list'));
         $depositsMenu->addSubMenu(new MenuItem(gettext('Contribuições online'), 'v2/contribuicoes', $isFinanceEnabled, 'fa-qrcode'));
+        $depositsMenu->addSubMenu(new MenuItem(gettext('Contas a pagar e receber'), 'v2/financeiro', $isFinanceEnabled, 'fa-file-invoice-dollar'));
+        $depositsMenu->addSubMenu(new MenuItem(gettext('Centros de custo e orçamento'), 'v2/financeiro/centros', $isFinanceEnabled, 'fa-sitemap'));
+        $depositsMenu->addSubMenu(new MenuItem(gettext('Relatório para o contador'), 'v2/financeiro/contador', $isFinanceEnabled, 'fa-file-export'));
         $depositsMenu->addSubMenu(new MenuItem(gettext('Pledge Dashboard'), 'finance/pledge/dashboard', $isFinanceEnabled, 'fa-handshake'));
         $depositsMenu->addSubMenu(new MenuItem(gettext('Financial Reports'), 'finance/reports', $isFinanceEnabled, 'fa-file-invoice-dollar'));
         $depositsMenu->addSubMenu(new MenuItem(gettext('Year-End Giving'), 'finance/reports/year-end', $isFinanceEnabled, 'fa-calendar-check'));
