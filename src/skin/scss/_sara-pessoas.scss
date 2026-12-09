@@ -11,3 +11,45 @@
         max-width: 100%;
     }
 }
+
+// Listas de pessoas e de famílias: avatar com iniciais e coluna do nome.
+.sara-iniciais {
+    background-color: var(--tblr-bg-surface-secondary);
+    color: var(--tblr-secondary);
+    font-weight: 600;
+
+    &::before {
+        content: attr(data-iniciais);
+    }
+
+    .sara-iniciais-foto {
+        display: none;
+    }
+}
+
+button.sara-iniciais {
+    cursor: zoom-in;
+    box-shadow: 0 0 0 2px var(--tblr-primary);
+}
+
+.sara-pessoas-lista {
+    .table td {
+        vertical-align: middle;
+    }
+
+    .min-w-0 {
+        min-width: 0;
+    }
+
+    // Com o modo responsivo, o botão de expandir fica na mesma linha do nome.
+    td.dtr-control {
+        white-space: nowrap;
+
+        > .d-flex {
+            display: inline-flex !important;
+            vertical-align: middle;
+            max-width: calc(100% - 1.5rem);
+            white-space: normal;
+        }
+    }
+}
