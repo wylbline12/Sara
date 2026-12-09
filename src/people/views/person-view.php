@@ -164,24 +164,24 @@ if ($person->isMale()) {
     <div class="card-footer py-2 d-print-none">
         <div class="d-flex flex-wrap align-items-center gap-1">
             <?php if ($bOkToEdit) { ?>
-            <a class="btn btn-ghost-primary" href="<?= SystemURLs::getRootPath() ?>/PersonEditor.php?PersonID=<?= $iPersonID ?>" title="<?= gettext("Edit Person") ?>"><i class="fa-solid fa-pen me-1"></i><?= gettext("Edit") ?></a>
+            <a class="btn btn-primary" href="<?= SystemURLs::getRootPath() ?>/PersonEditor.php?PersonID=<?= $iPersonID ?>" title="<?= gettext("Edit Person") ?>"><i class="fa-solid fa-pen me-1"></i><?= gettext("Edit") ?></a>
             <?php } ?>
             <button class="btn btn-ghost-secondary" id="printPerson" title="<?= gettext("Print") ?>"><i class="fa-solid fa-print me-1"></i><?= gettext("Print") ?></button>
-            <button class="btn btn-ghost-success AddToCart" id="AddPersonToCart" data-cart-id="<?= $iPersonID ?>" data-cart-type="person" title="<?= gettext("Add to Cart") ?>"><i class="fa-solid fa-cart-plus me-1"></i><span class="cartActionDescription"><?= gettext("Cart") ?></span></button>
+            <button class="btn btn-ghost-secondary AddToCart" id="AddPersonToCart" data-cart-id="<?= $iPersonID ?>" data-cart-type="person" title="<?= gettext("Add to Cart") ?>"><i class="fa-solid fa-cart-plus me-1"></i><span class="cartActionDescription"><?= gettext("Cart") ?></span></button>
             <?php if (AuthenticationManager::getCurrentUser()->isNotesEnabled()) { ?>
-            <button type="button" class="btn btn-ghost-info" data-open-note-person="<?= (int) $iPersonID ?>">
+            <button type="button" class="btn btn-ghost-secondary" data-open-note-person="<?= (int) $iPersonID ?>">
                 <i class="fa-solid fa-note-sticky me-1"></i><?= gettext("Add Note") ?>
             </button>
             <?php } ?>
             <?php if (AuthenticationManager::getCurrentUser()->isEditRecordsEnabled()) { ?>
-            <button type="button" class="btn btn-ghost-info" id="editWhyCame" data-open-why-came="<?= (int) $iPersonID ?>">
+            <button type="button" class="btn btn-ghost-secondary" id="editWhyCame" data-open-why-came="<?= (int) $iPersonID ?>">
                 <i class="fa-solid fa-circle-question me-1"></i><?= gettext("Why Came") ?>
             </button>
             <?php } ?>
             <?php if (AuthenticationManager::getCurrentUser()->isFinanceEnabled()) { ?>
             <?php $canRecordGift = SystemConfig::getBooleanValue('bFinanceShowGivenBy') || $fam_ID !== ''; ?>
             <div class="dropdown">
-                <button class="btn btn-ghost-warning dropdown-toggle" id="person-finance-dropdown" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
+                <button class="btn btn-ghost-secondary dropdown-toggle" id="person-finance-dropdown" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
                     <i class="fa-solid fa-circle-dollar-to-slot me-1"></i><?= gettext("Finance") ?>
                 </button>
                 <div class="dropdown-menu">
@@ -291,13 +291,13 @@ if ($person->isMale()) {
                 }
         ?>
 
-<div class="row">
-    <div class="col-12">
+<div class="row g-3 align-items-start">
+    <div class="col-12 col-xl-4 order-xl-2 sara-ficha-lateral">
         <!-- Family Members Card -->
         <?php if ($fam_ID !== '' && $person->getFamily() !== null) { ?>
         <div class="card mb-3">
             <div class="card-header d-flex align-items-center">
-                <h3 class="card-title m-0"><i class="fa-solid fa-people-roof me-1"></i><?= InputUtils::escapeHTML($fam_Name) ?> <?= gettext('Family') ?></h3>
+                <h3 class="card-title m-0"><i class="fa-solid fa-people-roof me-1"></i><?= InputUtils::escapeHTML(sprintf(gettext('Família %s'), $fam_Name)) ?></h3>
                 <div class="ms-auto d-flex gap-1">
                     <?php if ($bOkToEdit) { ?>
                     <a href="<?= SystemURLs::getRootPath() ?>/FamilyEditor.php?FamilyID=<?= $fam_ID ?>" class="btn btn-sm btn-ghost-secondary" title="<?= gettext('Edit Family') ?>"><i class="fa-solid fa-pen"></i></a>
@@ -305,77 +305,61 @@ if ($person->isMale()) {
                     <a href="<?= $person->getFamily()->getViewURI() ?>" class="btn btn-sm btn-ghost-primary"><i class="fa-solid fa-arrow-up-right-from-square me-1"></i><?= gettext('View') ?></a>
                 </div>
             </div>
-            <div class="table-clip-x">
-                <table class="table table-vcenter card-table">
-                    <thead>
-                        <tr>
-                            <th><?= gettext('Name') ?></th>
-                            <th class="text-center"><?= gettext('Role') ?></th>
-                            <th class="d-none d-md-table-cell"><?= gettext('Birthday') ?></th>
-                            <th class="d-none d-md-table-cell"><?= gettext('Email') ?></th>
-                            <th class="w-1"></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($person->getFamily()->getPeopleSorted() as $familyMember) {
-                            $tmpPersonId = $familyMember->getId();
-                            $isSelf = ($tmpPersonId === $iPersonID);
-                        ?>
-                            <tr<?= $isSelf ? ' class="bg-surface-secondary"' : '' ?>>
-                                <td>
-                                    <div class="d-flex align-items-center">
-                                        <img data-image-entity-type="person" data-image-entity-id="<?= $familyMember->getId() ?>" class="avatar avatar-sm me-2">
-                                        <?php if ($isSelf) { ?>
-                                            <span class="fw-bold"><?= InputUtils::escapeHTML($familyMember->getFullName()) ?></span>
-                                            <i class="fa-solid fa-circle-user text-primary ms-2" title="<?= gettext('Current person') ?>"></i>
-                                        <?php } else { ?>
-                                            <a href="<?= $familyMember->getViewURI() ?>"><?= InputUtils::escapeHTML($familyMember->getFullName()) ?></a>
-                                            <?php if ($familyMember->isDeceased()) : ?><span class="badge bg-secondary-lt text-secondary ms-1"><?= gettext('Deceased') ?></span><?php endif; ?>
-                                        <?php } ?>
-                                    </div>
-                                </td>
-                                <td class="text-center">
-                                    <span class="badge bg-secondary-lt text-secondary"><?= InputUtils::escapeHTML(gettext($familyMember->getFamilyRoleName())) ?></span>
-                                </td>
-                                <td class="d-none d-md-table-cell text-nowrap"><?= $familyMember->getFormattedBirthDate(); ?></td>
-                                <td class="d-none d-md-table-cell text-nowrap">
-                                    <?php $tmpEmail = $familyMember->getEmail();
-                                    if ($tmpEmail !== '') { ?>
-                                        <a href="mailto:<?= InputUtils::escapeAttribute($tmpEmail) ?>" target="_blank" rel="noopener noreferrer"><?= InputUtils::escapeHTML($tmpEmail) ?></a>
-                                        <?php if ($canSendEmail && !$isSelf) { // the person's own line above already has the button ?>
-                                        <button class="btn btn-sm btn-ghost-primary ms-1 py-0 px-1" type="button"
-                                                data-email-composer
-                                                data-email-person-id="<?= (int) $familyMember->getId() ?>"
-                                                data-email-address="<?= InputUtils::escapeAttribute($tmpEmail) ?>"
-                                                data-email-name="<?= InputUtils::escapeAttribute($familyMember->getFullName()) ?>"
-                                                data-email-title="<?= InputUtils::escapeAttribute(sprintf(gettext('Email %s'), $familyMember->getFullName())) ?>"
-                                                title="<?= gettext('Send email from ChurchCRM') ?>">
-                                            <i class="fa-solid fa-paper-plane"></i>
-                                        </button>
-                                        <?php } ?>
-                                    <?php } ?>
-                                </td>
-                                <td>
-                                    <?php if (!$isSelf) { ?>
-                                    <div class="dropdown">
-                                        <button class="btn btn-sm btn-ghost-secondary" data-bs-toggle="dropdown" data-bs-display="static"><i class="fa-solid fa-ellipsis-vertical"></i></button>
-                                        <div class="dropdown-menu dropdown-menu-end">
-                                            <?php if ($bOkToEdit) { ?>
-                                            <a class="dropdown-item" href="<?= SystemURLs::getRootPath() ?>/PersonEditor.php?PersonID=<?= $tmpPersonId ?>"><i class="fa-solid fa-pen me-2"></i><?= gettext('Edit') ?></a>
-                                            <?php } ?>
-                                            <button class="dropdown-item AddToCart" data-cart-id="<?= $tmpPersonId ?>" data-cart-type="person"><i class="fa-solid fa-cart-plus me-2"></i><?= gettext('Add to Cart') ?></button>
-                                            <?php if (AuthenticationManager::getCurrentUser()->isDeleteRecordsEnabled()) { ?>
-                                            <div class="dropdown-divider"></div>
-                                            <button class="dropdown-item text-danger delete-person" data-person_name="<?= InputUtils::escapeAttribute($familyMember->getFullName()) ?>" data-person_id="<?= $familyMember->getId() ?>" data-view="family"<?= PersonDeleteGuard::attributes((int) $familyMember->getId()) ?>><i class="fa-solid fa-trash-can me-2"></i><?= gettext('Delete') ?></button>
-                                            <?php } ?>
-                                        </div>
-                                    </div>
-                                    <?php } ?>
-                                </td>
-                            </tr>
+            <div class="list-group list-group-flush">
+                <?php foreach ($person->getFamily()->getPeopleSorted() as $familyMember) {
+                    $tmpPersonId = $familyMember->getId();
+                    $isSelf = ($tmpPersonId === $iPersonID);
+                    $tmpEmail = $familyMember->getEmail();
+                    $detalhesMembro = array_filter([
+                        InputUtils::escapeHTML(gettext($familyMember->getFamilyRoleName())),
+                        $familyMember->getFormattedBirthDate(),
+                    ]);
+                ?>
+                <div class="list-group-item<?= $isSelf ? ' bg-surface-secondary' : '' ?>">
+                    <div class="d-flex align-items-center gap-2">
+                        <img data-image-entity-type="person" data-image-entity-id="<?= $familyMember->getId() ?>" class="avatar avatar-sm flex-shrink-0" alt="">
+                        <div class="flex-fill text-truncate">
+                            <?php if ($isSelf) { ?>
+                                <span class="fw-semibold"><?= InputUtils::escapeHTML($familyMember->getFullName()) ?></span>
+                                <i class="fa-solid fa-circle-user text-primary ms-1" title="<?= gettext('Current person') ?>"></i>
+                            <?php } else { ?>
+                                <a href="<?= $familyMember->getViewURI() ?>" class="fw-semibold"><?= InputUtils::escapeHTML($familyMember->getFullName()) ?></a>
+                                <?php if ($familyMember->isDeceased()) : ?><span class="badge bg-secondary-lt ms-1"><?= gettext('Deceased') ?></span><?php endif; ?>
+                            <?php } ?>
+                            <div class="small text-secondary text-truncate"><?= implode(' · ', $detalhesMembro) ?></div>
+                        </div>
+                        <?php if ($tmpEmail !== '') { ?>
+                        <a href="mailto:<?= InputUtils::escapeAttribute($tmpEmail) ?>" class="btn btn-sm btn-ghost-secondary btn-icon" title="<?= InputUtils::escapeAttribute($tmpEmail) ?>" aria-label="<?= InputUtils::escapeAttribute(gettext('Email') . ': ' . $tmpEmail) ?>"><i class="fa-solid fa-envelope"></i></a>
+                        <?php if ($canSendEmail && !$isSelf) { ?>
+                        <button class="btn btn-sm btn-ghost-primary btn-icon" type="button"
+                                data-email-composer
+                                data-email-person-id="<?= (int) $familyMember->getId() ?>"
+                                data-email-address="<?= InputUtils::escapeAttribute($tmpEmail) ?>"
+                                data-email-name="<?= InputUtils::escapeAttribute($familyMember->getFullName()) ?>"
+                                data-email-title="<?= InputUtils::escapeAttribute(sprintf(gettext('Email %s'), $familyMember->getFullName())) ?>"
+                                title="<?= gettext('Send email from ChurchCRM') ?>">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
                         <?php } ?>
-                    </tbody>
-                </table>
+                        <?php } ?>
+                        <?php if (!$isSelf) { ?>
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-ghost-secondary btn-icon" data-bs-toggle="dropdown" data-bs-display="static" aria-label="<?= gettext('Actions') ?>"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+                            <div class="dropdown-menu dropdown-menu-end">
+                                <?php if ($bOkToEdit) { ?>
+                                <a class="dropdown-item" href="<?= SystemURLs::getRootPath() ?>/PersonEditor.php?PersonID=<?= $tmpPersonId ?>"><i class="fa-solid fa-pen me-2"></i><?= gettext('Edit') ?></a>
+                                <?php } ?>
+                                <button class="dropdown-item AddToCart" data-cart-id="<?= $tmpPersonId ?>" data-cart-type="person"><i class="fa-solid fa-cart-plus me-2"></i><?= gettext('Add to Cart') ?></button>
+                                <?php if (AuthenticationManager::getCurrentUser()->isDeleteRecordsEnabled()) { ?>
+                                <div class="dropdown-divider"></div>
+                                <button class="dropdown-item text-danger delete-person" data-person_name="<?= InputUtils::escapeAttribute($familyMember->getFullName()) ?>" data-person_id="<?= $familyMember->getId() ?>" data-view="family"<?= PersonDeleteGuard::attributes((int) $familyMember->getId()) ?>><i class="fa-solid fa-trash-can me-2"></i><?= gettext('Delete') ?></button>
+                                <?php } ?>
+                            </div>
+                        </div>
+                        <?php } ?>
+                    </div>
+                </div>
+                <?php } ?>
             </div>
         </div>
         <?php } ?>
@@ -404,7 +388,7 @@ if ($person->isMale()) {
             </div>
             <div class="card-body">
                 <div class="row g-4">
-                    <div class="col-12 <?= $personMapConfig !== null ? 'col-lg-5' : '' ?>">
+                    <div class="col-12 <?= $personMapConfig !== null ? 'col-lg-5 col-xl-12' : '' ?>">
                         <?php if (!empty($formattedMailingAddress)) : ?>
                         <a class="fs-3 d-block lh-sm" href="https://maps.google.com/?q=<?= urlencode($plaintextMailingAddress) ?>" target="_blank" rel="noopener noreferrer"><?= $formattedMailingAddress ?></a>
                         <div class="mt-3 d-flex flex-wrap gap-2 d-print-none">
@@ -444,7 +428,7 @@ if ($person->isMale()) {
                         <?php endif; ?>
                     </div>
                     <?php if ($personMapConfig !== null) : ?>
-                    <div class="col-12 col-lg-7">
+                    <div class="col-12 col-lg-7 col-xl-12">
                         <div class="rounded overflow-hidden"><div id="person-map" class="map-canvas-md"></div></div>
                         <script nonce="<?= SystemURLs::getCSPNonce() ?>">
                             window.CRM = window.CRM || {};
@@ -456,6 +440,8 @@ if ($person->isMale()) {
             </div>
         </div>
         <?php endif; ?>
+    </div>
+    <div class="col-12 col-xl-8 order-xl-1 sara-ficha-principal">
 
         <!--
             person-view.js bundle (map, refresh-coordinates, group manager, timeline
@@ -902,6 +888,9 @@ if ($person->isMale()) {
                 'photoHeight' => Photo::PHOTO_HEIGHT,
             ]) ?>;
         </script>
+
+    </div>
+</div>
 
 <?php require_once __DIR__ . '/delete-note-modal.php'; ?>
 

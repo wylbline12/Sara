@@ -1,0 +1,13 @@
+// SARA: ficha de pessoa e de família em duas colunas (src/people/views).
+// Sem família nem endereço, a coluna lateral some e o conteúdo ocupa a largura toda.
+
+.sara-ficha-lateral:not(:has(.card)) {
+    display: none;
+}
+
+@media (min-width: 1200px) {
+    .sara-ficha-lateral:not(:has(.card)) + .sara-ficha-principal {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+}
