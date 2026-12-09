@@ -48,7 +48,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 </ul>
             </div>
             <div class="card-footer">
-                <button type="button" class="btn btn-success w-100" id="exportChMeetingsBtn">
+                <button type="button" class="btn btn-primary w-100" id="exportChMeetingsBtn">
                     <i class="fa-solid fa-download me-2"></i><?= gettext('Export to ChMeetings CSV') ?>
                 </button>
             </div>
@@ -72,7 +72,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 </ul>
             </div>
             <div class="card-footer">
-                <a href="<?= SystemURLs::getRootPath() ?>/admin/system/backup" class="btn btn-warning w-100">
+                <a href="<?= SystemURLs::getRootPath() ?>/admin/system/backup" class="btn btn-outline-primary w-100">
                     <i class="fa-solid fa-hard-drive me-2"></i><?= gettext('Go to Database Backup') ?>
                 </a>
             </div>

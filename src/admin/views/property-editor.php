@@ -72,7 +72,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                     </div>
 
                     <div class="d-flex justify-content-between border-top pt-3 mt-3">
-                        <a href="<?= InputUtils::escapeAttribute($listUrl) ?>" class="btn btn-secondary">
+                        <a href="<?= InputUtils::escapeAttribute($listUrl) ?>" class="btn btn-ghost-secondary">
                             <i class="fa-solid fa-arrow-left me-1"></i><?= gettext('Cancel') ?>
                         </a>
                         <button type="submit" class="btn btn-primary" id="save-property">

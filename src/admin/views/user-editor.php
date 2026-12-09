@@ -190,7 +190,7 @@ $accessMode = $perms['admin'] ? 'admin' : 'custom';
         </div>
     </div>
     <div class="card-footer text-end">
-        <a href="<?= SystemURLs::getRootPath() ?>/admin/system/users" class="btn btn-secondary me-2"><?= gettext('Cancel') ?></a>
+        <a href="<?= SystemURLs::getRootPath() ?>/admin/system/users" class="btn btn-ghost-secondary me-2"><?= gettext('Cancel') ?></a>
         <button type="submit" class="btn btn-primary" id="SaveButton" name="save"><?= gettext('Save') ?></button>
     </div>
 </div>
@@ -247,7 +247,7 @@ $accessMode = $perms['admin'] ? 'admin' : 'custom';
         </div>
     </div>
     <div class="card-footer text-end">
-        <a href="<?= SystemURLs::getRootPath() ?>/admin/system/users" class="btn btn-secondary me-2"><?= gettext('Cancel') ?></a>
+        <a href="<?= SystemURLs::getRootPath() ?>/admin/system/users" class="btn btn-ghost-secondary me-2"><?= gettext('Cancel') ?></a>
         <button type="submit" class="btn btn-primary" name="save"><?= gettext('Save') ?></button>
     </div>
 </div>

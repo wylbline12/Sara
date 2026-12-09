@@ -32,7 +32,6 @@ $sendTestEmailForm = static function (string $label, string $icon, string $butto
     </div>
 <?php elseif (!$sendResult['attempted']): ?>
     <div class="card border-primary mb-3">
-        <div class="card-status-top bg-primary"></div>
         <div class="card-body">
             <div class="d-flex align-items-start">
                 <div class="flex-grow-1">
@@ -47,7 +46,6 @@ $sendTestEmailForm = static function (string $label, string $icon, string $butto
     <!-- PHPMailer accepted the message for delivery. Tell the admin to go check
          the inbox — a successful SMTP handshake doesn't guarantee inbox delivery. -->
     <div class="card border-success mb-3">
-        <div class="card-status-top bg-success"></div>
         <div class="card-body">
             <div class="d-flex align-items-start">
                 <div class="flex-grow-1">

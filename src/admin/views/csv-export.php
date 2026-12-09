@@ -295,7 +295,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             <input class="form-check-input" type="checkbox" name="SkipIncompleteAddr" value="1" id="SkipIncompleteAddr">
             <label class="form-check-label" for="SkipIncompleteAddr"><?= gettext('Skip records with incomplete mail address') ?></label>
           </div>
-          <input type="submit" class="btn btn-secondary" value="<?= gettext('Create File') ?>" name="Submit">
+          <input type="submit" class="btn btn-primary" value="<?= gettext('Create File') ?>" name="Submit">
         </div>
       </div>
     </div>

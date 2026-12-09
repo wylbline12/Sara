@@ -130,3 +130,42 @@ button.sara-iniciais {
         }
     }
 }
+
+// Tabela de edição que vira uma pilha de cartões no celular: cada linha mostra
+// os campos um embaixo do outro, com o rótulo da coluna em cima, e o menu de
+// ações fica no canto, sem rolagem lateral.
+@media (max-width: 575.98px) {
+    .sara-tabela-empilhada {
+        thead {
+            display: none;
+        }
+
+        tr {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 0.5rem 0.75rem;
+            padding-block: 0.75rem;
+            border-block-end: 1px solid var(--tblr-border-color);
+        }
+
+        td {
+            display: block;
+            padding: 0;
+            border: 0;
+            grid-column: 1;
+        }
+
+        td.w-1 {
+            grid-column: 2;
+            grid-row: 1;
+        }
+
+        td[data-label]::before {
+            content: attr(data-label);
+            display: block;
+            margin-block-end: 0.125rem;
+            font-size: 0.75rem;
+            color: var(--tblr-secondary);
+        }
+    }
+}

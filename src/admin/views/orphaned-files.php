@@ -34,7 +34,7 @@ $hasOrphanedFiles = $orphanedCount > 0;
                         <button type="button" class="btn btn-danger" id="deleteAllOrphanedFiles">
                             <i class="fa fa-trash me-2"></i><?= gettext('Delete All Orphaned Files') ?>
                         </button>
-                        <button type="button" class="btn btn-secondary ms-2" id="refreshOrphanedFiles">
+                        <button type="button" class="btn btn-outline-secondary ms-2" id="refreshOrphanedFiles">
                             <i class="fa fa-arrows-rotate me-2"></i><?= gettext('Refresh List') ?>
                         </button>
                     </div>
@@ -101,7 +101,7 @@ $hasOrphanedFiles = $orphanedCount > 0;
                 <p class="text-body-secondary"><?= sprintf(gettext('%d files will be permanently deleted.'), $orphanedCount) ?></p>
             </div>
                 <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= gettext('Cancel') ?></button>
+                <button type="button" class="btn btn-ghost-secondary" data-bs-dismiss="modal"><?= gettext('Cancel') ?></button>
                 <button type="button" class="btn btn-danger" id="confirmDeleteAll">
                     <i class="fa fa-trash me-2"></i><?= gettext('Delete All Files') ?>
                 </button>

@@ -72,7 +72,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                     </div>
                 </div>
 
-                <button type="button" class="btn btn-info w-100" id="doBackup">
+                <button type="button" class="btn btn-primary w-100" id="doBackup">
                     <i class="fa-solid fa-download me-2"></i><?= gettext('Generate & Download Backup') ?>
                 </button>
 

@@ -36,7 +36,7 @@ $currentLevelLabel = $logLevelMap[$currentLogLevel] ?? 'INFO';
 ?>
 <div class="container-fluid">
     <!-- Stat Cards Row -->
-    <div class="row mb-3">
+    <div class="row mb-3 g-2 sara-painel-numeros">
         <div class="col-6 col-lg-3">
             <div class="card card-sm">
                 <div class="card-body">
@@ -99,7 +99,7 @@ $currentLevelLabel = $logLevelMap[$currentLogLevel] ?? 'INFO';
                             </span>
                         </div>
                         <div class="col">
-                            <button class="btn btn-sm btn-danger admin-delete-logs-btn" id="deleteAllLogs">
+                            <button class="btn btn-sm btn-outline-danger admin-delete-logs-btn" id="deleteAllLogs">
                                 <?= gettext('Delete All') ?>
                             </button>
                         </div>
@@ -208,7 +208,7 @@ $currentLevelLabel = $logLevelMap[$currentLogLevel] ?? 'INFO';
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= gettext('Close') ?></button>
+                <button type="button" class="btn btn-ghost-secondary" data-bs-dismiss="modal"><?= gettext('Close') ?></button>
             </div>
         </div>
     </div>

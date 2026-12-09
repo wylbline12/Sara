@@ -63,7 +63,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 <?php endif; ?>
 
 <!-- Step 1: Upload Card -->
-<div class="card border-top border-warning border-3" id="upload-card">
+<div class="card" id="upload-card">
     <div class="card-header d-flex align-items-center">
         <h3 class="card-title"><i class="fa-solid fa-upload me-2"></i><?= gettext('Step 1 — Upload CSV File') ?></h3>
     </div>
@@ -91,7 +91,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                     <span class="text-body-secondary ms-2">(<span id="fileSize"></span>)</span>
                 </div>
             </div>
-            <button type="submit" class="btn btn-warning w-100">
+            <button type="submit" class="btn btn-primary w-100">
                 <i class="fa-solid fa-upload me-2"></i><?= gettext('Upload CSV') ?>
             </button>
         </form>
@@ -116,7 +116,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 </div>
 
 <!-- Step 3: Import Summary -->
-<div class="card border-top border-success border-3 d-none" id="summary-card">
+<div class="card d-none" id="summary-card">
     <div class="card-header d-flex align-items-center">
         <h3 class="card-title"><i class="fa-solid fa-circle-check me-2"></i><?= gettext('Import Complete') ?></h3>
     </div>
@@ -206,11 +206,11 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
     </div>
     <div class="card-footer">
         <?php if ($rosterImport): ?>
-        <a href="<?= SystemURLs::getRootPath() ?>/groups/" class="btn btn-success">
+        <a href="<?= SystemURLs::getRootPath() ?>/groups/" class="btn btn-outline-primary">
             <i class="fa-solid fa-people-group me-2"></i><?= gettext('View Groups') ?>
         </a>
         <?php else: ?>
-        <a href="<?= SystemURLs::getRootPath() ?>/people/list" class="btn btn-success">
+        <a href="<?= SystemURLs::getRootPath() ?>/people/list" class="btn btn-outline-primary">
             <i class="fa-solid fa-people-group me-2"></i><?= gettext('View People') ?>
         </a>
         <?php endif; ?>

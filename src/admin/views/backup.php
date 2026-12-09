@@ -51,7 +51,6 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
 <!-- Backup Form Card -->
 <div class="card mb-3">
-    <div class="card-status-top bg-primary"></div>
     <div class="card-header d-flex align-items-center">
         <h3 class="card-title"><i class="fa-solid fa-database me-2"></i><?= gettext('Create Backup') ?></h3>
     </div>
@@ -69,7 +68,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                             </div>
                             <div>
                                 <strong><?= gettext('Database Only') ?></strong>
-                                <span class="badge bg-light text-dark ms-1">.sql.gz</span>
+                                <span class="badge bg-secondary-lt ms-1">.sql.gz</span>
                                 <div class="text-secondary small"><?= gettext('Exports database structure and data. Smaller file size.') ?></div>
                             </div>
                         </div>
@@ -82,7 +81,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                             </div>
                             <div>
                                 <strong><?= gettext('Full Backup') ?></strong>
-                                <span class="badge bg-light text-dark ms-1">.tar.gz</span>
+                                <span class="badge bg-secondary-lt ms-1">.tar.gz</span>
                                 <div class="text-secondary small"><?= gettext('Includes database and all uploaded photos. Larger file size.') ?></div>
                             </div>
                         </div>

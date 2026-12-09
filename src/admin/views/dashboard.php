@@ -88,7 +88,6 @@ $healthStatus = $integrityPassed && !$hasOrphanedFiles && !$adminService->hasCri
                 </div>
 
                 <div class="card border-success mb-0">
-                    <div class="card-status-top bg-success"></div>
                     <div class="card-header">
                         <h6 class="mb-0"><i class="fa-solid fa-circle-check me-2"></i><?= gettext('Valid Examples') ?>:</h6>
                     </div>
@@ -244,7 +243,7 @@ $statusRows = [
     [gettext('Configuration'), $root . '/admin/system/debug', !$hasWarnings, gettext('OK'), count($systemWarnings) . ' ' . gettext('issues')],
 ];
 ?>
-    <div class="row row-cards mb-3 g-2" id="admin-counts">
+    <div class="row row-cards mb-3 g-2 sara-painel-numeros" id="admin-counts">
         <?php foreach ($counts as [$label, $count, $path, $icon, $colour]): ?>
         <div class="col-12 col-sm-4">
             <a href="<?= $root . $path ?>" class="card card-sm card-link card-link-pop text-decoration-none">
@@ -328,7 +327,7 @@ $statusRows = [
 
         <div class="col-lg-4">
             <div class="card mb-4" id="system-status">
-                <div class="card-status-top <?= $healthStatus ? 'bg-success' : 'bg-warning' ?>"></div>
+                <?php if (!$healthStatus) { ?><div class="card-status-top bg-warning"></div><?php } ?>
                 <div class="card-header">
                     <h3 class="card-title"><i class="fa-solid fa-heart-pulse"></i> <?= gettext('System Health') ?></h3>
                 </div>
@@ -356,7 +355,6 @@ $statusRows = [
 
             <!-- Register Your Church Card -->
             <div class="card mb-4">
-                <div class="card-status-top bg-primary"></div>
                 <div class="card-header">
                     <h3 class="card-title">
                         <i class="fa-solid fa-handshake"></i> <?= gettext('Register Your Church') ?>
