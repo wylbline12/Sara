@@ -28,8 +28,14 @@ $_eventRowId = (int) $event['id'];
     <?php if ($descText !== ''): ?>
       <div><small class="text-body-secondary"><?= InputUtils::escapeHTML($descText) ?></small></div>
     <?php endif; ?>
+    <div class="d-md-none mt-1">
+      <span class="badge bg-azure-lt"><?= InputUtils::escapeHTML($event['type_name']) ?></span>
+      <?php if ($event['inactive']): ?>
+        <span class="badge bg-secondary-lt"><?= gettext('Inactive') ?></span>
+      <?php endif; ?>
+    </div>
   </td>
-  <td>
+  <td class="d-none d-md-table-cell">
     <span class="badge bg-azure-lt"><?= InputUtils::escapeHTML($event['type_name']) ?></span>
   </td>
   <td class="text-center">
@@ -42,7 +48,7 @@ $_eventRowId = (int) $event['id'];
       <?php endif; ?>
     </a>
   </td>
-  <td>
+  <td class="d-none d-md-table-cell">
     <?php if (empty($event['counts'])): ?>
       <span class="text-body-secondary">—</span>
     <?php else: ?>
@@ -60,7 +66,7 @@ $_eventRowId = (int) $event['id'];
   <td>
     <span class="small"><?= DateTimeUtils::formatDate($event['start'], 1) ?></span>
   </td>
-  <td class="text-center">
+  <td class="text-center d-none d-md-table-cell">
     <?php if ($event['inactive']): ?>
       <span class="badge bg-secondary-lt"><?= gettext('Inactive') ?></span>
     <?php else: ?>

@@ -156,12 +156,12 @@ $sManagedTitle = $bIsMinistryPool
             <?php if ($bCanManageGroups && $bIsMinistryPool): ?>
             <!-- Rendered, not hidden: the control staying where it was is what tells a
                  returning coordinator the capability moved rather than vanished. -->
-            <span class="btn btn-ghost-primary disabled" aria-disabled="true"
+            <span class="btn btn-primary disabled" aria-disabled="true"
                   id="group-edit-disabled" title="<?= $sManagedTitle ?>">
                 <i class="fa-solid fa-pen me-1"></i><?= gettext('Edit') ?>
             </span>
             <?php elseif ($bCanManageGroups): ?>
-            <a class="btn btn-ghost-primary" href="<?= $sRootPath ?>/groups/editor/<?= $iGroupID ?>">
+            <a class="btn btn-primary" href="<?= $sRootPath ?>/groups/editor/<?= $iGroupID ?>">
                 <i class="fa-solid fa-pen me-1"></i><?= gettext('Edit') ?>
             </a>
             <?php endif; ?>
@@ -184,7 +184,7 @@ $sManagedTitle = $bIsMinistryPool
             </div>
             <?php endif; ?>
             <div class="dropdown">
-                <button class="btn btn-ghost-success dropdown-toggle" data-bs-toggle="dropdown" data-bs-display="static">
+                <button class="btn btn-ghost-secondary dropdown-toggle" data-bs-toggle="dropdown" data-bs-display="static">
                     <i class="fa-solid fa-cart-plus me-1"></i><?= gettext('Cart') ?>
                 </button>
                 <div class="dropdown-menu" id="addToCartMenu">
@@ -195,11 +195,11 @@ $sManagedTitle = $bIsMinistryPool
                     <!-- Role-specific cart items injected by JS -->
                 </div>
             </div>
-            <a class="btn btn-ghost-info" href="<?= $sRootPath ?>/people/map?groupId=<?= $iGroupID ?>">
+            <a class="btn btn-ghost-secondary" href="<?= $sRootPath ?>/people/map?groupId=<?= $iGroupID ?>">
                 <i class="fa-solid fa-map-location-dot me-1"></i><?= gettext('Map') ?>
             </a>
             <?php if ($thisGroup->isSundaySchool()): ?>
-            <a class="btn btn-ghost-warning" href="<?= $sRootPath ?>/groups/sundayschool/class/<?= $iGroupID ?>">
+            <a class="btn btn-ghost-secondary" href="<?= $sRootPath ?>/groups/sundayschool/class/<?= $iGroupID ?>">
                 <i class="fa-solid fa-chalkboard-user me-1"></i><?= gettext('Sunday School') ?>
             </a>
             <?php endif; ?>

@@ -20,8 +20,8 @@ $bodyText = trim(strip_tags((string) $event->getText()));
 $inactive = (int) $event->getInActive() === 1;
 ?>
 
-<div class="row">
-  <div class="col-lg-8">
+<div class="row g-3 align-items-start">
+  <div class="col-12 col-xl-8 sara-ficha-principal">
     <!-- Event details card -->
     <div class="card mb-3">
       <div class="card-status-top <?= $inactive ? 'bg-secondary' : 'bg-green' ?>"></div>
@@ -74,38 +74,40 @@ $inactive = (int) $event->getInActive() === 1;
           <?php endif; ?>
         </dl>
       </div>
-      <div class="card-footer d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2">
-        <a href="<?= $sRootPath ?>/event/dashboard" class="btn btn-outline-secondary">
-          <i class="fa-solid fa-chevron-left me-1"></i><?= gettext('Back to Events') ?>
-        </a>
-        <div class="d-flex flex-wrap gap-2">
+      <div class="card-footer py-2 d-print-none">
+        <div class="d-flex flex-wrap align-items-center gap-1">
+          <?php if ($canEditEvents): ?>
+            <a href="<?= $sRootPath ?>/event/editor/<?= $eventId ?>" class="btn btn-primary">
+              <i class="fa-solid fa-pencil me-1"></i><?= gettext('Edit') ?>
+            </a>
+          <?php endif; ?>
           <?php if (!$inactive && !$eventEnded): ?>
-            <a href="<?= $sRootPath ?>/event/checkin/<?= $eventId ?>" class="btn btn-outline-primary">
+            <a href="<?= $sRootPath ?>/event/checkin/<?= $eventId ?>" class="btn btn-ghost-secondary">
               <i class="fa-solid fa-clipboard-check me-1"></i><?= gettext('Check-in') ?>
             </a>
           <?php endif; ?>
-          <a href="<?= $sRootPath ?>/v2/eventos/<?= $eventId ?>/inscritos" class="btn btn-outline-primary">
+          <a href="<?= $sRootPath ?>/v2/eventos/<?= $eventId ?>/inscritos" class="btn btn-ghost-secondary">
             <i class="fa-solid fa-ticket-simple me-1"></i><?= gettext('Inscrições') ?>
           </a>
           <?php if (RecursosService::podeReservar(AuthenticationManager::getCurrentUser())): ?>
-            <a href="<?= $sRootPath ?>/v2/recursos/reservar?evento=<?= $eventId ?>" class="btn btn-outline-primary">
+            <a href="<?= $sRootPath ?>/v2/recursos/reservar?evento=<?= $eventId ?>" class="btn btn-ghost-secondary">
               <i class="fa-solid fa-door-open me-1"></i><?= gettext('Reservar sala') ?>
             </a>
           <?php endif; ?>
           <?php if ($canEditEvents): ?>
             <?php if ($inactive): ?>
-              <button type="button" class="btn btn-outline-success activate-event" data-event_id="<?= $eventId ?>">
+              <button type="button" class="btn btn-ghost-success activate-event" data-event_id="<?= $eventId ?>">
                 <i class="fa-solid fa-circle-check me-1"></i><?= gettext('Activate') ?>
               </button>
             <?php else: ?>
-              <button type="button" class="btn btn-outline-secondary deactivate-event" data-event_id="<?= $eventId ?>">
+              <button type="button" class="btn btn-ghost-secondary deactivate-event" data-event_id="<?= $eventId ?>">
                 <i class="fa-solid fa-circle-xmark me-1"></i><?= gettext('Deactivate') ?>
               </button>
             <?php endif; ?>
-            <a href="<?= $sRootPath ?>/event/editor/<?= $eventId ?>" class="btn btn-primary">
-              <i class="fa-solid fa-pencil me-1"></i><?= gettext('Edit') ?>
-            </a>
           <?php endif; ?>
+          <a href="<?= $sRootPath ?>/event/dashboard" class="btn btn-ghost-secondary ms-auto">
+            <i class="fa-solid fa-chevron-left me-1"></i><?= gettext('Back to Events') ?>
+          </a>
         </div>
       </div>
     </div>
@@ -252,7 +254,7 @@ $inactive = (int) $event->getInActive() === 1;
     <?php endif; ?>
   </div>
 
-  <div class="col-lg-4">
+  <div class="col-12 col-xl-4 sara-ficha-lateral">
     <!--
       Volunteer v2 staffing (#9713, design §3.5). Read-only: who is needed and how many are
       short, per occurrence linked to this event. The route decided whether it may be shown

@@ -13,7 +13,7 @@ include SystemURLs::getDocumentRoot() . '/Include/partials/dashboard-switch.php'
 ?>
 
 <!-- Stat Cards -->
-<div class="row row-cards mb-3 g-2">
+<div class="row row-cards mb-3 g-2 sara-painel-numeros">
   <div class="col-6 col-lg-3">
     <div class="card card-sm">
       <div class="card-body">
@@ -202,11 +202,11 @@ foreach ($monthlyData as $monthData):
         <thead>
           <tr>
             <th><?= gettext('Event') ?></th>
-            <th><?= gettext('Type') ?></th>
+            <th class="d-none d-md-table-cell"><?= gettext('Type') ?></th>
             <th class="text-center"><?= gettext('Attendance') ?></th>
-            <th><?= gettext('Headcount') ?></th>
+            <th class="d-none d-md-table-cell"><?= gettext('Headcount') ?></th>
             <th><?= gettext('Date') ?></th>
-            <th class="text-center"><?= gettext('Status') ?></th>
+            <th class="text-center d-none d-md-table-cell"><?= gettext('Status') ?></th>
             <?php if ($canEditEvents): ?>
               <th class="text-center no-export"><?= gettext('Actions') ?></th>
             <?php endif; ?>
@@ -256,9 +256,9 @@ foreach ($monthlyData as $monthData):
         <tbody>
           <tr class="bg-surface-secondary">
             <td><strong><?= gettext('Monthly Averages') ?></strong></td>
+            <td class="d-none d-md-table-cell"></td>
             <td></td>
-            <td></td>
-            <td>
+            <td class="d-none d-md-table-cell">
               <?php
               $avgParts = [];
               foreach ($averages as $avg) {
@@ -278,9 +278,9 @@ foreach ($monthlyData as $monthData):
         <tbody>
           <tr class="bg-surface-secondary">
             <td><strong><?= gettext('Monthly Averages') ?></strong></td>
+            <td class="d-none d-md-table-cell"></td>
             <td></td>
-            <td></td>
-            <td>
+            <td class="d-none d-md-table-cell">
               <?php
               $avgParts = [];
               foreach ($averages as $avg) {
