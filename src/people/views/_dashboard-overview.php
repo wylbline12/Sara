@@ -5,9 +5,9 @@ use ChurchCRM\Utils\InputUtils;
 
 ?>
 <!-- Stat Cards Row -->
-<div class="row row-cards mb-3 g-2">
+<div class="row row-cards mb-3 g-2 sara-painel-numeros">
     <?php if ($canReviewSelfRegistrations) { ?>
-    <div class="col-6 col-md-4 col-lg">
+    <div class="col-6 col-md-4 col-xl">
         <a href="<?= $sRootPath ?>/people/self-register" class="card card-sm text-decoration-none" id="selfRegisterDashboardCard">
             <div class="card-body">
                 <div class="row align-items-center">
@@ -25,7 +25,7 @@ use ChurchCRM\Utils\InputUtils;
         </a>
     </div>
     <?php } ?>
-    <div class="col-6 col-md-4 col-lg">
+    <div class="col-6 col-md-4 col-xl">
         <a href="<?= $sRootPath ?>/people/family" class="card card-sm text-decoration-none">
             <div class="card-body">
                 <div class="row align-items-center">
@@ -42,7 +42,7 @@ use ChurchCRM\Utils\InputUtils;
             </div>
         </a>
     </div>
-    <div class="col-6 col-md-4 col-lg">
+    <div class="col-6 col-md-4 col-xl">
         <a href="<?= $sRootPath ?>/people/list" class="card card-sm text-decoration-none">
             <div class="card-body">
                 <div class="row align-items-center">
@@ -59,7 +59,7 @@ use ChurchCRM\Utils\InputUtils;
             </div>
         </a>
     </div>
-    <div class="col-6 col-md-4 col-lg">
+    <div class="col-6 col-md-4 col-xl">
         <a href="<?= $sRootPath ?>/groups/dashboard" class="card card-sm text-decoration-none">
             <div class="card-body">
                 <div class="row align-items-center">
@@ -76,7 +76,7 @@ use ChurchCRM\Utils\InputUtils;
             </div>
         </a>
     </div>
-    <div class="col-6 col-md-4 col-lg">
+    <div class="col-6 col-md-4 col-xl">
         <?php if ($sundaySchoolEnabled): ?>
         <a href="<?= $sRootPath ?>/groups/sundayschool" class="card card-sm text-decoration-none">
             <div class="card-body">
@@ -111,7 +111,7 @@ use ChurchCRM\Utils\InputUtils;
         </div>
         <?php endif; ?>
     </div>
-    <div class="col-6 col-md-4 col-lg">
+    <div class="col-6 col-md-4 col-xl">
         <?php if ($eventsEnabled): ?>
         <a href="<?= $sRootPath ?>/event/dashboard" class="card card-sm text-decoration-none">
             <div class="card-body">
@@ -264,7 +264,7 @@ use ChurchCRM\Utils\InputUtils;
         </div>
         <div class="card mb-3" id="anniversaryCard">
             <div class="card-header d-flex align-items-center">
-                <h3 class="card-title"><i class="fa-solid fa-heart me-2"></i><?= gettext('Anniversaries') ?></h3>
+                <h3 class="card-title"><i class="fa-solid fa-heart me-2"></i><?= gettext('Aniversários de casamento') ?></h3>
             </div>
             <div class="card-body p-0">
                 <p class="text-body-secondary small px-3 pt-3 mb-2"><?= sprintf(gettext('Past 7 days and next %d days'), $peopleDays) ?></p>

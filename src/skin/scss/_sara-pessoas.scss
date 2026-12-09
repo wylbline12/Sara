@@ -87,3 +87,32 @@ button.sara-iniciais {
         }
     }
 }
+
+// Painel de pessoas: números grandes e rótulos que não quebram no meio da palavra.
+.sara-painel-numeros {
+    .card {
+        height: 100%;
+    }
+
+    .avatar {
+        --tblr-avatar-size: 2.25rem;
+    }
+
+    .col {
+        min-width: 0;
+
+        > div:first-child {
+            font-family: var(--sara-fonte-titulo, inherit);
+            font-size: 1.5rem;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        > div:last-child {
+            font-size: 0.8125rem;
+            line-height: 1.25;
+            word-break: normal;
+            overflow-wrap: normal;
+        }
+    }
+}
