@@ -1,0 +1,200 @@
+/* Indicadores da rede (SARA). */
+
+.indicadores-numero,
+.indicadores-tabela td {
+  font-variant-numeric: tabular-nums;
+}
+
+.indicadores-tabela .indicadores-total {
+  border-top: 2px solid var(--tblr-border-color-dark, var(--tblr-border-color));
+  font-weight: 600;
+}
+
+.indicadores-serie-1 {
+  --indicadores-cor: #257de0;
+}
+.indicadores-serie-2 {
+  --indicadores-cor: #f47230;
+}
+.indicadores-serie-3 {
+  --indicadores-cor: #00b894;
+}
+.indicadores-serie-4 {
+  --indicadores-cor: #f2a600;
+}
+.indicadores-serie-5 {
+  --indicadores-cor: #ee7fac;
+}
+.indicadores-serie-6 {
+  --indicadores-cor: #008a17;
+}
+.indicadores-serie-7 {
+  --indicadores-cor: #6a4ce2;
+}
+.indicadores-serie-8 {
+  --indicadores-cor: #ec4647;
+}
+
+[data-bs-theme="dark"] .indicadores-serie-1 {
+  --indicadores-cor: #338ced;
+}
+[data-bs-theme="dark"] .indicadores-serie-2 {
+  --indicadores-cor: #e76624;
+}
+[data-bs-theme="dark"] .indicadores-serie-3 {
+  --indicadores-cor: #00a888;
+}
+[data-bs-theme="dark"] .indicadores-serie-4 {
+  --indicadores-cor: #d28e05;
+}
+[data-bs-theme="dark"] .indicadores-serie-5 {
+  --indicadores-cor: #e24d8b;
+}
+[data-bs-theme="dark"] .indicadores-serie-6 {
+  --indicadores-cor: #0aac23;
+}
+[data-bs-theme="dark"] .indicadores-serie-7 {
+  --indicadores-cor: #9887ef;
+}
+[data-bs-theme="dark"] .indicadores-serie-8 {
+  --indicadores-cor: #eb6263;
+}
+
+.indicadores-chave {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-right: 0.375rem;
+  border-radius: 2px;
+  background: var(--indicadores-cor);
+  vertical-align: -0.05em;
+}
+
+.indicadores-grafico {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 0.5rem;
+  margin-bottom: 1.75rem;
+  border-bottom: 1px solid var(--tblr-border-color);
+}
+
+.indicadores-coluna {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  outline: none;
+}
+
+.indicadores-pilha {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  width: 100%;
+  height: 13rem;
+}
+
+.indicadores-rotulo {
+  font-size: 0.75rem;
+  color: var(--tblr-secondary-color);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 0.25rem;
+}
+
+.indicadores-barra {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: min(100%, 2.5rem);
+  min-height: 0;
+}
+
+.indicadores-segmento {
+  flex-basis: 0;
+  min-height: 2px;
+  background: var(--indicadores-cor);
+}
+
+.indicadores-segmento:first-child {
+  border-radius: 4px 4px 0 0;
+}
+
+.indicadores-mes {
+  position: absolute;
+  top: 100%;
+  padding-top: 0.25rem;
+  font-size: 0.75rem;
+  color: var(--tblr-secondary-color);
+  white-space: nowrap;
+}
+
+.indicadores-coluna:hover .indicadores-barra,
+.indicadores-coluna:focus-visible .indicadores-barra {
+  filter: brightness(1.08);
+}
+
+.indicadores-coluna:focus-visible .indicadores-barra {
+  outline: 2px solid var(--tblr-primary);
+  outline-offset: 2px;
+}
+
+.indicadores-dica {
+  position: absolute;
+  bottom: calc(100% - 3rem);
+  left: 50%;
+  z-index: 5;
+  display: none;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 10rem;
+  padding: 0.5rem 0.625rem;
+  transform: translateX(-50%);
+  font-size: 0.75rem;
+  white-space: nowrap;
+  color: var(--tblr-body-color);
+  background: var(--tblr-bg-surface);
+  border: 1px solid var(--tblr-border-color);
+  border-radius: var(--tblr-border-radius);
+  box-shadow: var(--tblr-box-shadow);
+  pointer-events: none;
+}
+
+.indicadores-coluna:first-child .indicadores-dica {
+  left: 0;
+  transform: none;
+}
+
+.indicadores-coluna:last-child .indicadores-dica {
+  right: 0;
+  left: auto;
+  transform: none;
+}
+
+.indicadores-coluna:hover .indicadores-dica,
+.indicadores-coluna:focus-visible .indicadores-dica {
+  display: flex;
+}
+
+@media (max-width: 575.98px) {
+  .indicadores-grafico {
+    gap: 0.125rem;
+  }
+
+  .indicadores-mes {
+    font-size: 0.625rem;
+  }
+}
+
+.indicadores-tabela th[scope="row"],
+.indicadores-tabela thead th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--tblr-bg-surface);
+}
+
+.indicadores-tabela thead th:first-child {
+  background: linear-gradient(var(--tblr-table-th-bg), var(--tblr-table-th-bg)), var(--tblr-bg-surface);
+}

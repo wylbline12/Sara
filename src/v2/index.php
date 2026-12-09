@@ -26,5 +26,6 @@ require __DIR__ . '/routes/discipulado.php';
 require __DIR__ . '/routes/oracao.php';
 require __DIR__ . '/routes/gabinete.php';
 require __DIR__ . '/routes/financeiro.php';
+require __DIR__ . '/routes/indicadores.php';
 
 $app->run();
