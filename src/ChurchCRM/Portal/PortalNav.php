@@ -46,6 +46,7 @@ class PortalNav
     public const ORACAO = 'oracao';
     public const GABINETE = 'gabinete';
     public const CONTRIBUIR = 'contribuir';
+    public const MEUS_DADOS = 'meus-dados';
 
     /**
      * @return array<int, array{id: string, label: string, url: string, icon: string, capability: string|string[]|null, active: bool, badge: string}>
@@ -184,6 +185,18 @@ class PortalNav
                 'label' => gettext('Falar com um pastor'),
                 'url' => $rootPath . '/portal/gabinete',
                 'icon' => 'fa-solid fa-user-tie',
+                'capability' => null,
+                'badge' => '',
+            ]]);
+        }
+
+        // SARA: os próprios dados (LGPD): baixar, pedir correção ou exclusão, retirar a autorização.
+        if ($pessoa !== null) {
+            array_splice($entries, (int) array_search(self::PROFILE, array_column($entries, 'id'), true) + 1, 0, [[
+                'id' => self::MEUS_DADOS,
+                'label' => gettext('Meus dados'),
+                'url' => $rootPath . '/portal/meus-dados',
+                'icon' => 'fa-solid fa-user-shield',
                 'capability' => null,
                 'badge' => '',
             ]]);

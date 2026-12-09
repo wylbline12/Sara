@@ -1,0 +1,92 @@
+{% extends "layout.html.twig" %}
+
+{#
+  SARA — os próprios dados da pessoa (LGPD): baixar, pedir correção ou exclusão, retirar ou dar a
+  autorização e acompanhar as respostas.
+  Variáveis: `pageTitle`, `consentimento`, `tipos`, `pedidos`, `prazo`, `dados`, `erros`, `feito`.
+#}
+
+{% block content %}
+<div class="portal-meus-dados">
+    <h1 class="portal-page-title">{{ gettext('Meus dados') }}</h1>
+
+    {% if feito == 'pedido' %}
+    <div class="alert alert-success" role="status">{{ gettext('Pedido enviado. Você recebe a resposta aqui e um aviso no aplicativo.') }}</div>
+    {% elseif feito == 'revogado' %}
+    <div class="alert alert-info" role="status">{{ gettext('Autorização retirada. A igreja foi avisada para parar os usos que dependiam dela.') }}</div>
+    {% elseif feito == 'autorizado' %}
+    <div class="alert alert-success" role="status">{{ gettext('Obrigado! Sua autorização foi registrada.') }}</div>
+    {% endif %}
+
+    <section class="portal-card" id="meusDadosBaixar">
+        <h2 class="portal-card-title"><i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i><span>{{ gettext('Uma cópia dos seus dados') }}</span></h2>
+        <p class="portal-card-text">{{ gettext('Baixe tudo o que a igreja guarda sobre você: cadastro, grupos, células, presenças, escalas, pedidos, inscrições e contribuições. O arquivo pode ser aberto por outros sistemas.') }}</p>
+        <a class="btn btn-primary" href="{{ url('/portal/meus-dados/baixar') }}"><i class="fa-solid fa-download me-2" aria-hidden="true"></i>{{ gettext('Baixar meus dados') }}</a>
+    </section>
+
+    <section class="portal-card" id="meusDadosAutorizacao">
+        <h2 class="portal-card-title"><i class="fa-solid fa-user-shield" aria-hidden="true"></i><span>{{ gettext('Sua autorização') }}</span></h2>
+        {% if consentimento %}
+        <p class="portal-card-text">{{ consentimento }}</p>
+        <details class="portal-meus-dados-revogar">
+            <summary class="btn btn-outline-danger">{{ gettext('Retirar a autorização') }}</summary>
+            <form method="post" action="{{ url('/portal/meus-dados/revogar') }}">
+                {{ csrf_field() }}
+                <p class="portal-card-text">{{ gettext('A igreja deixa de usar seus dados no que dependia da autorização, como avisos e escalas. O que a lei manda guardar, como contribuições, continua guardado.') }}</p>
+                <button type="submit" class="btn btn-danger">{{ gettext('Sim, retirar') }}</button>
+            </form>
+        </details>
+        {% else %}
+        <p class="portal-card-text">{{ gettext('Não há autorização sua registrada para o uso dos seus dados.') }}</p>
+        <form method="post" action="{{ url('/portal/meus-dados/autorizar') }}">
+            {{ csrf_field() }}
+            <button type="submit" class="btn btn-outline-primary">{{ gettext('Autorizar o uso dos meus dados') }}</button>
+        </form>
+        {% endif %}
+        <p class="portal-card-text mt-3 mb-0"><a href="{{ url('/portal/privacidade') }}">{{ gettext('Ler a política de privacidade') }}</a></p>
+    </section>
+
+    <section class="portal-card" id="meusDadosPedir">
+        <h2 class="portal-card-title"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i><span>{{ gettext('Fazer um pedido') }}</span></h2>
+        <p class="portal-card-text">{{ gettext('A igreja responde em até %d dias.')|format(prazo) }}</p>
+        <form method="post" action="{{ url('/portal/meus-dados') }}">
+            {{ csrf_field() }}
+            <div class="mb-3">
+                <label class="form-label" for="meusDadosTipo">{{ gettext('O que você quer') }}</label>
+                <select class="form-select{% if erros.tipo is defined %} is-invalid{% endif %}" id="meusDadosTipo" name="tipo" required>
+                    <option value="">{{ gettext('Escolha') }}</option>
+                    {% for chave, rotulo in tipos %}
+                    <option value="{{ chave }}" {% if (dados.tipo ?? '') == chave %}selected{% endif %}>{{ rotulo }}</option>
+                    {% endfor %}
+                </select>
+                {% if erros.tipo is defined %}<div class="invalid-feedback">{{ erros.tipo }}</div>{% endif %}
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="meusDadosDetalhe">{{ gettext('Detalhes') }}</label>
+                <textarea class="form-control{% if erros.detalhe is defined %} is-invalid{% endif %}" id="meusDadosDetalhe" name="detalhe" rows="3" maxlength="1000" placeholder="{{ gettext('Ex.: meu celular mudou para (11) 90000-0000') }}">{{ dados.detalhe ?? '' }}</textarea>
+                {% if erros.detalhe is defined %}<div class="invalid-feedback">{{ erros.detalhe }}</div>{% endif %}
+            </div>
+            <button type="submit" class="btn btn-primary">{{ gettext('Enviar pedido') }}</button>
+        </form>
+    </section>
+
+    {% if pedidos is not empty %}
+    <section class="portal-card" id="meusDadosPedidos">
+        <h2 class="portal-card-title"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i><span>{{ gettext('Seus pedidos') }}</span></h2>
+        <ul class="portal-meus-dados-lista">
+            {% for p in pedidos %}
+            <li>
+                <div class="portal-meus-dados-topo">
+                    <strong>{{ p.tipo }}</strong>
+                    <span class="badge {{ p.status == 'aberto' ? 'bg-warning-lt' : (p.status == 'atendido' ? 'bg-success-lt' : 'bg-secondary-lt') }}">{{ p.situacao }}</span>
+                </div>
+                <p class="portal-meus-dados-detalhe">{{ gettext('Feito em %s')|format(p.feitoEm) }}{% if p.status == 'aberto' %} · {{ gettext('resposta até %s')|format(p.prazo) }}{% endif %}</p>
+                {% if p.detalhe %}<p class="portal-meus-dados-texto">{{ p.detalhe }}</p>{% endif %}
+                {% if p.resposta %}<p class="portal-meus-dados-resposta"><strong>{{ gettext('Resposta:') }}</strong> {{ p.resposta }}</p>{% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

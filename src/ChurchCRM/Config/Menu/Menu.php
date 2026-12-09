@@ -50,7 +50,7 @@ class Menu
             'Communication' => gettext('Comunicação'),
             'Deposits', 'Fundraiser' => gettext('Finanças'),
             'Indicadores', 'Reports' => gettext('Relatórios'),
-            'Admin' => gettext('Administração'),
+            'Privacidade', 'Admin' => gettext('Administração'),
             default => null,
         };
     }
@@ -97,6 +97,7 @@ class Menu
 
         // Admin menu is always last (at bottom of nav)
         if ($isAdmin) {
+            $menus['Privacidade'] = new MenuItem(gettext('Privacidade (LGPD)'), 'v2/privacidade', true, 'fa-user-shield');
             $menus['Admin'] = self::getAdminMenu($isAdmin);
         }
 

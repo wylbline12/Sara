@@ -3330,4 +3330,41 @@
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
     </table>
+    <table name="pedido_titular_ptt" idMethod="native" phpName="PedidoTitular" description="Pedido de uma pessoa sobre os próprios dados (LGPD, art. 18)">
+        <column name="ptt_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="ptt_igr_ID" phpName="IgrejaId" type="INTEGER" required="true"/>
+        <column name="ptt_per_ID" phpName="PessoaId" type="SMALLINT" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="ptt_Tipo" phpName="Tipo" type="VARCHAR" size="20" required="true"/>
+        <column name="ptt_Detalhe" phpName="Detalhe" type="VARCHAR" size="1000" required="true" defaultValue=""/>
+        <column name="ptt_Status" phpName="Status" type="CHAR" sqlType="enum(&apos;aberto&apos;,&apos;atendido&apos;,&apos;recusado&apos;)" required="true" defaultValue="aberto"/>
+        <column name="ptt_Resposta" phpName="Resposta" type="VARCHAR" size="1000" required="true" defaultValue=""/>
+        <column name="ptt_Origem" phpName="Origem" type="VARCHAR" size="10" required="true" defaultValue="portal"/>
+        <column name="ptt_CriadoEm" phpName="CriadoEm" type="TIMESTAMP" required="true"/>
+        <column name="ptt_Prazo" phpName="Prazo" type="DATE" required="true"/>
+        <column name="ptt_AtendidoEm" phpName="AtendidoEm" type="TIMESTAMP"/>
+        <column name="ptt_AtendidoPor" phpName="AtendidoPor" type="INTEGER"/>
+        <index name="ptt_fila">
+            <index-column name="ptt_igr_ID"/>
+            <index-column name="ptt_Status"/>
+            <index-column name="ptt_Prazo"/>
+        </index>
+        <index name="ptt_pessoa">
+            <index-column name="ptt_per_ID"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+    <table name="tratamento_dados_tdd" idMethod="native" phpName="TratamentoDeDados" description="O que a rede faz com os dados e com qual base legal (LGPD, art. 37)">
+        <column name="tdd_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="tdd_Finalidade" phpName="Finalidade" type="VARCHAR" size="120" required="true"/>
+        <column name="tdd_Dados" phpName="Dados" type="VARCHAR" size="300" required="true" defaultValue=""/>
+        <column name="tdd_BaseLegal" phpName="BaseLegal" type="VARCHAR" size="30" required="true"/>
+        <column name="tdd_Sensivel" phpName="Sensivel" type="BOOLEAN" size="1" required="true" defaultValue="false"/>
+        <column name="tdd_Retencao" phpName="Retencao" type="VARCHAR" size="150" required="true" defaultValue=""/>
+        <column name="tdd_Ordem" phpName="Ordem" type="INTEGER" required="true" defaultValue="0"/>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
 </database>

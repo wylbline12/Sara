@@ -1,0 +1,77 @@
+// SARA — "Meus dados" no portal do membro (LGPD). Só propriedades lógicas: o portal não é
+// espelhado para RTL.
+
+.portal-meus-dados {
+    .portal-card + .portal-card {
+        margin-block-start: 1rem;
+    }
+}
+
+.portal-meus-dados-revogar {
+    > summary {
+        list-style: none;
+    }
+
+    > summary::-webkit-details-marker {
+        display: none;
+    }
+
+    &[open] > summary {
+        display: none;
+    }
+}
+
+.portal-meus-dados-lista {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    > li {
+        padding-block: 0.75rem;
+        border-block-end: 1px solid var(--tblr-border-color-translucent);
+    }
+
+    > li:last-child {
+        border-block-end: 0;
+    }
+}
+
+.portal-meus-dados-topo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.portal-meus-dados-detalhe {
+    margin: 0.25rem 0 0;
+    font-size: 0.875rem;
+    color: var(--tblr-secondary);
+}
+
+.portal-meus-dados-texto,
+.portal-meus-dados-resposta {
+    margin: 0.5rem 0 0;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.portal-privacidade-usos {
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+
+    > li {
+        display: flex;
+        flex-direction: column;
+        gap: 0.125rem;
+        padding-block: 0.625rem;
+        border-block-end: 1px solid var(--tblr-border-color-translucent);
+    }
+
+    span {
+        font-size: 0.875rem;
+        color: var(--tblr-secondary);
+    }
+}

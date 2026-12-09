@@ -1,7 +1,7 @@
 {% extends "layout.html.twig" %}
 {#
   Public privacy policy (LGPD) at GET /portal/privacidade.
-  Variables: `pageTitle`, `secoes` [{titulo, paragrafos[]}].
+  Variables: `pageTitle`, `secoes` [{titulo, paragrafos[]}], `usos` [{finalidade, dados, baseNome, sensivel, retencao}].
 #}
 {% block nav %}{% endblock %}
 {% block content %}
@@ -17,6 +17,19 @@
                 <p class="portal-card-text">{{ paragrafo }}</p>
             {% endfor %}
         {% endfor %}
+        {% if usos is not empty %}
+            <h2 class="portal-card-title">{{ gettext('Cada uso e a sua base legal') }}</h2>
+            <ul class="portal-privacidade-usos">
+                {% for uso in usos %}
+                <li>
+                    <strong>{{ uso.finalidade }}</strong>
+                    {% if uso.dados %}<span>{{ uso.dados }}</span>{% endif %}
+                    <span>{{ gettext('Base legal: %s')|format(uso.baseNome) }}{% if uso.sensivel %} · {{ gettext('inclui dado sensível') }}{% endif %}</span>
+                    {% if uso.retencao %}<span>{{ gettext('Guardado: %s')|format(uso.retencao) }}</span>{% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
     </article>
 </div>
 {% endblock %}
