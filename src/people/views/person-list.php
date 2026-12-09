@@ -35,7 +35,7 @@ function emptyOrUnassignedJSON($stuff): string
     return empty($stuff) ? 'Unassigned' : InputUtils::escapeHTML(json_encode($stuff, JSON_UNESCAPED_UNICODE));
 }
 
-$sPageTitle = gettext(ucfirst($sMode)) . ' ' . gettext('Listing');
+$sPageTitle = $sMode === 'Person' ? gettext('People') : gettext('People') . ' · ' . $sMode;
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 // Load compiled webpack assets for people list
 echo '<link rel="stylesheet" href="' . SystemURLs::assetVersioned('/skin/v2/people-list.min.css') . '">';
@@ -142,72 +142,87 @@ $personListColumns = [
     (object) ['name' => 'Properties', 'displayFunction' => 'getPropertiesString', 'visible' => 'false', 'emptyOrUnassigned' => 'true'],
     (object) ['name' => 'Custom', 'displayFunction' => 'getCustomFields', 'visible' => 'false', 'emptyOrUnassigned' => 'true'],
     (object) ['name' => 'Group', 'displayFunction' => 'getGroups', 'visible' => 'true', 'emptyOrUnassigned' => 'true'],
+    (object) ['name' => 'LGPD', 'displayFunction' => '', 'visible' => 'true', 'emptyOrUnassigned' => 'false', 'isLgpd' => true],
     (object) ['name' => 'Deceased Status', 'displayFunction' => '', 'visible' => 'false', 'emptyOrUnassigned' => 'false', 'isDeceasedStatus' => true],
 ];
 
 ?>
 
+
 <?php
-// Calculate data quality status
 $hasDataQualityIssues = $genderDataCheckCount > 0 || $roleDataCheckCount > 0 ||
                         $classificationDataCheckCount > 0;
+$canEditRecords = AuthenticationManager::getCurrentUser()->isEditRecordsEnabled();
+$statusLinks = [
+    'active'   => [gettext('Active'), SystemURLs::getRootPath() . '/people/list'],
+    'inactive' => [gettext('Inactive'), SystemURLs::getRootPath() . '/people/list?personActiveStatus=inactive'],
+    'all'      => [gettext('All'), SystemURLs::getRootPath() . '/people/list?personActiveStatus=all'],
+];
 ?>
 
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <?php if ($canEditRecords): ?>
+    <a href="<?= SystemURLs::getRootPath() ?>/PersonEditor.php" class="btn btn-primary">
+        <i class="fa-solid fa-user-plus me-1"></i><?= gettext('Add New Person') ?>
+    </a>
+    <a href="<?= SystemURLs::getRootPath() ?>/FamilyEditor.php" class="btn btn-outline-secondary">
+        <i class="fa-solid fa-people-roof me-1"></i><?= gettext('Add New Family') ?>
+    </a>
+    <?php endif; ?>
+    <nav class="btn-group ms-sm-auto sara-pessoas-situacao" aria-label="<?= gettext('Mostrar pessoas') ?>">
+        <?php foreach ($statusLinks as $status => [$rotulo, $url]): ?>
+        <a href="<?= $url ?>" class="btn <?= $personActiveStatus === $status ? 'btn-secondary active' : 'btn-outline-secondary' ?>"<?= $personActiveStatus === $status ? ' aria-current="page"' : '' ?>><?= $rotulo ?></a>
+        <?php endforeach; ?>
+    </nav>
+</div>
+
 <?php if ($hasDataQualityIssues): ?>
-<!-- Data Quality Alert -->
-<div class="alert alert-warning alert-dismissible fade show mb-3" role="alert">
-    <div class="d-flex align-items-center">
-        <div class="me-3">
-            <i class="fa-solid fa-clipboard-check fa-2x"></i>
-        </div>
-        <div>
-            <strong><?= gettext('Data Quality') ?>:</strong>
-            <?php
-            $issues = [];
-            if ($genderDataCheckCount > 0) {
-                $issues[] = '<a href="' . SystemURLs::getRootPath() . '/people/list?Gender=0" class="alert-link">' .
-                            sprintf(gettext('%d missing gender'), $genderDataCheckCount) . '</a>';
-            }
-            if ($roleDataCheckCount > 0) {
-                $issues[] = '<a href="' . SystemURLs::getRootPath() . '/people/list?FamilyRole=0" class="alert-link">' .
-                            sprintf(gettext('%d missing role'), $roleDataCheckCount) . '</a>';
-            }
-            if ($classificationDataCheckCount > 0) {
-                $issues[] = '<a href="' . SystemURLs::getRootPath() . '/people/list?Classification=0" class="alert-link">' .
-                            sprintf(gettext('%d missing classification'), $classificationDataCheckCount) . '</a>';
-            }
-            echo implode(' · ', $issues);
-            ?>
-        </div>
-    </div>
-    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-</div>
-<?php endif; ?>
-
-<?php if ($personActiveStatus !== 'all'): ?>
-<div class="alert alert-info d-flex align-items-center mb-3 py-2">
-    <i class="fa-solid fa-info-circle me-2"></i>
+<div class="alert alert-warning alert-dismissible d-flex align-items-center gap-2 mb-3 py-2" role="alert">
+    <i class="fa-solid fa-clipboard-check" aria-hidden="true"></i>
     <div>
-        <?php if ($personActiveStatus === 'active'): ?>
-            <?= gettext('Showing active people only.') ?>
-            <a href="<?= SystemURLs::getRootPath() ?>/people/list?personActiveStatus=all" class="alert-link ms-1"><?= gettext('View all (including inactive)') ?></a>
-            &middot;
-            <a href="<?= SystemURLs::getRootPath() ?>/people/list?personActiveStatus=inactive" class="alert-link"><?= gettext('View inactive only') ?></a>
-        <?php else: ?>
-            <?= gettext('Showing inactive people only.') ?>
-            <a href="<?= SystemURLs::getRootPath() ?>/people/list" class="alert-link ms-1"><?= gettext('View active only') ?></a>
-            &middot;
-            <a href="<?= SystemURLs::getRootPath() ?>/people/list?personActiveStatus=all" class="alert-link"><?= gettext('View all (including inactive)') ?></a>
-        <?php endif; ?>
+        <strong><?= gettext('Data Quality') ?>:</strong>
+        <?php
+        $issues = [];
+        if ($genderDataCheckCount > 0) {
+            $issues[] = '<a href="' . SystemURLs::getRootPath() . '/people/list?Gender=0" class="alert-link">' .
+                        sprintf(gettext('%d missing gender'), $genderDataCheckCount) . '</a>';
+        }
+        if ($roleDataCheckCount > 0) {
+            $issues[] = '<a href="' . SystemURLs::getRootPath() . '/people/list?FamilyRole=0" class="alert-link">' .
+                        sprintf(gettext('%d missing role'), $roleDataCheckCount) . '</a>';
+        }
+        if ($classificationDataCheckCount > 0) {
+            $issues[] = '<a href="' . SystemURLs::getRootPath() . '/people/list?Classification=0" class="alert-link">' .
+                        sprintf(gettext('%d missing classification'), $classificationDataCheckCount) . '</a>';
+        }
+        echo implode(' · ', $issues);
+        ?>
     </div>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="<?= gettext('Close') ?>"></button>
 </div>
 <?php endif; ?>
 
-<div class="card mb-3">
-    <div class="card-header">
-        <h3 class="card-title"><i class="fa-solid fa-filter me-1"></i> <span id="filters-title"></span></h3>
+<div class="card sara-pessoas-lista">
+    <div class="card-header flex-wrap gap-2">
+        <h3 class="card-title">
+            <span id="people-title"></span>
+            <span class="badge bg-secondary-lt ms-1" id="people-count"></span>
+        </h3>
+        <div class="card-actions btn-list">
+            <button id="toggleFilters" type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#people-filters" aria-expanded="false" aria-controls="people-filters">
+                <i class="fa-solid fa-sliders me-1" aria-hidden="true"></i><span id="filters-title"></span>
+                <span class="badge bg-primary text-primary-fg ms-1 d-none" id="filters-count"></span>
+            </button>
+            <button id="AddAllToCart" type="button" class="btn btn-sm btn-outline-secondary">
+                <i class="fa-solid fa-cart-plus me-1" aria-hidden="true"></i><span id="add-all-cart-text"></span>
+            </button>
+            <button id="RemoveAllFromCart" type="button" class="btn btn-sm btn-ghost-danger">
+                <i class="fa-solid fa-trash me-1" aria-hidden="true"></i><span id="remove-all-cart-text"></span>
+            </button>
+        </div>
     </div>
-    <div class="card-body">
+    <div id="people-filters" class="collapse">
+        <div class="card-body border-bottom bg-body-tertiary">
         <div class="row g-3">
             <!-- Demographics and Classification Row -->
             <div class="col-12 col-sm-6 col-lg-3">
@@ -269,24 +284,11 @@ $hasDataQualityIssues = $genderDataCheckCount > 0 || $roleDataCheckCount > 0 ||
                 </div>
             </div>
         </div>
-        <div class="mt-3">
-            <button id="ClearFilter" type="button" class="btn btn-secondary w-100">
-                <i class="fa-solid fa-xmark me-1"></i> <span id="clear-filter-text"></span>
-            </button>
-        </div>
-    </div>
-</div>
-
-<div class="card">
-    <div class="card-header">
-        <h3 class="card-title"><i class="fa-solid fa-users me-1"></i> <span id="people-title"></span></h3>
-        <div class="card-actions btn-list">
-            <button id="AddAllToCart" type="button" class="btn btn-sm btn-primary">
-                <i class="fa-solid fa-cart-plus me-1"></i> <span id="add-all-cart-text"></span>
-            </button>
-            <button id="RemoveAllFromCart" type="button" class="btn btn-sm btn-outline-danger">
-                <i class="fa-solid fa-trash me-1"></i> <span id="remove-all-cart-text"></span>
-            </button>
+            <div class="mt-3 text-end">
+                <button id="ClearFilter" type="button" class="btn btn-sm btn-ghost-secondary">
+                    <i class="fa-solid fa-xmark me-1" aria-hidden="true"></i><span id="clear-filter-text"></span>
+                </button>
+            </div>
         </div>
     </div>
     <div class="card-body">
@@ -313,6 +315,7 @@ $hasDataQualityIssues = $genderDataCheckCount > 0 || $roleDataCheckCount > 0 ||
                         'Group' => gettext('Group'),
                         'Deceased Status' => gettext('Deceased'),
                     ];
+                    $columnPriority = ['Name' => 1, 'Phone' => 2, 'Classification' => 3, 'LGPD' => 4, 'Family Name' => 5, 'Group' => 6, 'Email' => 7];
                     foreach ($personListColumns as $column) {
                         // Output all columns - DataTables JS config controls visibility
                         $localizedHeader = $htmlColumnTitleMap[$column->name] ?? $column->name;
@@ -321,7 +324,8 @@ $hasDataQualityIssues = $genderDataCheckCount > 0 || $roleDataCheckCount > 0 ||
                         if ($column->name === 'Custom') {
                             echo '<th class="no-export">' . $localizedHeader . '</th>';
                         } else {
-                            echo '<th>' . $localizedHeader . '</th>';
+                            $prioridade = $columnPriority[$column->name] ?? null;
+                            echo '<th' . ($prioridade !== null ? ' data-priority="' . $prioridade . '"' : '') . '>' . $localizedHeader . '</th>';
                         }
                     }
                     // Export columns: one <th> per accessible custom field with real name as header.
@@ -364,17 +368,23 @@ $hasDataQualityIssues = $genderDataCheckCount > 0 || $roleDataCheckCount > 0 ||
                         $homePhone = $person->getHomePhone();
                         $cellPhone = $person->getCellPhone();
                         $hasPhone = false;
-                        if (!empty($homePhone)) {
-                            echo '<i class="fa-solid fa-house text-body-secondary me-1" title="' . gettext('Home') . '"></i><bdi dir="ltr">' . InputUtils::escapeHTML($homePhone) . '</bdi>';
+                        if (!empty($cellPhone)) {
+                            echo '<div class="text-nowrap"><i class="fa-solid fa-mobile-screen text-body-secondary me-1" title="' . gettext('Cell') . '"></i><bdi dir="ltr">' . InputUtils::escapeHTML($cellPhone) . '</bdi></div>';
                             $hasPhone = true;
                         }
-                        if (!empty($cellPhone)) {
-                            if ($hasPhone) echo '<br>';
-                            echo '<i class="fa-solid fa-mobile-screen text-body-secondary me-1" title="' . gettext('Cell') . '"></i><bdi dir="ltr">' . InputUtils::escapeHTML($cellPhone) . '</bdi>';
+                        if (!empty($homePhone)) {
+                            echo '<div class="text-nowrap small text-secondary"><i class="fa-solid fa-house me-1" title="' . gettext('Home') . '"></i><bdi dir="ltr">' . InputUtils::escapeHTML($homePhone) . '</bdi></div>';
                             $hasPhone = true;
                         }
                         if (!$hasPhone) {
                             echo '<span class="text-body-secondary">—</span>';
+                        }
+                    }
+                    elseif (isset($column->isLgpd)) {
+                        if ($person->getLgpdConsentimentoEm() !== null) {
+                            echo '<span class="badge bg-success-lt">' . gettext('Autorizado') . '</span>';
+                        } else {
+                            echo '<span class="badge bg-warning-lt">' . gettext('Pendente') . '</span>';
                         }
                     }
                     // Handle other columns
@@ -433,39 +443,41 @@ $hasDataQualityIssues = $genderDataCheckCount > 0 || $roleDataCheckCount > 0 ||
                         }
                         // Make person name clickable and add gender icon, role, and photo icon
                         elseif (in_array($column->displayFunction, ['getFullName', 'getFirstName', 'getLastName'], true)) {
-                            echo '<a href="' . $person->getViewURI() . '" class="fw-bold">' . InputUtils::escapeHTML($columnData) . '</a>';
-                            // Add deceased badge
-                            if ($person->isDeceased()) {
-                                echo ' <span class="badge bg-secondary-lt text-secondary" title="' . gettext('Deceased') . '"><i class="fa-solid fa-cross"></i></span>';
+                            $nomeCompleto = (string) $person->getFullName();
+                            $iniciais = mb_strtoupper(mb_substr((string) $person->getFirstName(), 0, 1) . mb_substr((string) $person->getLastName(), 0, 1));
+                            echo '<div class="d-flex align-items-center gap-2">';
+                            if ($column->displayFunction === 'getFullName' && $person->getPhoto()->hasUploadedPhoto()) {
+                                echo '<button type="button" class="avatar avatar-sm rounded-circle flex-shrink-0 border-0 sara-iniciais view-person-photo" data-person-id="' . $person->getId() . '" data-iniciais="' . InputUtils::escapeAttribute($iniciais) . '" title="' . gettext('View Photo') . '" aria-label="' . InputUtils::escapeAttribute(gettext('View Photo') . ': ' . $nomeCompleto) . '"><i class="fa-solid fa-camera sara-iniciais-foto" aria-hidden="true"></i></button>';
+                            } else {
+                                echo '<span class="avatar avatar-sm rounded-circle flex-shrink-0 sara-iniciais" data-iniciais="' . InputUtils::escapeAttribute($iniciais) . '" aria-hidden="true"></span>';
                             }
-                            if ($person->getNeedsReview()) {
-                                echo ' <span class="badge bg-warning-lt text-warning ms-1" title="' . gettext('Pending review') . '"><i class="fa-solid fa-user-clock"></i> ' . gettext('Pending review') . '</span>';
-                            }
-                            // Add role in parentheses
+                            echo '<div class="min-w-0">';
+                            echo '<a href="' . $person->getViewURI() . '" class="fw-semibold">' . InputUtils::escapeHTML($columnData) . '</a>';
+                            $detalhes = [];
                             $role = $person->getFamilyRoleName();
                             if (!empty($role) && $role !== 'Unassigned') {
-                                $role = gettext($role);
-                                echo ' <span class="text-body-secondary small">(' . InputUtils::escapeHTML($role) . ')</span>';
+                                $detalhes[] = InputUtils::escapeHTML(gettext($role));
                             }
-                            // Add gender icon
-                            $gender = $person->getGender();
-                            if ($gender == 1) { // Male
-                                echo ' <i class="fa-solid fa-mars text-primary" title="' . gettext('Male') . '"></i>';
-                            } elseif ($gender == 2) { // Female
-                                echo ' <i class="fa-solid fa-venus text-danger" title="' . gettext('Female') . '"></i>';
+                            $gender = (int) $person->getGender();
+                            if ($gender === 1) {
+                                $detalhes[] = '<i class="fa-solid fa-mars" title="' . gettext('Male') . '"></i>';
+                            } elseif ($gender === 2) {
+                                $detalhes[] = '<i class="fa-solid fa-venus" title="' . gettext('Female') . '"></i>';
                             }
-                            // Add photo icon if person has photo
-                            if ($column->displayFunction === 'getFullName' && $person->getPhoto()->hasUploadedPhoto()) {
-                                echo ' <button class="btn btn-sm btn-outline-secondary view-person-photo ms-1" data-person-id="' . $person->getId() . '" title="' . gettext('View Photo') . '">';
-                                echo '<i class="fa-solid fa-camera"></i>';
-                                echo '</button>';
+                            $selos = '';
+                            if ($person->isDeceased()) {
+                                $selos .= ' <span class="badge bg-secondary-lt" title="' . gettext('Deceased') . '"><i class="fa-solid fa-cross me-1"></i>' . gettext('Deceased') . '</span>';
                             }
-                            // Add inactive badge if person is deactivated
+                            if ($person->getNeedsReview()) {
+                                $selos .= ' <span class="badge bg-warning-lt" title="' . gettext('Pending review') . '"><i class="fa-solid fa-user-clock me-1"></i>' . gettext('Pending review') . '</span>';
+                            }
                             if ($column->displayFunction === 'getFullName' && !$person->isActive()) {
-                                echo ' <span class="badge bg-light text-dark ms-1" title="' . gettext('Inactive') . '">';
-                                echo '<i class="fa-solid fa-power-off"></i> ' . gettext('Inactive');
-                                echo '</span>';
+                                $selos .= ' <span class="badge bg-secondary-lt" title="' . gettext('Inactive') . '"><i class="fa-solid fa-power-off me-1"></i>' . gettext('Inactive') . '</span>';
                             }
+                            if ($detalhes !== [] || $selos !== '') {
+                                echo '<div class="small text-secondary">' . implode(' · ', $detalhes) . $selos . '</div>';
+                            }
+                            echo '</div></div>';
                         }
                         // Format groups nicely as badges - include hidden JSON for filtering
                         elseif ($column->displayFunction === 'getGroups') {
@@ -523,6 +535,14 @@ $hasDataQualityIssues = $genderDataCheckCount > 0 || $roleDataCheckCount > 0 ||
                             }
                         }
                         // Handle Family Status column (hidden for filter)
+                        elseif ($column->displayFunction === 'getClassificationName') {
+                            $classificacaoId = (int) $person->getClsId();
+                            if ($classificacaoId === 0) {
+                                echo '<span class="text-secondary small">' . InputUtils::escapeHTML((string) emptyOrUnassigned($columnData)) . '</span>';
+                            } else {
+                                echo '<span class="badge ' . ($classificacaoId === 1 ? 'bg-success-lt' : 'bg-secondary-lt') . '">' . InputUtils::escapeHTML((string) emptyOrUnassigned($columnData)) . '</span>';
+                            }
+                        }
                         elseif ($column->emptyOrUnassigned === 'true') {
                             if (is_array($columnData)) {
                                 echo emptyOrUnassignedJSON($columnData);

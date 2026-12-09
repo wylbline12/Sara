@@ -20,6 +20,8 @@ const visitPeopleList = () => {
     cy.visit("/people/list");
     cy.get("#members tbody tr", { timeout: 10000 }).should("have.length.greaterThan", 0);
     cy.get(".filter-DeceasedStatus").siblings(".ts-wrapper").find(".ts-control .item").should("contain", "Living");
+    cy.get("#toggleFilters").click();
+    cy.get("#people-filters").should("be.visible");
 };
 
 describe("People list exclude filters", () => {

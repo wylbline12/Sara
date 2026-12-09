@@ -7,3 +7,36 @@
   min-width: 2rem;
   width: auto;
 }
+
+.sara-iniciais::before {
+  content: attr(data-iniciais);
+}
+.sara-iniciais .sara-iniciais-foto {
+  display: none;
+}
+button.sara-iniciais {
+  cursor: zoom-in;
+  box-shadow: 0 0 0 2px var(--tblr-primary);
+}
+.sara-pessoas-lista #members td {
+  vertical-align: middle;
+}
+.sara-pessoas-lista #members .min-w-0 {
+  min-width: 0;
+}
+.sara-pessoas-lista #members td.dtr-control > .d-flex {
+  display: inline-flex !important;
+  vertical-align: middle;
+}
+.sara-pessoas-lista #members td.dtr-control {
+  white-space: nowrap;
+}
+.sara-pessoas-lista #members td.dtr-control > .d-flex {
+  max-width: calc(100% - 1.5rem);
+  white-space: normal;
+}
+.sara-iniciais {
+  background-color: var(--tblr-bg-surface-secondary);
+  color: var(--tblr-secondary);
+  font-weight: 600;
+}
