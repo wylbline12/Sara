@@ -218,7 +218,7 @@ $taxEmailError = filter_input(INPUT_GET, 'TaxEmailError', FILTER_DEFAULT);
                     <span class="text-body-secondary small" id="family-email-none"><i class="fa-solid fa-envelope-circle-check me-1"></i><?= gettext('No head of household or spouse can receive family email.') ?></span>
                     <?php } ?>
                     <?php if ($currentUser->isFinanceEnabled()) { ?>
-                    <span class="d-none text-nowrap" id="family-giving-summary" title="<?= gettext('Giving History') ?>">
+                    <span class="d-none" id="family-giving-summary" title="<?= gettext('Giving History') ?>">
                         <i class="fa-solid fa-circle-dollar-to-slot me-1 text-body-secondary"></i><a href="#giving-history" data-open-tab="giving-history"><?= gettext('YTD') ?> <span id="family-giving-ytd"></span></a>
                         <span class="text-body-secondary">· <?= gettext('Last Gift') ?>: <span id="family-giving-last"></span></span>
                     </span>
@@ -235,24 +235,24 @@ $taxEmailError = filter_input(INPUT_GET, 'TaxEmailError', FILTER_DEFAULT);
     <div class="card-footer py-2 d-print-none">
         <div class="d-flex flex-wrap align-items-center gap-1">
             <?php if (AuthenticationManager::getCurrentUser()->isEditRecordsEnabled()) { ?>
-            <a class="btn btn-ghost-primary" href="<?= SystemURLs::getRootPath() ?>/FamilyEditor.php?FamilyID=<?= $family->getId() ?>">
+            <a class="btn btn-primary" href="<?= SystemURLs::getRootPath() ?>/FamilyEditor.php?FamilyID=<?= $family->getId() ?>">
                 <i class="fa-solid fa-pen me-1"></i><?= gettext('Edit') ?>
             </a>
             <?php } ?>
             <button class="btn btn-ghost-secondary" id="printFamily" title="<?= gettext('Print') ?>">
                 <i class="fa-solid fa-print me-sm-1"></i><span class="d-none d-sm-inline"><?= gettext('Print') ?></span>
             </button>
-            <button class="btn btn-ghost-success AddToCart" id="AddFamilyToCart" data-cart-id="<?= $family->getId() ?>" data-cart-type="family">
+            <button class="btn btn-ghost-secondary AddToCart" id="AddFamilyToCart" data-cart-id="<?= $family->getId() ?>" data-cart-type="family">
                 <i class="fa-solid fa-cart-plus me-1"></i><span class="cartActionDescription"><?= gettext('Cart') ?></span>
             </button>
             <?php if (AuthenticationManager::getCurrentUser()->isNotesEnabled()) { ?>
-            <button type="button" class="btn btn-ghost-info" data-open-note-family="<?= (int) $family->getId() ?>">
+            <button type="button" class="btn btn-ghost-secondary" data-open-note-family="<?= (int) $family->getId() ?>">
                 <i class="fa-solid fa-note-sticky me-1"></i><?= gettext('Add Note') ?>
             </button>
             <?php } ?>
             <?php if (AuthenticationManager::getCurrentUser()->isFinanceEnabled()) { ?>
             <div class="dropdown">
-                <button class="btn btn-ghost-warning dropdown-toggle" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
+                <button class="btn btn-ghost-secondary dropdown-toggle" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
                     <i class="fa-solid fa-circle-dollar-to-slot me-1"></i><?= gettext("Finance") ?>
                 </button>
                 <div class="dropdown-menu">
@@ -553,6 +553,8 @@ $taxEmailError = filter_input(INPUT_GET, 'TaxEmailError', FILTER_DEFAULT);
             </div>
         <?php } ?>
 
+        <div class="row g-3 align-items-start">
+        <div class="col-12 col-xl-8 sara-ficha-principal">
         <?php if (!empty($deceasedHeadNames)) { ?>
         <div class="alert alert-warning alert-dismissible fade show" role="alert">
             <i class="fa-solid fa-triangle-exclamation me-2"></i>
@@ -583,215 +585,6 @@ $taxEmailError = filter_input(INPUT_GET, 'TaxEmailError', FILTER_DEFAULT);
             </div>
         </div>
 
-        <?php if ($family->hasAddress() || $family->hasSecondAddress()) :
-            $directionsUrl = $family->getDirectionsUrl();
-            $appleDirectionsUrl = $family->getAppleMapsDirectionsUrl();
-            $hasMap = $family->hasAddress() && $family->hasLatitudeAndLongitude();
-        ?>
-        <div class="card mb-3" id="family-address-card">
-            <div class="card-header">
-                <h3 class="card-title m-0"><i class="fa-solid fa-map me-1"></i> <?= $family->hasSecondAddress() ? gettext("Primary Address") : gettext("Address") ?>
-                    <?php if ($family->hasAddress() && $family->hasLatitudeAndLongitude()): ?>
-                    <span class="badge bg-green-lt text-green ms-2" title="<?= gettext('Address has been geocoded (coordinates stored)') ?>"><i class="fa-solid fa-check"></i> <?= gettext('Geocoded') ?></span>
-                    <?php elseif ($family->hasAddress()): ?>
-                    <span class="badge bg-warning-lt text-warning ms-2" title="<?= gettext('Address entered but coordinates not yet set') ?>"><i class="fa-solid fa-triangle-exclamation"></i> <?= gettext('Unverified') ?></span>
-                    <?php endif; ?>
-                </h3>
-            </div>
-            <div class="card-body">
-                <div class="row g-4">
-                    <div class="col-12 <?= $hasMap ? 'col-lg-5' : '' ?>" id="family-address">
-                        <?php if ($family->hasAddress()): ?>
-                        <a class="fs-3 d-block lh-sm" href="https://maps.google.com/?q=<?= urlencode($familyAddress) ?>" target="_blank" rel="noopener noreferrer"><?= InputUtils::escapeHTML($familyAddress) ?></a>
-                        <div class="mt-3 d-flex flex-wrap gap-2 d-print-none">
-                            <?php if (!empty($directionsUrl) || !empty($appleDirectionsUrl)) : ?>
-                            <div class="btn-group directions-btn-group">
-                                <?php if (!empty($directionsUrl)) : ?>
-                                <a href="<?= InputUtils::escapeAttribute($directionsUrl) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary">
-                                    <i class="fa-solid fa-diamond-turn-right me-1"></i><?= gettext('Get Directions') ?>
-                                </a>
-                                <?php endif; ?>
-                                <?php if (!empty($appleDirectionsUrl)) : ?>
-                                <button type="button" class="btn btn-outline-primary dropdown-toggle dropdown-toggle-split directions-provider-toggle d-none" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
-                                    <span class="visually-hidden"><?= gettext('Choose map provider') ?></span>
-                                </button>
-                                <div class="dropdown-menu directions-provider-menu d-none">
-                                    <?php if (!empty($directionsUrl)) : ?>
-                                    <a class="dropdown-item" href="<?= InputUtils::escapeAttribute($directionsUrl) ?>" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-google me-2"></i><?= gettext('Open in Google Maps') ?></a>
-                                    <?php endif; ?>
-                                    <a class="dropdown-item apple-maps-option" href="<?= InputUtils::escapeAttribute($appleDirectionsUrl) ?>" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-apple me-2"></i><?= gettext('Open in Apple Maps') ?></a>
-                                </div>
-                                <?php endif; ?>
-                            </div>
-                            <?php endif; ?>
-                            <?php if ($family->hasLatitudeAndLongitude()) : ?>
-                            <a href="<?= SystemURLs::getRootPath() ?>/people/map/neighbors?familyId=<?= $family->getId() ?>" class="btn btn-outline-primary">
-                                <i class="fa-solid fa-people-roof me-1"></i><?= gettext('Find Neighbors') ?>
-                            </a>
-                            <?php endif; ?>
-                            <?php if ($canEditRecords && !$family->hasLatitudeAndLongitude()) : ?>
-                            <button type="button" class="btn btn-outline-success" id="refresh-coordinates-btn" data-family-id="<?= $family->getId() ?>" title="<?= gettext('Automatically detect coordinates using address') ?>">
-                                <i class="fa-solid fa-location-dot me-1"></i><?= gettext('Refresh Coordinates') ?>
-                            </button>
-                            <?php endif; ?>
-                        </div>
-                        <?php endif; ?>
-                        <?php if ($family->hasSecondAddress()) :
-                            $secondAddress = $family->getSecondaryAddress();
-                            $isMailing = $family->isSecondAddressMailing();
-                        ?>
-                        <div class="<?= $family->hasAddress() ? 'mt-4 pt-3 border-top' : '' ?>" id="second-address-card">
-                            <div class="text-body-secondary small mb-1">
-                                <i class="fa-solid <?= $isMailing ? 'fa-envelope' : 'fa-house-chimney' ?> me-1"></i><strong><?= $isMailing ? gettext('Mailing Address') : gettext('Second Home') ?></strong>
-                                <?php if ($isMailing) : ?>
-                                <span class="badge bg-blue-lt text-blue ms-1" title="<?= gettext('Mail is sent to this address instead of the primary address') ?>"><?= gettext('Receives Mail') ?></span>
-                                <?php endif; ?>
-                            </div>
-                            <a href="https://maps.google.com/?q=<?= urlencode($secondAddress) ?>" target="_blank" rel="noopener noreferrer"><?= InputUtils::escapeHTML($secondAddress) ?></a>
-                        </div>
-                        <?php endif; ?>
-                    </div>
-                    <?php if ($hasMap) : ?>
-                    <div class="col-12 col-lg-7">
-                        <div class="rounded overflow-hidden"><div id="map1" class="map-canvas-md"></div></div>
-                    </div>
-                    <?php endif; ?>
-                </div>
-            </div>
-        </div>
-        <?php endif; ?>
-
-        <?php
-        $recordPerson = static function (?int $personId): string {
-            if ($personId === null || $personId === 0) { return ''; }
-            if ($personId === Person::SELF_REGISTER) { return gettext('Self-Registration'); }
-            $editor = PersonQuery::create()->findPk($personId);
-
-            return $editor !== null ? $editor->getFullName() : '';
-        };
-        $enteredByName = $recordPerson($family->getEnteredBy());
-        $editedByName = $recordPerson($family->getEditedBy());
-        ?>
-        <!-- Properties, custom fields and verification stay above the tabs -->
-        <div class="card mb-3" id="family-overview">
-            <div class="card-body">
-                    <div id="overview">
-                        <div class="row g-4">
-                            <div class="col-12 col-lg-7">
-                                <?php if (!empty($familyCustom)) { ?>
-                                <div class="mb-4" id="family-custom-fields">
-                                    <h4 class="mb-3"><i class="fa-solid fa-sliders me-1"></i> <?= gettext("Custom Fields") ?></h4>
-                    <ul class="list-unstyled mb-0">
-                        <?php foreach ($familyCustom as $customField) { ?>
-                            <li class="mb-1">
-                                <i class="<?= InputUtils::escapeAttribute($customField->getIcon()) ?> me-2 text-body-secondary icon-fixed-width"></i><?= InputUtils::escapeHTML($customField->getDisplayValue()) ?>:
-                                <?php if ($customField->getLink()) { ?>
-                                    <a href="<?= InputUtils::escapeAttribute($customField->getLink()) ?>"><?= InputUtils::escapeHTML($customField->getFormattedValue()) ?></a>
-                                <?php } else {
-                                    $val = $customField->getFormattedValue();
-                                    if (strlen($val) > 40) { ?>
-                                        <span class="d-block text-body-secondary text-truncate" title="<?= InputUtils::escapeAttribute($val) ?>"><?= InputUtils::escapeHTML($val) ?></span>
-                                    <?php } else { ?>
-                                        <span><?= InputUtils::escapeHTML($val) ?></span>
-                                    <?php }
-                                } ?>
-                            </li>
-                        <?php } ?>
-                    </ul>
-                                </div>
-                                <?php } ?>
-                                <div class="mb-4" id="family-properties">
-                                    <div class="d-flex align-items-center mb-2">
-                                        <h4 class="m-0"><i class="fa-solid fa-hashtag me-1"></i> <?= gettext("Properties") ?></h4>
-                                        <?php if ($canEditRecords && count($allFamilyProperties) > count($assignedFamilyProperties)) : ?>
-                                        <button type="button" class="btn btn-sm btn-outline-primary ms-auto d-print-none" id="add-family-property-btn" data-bs-toggle="modal" data-bs-target="#add-family-property-modal">
-                                            <i class="fa-solid fa-plus me-1"></i><?= gettext('Add Property') ?>
-                                        </button>
-                                        <?php endif; ?>
-                                    </div>
-                <?php if (count($assignedFamilyProperties) === 0) : ?>
-                    <div class="text-center text-body-secondary py-3">
-                        <i class="fa-solid fa-tags fa-2x mb-2 d-block opacity-50"></i>
-                        <p class="mb-0"><?= gettext("No properties assigned.") ?></p>
-                    </div>
-                <?php else : ?>
-                    <div class="list-group list-group-flush">
-                        <?php foreach ($assignedFamilyProperties as $rp) {
-                            $prop = $rp->getProperty();
-                            $propType = $prop->getPropertyType();
-                            $value = $rp->getPropertyValue(); ?>
-                            <div class="list-group-item px-0 d-flex align-items-center">
-                                <div class="me-auto">
-                                    <strong><?= InputUtils::escapeHTML($prop->getProName()) ?></strong>
-                                    <?php if ($propType) { ?>
-                                        <span class="badge bg-secondary-lt text-secondary ms-1"><?= InputUtils::escapeHTML($propType->getPrtName()) ?></span>
-                                    <?php } ?>
-                                    <?php if (!empty($value)) { ?>
-                                        <small class="text-body-secondary d-block"><?= InputUtils::escapeHTML($value) ?></small>
-                                    <?php } ?>
-                                </div>
-                                <?php if ($canEditRecords && !empty($prop->getProPrompt())) { ?>
-                                    <button type="button" class="btn btn-sm btn-ghost-secondary edit-property-btn" data-property_id="<?= (int) $prop->getProId() ?>" data-property_name="<?= InputUtils::escapeAttribute($prop->getProName()) ?>" data-prompt="<?= InputUtils::escapeAttribute($prop->getProPrompt()) ?>" data-value="<?= InputUtils::escapeAttribute((string) $value) ?>" title="<?= gettext('Edit') ?>">
-                                        <i class="fa-solid fa-pen"></i>
-                                    </button>
-                                <?php } ?>
-                                <?php if ($canEditRecords) { ?>
-                                    <button class="btn btn-sm btn-ghost-danger remove-family-property-btn" data-property_id="<?= (int) $prop->getProId() ?>" title="<?= gettext('Remove') ?>">
-                                        <i class="fa-solid fa-trash"></i>
-                                    </button>
-                                <?php } ?>
-                            </div>
-                        <?php } ?>
-                    </div>
-                <?php endif; ?>
-
-                
-                                </div>
-                            </div>
-                            <div class="col-12 col-lg-5">
-                                <?php if ($canEditRecords) {
-                                    $verification = (new FamilyVerificationStatusService())->forFamily($family); ?>
-                                <div class="mb-4" id="family-verification-card">
-                                    <div class="d-flex align-items-center mb-2">
-                                        <h4 class="m-0"><i class="fa-solid fa-clipboard-check me-1"></i> <?= gettext('Verification') ?></h4>
-                                        <button type="button" class="btn btn-sm btn-outline-primary ms-auto d-print-none" id="verify-now-btn" data-bs-toggle="modal" data-bs-target="#confirm-verify">
-                                            <i class="fa-solid fa-clipboard-check me-1"></i><?= gettext('Verify now') ?>
-                                        </button>
-                                    </div>
-                <ul class="list-unstyled mb-0">
-                    <li class="mb-1"><i class="fa-solid fa-clipboard-check me-2 text-body-secondary icon-fixed-width"></i><?= gettext('Last verified') ?>:
-                        <?php if ($verification['verified'] === null) { ?>
-                        <span class="text-body-secondary"><?= gettext('Never') ?></span>
-                        <?php } else { ?>
-                        <?= InputUtils::escapeHTML($verification['verified']['date']) ?>
-                        <span class="text-body-secondary small">(<?= $verification['verified']['byFamily'] ? gettext('by the family in the portal') : gettext('in person by staff') ?>)</span>
-                        <?php } ?>
-                    </li>
-                    <li class="mb-1"><i class="fa-solid fa-envelope me-2 text-body-secondary icon-fixed-width"></i><?= gettext('Last invited') ?>:
-                        <?= $verification['invited'] === null ? '<span class="text-body-secondary">' . gettext('Never') . '</span>' : InputUtils::escapeHTML($verification['invited']) ?>
-                    </li>
-                    <li class="mb-1"><i class="fa-solid fa-right-to-bracket me-2 text-body-secondary icon-fixed-width"></i><?= gettext('Last portal sign-in') ?>:
-                        <?= $verification['lastSignIn'] === null ? '<span class="text-body-secondary">' . gettext('Never') . '</span>' : InputUtils::escapeHTML($verification['lastSignIn']) ?>
-                    </li>
-                </ul>
-                                </div>
-                                <?php } ?>
-                            </div>
-                        </div>
-                    </div>
-            </div>
-            <div class="card-footer small text-body-secondary d-print-none" id="family-record-history">
-                <?php if ($family->getDateEntered()) { ?>
-                <span class="text-nowrap me-3"><i class="fa-solid fa-circle-plus me-1"></i><?= gettext('Created') ?> <?= DateTimeUtils::formatDate($family->getDateEntered(), false) ?><?= $enteredByName !== '' ? ' ' . gettext('by') . ' ' . InputUtils::escapeHTML($enteredByName) : '' ?></span>
-                <?php } ?>
-                <?php if ($family->getDateLastEdited()) { ?>
-                <span class="text-nowrap me-3"><i class="fa-solid fa-pen me-1"></i><?= gettext('Last edited') ?> <?= DateTimeUtils::formatDate($family->getDateLastEdited(), false) ?><?= $editedByName !== '' ? ' ' . gettext('by') . ' ' . InputUtils::escapeHTML($editedByName) : '' ?></span>
-                <?php } ?>
-                <?php if (!$family->isActive() && $family->getDateDeactivated()) { ?>
-                <span class="text-nowrap"><i class="fa-solid fa-power-off me-1"></i><?= gettext('Inactive') ?> <?= DateTimeUtils::formatDate($family->getDateDeactivated(), false) ?></span>
-                <?php } ?>
-            </div>
-        </div>
 
         <!-- Tabbed Content -->
         <?php $noteCount = count(array_filter($familyTimeline, static fn (array $item): bool => ($item['category'] ?? 'notes') === 'notes')); ?>
@@ -875,6 +668,219 @@ $taxEmailError = filter_input(INPUT_GET, 'TaxEmailError', FILTER_DEFAULT);
                     <?php } ?>
                 </div>
             </div>
+        </div>
+        </div>
+        <div class="col-12 col-xl-4 sara-ficha-lateral">
+        <?php if ($family->hasAddress() || $family->hasSecondAddress()) :
+            $directionsUrl = $family->getDirectionsUrl();
+            $appleDirectionsUrl = $family->getAppleMapsDirectionsUrl();
+            $hasMap = $family->hasAddress() && $family->hasLatitudeAndLongitude();
+        ?>
+        <div class="card mb-3" id="family-address-card">
+            <div class="card-header">
+                <h3 class="card-title m-0"><i class="fa-solid fa-map me-1"></i> <?= $family->hasSecondAddress() ? gettext("Primary Address") : gettext("Address") ?>
+                    <?php if ($family->hasAddress() && $family->hasLatitudeAndLongitude()): ?>
+                    <span class="badge bg-green-lt text-green ms-2" title="<?= gettext('Address has been geocoded (coordinates stored)') ?>"><i class="fa-solid fa-check"></i> <?= gettext('Geocoded') ?></span>
+                    <?php elseif ($family->hasAddress()): ?>
+                    <span class="badge bg-warning-lt text-warning ms-2" title="<?= gettext('Address entered but coordinates not yet set') ?>"><i class="fa-solid fa-triangle-exclamation"></i> <?= gettext('Unverified') ?></span>
+                    <?php endif; ?>
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="row g-4">
+                    <div class="col-12 <?= $hasMap ? 'col-lg-5 col-xl-12' : '' ?>" id="family-address">
+                        <?php if ($family->hasAddress()): ?>
+                        <a class="fs-3 d-block lh-sm" href="https://maps.google.com/?q=<?= urlencode($familyAddress) ?>" target="_blank" rel="noopener noreferrer"><?= InputUtils::escapeHTML($familyAddress) ?></a>
+                        <div class="mt-3 d-flex flex-wrap gap-2 d-print-none">
+                            <?php if (!empty($directionsUrl) || !empty($appleDirectionsUrl)) : ?>
+                            <div class="btn-group directions-btn-group">
+                                <?php if (!empty($directionsUrl)) : ?>
+                                <a href="<?= InputUtils::escapeAttribute($directionsUrl) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary">
+                                    <i class="fa-solid fa-diamond-turn-right me-1"></i><?= gettext('Get Directions') ?>
+                                </a>
+                                <?php endif; ?>
+                                <?php if (!empty($appleDirectionsUrl)) : ?>
+                                <button type="button" class="btn btn-outline-primary dropdown-toggle dropdown-toggle-split directions-provider-toggle d-none" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
+                                    <span class="visually-hidden"><?= gettext('Choose map provider') ?></span>
+                                </button>
+                                <div class="dropdown-menu directions-provider-menu d-none">
+                                    <?php if (!empty($directionsUrl)) : ?>
+                                    <a class="dropdown-item" href="<?= InputUtils::escapeAttribute($directionsUrl) ?>" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-google me-2"></i><?= gettext('Open in Google Maps') ?></a>
+                                    <?php endif; ?>
+                                    <a class="dropdown-item apple-maps-option" href="<?= InputUtils::escapeAttribute($appleDirectionsUrl) ?>" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-apple me-2"></i><?= gettext('Open in Apple Maps') ?></a>
+                                </div>
+                                <?php endif; ?>
+                            </div>
+                            <?php endif; ?>
+                            <?php if ($family->hasLatitudeAndLongitude()) : ?>
+                            <a href="<?= SystemURLs::getRootPath() ?>/people/map/neighbors?familyId=<?= $family->getId() ?>" class="btn btn-outline-primary">
+                                <i class="fa-solid fa-people-roof me-1"></i><?= gettext('Find Neighbors') ?>
+                            </a>
+                            <?php endif; ?>
+                            <?php if ($canEditRecords && !$family->hasLatitudeAndLongitude()) : ?>
+                            <button type="button" class="btn btn-outline-success" id="refresh-coordinates-btn" data-family-id="<?= $family->getId() ?>" title="<?= gettext('Automatically detect coordinates using address') ?>">
+                                <i class="fa-solid fa-location-dot me-1"></i><?= gettext('Refresh Coordinates') ?>
+                            </button>
+                            <?php endif; ?>
+                        </div>
+                        <?php endif; ?>
+                        <?php if ($family->hasSecondAddress()) :
+                            $secondAddress = $family->getSecondaryAddress();
+                            $isMailing = $family->isSecondAddressMailing();
+                        ?>
+                        <div class="<?= $family->hasAddress() ? 'mt-4 pt-3 border-top' : '' ?>" id="second-address-card">
+                            <div class="text-body-secondary small mb-1">
+                                <i class="fa-solid <?= $isMailing ? 'fa-envelope' : 'fa-house-chimney' ?> me-1"></i><strong><?= $isMailing ? gettext('Mailing Address') : gettext('Second Home') ?></strong>
+                                <?php if ($isMailing) : ?>
+                                <span class="badge bg-blue-lt text-blue ms-1" title="<?= gettext('Mail is sent to this address instead of the primary address') ?>"><?= gettext('Receives Mail') ?></span>
+                                <?php endif; ?>
+                            </div>
+                            <a href="https://maps.google.com/?q=<?= urlencode($secondAddress) ?>" target="_blank" rel="noopener noreferrer"><?= InputUtils::escapeHTML($secondAddress) ?></a>
+                        </div>
+                        <?php endif; ?>
+                    </div>
+                    <?php if ($hasMap) : ?>
+                    <div class="col-12 col-lg-7 col-xl-12">
+                        <div class="rounded overflow-hidden"><div id="map1" class="map-canvas-md"></div></div>
+                    </div>
+                    <?php endif; ?>
+                </div>
+            </div>
+        </div>
+        <?php endif; ?>
+
+        <?php
+        $recordPerson = static function (?int $personId): string {
+            if ($personId === null || $personId === 0) { return ''; }
+            if ($personId === Person::SELF_REGISTER) { return gettext('Self-Registration'); }
+            $editor = PersonQuery::create()->findPk($personId);
+
+            return $editor !== null ? $editor->getFullName() : '';
+        };
+        $enteredByName = $recordPerson($family->getEnteredBy());
+        $editedByName = $recordPerson($family->getEditedBy());
+        ?>
+        <!-- Properties, custom fields and verification stay above the tabs -->
+        <div class="card mb-3" id="family-overview">
+            <div class="card-body">
+                    <div id="overview">
+                        <div class="row g-4">
+                            <div class="col-12 col-lg-7 col-xl-12">
+                                <?php if (!empty($familyCustom)) { ?>
+                                <div class="mb-4" id="family-custom-fields">
+                                    <h4 class="mb-3"><i class="fa-solid fa-sliders me-1"></i> <?= gettext("Custom Fields") ?></h4>
+                    <ul class="list-unstyled mb-0">
+                        <?php foreach ($familyCustom as $customField) { ?>
+                            <li class="mb-1">
+                                <i class="<?= InputUtils::escapeAttribute($customField->getIcon()) ?> me-2 text-body-secondary icon-fixed-width"></i><?= InputUtils::escapeHTML($customField->getDisplayValue()) ?>:
+                                <?php if ($customField->getLink()) { ?>
+                                    <a href="<?= InputUtils::escapeAttribute($customField->getLink()) ?>"><?= InputUtils::escapeHTML($customField->getFormattedValue()) ?></a>
+                                <?php } else {
+                                    $val = $customField->getFormattedValue();
+                                    if (strlen($val) > 40) { ?>
+                                        <span class="d-block text-body-secondary text-truncate" title="<?= InputUtils::escapeAttribute($val) ?>"><?= InputUtils::escapeHTML($val) ?></span>
+                                    <?php } else { ?>
+                                        <span><?= InputUtils::escapeHTML($val) ?></span>
+                                    <?php }
+                                } ?>
+                            </li>
+                        <?php } ?>
+                    </ul>
+                                </div>
+                                <?php } ?>
+                                <div class="mb-4" id="family-properties">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <h4 class="m-0"><i class="fa-solid fa-hashtag me-1"></i> <?= gettext("Properties") ?></h4>
+                                        <?php if ($canEditRecords && count($allFamilyProperties) > count($assignedFamilyProperties)) : ?>
+                                        <button type="button" class="btn btn-sm btn-outline-primary ms-auto d-print-none" id="add-family-property-btn" data-bs-toggle="modal" data-bs-target="#add-family-property-modal">
+                                            <i class="fa-solid fa-plus me-1"></i><?= gettext('Add Property') ?>
+                                        </button>
+                                        <?php endif; ?>
+                                    </div>
+                <?php if (count($assignedFamilyProperties) === 0) : ?>
+                    <div class="text-center text-body-secondary py-3">
+                        <i class="fa-solid fa-tags fa-2x mb-2 d-block opacity-50"></i>
+                        <p class="mb-0"><?= gettext("No properties assigned.") ?></p>
+                    </div>
+                <?php else : ?>
+                    <div class="list-group list-group-flush">
+                        <?php foreach ($assignedFamilyProperties as $rp) {
+                            $prop = $rp->getProperty();
+                            $propType = $prop->getPropertyType();
+                            $value = $rp->getPropertyValue(); ?>
+                            <div class="list-group-item px-0 d-flex align-items-center">
+                                <div class="me-auto">
+                                    <strong><?= InputUtils::escapeHTML($prop->getProName()) ?></strong>
+                                    <?php if ($propType) { ?>
+                                        <span class="badge bg-secondary-lt text-secondary ms-1"><?= InputUtils::escapeHTML($propType->getPrtName()) ?></span>
+                                    <?php } ?>
+                                    <?php if (!empty($value)) { ?>
+                                        <small class="text-body-secondary d-block"><?= InputUtils::escapeHTML($value) ?></small>
+                                    <?php } ?>
+                                </div>
+                                <?php if ($canEditRecords && !empty($prop->getProPrompt())) { ?>
+                                    <button type="button" class="btn btn-sm btn-ghost-secondary edit-property-btn" data-property_id="<?= (int) $prop->getProId() ?>" data-property_name="<?= InputUtils::escapeAttribute($prop->getProName()) ?>" data-prompt="<?= InputUtils::escapeAttribute($prop->getProPrompt()) ?>" data-value="<?= InputUtils::escapeAttribute((string) $value) ?>" title="<?= gettext('Edit') ?>">
+                                        <i class="fa-solid fa-pen"></i>
+                                    </button>
+                                <?php } ?>
+                                <?php if ($canEditRecords) { ?>
+                                    <button class="btn btn-sm btn-ghost-danger remove-family-property-btn" data-property_id="<?= (int) $prop->getProId() ?>" title="<?= gettext('Remove') ?>">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                <?php } ?>
+                            </div>
+                        <?php } ?>
+                    </div>
+                <?php endif; ?>
+
+                
+                                </div>
+                            </div>
+                            <div class="col-12 col-lg-5 col-xl-12">
+                                <?php if ($canEditRecords) {
+                                    $verification = (new FamilyVerificationStatusService())->forFamily($family); ?>
+                                <div class="mb-4" id="family-verification-card">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <h4 class="m-0"><i class="fa-solid fa-clipboard-check me-1"></i> <?= gettext('Verification') ?></h4>
+                                        <button type="button" class="btn btn-sm btn-outline-primary ms-auto d-print-none" id="verify-now-btn" data-bs-toggle="modal" data-bs-target="#confirm-verify">
+                                            <i class="fa-solid fa-clipboard-check me-1"></i><?= gettext('Verify now') ?>
+                                        </button>
+                                    </div>
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-1"><i class="fa-solid fa-clipboard-check me-2 text-body-secondary icon-fixed-width"></i><?= gettext('Last verified') ?>:
+                        <?php if ($verification['verified'] === null) { ?>
+                        <span class="text-body-secondary"><?= gettext('Never') ?></span>
+                        <?php } else { ?>
+                        <?= InputUtils::escapeHTML($verification['verified']['date']) ?>
+                        <span class="text-body-secondary small">(<?= $verification['verified']['byFamily'] ? gettext('by the family in the portal') : gettext('in person by staff') ?>)</span>
+                        <?php } ?>
+                    </li>
+                    <li class="mb-1"><i class="fa-solid fa-envelope me-2 text-body-secondary icon-fixed-width"></i><?= gettext('Last invited') ?>:
+                        <?= $verification['invited'] === null ? '<span class="text-body-secondary">' . gettext('Never') . '</span>' : InputUtils::escapeHTML($verification['invited']) ?>
+                    </li>
+                    <li class="mb-1"><i class="fa-solid fa-right-to-bracket me-2 text-body-secondary icon-fixed-width"></i><?= gettext('Last portal sign-in') ?>:
+                        <?= $verification['lastSignIn'] === null ? '<span class="text-body-secondary">' . gettext('Never') . '</span>' : InputUtils::escapeHTML($verification['lastSignIn']) ?>
+                    </li>
+                </ul>
+                                </div>
+                                <?php } ?>
+                            </div>
+                        </div>
+                    </div>
+            </div>
+            <div class="card-footer small text-body-secondary d-print-none" id="family-record-history">
+                <?php if ($family->getDateEntered()) { ?>
+                <span class="d-block"><i class="fa-solid fa-circle-plus me-1"></i><?= gettext('Created') ?> <?= DateTimeUtils::formatDate($family->getDateEntered(), false) ?><?= $enteredByName !== '' ? ' ' . gettext('by') . ' ' . InputUtils::escapeHTML($enteredByName) : '' ?></span>
+                <?php } ?>
+                <?php if ($family->getDateLastEdited()) { ?>
+                <span class="d-block"><i class="fa-solid fa-pen me-1"></i><?= gettext('Last edited') ?> <?= DateTimeUtils::formatDate($family->getDateLastEdited(), false) ?><?= $editedByName !== '' ? ' ' . gettext('by') . ' ' . InputUtils::escapeHTML($editedByName) : '' ?></span>
+                <?php } ?>
+                <?php if (!$family->isActive() && $family->getDateDeactivated()) { ?>
+                <span class="d-block"><i class="fa-solid fa-power-off me-1"></i><?= gettext('Inactive') ?> <?= DateTimeUtils::formatDate($family->getDateDeactivated(), false) ?></span>
+                <?php } ?>
+            </div>
+        </div>
+        </div>
         </div>
 
 </div>

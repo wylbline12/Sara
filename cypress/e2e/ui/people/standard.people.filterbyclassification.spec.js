@@ -54,6 +54,8 @@ describe("People classification filters", () => {
         cy.get("#members tbody tr", { timeout: 10000 }).should("have.length.greaterThan", 0);
         cy.get(".filter-Custom").siblings(".ts-wrapper").should("exist");
 
+        cy.get("#toggleFilters").click();
+        cy.get("#people-filters").should("be.visible");
         cy.tomSelectByText(".filter-Custom", "My Custom Drop Down List:My Custom Item 1");
 
         cy.get("#members tbody tr", { timeout: 10000 }).should("have.length", 1);

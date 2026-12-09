@@ -1,0 +1,118 @@
+// SARA: ficha de pessoa e de família em duas colunas (src/people/views).
+// Sem cartões na coluna lateral, ela some e o conteúdo ocupa a largura toda.
+
+.sara-ficha-lateral:not(:has(.card)) {
+    display: none;
+}
+
+@media (min-width: 1200px) {
+    .row:has(> .sara-ficha-lateral:not(:has(.card))) > .sara-ficha-principal {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+}
+
+// Listas de pessoas e de famílias: avatar com iniciais e coluna do nome.
+.sara-iniciais {
+    background-color: var(--tblr-bg-surface-secondary);
+    color: var(--tblr-secondary);
+    font-weight: 600;
+
+    &::before {
+        content: attr(data-iniciais);
+    }
+
+    .sara-iniciais-foto {
+        display: none;
+    }
+}
+
+button.sara-iniciais {
+    cursor: zoom-in;
+    box-shadow: 0 0 0 2px var(--tblr-primary);
+}
+
+.sara-pessoas-lista {
+    .table td {
+        vertical-align: middle;
+    }
+
+    .min-w-0 {
+        min-width: 0;
+    }
+
+    // Com o modo responsivo, o botão de expandir fica na mesma linha do nome.
+    td.dtr-control {
+        white-space: nowrap;
+
+        > .d-flex {
+            display: inline-flex !important;
+            vertical-align: middle;
+            max-width: calc(100% - 1.5rem);
+            white-space: normal;
+        }
+    }
+}
+
+// Editores de pessoa e família: cartões espaçados e barra de salvar sempre à vista.
+.sara-editor {
+    > .card,
+    > .card + .card {
+        margin-bottom: 1rem;
+    }
+
+    .sara-editor-acoes {
+        position: sticky;
+        bottom: 0;
+        z-index: 10;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin: 1rem 0 0;
+        padding: 0.75rem 1rem;
+        background-color: var(--tblr-bg-surface);
+        border: var(--tblr-border-width) solid var(--tblr-border-color);
+        border-radius: var(--tblr-border-radius-lg);
+        box-shadow: 0 -0.25rem 1rem rgba(var(--tblr-body-color-rgb), 0.06);
+
+        // No celular a barra ocuparia meia tela: fica no fim do formulário, um botão por linha.
+        @media (max-width: 575.98px) {
+            position: static;
+            flex-direction: column;
+            box-shadow: none;
+
+            .btn {
+                white-space: normal;
+            }
+        }
+    }
+}
+
+// Painel de pessoas: números grandes e rótulos que não quebram no meio da palavra.
+.sara-painel-numeros {
+    .card {
+        height: 100%;
+    }
+
+    .avatar {
+        --tblr-avatar-size: 2.25rem;
+    }
+
+    .col {
+        min-width: 0;
+
+        > div:first-child {
+            font-family: var(--sara-fonte-titulo, inherit);
+            font-size: 1.5rem;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        > div:last-child {
+            font-size: 0.8125rem;
+            line-height: 1.25;
+            word-break: normal;
+            overflow-wrap: normal;
+        }
+    }
+}

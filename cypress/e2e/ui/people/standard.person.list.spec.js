@@ -66,6 +66,8 @@ describe("Standard People", () => {
         cy.get(".filter-Gender").siblings(".ts-wrapper").should("exist");
 
         // Apply gender filter using TomSelect
+        cy.get("#toggleFilters").click();
+        cy.get("#people-filters").should("be.visible");
         cy.get(".filter-Gender").siblings(".ts-wrapper").find(".ts-control").click();
         cy.get(".filter-Gender").siblings(".ts-wrapper").find(".ts-dropdown").should("be.visible");
         cy.get(".filter-Gender").siblings(".ts-wrapper").find(".ts-dropdown .ts-dropdown-content .option").contains("Female").click();

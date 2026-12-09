@@ -69,4 +69,38 @@ window.initializePeopleListFromServer = (serverVars) => {
   // This webpack bundle only handles populating the select options
 };
 
+function atualizarContagem() {
+  const jq = window.jQuery;
+  const tabela = jq?.("#members");
+  if (!tabela?.length || !jq.fn.dataTable?.isDataTable(tabela)) {
+    return;
+  }
+  $("#people-count").text(tabela.DataTable().page.info().recordsDisplay);
+}
+
+function atualizarFiltrosAtivos() {
+  let ativos = 0;
+  $("#people-filters select").each(function () {
+    if ($(this).find("option:selected").length > 0) {
+      ativos++;
+    }
+  });
+  $("#filters-count")
+    .text(ativos)
+    .toggleClass("d-none", ativos === 0);
+}
+
+function aoDesenhar() {
+  atualizarContagem();
+  atualizarFiltrosAtivos();
+}
+
+$(() => {
+  const jq = window.jQuery;
+  if (jq) {
+    jq(document).on("draw.dt init.dt", aoDesenhar);
+  }
+});
+$(document).on("change", "#people-filters select", atualizarFiltrosAtivos);
+
 export default window.initializePeopleListFromServer;

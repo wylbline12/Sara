@@ -609,7 +609,7 @@ $sCountry = Countries::toISO($sCountry);
 
 require_once __DIR__ . '/Include/Header.php';
 ?>
-<form method="post" action="FamilyEditor.php?FamilyID=<?php echo InputUtils::escapeAttribute($iFamilyID) ?>" id="familyEditor">
+<form method="post" action="FamilyEditor.php?FamilyID=<?php echo InputUtils::escapeAttribute($iFamilyID) ?>" id="familyEditor" class="sara-editor">
                     <?= CSRFUtils::getTokenInputField() ?>
     <input type="hidden" name="iFamilyID" value="<?= $iFamilyID ?>">
     <input type="hidden" name="FamCount" value="<?= $iFamilyMemberRows ?>">
@@ -887,13 +887,13 @@ require_once __DIR__ . '/Include/Header.php';
                 <h3 class="card-title"><?= gettext('Custom Fields') ?></h3>
             </div>
             <div class="card-body">
-                <?php 
+                <div class="row">
+                <?php
                 $customPhoneFields = [];
                 foreach ($customFields as $customField) {
                     $fieldId = $customField->getField();
                     if ($customFieldService->canView((int) $customField->getFieldSecurity())) {
                         ?>
-                        <div class="row">
                             <div class="mb-3 col-12 col-md-6">
                                 <label for="<?= InputUtils::escapeAttribute($fieldId) ?>"><?= InputUtils::escapeHTML($customField->getName()) ?></label>
                         <?php $currentFieldData = trim($aCustomData[$fieldId] ?? '');
@@ -902,9 +902,10 @@ require_once __DIR__ . '/Include/Header.php';
                         if (!empty($aCustomErrors[$fieldId])) {
                             echo '<span class="text-danger small">' . $aCustomErrors[$fieldId] . '</span>';
                         }
-                        echo '</div></div>';
+                        echo '</div>';
                     }
                 } ?>
+                </div>
             </div>
         </div>
     <?php
@@ -1092,24 +1093,21 @@ require_once __DIR__ . '/Include/Header.php';
                     <input type="hidden" Name="UpdateBirthYear" value="<?= $UpdateBirthYear ?>">
 
                     <!-- Form submit buttons -->
-                    <div class="d-flex gap-2 mt-4">
-                        <!-- Primary action: Save (green) -->
-                        <button type="submit" name="FamilySubmit" class="btn btn-success flex-grow-1">
+                    <div class="sara-editor-acoes">
+                        <button type="submit" name="FamilySubmit" class="btn btn-primary">
                             <i class="fa-solid fa-check me-2"></i><?= gettext('Save') ?>
                         </button>
-                        <!-- Secondary action: Save and Add (blue) -->
                         <?php if (AuthenticationManager::getCurrentUser()->isAddRecordsEnabled()) { ?>
-                        <button type="submit" name="FamilySubmitAndAdd" class="btn btn-info flex-grow-1">
+                        <button type="submit" name="FamilySubmitAndAdd" class="btn btn-outline-primary">
                             <i class="fa-solid fa-people-roof me-2"></i><?= gettext('Save and Add New Family') ?>
                         </button>
                         <?php } ?>
-                        <!-- Tertiary action: Cancel (gray) -->
                         <?php if ($iFamilyID > 0) { ?>
-                        <a href="<?= SystemURLs::getRootPath() ?>/people/family/<?= $iFamilyID ?>" class="btn btn-secondary">
+                        <a href="<?= SystemURLs::getRootPath() ?>/people/family/<?= $iFamilyID ?>" class="btn btn-ghost-secondary ms-sm-auto">
                             <i class="fa-solid fa-xmark me-2"></i><?= gettext('Cancel') ?>
                         </a>
                         <?php } else { ?>
-                        <a href="<?= SystemURLs::getRootPath() ?>/people/family" class="btn btn-secondary">
+                        <a href="<?= SystemURLs::getRootPath() ?>/people/family" class="btn btn-ghost-secondary ms-sm-auto">
                             <i class="fa-solid fa-xmark me-2"></i><?= gettext('Cancel') ?>
                         </a>
                         <?php } ?>
