@@ -1,0 +1,67 @@
+// SARA — "Meu discipulado" no portal do membro. Só propriedades lógicas: o portal não é
+// espelhado para RTL.
+
+.portal-discipulado-progresso {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-block-end: 0.75rem;
+
+    .progress {
+        flex: 1 1 auto;
+    }
+
+    span {
+        font-size: 0.875rem;
+        color: var(--tblr-secondary);
+        white-space: nowrap;
+    }
+}
+
+.portal-discipulado-etapas {
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+
+    li {
+        display: flex;
+        gap: 0.75rem;
+        padding-block: 0.5rem;
+        border-block-end: 1px solid var(--tblr-border-color-translucent);
+    }
+
+    li > span:last-child {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    small {
+        font-size: 0.8125rem;
+    }
+}
+
+.portal-discipulado-marca {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    border-radius: 50%;
+    border: 2px solid var(--tblr-border-color);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--tblr-secondary);
+
+    .feita & {
+        border-color: var(--tblr-success);
+        background: var(--tblr-success);
+        color: #fff;
+    }
+
+    .proxima & {
+        border-color: var(--tblr-primary);
+        color: var(--tblr-primary);
+    }
+}

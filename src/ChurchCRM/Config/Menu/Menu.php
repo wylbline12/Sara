@@ -13,6 +13,7 @@ use ChurchCRM\Plugin\Hook\HookManager;
 use ChurchCRM\Plugin\Hooks;
 use ChurchCRM\Plugin\PluginManager;
 use ChurchCRM\Sara\Celulas\CelulaService;
+use ChurchCRM\Sara\Discipulado\DiscipuladoService;
 use ChurchCRM\Service\DashboardLandingService;
 use ChurchCRM\Service\FundRaiserService;
 use ChurchCRM\Service\ReportCatalog;
@@ -68,6 +69,7 @@ class Menu
             'Dashboard'    => new MenuItem(gettext('Dashboard'), DashboardLandingService::ENTRY_PATH, true, 'fa-gauge'),
             'People'       => self::getPeopleMenu($isAdmin, $currentUser->isAddRecordsEnabled()),
             'Consolidacao' => new MenuItem(gettext('Consolidação'), 'v2/consolidacao', $currentUser->isEditRecordsEnabled(), 'fa-route'),
+            'Discipulado'  => new MenuItem(gettext('Discipulado'), 'v2/discipulado', $currentUser->isEditRecordsEnabled() || DiscipuladoService::mentorNaIgrejaAtiva((int) $currentUser->getId()), 'fa-shoe-prints'),
             'Celulas'      => new MenuItem(gettext('Células'), 'v2/celulas', $currentUser->isEditRecordsEnabled() || CelulaService::lideraNaIgrejaAtiva((int) $currentUser->getId()), 'fa-people-roof'),
             'Groups'       => self::getGroupMenu($isAdmin, $isManageGroups),
             'SundaySchool' => self::getSundaySchoolMenu($isAdmin, $isManageGroups),

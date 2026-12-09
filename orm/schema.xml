@@ -3029,4 +3029,92 @@
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
     </table>
+    <table name="trilha_tri" idMethod="native" phpName="Trilha" description="Uma trilha de discipulado: novo convertido, batismo, membresia, liderança">
+        <column name="tri_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="tri_igr_ID" phpName="IgrejaId" type="INTEGER" required="true"/>
+        <column name="tri_Nome" phpName="Nome" type="VARCHAR" size="100" required="true"/>
+        <column name="tri_Descricao" phpName="Descricao" type="VARCHAR" size="500" required="true" defaultValue=""/>
+        <column name="tri_Certificado" phpName="Certificado" type="BOOLEAN" size="1" required="true" defaultValue="true"/>
+        <column name="tri_TextoCertificado" phpName="TextoCertificado" type="VARCHAR" size="300" required="true" defaultValue=""/>
+        <column name="tri_Ativa" phpName="Ativa" type="BOOLEAN" size="1" required="true" defaultValue="true"/>
+        <column name="tri_CriadaEm" phpName="CriadaEm" type="TIMESTAMP" required="true"/>
+        <column name="tri_AtualizadaEm" phpName="AtualizadaEm" type="TIMESTAMP" required="true"/>
+        <index name="tri_igreja">
+            <index-column name="tri_igr_ID"/>
+            <index-column name="tri_Ativa"/>
+            <index-column name="tri_Nome"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+    <table name="etapa_eta" idMethod="native" phpName="Etapa" description="Uma etapa de uma trilha de discipulado, em ordem">
+        <column name="eta_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="eta_tri_ID" phpName="TrilhaId" type="INTEGER" required="true"/>
+        <column name="eta_Ordem" phpName="Ordem" type="SMALLINT" required="true" defaultValue="0"/>
+        <column name="eta_Nome" phpName="Nome" type="VARCHAR" size="100" required="true"/>
+        <column name="eta_Descricao" phpName="Descricao" type="VARCHAR" size="500" required="true" defaultValue=""/>
+        <column name="eta_Ativa" phpName="Ativa" type="BOOLEAN" size="1" required="true" defaultValue="true" description="Etapa retirada continua no histórico de quem já a concluiu"/>
+        <index name="eta_trilha">
+            <index-column name="eta_tri_ID"/>
+            <index-column name="eta_Ativa"/>
+            <index-column name="eta_Ordem"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+    <table name="caminhada_cam" idMethod="native" phpName="Caminhada" description="Uma pessoa percorrendo uma trilha de discipulado">
+        <column name="cam_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="cam_igr_ID" phpName="IgrejaId" type="INTEGER" required="true"/>
+        <column name="cam_tri_ID" phpName="TrilhaId" type="INTEGER" required="true"/>
+        <column name="cam_per_ID" phpName="PessoaId" type="SMALLINT" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="cam_Mentor" phpName="MentorId" type="SMALLINT" sqlType="mediumint(9) unsigned"/>
+        <column name="cam_Inicio" phpName="Inicio" type="DATE" required="true"/>
+        <column name="cam_Status" phpName="Status" type="CHAR" sqlType="enum('andamento','pausada','concluida','desistiu')" required="true" defaultValue="andamento"/>
+        <column name="cam_ConcluidaEm" phpName="ConcluidaEm" type="DATE"/>
+        <column name="cam_Codigo" phpName="Codigo" type="CHAR" size="10" description="Código impresso no certificado para conferência"/>
+        <column name="cam_Observacao" phpName="Observacao" type="VARCHAR" size="500" required="true" defaultValue=""/>
+        <column name="cam_CriadaPor" phpName="CriadaPor" type="INTEGER"/>
+        <column name="cam_CriadaEm" phpName="CriadaEm" type="TIMESTAMP" required="true"/>
+        <unique name="cam_pessoa_trilha">
+            <unique-column name="cam_tri_ID"/>
+            <unique-column name="cam_per_ID"/>
+        </unique>
+        <unique name="cam_codigo">
+            <unique-column name="cam_Codigo"/>
+        </unique>
+        <index name="cam_igreja">
+            <index-column name="cam_igr_ID"/>
+            <index-column name="cam_Status"/>
+        </index>
+        <index name="cam_pessoa">
+            <index-column name="cam_per_ID"/>
+        </index>
+        <index name="cam_mentor">
+            <index-column name="cam_Mentor"/>
+            <index-column name="cam_Status"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+    <table name="passo_pas" idMethod="native" phpName="Passo" description="Uma etapa concluída numa caminhada de discipulado">
+        <column name="pas_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="pas_cam_ID" phpName="CaminhadaId" type="INTEGER" required="true"/>
+        <column name="pas_eta_ID" phpName="EtapaId" type="INTEGER" required="true"/>
+        <column name="pas_ConcluidoEm" phpName="ConcluidoEm" type="DATE" required="true"/>
+        <column name="pas_Observacao" phpName="Observacao" type="VARCHAR" size="255" required="true" defaultValue=""/>
+        <column name="pas_RegistradoPor" phpName="RegistradoPor" type="INTEGER"/>
+        <unique name="pas_caminhada_etapa">
+            <unique-column name="pas_cam_ID"/>
+            <unique-column name="pas_eta_ID"/>
+        </unique>
+        <index name="pas_etapa">
+            <index-column name="pas_eta_ID"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
 </database>
