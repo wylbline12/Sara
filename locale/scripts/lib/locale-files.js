@@ -256,14 +256,32 @@ function renderLocalePo(existingText, entries, shapes, translations, headerText)
         out.push(renderBlock(entry, value, []));
         added++;
     }
-    const head = header ? header.raw : headerText;
+    const pluralLine = /^"Plural-Forms:.*"$/m;
+    const newPlural = headerText?.match(pluralLine);
+    const head = header ? (newPlural ? header.raw.replace(pluralLine, newPlural[0]) : header.raw) : headerText;
     const text = `${[head, ...out].join('\n\n')}\n\n`;
     const changed = text !== existingText;
     return { text, changed, added, updated, removed };
 }
 
+/**
+ * gettext plural expression for a locale whose plural terms use `forms` (CLDR order, the msgstr
+ * index order). Two forms map to the language's own rule, so Portuguese and French keep 0 and 1
+ * singular; locales with more forms keep index 0 until each gets its own expression.
+ */
+function pluralExpression(language, forms) {
+    if (forms.length === 2 && forms[0] === 'one' && forms[1] === 'other') {
+        try {
+            return new Intl.PluralRules(language).select(0) === 'one' ? '(n > 1)' : '(n != 1)';
+        } catch {
+            return '(n != 1)';
+        }
+    }
+    return '0';
+}
+
 /** Header for a locale that has no .po yet. */
-function poHeader(language, nplurals) {
+function poHeader(language, forms) {
     return [
         'msgid ""',
         'msgstr ""',
@@ -272,7 +290,7 @@ function poHeader(language, nplurals) {
         '"Content-Transfer-Encoding: 8bit\\n"',
         '"Project-Id-Version: ChurchCRM\\n"',
         `"Language: ${language}\\n"`,
-        `"Plural-Forms: nplurals=${nplurals}; plural=0;\\n"`,
+        `"Plural-Forms: nplurals=${forms.length}; plural=${pluralExpression(language, forms)};\\n"`,
     ].join('\n');
 }
 
@@ -289,4 +307,5 @@ module.exports = {
     entryValue: poValue,
     renderLocalePo,
     poHeader,
+    pluralExpression,
 };

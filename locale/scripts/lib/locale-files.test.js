@@ -30,7 +30,7 @@ const SOURCE = [
 ].join('\n');
 
 const entries = files.sourceEntries(SOURCE);
-const header = files.poHeader('ru', 3);
+const header = files.poHeader('ru', ['one', 'few', 'other']);
 
 test('term shapes follow messages.po and the locale plural forms', () => {
     const shapes = files.termShapes(entries, ['one', 'few', 'other']);
@@ -103,4 +103,20 @@ test('a term without a complete translation stays out of the .po', () => {
     const shapes = files.termShapes(entries, ['one', 'other']);
     const r = files.renderLocalePo('', entries, shapes, { '%d month old': { one: 'x', other: '' }, Delete: '' }, header);
     assert.equal(r.added, 0);
+});
+
+test('the plural expression follows the language rule for one/other locales', () => {
+    assert.equal(files.pluralExpression('pt', ['one', 'other']), '(n > 1)');
+    assert.equal(files.pluralExpression('fr', ['one', 'other']), '(n > 1)');
+    assert.equal(files.pluralExpression('en', ['one', 'other']), '(n != 1)');
+    assert.equal(files.pluralExpression('ja', ['other']), '0');
+    assert.match(files.poHeader('pt-BR', ['one', 'other']), /"Plural-Forms: nplurals=2; plural=\(n > 1\);\\n"/);
+});
+
+test('an existing .po gets the current Plural-Forms line', () => {
+    const old = ['msgid ""', 'msgstr ""', '"Language: pt_BR\\n"', '"Plural-Forms: nplurals=2; plural=0;\\n"', '', 'msgid "Delete"', 'msgstr "Excluir"', ''].join('\n');
+    const shapes = files.termShapes(entries, ['one', 'other']);
+    const po = files.renderLocalePo(old, entries, shapes, { Delete: 'Excluir' }, files.poHeader('pt-BR', ['one', 'other']));
+    assert.match(po.text, /plural=\(n > 1\);/);
+    assert.match(po.text, /"Language: pt_BR\\n"/);
 });
