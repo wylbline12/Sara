@@ -1015,7 +1015,7 @@ function adminUserEditorNew(Request $request, Response $response): Response
                                              'manageGroups' => 0,
                                              'finance' => 0, 'manageFundraisers' => 0,
                                              'manageMinistries' => 0, 'manageMyMinistries' => 0, 'notes' => 0,
-                                             'addEvent' => 0, 'editarSite' => 0, 'pesquisas' => 0];
+                                             'addEvent' => 0, 'editarSite' => 0, 'pesquisas' => 0, 'pastoral' => 0];
             return $renderer->render($response, 'user-editor.php', $pageArgs);
         }
 
@@ -1069,6 +1069,7 @@ function adminUserEditorNew(Request $request, Response $response): Response
         'addEvent' => 0,
         'editarSite' => 0,
         'pesquisas' => 0,
+        'pastoral' => 0,
     ];
     $pageArgs['formAction'] = SystemURLs::getRootPath() . '/admin/system/users/new';
     $pageArgs['sErrorText'] = '';
@@ -1162,6 +1163,7 @@ function adminUserEditorEdit(Request $request, Response $response, array $args):
         'addEvent'           => $userService->getAddEventPermission($personId),
         'editarSite'         => $userService->getEditarSitePermission($personId),
         'pesquisas'          => $userService->getPesquisasPermission($personId),
+        'pastoral'           => $userService->getPastoralPermission($personId),
     ];
     $pageArgs['configRows'] = $userService->getUserConfigRows($personId);
 

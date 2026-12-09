@@ -303,5 +303,10 @@
     "versions": ["7.9.0.23"],
     "scripts": ["/mysql/upgrade/7.9.0.24-sara-discipulado.sql"],
     "dbVersion": "7.9.0.24"
+  },
+  "sara-7.9.0.25": {
+    "versions": ["7.9.0.24"],
+    "scripts": ["/mysql/upgrade/7.9.0.25-sara-oracao.sql"],
+    "dbVersion": "7.9.0.25"
   }
 }

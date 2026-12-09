@@ -84,6 +84,7 @@ final class PermissionRegistry
             self::ordinary('places.manage'),
             self::ordinary('site.manage'),
             self::ordinary('surveys.manage'),
+            self::sensitive('pastoral.manage'),
             self::ordinary('email.mailto'),
             self::ordinary('system.admin'),
             self::ordinary('roles.assign'),

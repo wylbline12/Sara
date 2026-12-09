@@ -23,5 +23,6 @@ require __DIR__ . '/routes/infantil.php';
 require __DIR__ . '/routes/louvor.php';
 require __DIR__ . '/routes/recursos.php';
 require __DIR__ . '/routes/discipulado.php';
+require __DIR__ . '/routes/oracao.php';
 
 $app->run();

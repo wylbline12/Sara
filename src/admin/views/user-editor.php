@@ -172,6 +172,7 @@ $accessMode = $perms['admin'] ? 'admin' : 'custom';
             ];
             $permissions[] = ['name' => 'EditarSite', 'label' => gettext('Editar o site'), 'checked' => !empty($perms['editarSite'])];
             $permissions[] = ['name' => 'Pesquisas', 'label' => gettext('Pesquisas e questionários'), 'checked' => !empty($perms['pesquisas'])];
+            $permissions[] = ['name' => 'Pastoral', 'label' => gettext('Cuidado pastoral (pedidos de oração sigilosos e gabinete)'), 'checked' => !empty($perms['pastoral'])];
             if ($eventsEnabled) {
                 $permissions[] = ['name' => 'AddEvent', 'label' => gettext('Manage Events'), 'checked' => !empty($perms['addEvent'])];
             }

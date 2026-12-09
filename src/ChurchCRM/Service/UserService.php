@@ -286,6 +286,7 @@ class UserService
             'addEvent'          => isset($body['AddEvent'])          ? 1 : 0,
             'editarSite'        => isset($body['EditarSite'])        ? 1 : 0,
             'pesquisas'         => isset($body['Pesquisas'])         ? 1 : 0,
+            'pastoral'          => isset($body['Pastoral'])          ? 1 : 0,
         ];
     }
 
@@ -362,6 +363,7 @@ class UserService
             $this->saveAddEventPermission($personId, (bool) ($perms['addEvent'] ?? false));
             $this->saveConfigGrant($personId, 'bEditarSite', (bool) ($perms['editarSite'] ?? false));
             $this->saveConfigGrant($personId, 'bPesquisas', (bool) ($perms['pesquisas'] ?? false));
+            $this->saveConfigGrant($personId, 'bPastoral', (bool) ($perms['pastoral'] ?? false));
             $con->commit();
         } catch (\Throwable $e) {
             $con->rollBack();
@@ -415,6 +417,7 @@ class UserService
             $this->saveAddEventPermission($personId, (bool) ($perms['addEvent'] ?? false));
             $this->saveConfigGrant($personId, 'bEditarSite', (bool) ($perms['editarSite'] ?? false));
             $this->saveConfigGrant($personId, 'bPesquisas', (bool) ($perms['pesquisas'] ?? false));
+            $this->saveConfigGrant($personId, 'bPastoral', (bool) ($perms['pastoral'] ?? false));
             $con->commit();
         } catch (\Throwable $e) {
             $con->rollBack();
@@ -503,6 +506,11 @@ class UserService
     public function getPesquisasPermission(int $personId): bool
     {
         return $this->getConfigGrant($personId, 'bPesquisas');
+    }
+
+    public function getPastoralPermission(int $personId): bool
+    {
+        return $this->getConfigGrant($personId, 'bPastoral');
     }
 
     private function getConfigGrant(int $personId, string $name): bool

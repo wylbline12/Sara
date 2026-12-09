@@ -70,6 +70,7 @@ class Menu
             'People'       => self::getPeopleMenu($isAdmin, $currentUser->isAddRecordsEnabled()),
             'Consolidacao' => new MenuItem(gettext('Consolidação'), 'v2/consolidacao', $currentUser->isEditRecordsEnabled(), 'fa-route'),
             'Discipulado'  => new MenuItem(gettext('Discipulado'), 'v2/discipulado', $currentUser->isEditRecordsEnabled() || DiscipuladoService::mentorNaIgrejaAtiva((int) $currentUser->getId()), 'fa-shoe-prints'),
+            'Oracao'       => new MenuItem(gettext('Pedidos de oração'), 'v2/oracao', $isAdmin || $currentUser->isPastoralEnabled(), 'fa-hands-praying'),
             'Celulas'      => new MenuItem(gettext('Células'), 'v2/celulas', $currentUser->isEditRecordsEnabled() || CelulaService::lideraNaIgrejaAtiva((int) $currentUser->getId()), 'fa-people-roof'),
             'Groups'       => self::getGroupMenu($isAdmin, $isManageGroups),
             'SundaySchool' => self::getSundaySchoolMenu($isAdmin, $isManageGroups),
