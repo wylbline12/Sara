@@ -1,0 +1,34 @@
+/* Financeiro (SARA). */
+
+.financeiro-valor {
+  font-variant-numeric: tabular-nums;
+}
+
+.financeiro-busca {
+  min-width: 12rem;
+}
+
+.financeiro-filtro {
+  width: auto;
+  max-width: 100%;
+}
+
+.financeiro-orcado {
+  min-width: 9rem;
+  width: 11rem;
+}
+
+.financeiro-barra {
+  min-width: 8rem;
+}
+
+.financeiro-parcelas {
+  max-height: 22rem;
+  overflow-y: auto;
+}
+
+@media print {
+  #financeiroContador .card {
+    break-inside: avoid;
+  }
+}

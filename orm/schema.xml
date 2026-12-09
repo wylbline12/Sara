@@ -3255,4 +3255,79 @@
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
     </table>
+    <table name="centro_custo_ccu" idMethod="native" phpName="CentroDeCusto" description="Para onde vai o dinheiro: um ministério, uma obra, a manutenção">
+        <column name="ccu_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="ccu_igr_ID" phpName="IgrejaId" type="INTEGER" required="true"/>
+        <column name="ccu_Nome" phpName="Nome" type="VARCHAR" size="80" required="true"/>
+        <column name="ccu_vmin_ID" phpName="MinisterioId" type="INTEGER"/>
+        <column name="ccu_Ativo" phpName="Ativo" type="BOOLEAN" size="1" required="true" defaultValue="true"/>
+        <column name="ccu_CriadoEm" phpName="CriadoEm" type="TIMESTAMP" required="true"/>
+        <index name="ccu_igreja">
+            <index-column name="ccu_igr_ID"/>
+            <index-column name="ccu_Ativo"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+    <table name="lancamento_lan" idMethod="native" phpName="Lancamento" description="Uma conta a pagar ou a receber, com a baixa e a conferência com o extrato">
+        <column name="lan_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="lan_igr_ID" phpName="IgrejaId" type="INTEGER" required="true"/>
+        <column name="lan_Tipo" phpName="Tipo" type="CHAR" sqlType="enum('pagar','receber')" required="true"/>
+        <column name="lan_Descricao" phpName="Descricao" type="VARCHAR" size="150" required="true"/>
+        <column name="lan_Categoria" phpName="Categoria" type="VARCHAR" size="30" required="true" defaultValue="outros"/>
+        <column name="lan_ccu_ID" phpName="CentroId" type="INTEGER"/>
+        <column name="lan_Parte" phpName="Parte" type="VARCHAR" size="100" required="true" defaultValue="" description="Fornecedor, a quem se paga, ou de quem se recebe"/>
+        <column name="lan_Documento" phpName="Documento" type="VARCHAR" size="50" required="true" defaultValue=""/>
+        <column name="lan_Valor" phpName="Valor" type="DECIMAL" size="12" scale="2" required="true"/>
+        <column name="lan_Vencimento" phpName="Vencimento" type="DATE" required="true"/>
+        <column name="lan_Status" phpName="Status" type="CHAR" sqlType="enum('aberto','pago','cancelado')" required="true" defaultValue="aberto"/>
+        <column name="lan_PagoEm" phpName="PagoEm" type="DATE"/>
+        <column name="lan_ValorPago" phpName="ValorPago" type="DECIMAL" size="12" scale="2"/>
+        <column name="lan_Forma" phpName="Forma" type="CHAR" sqlType="enum('pix','dinheiro','boleto','cartao','transferencia','debito','outro')"/>
+        <column name="lan_Conciliado" phpName="Conciliado" type="BOOLEAN" size="1" required="true" defaultValue="false"/>
+        <column name="lan_Grupo" phpName="Grupo" type="VARCHAR" size="20" required="true" defaultValue="" description="Liga as parcelas de uma mesma conta"/>
+        <column name="lan_Parcela" phpName="Parcela" type="SMALLINT" required="true" defaultValue="1"/>
+        <column name="lan_Parcelas" phpName="Parcelas" type="SMALLINT" required="true" defaultValue="1"/>
+        <column name="lan_Observacao" phpName="Observacao" type="VARCHAR" size="500" required="true" defaultValue=""/>
+        <column name="lan_CriadoPor" phpName="CriadoPor" type="INTEGER"/>
+        <column name="lan_CriadoEm" phpName="CriadoEm" type="TIMESTAMP" required="true"/>
+        <column name="lan_AtualizadoEm" phpName="AtualizadoEm" type="TIMESTAMP" required="true"/>
+        <index name="lan_vencimento">
+            <index-column name="lan_igr_ID"/>
+            <index-column name="lan_Status"/>
+            <index-column name="lan_Vencimento"/>
+        </index>
+        <index name="lan_pagamento">
+            <index-column name="lan_igr_ID"/>
+            <index-column name="lan_PagoEm"/>
+        </index>
+        <index name="lan_centro">
+            <index-column name="lan_ccu_ID"/>
+        </index>
+        <index name="lan_grupo">
+            <index-column name="lan_Grupo"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+    <table name="orcamento_orc" idMethod="native" phpName="Orcamento" description="Quanto um centro de custo pode gastar no ano">
+        <column name="orc_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="orc_igr_ID" phpName="IgrejaId" type="INTEGER" required="true"/>
+        <column name="orc_ccu_ID" phpName="CentroId" type="INTEGER" required="true"/>
+        <column name="orc_Ano" phpName="Ano" type="SMALLINT" required="true"/>
+        <column name="orc_Valor" phpName="Valor" type="DECIMAL" size="12" scale="2" required="true" defaultValue="0.00"/>
+        <unique name="orc_centro_ano">
+            <unique-column name="orc_ccu_ID"/>
+            <unique-column name="orc_Ano"/>
+        </unique>
+        <index name="orc_igreja">
+            <index-column name="orc_igr_ID"/>
+            <index-column name="orc_Ano"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
 </database>
