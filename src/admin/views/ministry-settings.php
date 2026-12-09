@@ -305,7 +305,6 @@ $(document).ready(function () {
         container: '#ministrySettingsPanel',
         title: <?= InputUtils::jsonEncodeForScript(gettext('Settings')) ?>,
         icon: 'fa-solid fa-sliders',
-        headerClass: 'bg-info-lt',
         // These items deliberately carry no System Settings category, so a link
         // to that page would be a dead end.
         columns: 2,
@@ -357,7 +356,6 @@ $(document).ready(function () {
         container: '#whatsappSettingsPanel',
         title: <?= InputUtils::jsonEncodeForScript(gettext('Conta do WhatsApp')) ?>,
         icon: 'fa-brands fa-whatsapp',
-        headerClass: 'bg-green-lt',
         columns: 1,
         settings: [
             { name: 'bWhatsAppAtivo', type: 'boolean', label: <?= InputUtils::jsonEncodeForScript(gettext('Enviar avisos pelo WhatsApp')) ?> },

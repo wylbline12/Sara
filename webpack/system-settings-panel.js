@@ -338,7 +338,7 @@ import "../src/skin/scss/system-settings-panel.scss";
      * @param {string} options.icon - Font Awesome icon class
      * @param {Array} options.settings - Array of setting names or setting config objects
      * @param {Function} options.onSave - Callback after successful save; receives {name: value} of the saved settings
-     * @param {string} options.headerClass - CSS class for header (default: bg-primary-lt)
+     * @param {string} options.headerClass - Extra CSS class for the header (default: none, a plain white header)
      * @param {string} options.csrfToken - Session CSRF token sent as X-CSRF-Token with each save (APIs behind CSRFMiddleware need it)
      * @param {number} options.columns - Fields per row from the lg breakpoint up: 3 (default), 2, or 1 (one full-width setting per row)
      */
@@ -354,7 +354,7 @@ import "../src/skin/scss/system-settings-panel.scss";
           autoSave: false,
           configApiPath: "/admin/api/system/config",
           csrfToken: "",
-          headerClass: "bg-primary-lt",
+          headerClass: "",
           columns: 3,
         },
         options,
@@ -605,10 +605,10 @@ import "../src/skin/scss/system-settings-panel.scss";
 
       const html = `
                 <div class="card settings-panel-card">
-                    <div class="card-header ${this.options.headerClass} py-2">
-                        <h6 class="mb-0">
-                            <i class="${this.options.icon} me-1"></i>${resolve(this.options.title)}
-                        </h6>
+                    <div class="card-header ${this.options.headerClass}">
+                        <h3 class="card-title">
+                            <i class="${this.options.icon} me-2 text-secondary"></i>${resolve(this.options.title)}
+                        </h3>
                     </div>
                     <div class="card-body">
                         <form class="settings-panel-form">

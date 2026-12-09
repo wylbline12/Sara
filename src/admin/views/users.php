@@ -36,7 +36,7 @@ $bEmailEnabled = SystemConfig::isEmailEnabled();
     </div>
     <?php } ?>
     <!-- Stat Cards Row -->
-<div class="row mb-3">
+<div class="row mb-3 g-2 sara-painel-numeros">
     <div class="col-6 col-lg-3">
         <div class="card card-sm">
             <div class="card-body">

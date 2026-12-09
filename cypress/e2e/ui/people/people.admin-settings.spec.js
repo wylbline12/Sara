@@ -82,7 +82,7 @@ describe("People Settings hub", () => {
         it("orders sections by how often they change, with with address defaults in the greeting section", () => {
             cy.visit("/admin/people");
             cy.get("#peopleNewMembers .settings-panel-fields", { timeout: 10000 }).should("not.be.disabled");
-            cy.get(".settings-panel-card h6").then(($headings) => {
+            cy.get(".settings-panel-card .card-title").then(($headings) => {
                 const titles = [...$headings].map((heading) => heading.textContent);
                 expect(titles[0]).to.contain("New Members & Greeting");
                 expect(titles[1]).to.contain("People");

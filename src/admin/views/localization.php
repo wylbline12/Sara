@@ -472,7 +472,7 @@ $sGlobalMessageClass = $sGlobalMessageClass ?? 'success';
                             <i class="fa-solid fa-floppy-disk me-1"></i>
                             <?= gettext('Save Localization Settings') ?>
                         </button>
-                        <a href="<?= $sRootPath ?>/admin/" class="btn btn-secondary ms-2">
+                        <a href="<?= $sRootPath ?>/admin/" class="btn btn-ghost-secondary ms-2">
                             <?= gettext('Cancel') ?>
                         </a>
                     </div>

@@ -14,7 +14,6 @@ $isOnboarding = $isOnboarding ?? false;
 <?php if ($isOnboarding): ?>
 <!-- Onboarding Welcome Card -->
 <div class="card mb-3">
-    <div class="card-status-top bg-primary"></div>
     <div class="card-header d-flex align-items-center">
         <h3 class="card-title"><i class="fa-solid fa-circle-check me-2"></i><?= gettext('Welcome Back!') ?></h3>
     </div>

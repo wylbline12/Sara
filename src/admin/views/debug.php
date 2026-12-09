@@ -187,7 +187,7 @@ $prereqRow = static function ($prerequisite) use ($appPrereqs): void {
 <div class="row g-3 mb-3">
     <div class="col-12 col-lg-6">
         <div class="card h-100 admin-scroll-anchor" id="debug-integrity">
-            <div class="card-status-top bg-<?= $integrityTone ?>"></div>
+            <?php if ($integrityTone !== 'success') { ?><div class="card-status-top bg-<?= $integrityTone ?>"></div><?php } ?>
             <div class="card-header">
                 <h4 class="card-title"><i class="fa fa-shield-halved me-2"></i><?= gettext('Application Integrity') ?></h4>
             </div>
@@ -215,7 +215,7 @@ $prereqRow = static function ($prerequisite) use ($appPrereqs): void {
     </div>
     <div class="col-12 col-lg-6">
         <div class="card h-100 admin-scroll-anchor" id="debug-prerequisites">
-            <div class="card-status-top bg-<?= $prereqTone ?>"></div>
+            <?php if ($prereqTone !== 'success') { ?><div class="card-status-top bg-<?= $prereqTone ?>"></div><?php } ?>
             <div class="card-header">
                 <h4 class="card-title">
                     <i class="fa fa-list-check me-2"></i><?= gettext('Application Prerequisites') ?>
@@ -241,7 +241,7 @@ $prereqRow = static function ($prerequisite) use ($appPrereqs): void {
     </div>
     <div class="col-12 col-lg-6">
         <div class="card h-100">
-            <div class="card-status-top <?= $mailOk ? 'bg-success' : 'bg-warning' ?>"></div>
+            <?php if (!$mailOk) { ?><div class="card-status-top bg-warning"></div><?php } ?>
             <div class="card-header">
                 <h4 class="card-title"><i class="fa fa-envelope me-2"></i><?= gettext('Email') ?></h4>
                 <a href="<?= SystemURLs::getRootPath() ?>/admin/email/debug" class="btn btn-sm <?= $mailOk ? 'btn-outline-secondary' : 'btn-warning' ?> ms-auto" title="<?= gettext('Open the email debug tester') ?>">
@@ -272,7 +272,7 @@ $prereqRow = static function ($prerequisite) use ($appPrereqs): void {
     </div>
     <div class="col-12 col-lg-6">
         <div class="card h-100 admin-scroll-anchor" id="debug-timezone">
-            <div class="card-status-top <?= $serverConfigMismatch ? 'bg-warning' : 'bg-success' ?>"></div>
+            <?php if ($serverConfigMismatch) { ?><div class="card-status-top bg-warning"></div><?php } ?>
             <div class="card-header">
                 <h4 class="card-title"><i class="fa fa-clock me-2"></i><?= gettext('Timezone Information') ?></h4>
             </div>
@@ -451,7 +451,7 @@ $prereqRow = static function ($prerequisite) use ($appPrereqs): void {
                             <p class="text-body-secondary small mb-2"><?= sprintf(gettext('%d modules loaded'), count($modules)) ?></p>
                             <div class="d-flex flex-wrap gap-1 admin-scroll-240">
                                 <?php foreach ($modules as $module): ?>
-                                    <span class="badge bg-light text-dark"><?= InputUtils::escapeHTML($module) ?></span>
+                                    <span class="badge bg-secondary-lt"><?= InputUtils::escapeHTML($module) ?></span>
                                 <?php endforeach; ?>
                             </div>
                         <?php } else { ?>
@@ -484,7 +484,7 @@ $prereqRow = static function ($prerequisite) use ($appPrereqs): void {
                                                 <?php if ($locale['systemAvailable']): ?>
                                                     <span class="badge bg-green-lt text-green"><i class="fa fa-check me-1"></i><?= gettext('Yes') ?></span>
                                                 <?php else: ?>
-                                                    <span class="badge bg-light text-dark"><i class="fa fa-xmark me-1"></i><?= gettext('No') ?></span>
+                                                    <span class="badge bg-secondary-lt"><i class="fa fa-xmark me-1"></i><?= gettext('No') ?></span>
                                                 <?php endif; ?>
                                             </td>
                                         </tr>
@@ -507,7 +507,6 @@ $prereqRow = static function ($prerequisite) use ($appPrereqs): void {
     $levelLabel = $telemetryLevel === TelemetryService::LEVEL_FULL ? gettext('Full') : gettext('Default');
     ?>
     <div class="card admin-scroll-anchor" id="telemetry">
-        <div class="card-status-top bg-success"></div>
         <div class="card-header">
             <h4 class="card-title">
                 <i class="fa-solid fa-broadcast-tower me-2"></i><?= gettext('Anonymous Telemetry') ?>

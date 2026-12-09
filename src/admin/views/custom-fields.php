@@ -16,12 +16,11 @@ $securitySelect = static function (int $selected) use ($securityOptions): void {
 <form method="post" action="<?= InputUtils::escapeAttribute($formAction) ?>" data-custom-field-type="<?= InputUtils::escapeAttribute($recordType) ?>">
     <?= CSRFUtils::getTokenInputField($recordType . '_custom_fields') ?>
     <div class="card mb-4">
-        <div class="card-status-top bg-success"></div>
         <div class="card-header">
-            <h5 class="mb-0">
-                <i class="fa-solid fa-plus"></i>
+            <h3 class="card-title">
+                <i class="fa-solid fa-plus me-2 text-secondary"></i>
                 <?= gettext('Add New Field') ?>
-            </h5>
+            </h3>
         </div>
         <div class="card-body">
             <div class="row">
@@ -47,7 +46,7 @@ $securitySelect = static function (int $selected) use ($securityOptions): void {
                     </select>
                 </div>
                 <div class="col-md-3 d-flex align-items-end">
-                    <button type="submit" class="btn btn-success w-100" name="addField">
+                    <button type="submit" class="btn btn-primary w-100" name="addField">
                         <i class="fa-solid fa-plus"></i>
                         <?= gettext('Add New Field') ?>
                     </button>
@@ -74,15 +73,15 @@ $securitySelect = static function (int $selected) use ($securityOptions): void {
             </div>
         <?php endif; ?>
         <div class="card">
-            <div class="card-header d-flex align-items-center">
-                <h5 class="mb-0">
-                    <i class="fa-solid fa-list me-2"></i>
+            <div class="card-header d-flex flex-wrap align-items-center gap-2">
+                <h3 class="card-title">
+                    <i class="fa-solid fa-list me-2 text-secondary"></i>
                     <?= InputUtils::escapeHTML($existingTitle) ?>
-                </h5>
-                <span class="badge bg-info text-white ms-auto"><?= count($fields) ?> <?= gettext('fields') ?></span>
+                </h3>
+                <span class="badge bg-secondary-lt ms-auto"><?= count($fields) ?> <?= gettext('fields') ?></span>
             </div>
             <div class="card-body overflow-visible">
-                    <table class="table table-hover table-sm">
+                    <table class="table table-hover table-sm sara-tabela-empilhada">
                         <thead>
                             <tr>
                                 <th><?= gettext('Type') ?></th>
@@ -101,16 +100,16 @@ $securitySelect = static function (int $selected) use ($securityOptions): void {
                     $isLast = $index === count($fields) - 1;
                     ?>
                     <tr>
-                        <td>
-                            <span class="badge bg-light text-dark"><?= InputUtils::escapeHTML($fieldTypes[$field['typeId']] ?? '') ?></span>
+                        <td data-label="<?= InputUtils::escapeAttribute(gettext('Type')) ?>">
+                            <span class="badge bg-secondary-lt"><?= InputUtils::escapeHTML($fieldTypes[$field['typeId']] ?? '') ?></span>
                         </td>
-                        <td>
+                        <td data-label="<?= InputUtils::escapeAttribute(gettext('Name')) ?>">
                             <input type="text" name="<?= InputUtils::escapeAttribute($inputName . '[name]') ?>" value="<?= InputUtils::escapeAttribute($field['name']) ?>" class="form-control form-control-sm" maxlength="40">
                             <?php if (isset($errors[$id]['name'])) : ?>
                                 <small class="text-danger d-block mt-1"><?= InputUtils::escapeHTML($errors[$id]['name']) ?></small>
                             <?php endif; ?>
                         </td>
-                        <td>
+                        <td data-label="<?= InputUtils::escapeAttribute(gettext('Special option')) ?>">
                             <?php if ($field['typeId'] === 9) : ?>
                                 <select name="<?= InputUtils::escapeAttribute($inputName . '[special]') ?>" class="form-select form-select-sm">
                                     <option value="0"><?= gettext('Select a group') ?></option>
@@ -125,7 +124,7 @@ $securitySelect = static function (int $selected) use ($securityOptions): void {
                                 <a href="<?= InputUtils::escapeAttribute($sRootPath . '/admin/system/options?mode=' . $listMode . '&ListID=' . $field['special']) ?>" target="_blank"><?= gettext('Edit List Options') ?></a>
                             <?php endif; ?>
                         </td>
-                        <td>
+                        <td data-label="<?= InputUtils::escapeAttribute(gettext('Security Option')) ?>">
                             <select name="<?= InputUtils::escapeAttribute($inputName . '[fieldSecurity]') ?>" class="form-select form-select-sm">
                                 <?php $securitySelect(isset($securityOptions[$field['fieldSecurity']]) ? $field['fieldSecurity'] : $defaultSecurity); ?>
                             </select>

@@ -9,11 +9,10 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 ?>
 
 <?php if (!$bEmailEnabled): ?>
-<div class="card border-warning">
-    <div class="card-header bg-warning-lt">
-        <h3 class="card-title text-warning"><i class="fa-solid fa-triangle-exclamation me-2"></i><?= gettext('Email is disabled') ?></h3>
-    </div>
-    <div class="card-body">
+<div class="alert alert-warning d-flex align-items-start" role="alert">
+    <i class="fa-solid fa-triangle-exclamation me-2 mt-1" aria-hidden="true"></i>
+    <div>
+        <h3 class="alert-heading h4 mb-1"><?= gettext('Email is disabled') ?></h3>
         <p class="mb-0"><?= gettext('Enable email below, then configure your SMTP server.') ?></p>
     </div>
 </div>
@@ -38,15 +37,15 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             </div>
             <div class="col-md-6">
                 <div class="alert <?= $bMailchimpConfigured ? 'alert-success' : 'alert-secondary' ?> mb-0">
-                    <div class="d-flex align-items-center">
+                    <div class="d-flex align-items-start">
                         <i class="fa-solid <?= $bMailchimpConfigured ? 'fa-circle-check' : 'fa-circle-info' ?> me-2 fs-3"></i>
                         <div>
                             <h4 class="alert-title mb-0"><?= $bMailchimpConfigured ? gettext('Mailchimp Connected') : gettext('Mailchimp Not Configured') ?></h4>
                             <div class="text-secondary"><?= $bMailchimpConfigured ? gettext('Email lists are synced with Mailchimp.') : gettext('Connect Mailchimp to sync email lists for newsletters and campaigns.') ?></div>
+                            <a href="<?= SystemURLs::getRootPath() ?>/plugins/management#plugin-mailchimp" class="btn btn-outline-<?= $bMailchimpConfigured ? 'success' : 'secondary' ?> btn-sm mt-2">
+                                <i class="fa-solid fa-gear me-1"></i><?= gettext('Plugin Settings') ?>
+                            </a>
                         </div>
-                        <a href="<?= SystemURLs::getRootPath() ?>/plugins/management#plugin-mailchimp" class="btn btn-outline-<?= $bMailchimpConfigured ? 'success' : 'secondary' ?> ms-auto btn-sm">
-                            <i class="fa-solid fa-gear me-1"></i><?= gettext('Plugin Settings') ?>
-                        </a>
                     </div>
                 </div>
             </div>
@@ -213,7 +212,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                         <i class="fa-solid fa-floppy-disk me-1"></i>
                         <?= gettext('Save Email Settings') ?>
                     </button>
-                    <a href="<?= $sRootPath ?>/admin/" class="btn btn-secondary ms-2">
+                    <a href="<?= $sRootPath ?>/admin/" class="btn btn-ghost-secondary ms-2">
                         <?= gettext('Cancel') ?>
                     </a>
                 </div>

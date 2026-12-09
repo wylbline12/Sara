@@ -39,7 +39,6 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
 <!-- Add New Option -->
 <div class="card mb-4">
-    <div class="card-status-top bg-success"></div>
     <div class="card-header">
         <h5 class="mb-0">
             <i class="fa-solid fa-plus"></i>
@@ -55,7 +54,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             </div>
         </div>
         <div class="text-center mt-3">
-            <button type="button" class="btn btn-success" id="addOptionBtn">
+            <button type="button" class="btn btn-primary" id="addOptionBtn">
                 <i class="fa-solid fa-plus"></i>
                 <?= InputUtils::escapeHTML($addLabel) ?>
             </button>
@@ -88,7 +87,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             <tbody>
                 <?php foreach ($optionRows as $idx => $option): ?>
                 <tr data-option-id="<?= $option->getOptionId() ?>" data-sequence="<?= $option->getOptionSequence() ?>">
-                    <td><span class="badge bg-light text-dark"><?= $option->getOptionSequence() ?></span></td>
+                    <td><span class="badge bg-secondary-lt"><?= $option->getOptionSequence() ?></span></td>
                     <td>
                         <input class="form-control form-control-sm option-name-input" type="text"
                                value="<?= InputUtils::escapeAttribute($option->getOptionName()) ?>" maxlength="40"

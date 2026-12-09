@@ -25,7 +25,7 @@ include SystemURLs::getDocumentRoot() . '/Include/Header.php';
                         <h3 class="card-title"><?= gettext('Explore with Demo Data') ?></h3>
                         <p class="text-secondary"><?= gettext('Load sample families, people, groups, events, volunteer ministries and giving records. The safest way to learn ChurchCRM before committing your real data.') ?></p>
                         <div class="mt-auto">
-                            <button type="button" id="importDemoDataSetup" class="btn btn-success"
+                            <button type="button" id="importDemoDataSetup" class="btn btn-primary"
                                     data-success-url="<?= InputUtils::escapeAttribute($dashboardUrl) ?>"
                                     data-has-existing-data="<?= $hasExistingData ? 'true' : 'false' ?>"
                                     data-person-count="<?= (int) $personCount ?>"

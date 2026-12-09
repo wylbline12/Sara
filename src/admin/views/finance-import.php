@@ -65,7 +65,7 @@ $revision = $draft['revision'] ?? '';
 </div>
 <?php endif; ?>
 
-        <div class="card mb-3 border-top border-warning border-3">
+        <div class="card mb-3">
             <div class="card-header">
                 <div>
                     <div class="text-secondary small"><?= sprintf(gettext('Step %1$d of %2$d'), $step, count($headings)) ?></div>
