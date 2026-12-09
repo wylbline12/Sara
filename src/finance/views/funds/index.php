@@ -61,7 +61,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                     <div id="editFundError" class="alert alert-danger d-none"></div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary"
+                    <button type="button" class="btn btn-ghost-secondary"
                             data-bs-dismiss="modal"><?= gettext('Cancel') ?></button>
                     <button type="button" class="btn btn-primary"
                             id="saveFundEdit"><?= gettext('Save Changes') ?></button>
@@ -72,7 +72,6 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
     <!-- Add New Fund Card -->
     <div class="card mb-4">
-        <div class="card-status-top bg-success"></div>
         <div class="card-header">
             <h3 class="card-title">
                 <i class="fa-solid fa-plus me-2"></i><?= gettext('Add New Fund') ?>
@@ -96,7 +95,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                            placeholder="<?= InputUtils::escapeAttribute(gettext('Optional')) ?>">
                 </div>
                 <div class="col-md-3">
-                    <button type="button" class="btn btn-success w-100" id="addNewFund">
+                    <button type="button" class="btn btn-primary w-100" id="addNewFund">
                         <i class="fa-solid fa-plus me-1"></i><?= gettext('Add New Fund') ?>
                     </button>
                 </div>
@@ -137,7 +136,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             <h3 class="card-title">
                 <i class="fa-solid fa-list me-2"></i><?= gettext('Existing Donation Funds') ?>
             </h3>
-            <span class="badge bg-info text-white ms-auto">
+            <span class="badge bg-blue-lt text-blue ms-auto">
                 <?= count($fundsData) ?> <?= gettext('funds') ?>
             </span>
         </div>

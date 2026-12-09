@@ -132,7 +132,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                     <span class="text-danger"><?= gettext('This will overwrite the family envelope numbers in the database with those selected on this page.  Continue?') ?></span>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= gettext('Cancel') ?></button>
+                    <button type="button" class="btn btn-ghost-secondary" data-bs-dismiss="modal"><?= gettext('Cancel') ?></button>
                     <button type="submit" class="btn btn-primary" name="action" value="save" id="envelope-save"><?= gettext('Confirm') ?></button>
                 </div>
             </div>

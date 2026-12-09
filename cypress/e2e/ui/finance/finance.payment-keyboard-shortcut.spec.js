@@ -16,7 +16,7 @@ describe("Payment editor Ctrl+Enter shortcut (#8942)", { defaultCommandTimeout: 
             cy.wrap(pathname.split("/").pop()).as("depositId");
         });
 
-        cy.get(".btn-success").click();
+        cy.get("#addPaymentButton").click();
         cy.location("pathname").should("include", "/finance/pledge/new");
         cy.get("#FamilyName-ts-control").should("exist");
         cy.get(".fund-amount").first().should("be.visible");

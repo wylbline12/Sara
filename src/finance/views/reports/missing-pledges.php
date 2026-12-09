@@ -42,7 +42,7 @@ require SystemURLs::getDocumentRoot() . '/Include/ReportPresets.php';
     </div>
 
     <div class="d-flex flex-wrap gap-2">
-        <a class="btn btn-secondary" href="<?= InputUtils::escapeAttribute(SystemURLs::getRootPath() . '/finance/reports') ?>"><?= gettext('Back') ?></a>
+        <a class="btn btn-ghost-secondary" href="<?= InputUtils::escapeAttribute(SystemURLs::getRootPath() . '/finance/reports') ?>"><?= gettext('Back') ?></a>
         <button type="submit" class="btn btn-primary" name="output" value="pdf" id="downloadMissingPledges"><i class="fa-solid fa-file-pdf me-1"></i><?= gettext('Download PDF') ?></button>
         <button type="submit" class="btn btn-outline-primary" name="output" value="csv" id="downloadMissingPledgesCsv"><i class="fa-solid fa-file-csv me-1"></i><?= gettext('Download CSV') ?></button>
     </div>

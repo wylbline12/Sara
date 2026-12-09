@@ -63,7 +63,7 @@ require SystemURLs::getDocumentRoot() . '/Include/ReportPresets.php';
             <p class="text-body-secondary"><?= gettext('Baptism, electoral-roll applications, residence, communicant status, attendance, good standing, and local exceptions must be checked separately where your bylaws require them. Membership duration is not proof of attendance.') ?></p>
             <div class="d-flex flex-wrap gap-2">
                 <button class="btn btn-primary" type="submit" id="createReport"><?= gettext('Download Review List') ?></button>
-                <a class="btn btn-secondary" href="<?= InputUtils::escapeAttribute(SystemURLs::getRootPath() . '/finance/reports') ?>"><?= gettext('Financial Reports') ?></a>
+                <a class="btn btn-ghost-secondary" href="<?= InputUtils::escapeAttribute(SystemURLs::getRootPath() . '/finance/reports') ?>"><?= gettext('Financial Reports') ?></a>
             </div>
         </form>
     </div>

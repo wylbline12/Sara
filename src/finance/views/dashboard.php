@@ -5,6 +5,7 @@ use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\DonationFundService;
 use ChurchCRM\Utils\CurrencyFormatter;
+use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
@@ -52,16 +53,10 @@ $sRootPath = SystemURLs::getRootPath();
             <span class="avatar bg-azure-lt text-azure rounded-circle"><i class="fa-solid fa-file-invoice"></i></span>
             <div class="me-auto">
                 <div class="text-body-secondary small">
-                    <?= gettext('Open deposit') ?> #<?= (int) $currentDepositId ?> · <?= $currentDeposit->getDate('M j, Y') ?> · <?= InputUtils::escapeHTML($currentDeposit->getType()) ?>
+                    <?= gettext('Open deposit') ?> #<?= (int) $currentDepositId ?> · <?= DateTimeUtils::formatForDatePicker($currentDeposit->getDate('Y-m-d')) ?> · <?= InputUtils::escapeHTML($currentDeposit->getType()) ?>
                 </div>
                 <div class="h2 mb-0"><?= CurrencyFormatter::formatHtml($currentDeposit->getVirtualColumn('totalAmount') ?? 0) ?></div>
             </div>
-            <a href="<?= $sRootPath ?>/finance/pledge/new?type=Payment&depositId=<?= (int) $currentDepositId ?>" class="btn btn-primary">
-                <i class="fa-solid fa-hand-holding-dollar me-1"></i><?= gettext('Add Payment') ?>
-            </a>
-            <a href="<?= $sRootPath ?>/finance/deposit/<?= (int) $currentDepositId ?>" class="btn btn-outline-secondary">
-                <i class="fa-solid fa-lock me-1"></i><?= gettext('Review and Close Deposit') ?>
-            </a>
             <?php else: ?>
             <span class="avatar bg-secondary-lt rounded-circle"><i class="fa-solid fa-file-invoice"></i></span>
             <div class="me-auto">
@@ -69,12 +64,22 @@ $sRootPath = SystemURLs::getRootPath();
                 <div class="text-body-secondary small"><?= gettext('Start a deposit, then add each payment to it.') ?></div>
             </div>
             <?php endif; ?>
-            <a href="<?= $sRootPath ?>/finance/deposit/search?new=1" class="btn <?= $hasOpenDeposit ? 'btn-ghost-secondary' : 'btn-success' ?>">
-                <i class="fa-solid fa-circle-plus me-1"></i><?= gettext('Create Deposit') ?>
-            </a>
-            <a href="<?= $sRootPath ?>/finance/pledge/new?type=Pledge" class="btn btn-ghost-secondary">
-                <i class="fa-solid fa-file-signature me-1"></i><?= gettext('Add Pledge') ?>
-            </a>
+            <div class="d-flex flex-wrap gap-2 sara-financas-acoes">
+                <?php if ($hasOpenDeposit): ?>
+                <a href="<?= $sRootPath ?>/finance/pledge/new?type=Payment&depositId=<?= (int) $currentDepositId ?>" class="btn btn-primary">
+                    <i class="fa-solid fa-hand-holding-dollar me-1"></i><?= gettext('Add Payment') ?>
+                </a>
+                <a href="<?= $sRootPath ?>/finance/deposit/<?= (int) $currentDepositId ?>" class="btn btn-outline-primary">
+                    <i class="fa-solid fa-lock me-1"></i><?= gettext('Review and Close Deposit') ?>
+                </a>
+                <?php endif; ?>
+                <a href="<?= $sRootPath ?>/finance/deposit/search?new=1" class="btn <?= $hasOpenDeposit ? 'btn-ghost-secondary' : 'btn-primary' ?>">
+                    <i class="fa-solid fa-circle-plus me-1"></i><?= gettext('Create Deposit') ?>
+                </a>
+                <a href="<?= $sRootPath ?>/finance/pledge/new?type=Pledge" class="btn btn-ghost-secondary">
+                    <i class="fa-solid fa-file-signature me-1"></i><?= gettext('Add Pledge') ?>
+                </a>
+            </div>
         </div>
     </div>
 
@@ -99,7 +104,7 @@ $sRootPath = SystemURLs::getRootPath();
     </div>
 
     <!-- Stat Cards Row -->
-    <div class="row row-cards mb-3 g-2">
+    <div class="row row-cards mb-3 g-2 sara-painel-numeros">
         <div class="col-6 col-lg-3">
             <div class="card card-sm">
                 <div class="card-body">
@@ -110,7 +115,7 @@ $sRootPath = SystemURLs::getRootPath();
                             </span>
                         </div>
                         <div class="col">
-                            <div class="fw-medium"><?= CurrencyFormatter::formatHtml($ytdPaymentTotal ?? 0) ?></div>
+                            <div><?= CurrencyFormatter::formatHtml($ytdPaymentTotal ?? 0) ?></div>
                             <div class="text-body-secondary"><?= $periodPayments ?></div>
                         </div>
                     </div>
@@ -127,7 +132,7 @@ $sRootPath = SystemURLs::getRootPath();
                             </span>
                         </div>
                         <div class="col">
-                            <div class="fw-medium"><?= CurrencyFormatter::formatHtml($ytdPledgeTotal ?? 0) ?></div>
+                            <div><?= CurrencyFormatter::formatHtml($ytdPledgeTotal ?? 0) ?></div>
                             <div class="text-body-secondary"><?= $periodPledges ?></div>
                         </div>
                     </div>
@@ -144,7 +149,7 @@ $sRootPath = SystemURLs::getRootPath();
                             </span>
                         </div>
                         <div class="col">
-                            <div class="fw-medium"><?= number_format($ytdDonorFamilies ?? 0) ?></div>
+                            <div><?= number_format($ytdDonorFamilies ?? 0) ?></div>
                             <div class="text-body-secondary"><?= gettext('Donor Families') ?></div>
                         </div>
                     </div>
@@ -161,7 +166,7 @@ $sRootPath = SystemURLs::getRootPath();
                             </span>
                         </div>
                         <div class="col">
-                            <div class="fw-medium"><?= number_format($ytdPaymentCount) ?></div>
+                            <div><?= number_format($ytdPaymentCount) ?></div>
                             <div class="text-body-secondary"><?= gettext('Number of Payments') ?></div>
                         </div>
                     </div>
@@ -241,8 +246,8 @@ $sRootPath = SystemURLs::getRootPath();
                                 <tr>
                                     <th><?= gettext('ID') ?></th>
                                     <th><?= gettext('Date') ?></th>
-                                    <th><?= gettext('Type') ?></th>
-                                    <th><?= gettext('Comment') ?></th>
+                                    <th class="d-none d-md-table-cell"><?= gettext('Type') ?></th>
+                                    <th class="d-none d-sm-table-cell"><?= gettext('Comment') ?></th>
                                     <th class="text-end"><?= gettext('Total') ?></th>
                                     <th><?= gettext('Status') ?></th>
                                 </tr>
@@ -255,15 +260,15 @@ $sRootPath = SystemURLs::getRootPath();
                                             #<?= $deposit->getId() ?>
                                         </a>
                                     </td>
-                                    <td><?= $deposit->getDate('M j, Y') ?></td>
-                                    <td><span class="badge bg-blue-lt text-blue"><?= $deposit->getType() ?></span></td>
-                                    <td class="text-truncate finance-truncate"><?= InputUtils::escapeHTML($deposit->getComment() ?? '') ?></td>
-                                    <td class="text-end fw-bold"><?= CurrencyFormatter::formatHtml($deposit->getVirtualColumn('totalAmount') ?? 0) ?></td>
+                                    <td class="text-nowrap"><?= DateTimeUtils::formatForDatePicker($deposit->getDate('Y-m-d')) ?></td>
+                                    <td class="d-none d-md-table-cell"><span class="badge bg-blue-lt text-blue"><?= InputUtils::escapeHTML($deposit->getType()) ?></span></td>
+                                    <td class="d-none d-sm-table-cell text-truncate finance-truncate"><?= InputUtils::escapeHTML($deposit->getComment() ?? '') ?></td>
+                                    <td class="text-end fw-bold text-nowrap"><?= CurrencyFormatter::formatHtml($deposit->getVirtualColumn('totalAmount') ?? 0) ?></td>
                                     <td>
                                         <?php if ($deposit->getClosed()): ?>
                                         <span class="badge bg-green-lt text-green"><?= gettext('Closed') ?></span>
                                         <?php else: ?>
-                                        <span class="badge bg-warning text-dark"><?= gettext('Open') ?></span>
+                                        <span class="badge bg-yellow-lt text-yellow"><?= gettext('Aberto') ?></span>
                                         <?php endif; ?>
                                     </td>
                                 </tr>

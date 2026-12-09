@@ -49,7 +49,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 ?>
 <div class="container-xl">
 
-  <div class="row row-cards mb-3">
+  <div class="row row-cards mb-3 g-2 sara-painel-numeros">
     <div class="col-6 col-lg-3">
       <div class="card card-sm">
         <div class="card-body">
@@ -58,7 +58,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
               <span class="bg-primary text-white avatar rounded-circle"><i class="fa-solid fa-file-invoice-dollar icon"></i></span>
             </div>
             <div class="col">
-              <div class="fw-medium"><?= CurrencyFormatter::formatHtml($deposit->getVirtualColumn('totalAmount') ?? 0) ?></div>
+              <div><?= CurrencyFormatter::formatHtml($deposit->getVirtualColumn('totalAmount') ?? 0) ?></div>
               <div class="text-body-secondary"><?= gettext('Total Deposit') ?></div>
             </div>
           </div>
@@ -73,7 +73,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
               <span class="bg-success text-white avatar rounded-circle"><i class="fa-solid fa-money-bill icon"></i></span>
             </div>
             <div class="col">
-              <div class="fw-medium"><?= CurrencyFormatter::formatHtml($cashCount > 0 ? $deposit->getTotalCash() : 0) ?></div>
+              <div><?= CurrencyFormatter::formatHtml($cashCount > 0 ? $deposit->getTotalCash() : 0) ?></div>
               <div class="text-body-secondary"><?= gettext('Cash') ?> (<?= $cashCount ?>)</div>
             </div>
           </div>
@@ -88,7 +88,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
               <span class="bg-info text-white avatar rounded-circle"><i class="fa-solid fa-money-check icon"></i></span>
             </div>
             <div class="col">
-              <div class="fw-medium"><?= CurrencyFormatter::formatHtml($checkCount > 0 ? $deposit->getTotalChecks() : 0) ?></div>
+              <div><?= CurrencyFormatter::formatHtml($checkCount > 0 ? $deposit->getTotalChecks() : 0) ?></div>
               <div class="text-body-secondary"><?= gettext('Checks') ?> (<?= $checkCount ?>)</div>
             </div>
           </div>
@@ -103,7 +103,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
               <span class="bg-secondary text-white avatar rounded-circle"><i class="fa-solid fa-receipt icon"></i></span>
             </div>
             <div class="col">
-              <div class="fw-medium"><?= $paymentCount ?></div>
+              <div><?= $paymentCount ?></div>
               <div class="text-body-secondary"><?= gettext('Total Payments') ?></div>
             </div>
           </div>
@@ -119,9 +119,9 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
           <h3 class="card-title"><i class="fa-solid fa-file-invoice-dollar me-2"></i><?= gettext('Deposit Details') ?></h3>
           <div class="card-actions">
             <?php if ($isClosed) : ?>
-            <span class="badge bg-secondary-lt text-secondary"><?= gettext('Closed') ?></span>
+            <span class="badge bg-green-lt text-green"><?= gettext('Closed') ?></span>
             <?php else : ?>
-            <span class="badge bg-azure-lt text-azure"><?= gettext('Open') ?></span>
+            <span class="badge bg-yellow-lt text-yellow"><?= gettext('Aberto') ?></span>
             <?php endif; ?>
           </div>
         </div>
@@ -145,11 +145,11 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
               <i class="fa-solid fa-floppy-disk me-1"></i><?= gettext('Save') ?>
             </button>
             <?php if (!$isClosed) : ?>
-            <a href="<?= InputUtils::escapeAttribute($addPaymentUrl) ?>" class="btn btn-success">
+            <a href="<?= InputUtils::escapeAttribute($addPaymentUrl) ?>" class="btn btn-outline-primary" id="addPaymentButton">
               <i class="fa-solid fa-circle-plus me-1"></i><?= gettext('Add Payment') ?>
             </a>
             <?php endif; ?>
-            <button type="button" class="btn btn-outline-secondary ms-auto" id="generateDepositReport" data-deposit-id="<?= $depositId ?>">
+            <button type="button" class="btn btn-ghost-secondary ms-sm-auto" id="generateDepositReport" data-deposit-id="<?= $depositId ?>">
               <i class="fa-solid fa-file-pdf me-1"></i><?= gettext('Print Bank Slip') ?>
             </button>
           </div>
@@ -194,7 +194,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
       </h3>
       <?php if ($canDelete) : ?>
       <div class="card-actions">
-        <button type="button" id="deleteSelectedRows" class="btn btn-sm btn-danger" disabled>
+        <button type="button" id="deleteSelectedRows" class="btn btn-sm btn-outline-danger" disabled>
           <i class="fa-solid fa-trash-can me-1"></i><?= gettext('Delete Selected') ?>
         </button>
       </div>

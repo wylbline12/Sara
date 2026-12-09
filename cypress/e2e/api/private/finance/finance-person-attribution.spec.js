@@ -140,7 +140,7 @@ describe("Gifts credited to a person (#9313)", () => {
         const donors = () => {
             cy.setupAdminSession();
             cy.visit(`/finance/?fyid=${fyId}`);
-            return cy.contains(".text-body-secondary", "Donor Families").siblings(".fw-medium").invoke("text").then((text) => Number(text.replace(/\D/g, "")));
+            return cy.contains(".text-body-secondary", "Donor Families").prev().invoke("text").then((text) => Number(text.replace(/\D/g, "")));
         };
         createPerson(`Counted${Date.now()}`).then((loner) => {
             record(payment({ FamilyID: 9 }));

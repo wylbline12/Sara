@@ -93,7 +93,7 @@ describe("Finance Deposits", () => {
 
         cy.location("pathname").should("match", /\/finance\/deposit\/\d+$/);
 
-        cy.get(".btn-success").click();
+        cy.get("#addPaymentButton").click();
         cy.url().should("contain", "/finance/pledge/new");
 
         cy.get(".fund-select").first().select(1);
@@ -110,7 +110,7 @@ describe("Finance Deposits", () => {
         cy.contains("Deposit Slip Number: 5");
         cy.contains("Payments");
 
-        cy.get(".btn-success").click();
+        cy.get("#addPaymentButton").click();
         cy.url().should("contain", "/finance/pledge/new");
 
         cy.get(".fund-select").first().select(1);
