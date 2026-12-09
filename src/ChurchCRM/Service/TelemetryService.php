@@ -157,7 +157,8 @@ class TelemetryService
 
     public static function isEnabled(): bool
     {
-        return true;
+        // SARA: sem chave de projeto, nada é enviado.
+        return self::POSTHOG_KEY !== '';
     }
 
     /** True only at 'full' level — page views are high-volume, opt-in extra. */
@@ -973,6 +974,9 @@ class TelemetryService
      */
     private static function capture(string $event, array $properties, ?string $distinctId = null): bool
     {
+        if (!self::isEnabled()) {
+            return false;
+        }
         if (in_array(self::installProfile(), ['test'], true)) {
             return true;
         }

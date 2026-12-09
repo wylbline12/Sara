@@ -69,6 +69,19 @@ class VersionUtils
         return $version;
     }
 
+    /**
+     * The SARA release name people see (sara-version.json). getInstalledVersion() stays the
+     * internal number that orders database upgrades.
+     */
+    public static function getDisplayVersion(): string
+    {
+        $file = @file_get_contents(SystemURLs::getDocumentRoot() . '/sara-version.json');
+        $data = $file === false ? null : json_decode($file, true);
+        $version = is_array($data) && is_string($data['version'] ?? null) ? trim($data['version']) : '';
+
+        return $version !== '' ? $version : self::getInstalledVersion();
+    }
+
     private static function readVersionFromComposerJson(): ?string
     {
         $composerFile = @file_get_contents(SystemURLs::getDocumentRoot() . '/composer.json');

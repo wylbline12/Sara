@@ -41,7 +41,7 @@
         <!-- Setup JS bundle (includes jQuery, Bootstrap, bs-stepper, and setup.js logic) -->
         <script src="<?= SystemURLs::assetVersioned('/skin/v2/setup.min.js') ?>" defer></script>
 
-        <title>ChurchCRM: <?= $sPageTitle ?? 'Setup' ?></title>
+        <title>SARA: <?= $sPageTitle ?? 'Setup' ?></title>
 
     </head>
     <body class="hold-transition login-page">

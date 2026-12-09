@@ -4,8 +4,10 @@
 
 O pacote pronto é gerado pelo CI do GitHub; o servidor não precisa de Node nem de Composer.
 
-- **Versão publicada:** em *Releases* do repositório, baixe `SARA-<versão>.zip`.
+- **Versão publicada:** em *Releases* do repositório (entre no GitHub com a sua conta, porque o repositório é privado), abra a versão mais recente, por exemplo **SARA 1.0.0-beta.1**, e baixe o arquivo `SARA-7.9.0.x.zip`.
 - **Versão de teste:** em *Actions* → execução do CI → artefato `sara-pacote`.
+
+O nome da versão (1.0.0-beta.1) é o que aparece no rodapé do sistema. O número no nome do arquivo (7.9.0.x) é a versão interna, que controla as atualizações do banco de dados. Os dois aparecem em *Admin → Depuração*.
 
 ## 2. Preparar a hospedagem (hPanel)
 
@@ -24,7 +26,20 @@ Para usar numa subpasta (ex.: `seudominio.com.br/painel`), extraia dentro dela.
 
 ## 4. Assistente de instalação
 
-Abra o domínio no navegador. O assistente pede os dados do banco do passo 2, cria as tabelas e o primeiro administrador.
+Abra o domínio no navegador. O assistente é uma página só:
+
+1. **Idioma:** vem o do navegador. Se não estiver em *Português (Brasil)*, escolha no seletor; o sistema instalado usa esse idioma.
+2. **Servidor:** confere a versão do PHP, as extensões e se os arquivos são os do pacote. Se aparecer que há arquivos diferentes da versão publicada, envie o pacote de novo.
+3. **Endereço:** já vem preenchido. Mude só se o sistema for aberto por outro endereço.
+4. **Banco de dados:** informe servidor, nome do banco, usuário e senha do passo 2 e clique em **Instalar o SARA**. As tabelas são criadas nessa hora.
+
+O assistente **não** pede os dados do administrador. Ao terminar, entre com:
+
+- usuário: `admin`
+- senha: `changeme`
+
+No primeiro acesso o sistema obriga a trocar essa senha. Faça isso logo, antes de divulgar o endereço. Em seguida ele pede os dados da igreja (nome, endereço, contato e logo).
+
 Idioma, fuso horário (America/Sao_Paulo), moeda (R$) e formatos de data já vêm no padrão brasileiro.
 
 Depois de entrar, cadastre as igrejas da rede em **Admin → Igrejas** (ou no seletor de igreja no topo → *Gerenciar igrejas*).
@@ -57,6 +72,8 @@ A política fica pública em `/portal/privacidade`. No cadastro de cada pessoa, 
 
 ## Atualizar para uma versão nova
 
+A atualização automática pelo painel não funciona enquanto o repositório for privado: o servidor não consegue consultar as versões no GitHub. Atualize à mão:
+
 1. Faça um backup pelo próprio sistema (*Admin → Backup*) e baixe-o.
 2. Extraia o pacote novo **por cima** da pasta atual. `Include/Config.php`, fotos e logos ficam preservados porque não vêm no pacote.
 3. Entre no sistema: as mudanças de banco de dados são aplicadas automaticamente no primeiro acesso.
@@ -78,3 +95,7 @@ As fotos ficam em *Site da igreja → Biblioteca de mídia*. Cada foto enviada �
 - O limite por foto é 15 MB, ou menos se `upload_max_filesize` e `post_max_size` do PHP forem menores. A tela mostra o limite em vigor.
 - A conversão usa a extensão GD do PHP com suporte a WebP, que a Hostinger já traz ligada.
 - Uma foto que ainda aparece em alguma página não pode ser excluída: a tela diz em quais páginas ela está.
+
+## Dados que saem do servidor
+
+O SARA não envia dados de uso a terceiros: a telemetria que o ChurchCRM mandava para o PostHog (nos EUA) está desligada no código. O sistema só se conecta para fora quando você configura algo que precisa disso, como e-mail, WhatsApp, pagamentos ou busca de CEP. Ao entrar, ele ainda consulta a lista pública de avisos do ChurchCRM no GitHub, sem enviar dados da igreja.

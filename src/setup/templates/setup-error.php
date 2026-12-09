@@ -1,11 +1,11 @@
 <?php
 // Setup error page - standalone, no Config.php dependency
 $rootPath = $GLOBALS['CHURCHCRM_SETUP_ROOT_PATH'] ?? '';
-$sPageTitle = 'ChurchCRM – Setup Error';
+$sPageTitle = 'SARA – Erro na instalação';
 
 require_once __DIR__ . '/header.php';
 ?>
-<h1 class="text-center">Welcome to ChurchCRM Setup Error</h1>
+<h1 class="text-center">Erro na instalação do SARA</h1>
 <p/><br/>
   <div class="error-page">
     <h2 class="headline text-yellow">500</h2>

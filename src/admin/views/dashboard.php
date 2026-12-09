@@ -338,10 +338,12 @@ $statusRows = [
                         <span class="badge <?= $ok ? 'bg-success-lt text-success' : 'bg-warning-lt text-warning' ?>"><?= $ok ? $okText : $badText ?></span>
                     </a>
                     <?php endforeach; ?>
+                    <?php if (TelemetryService::isEnabled()): ?>
                     <a href="<?= $root ?>/admin/system/debug#telemetry" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" id="telemetry-status">
                         <span><?= gettext('Share which pages are used') ?></span>
                         <span class="badge bg-secondary-lt"><?= TelemetryService::capturesPageViews() ? gettext('On') : gettext('Off') ?></span>
                     </a>
+                    <?php endif; ?>
                 </div>
                 <div class="card-footer d-flex justify-content-between small">
                     <span class="text-body-secondary" id="latest-release">

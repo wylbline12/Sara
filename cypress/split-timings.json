@@ -229,10 +229,6 @@
       "duration": 3000
     },
     {
-      "spec": "cypress/e2e/api/private/admin/private.admin.telemetry-consent.spec.js",
-      "duration": 6000
-    },
-    {
       "spec": "cypress/e2e/api/private/admin/private.admin.user-delete-keeps-names.spec.js",
       "duration": 3938
     },

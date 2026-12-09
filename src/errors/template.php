@@ -28,7 +28,7 @@ if (is_file(dirname(__FILE__) . '/../Include/PostHogProject.php')) {
  */
 function standaloneReportInstallFailure($reason, $databaseErrorCode = null)
 {
-    if (!defined('POSTHOG_PROJECT_KEY') || getenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY') === '1' || getenv('PHP_TEST_DISPOSABLE_DB') === '1') {
+    if (!defined('POSTHOG_PROJECT_KEY') || POSTHOG_PROJECT_KEY === '' || getenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY') === '1' || getenv('PHP_TEST_DISPOSABLE_DB') === '1') {
         return false;
     }
     try {
@@ -254,8 +254,8 @@ function renderStandaloneBrand($rootPath)
 {
     ?>
             <div class="text-center mb-4">
-                <img src="<?= standaloneEscape($rootPath . '/Images/churchcrm-symbol-ink-blue.svg') ?>" alt="ChurchCRM" class="standalone-brand hide-theme-dark">
-                <img src="<?= standaloneEscape($rootPath . '/Images/churchcrm-symbol-paper-blue.svg') ?>" alt="ChurchCRM" class="standalone-brand hide-theme-light">
+                <img src="<?= standaloneEscape($rootPath . '/Images/churchcrm-symbol-ink-blue.svg') ?>" alt="SARA" class="standalone-brand hide-theme-dark">
+                <img src="<?= standaloneEscape($rootPath . '/Images/churchcrm-symbol-paper-blue.svg') ?>" alt="SARA" class="standalone-brand hide-theme-light">
             </div>
     <?php
 }
@@ -294,7 +294,7 @@ function renderErrorPage($rootPath, $title, $icon, $variant, $content, $issueBod
                     </div>
                     <?= $content ?>
                     <p class="text-secondary small mt-3 mb-0">
-                        <?= standaloneEscape(function_exists('gettext') ? gettext('The ChurchCRM log records the specific reason. Remove names before you share it.') : 'The ChurchCRM log records the specific reason. Remove names before you share it.') ?>
+                        <?= standaloneEscape(function_exists('gettext') ? gettext('O log do SARA registra o motivo exato. Remova nomes antes de compartilhá-lo.') : 'O log do SARA registra o motivo exato. Remova nomes antes de compartilhá-lo.') ?>
                         <a href="<?= standaloneEscape(standaloneLoggingDocsUrl()) ?>" target="_blank" rel="noopener noreferrer"><?= standaloneEscape(function_exists('gettext') ? gettext('How to find the log') : 'How to find the log') ?></a>
                     </p>
                 </div>
@@ -321,7 +321,7 @@ function renderErrorPage($rootPath, $title, $icon, $variant, $content, $issueBod
  */
 function renderGettingReadyPage($rootPath, $refreshSeconds)
 {
-    $title = function_exists('gettext') ? gettext('ChurchCRM is getting ready') : 'ChurchCRM is getting ready';
+    $title = function_exists('gettext') ? gettext('O SARA está se preparando') : 'O SARA está se preparando';
     $message = function_exists('gettext') ? gettext('This takes a moment. This page will continue on its own.') : 'This takes a moment. This page will continue on its own.';
 
     renderStandaloneHeader($rootPath, $title, '', $refreshSeconds);

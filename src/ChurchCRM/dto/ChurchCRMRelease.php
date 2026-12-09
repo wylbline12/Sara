@@ -62,18 +62,23 @@ class ChurchCRMRelease
 
     public function getDownloadURL(): string
     {
-        $expectedFileNames = [];
-
+        $versions = [];
         if (isset($this->rawRelease['name'])) {
-            $expectedFileNames[] = 'ChurchCRM-' . $this->rawRelease['name'] . '.zip';
+            $versions[] = $this->rawRelease['name'];
         }
-
         if (isset($this->rawRelease['tag_name'])) {
-            $expectedFileNames[] = 'ChurchCRM-' . ltrim((string) $this->rawRelease['tag_name'], 'vV') . '.zip';
-            $expectedFileNames[] = 'ChurchCRM-' . $this->rawRelease['tag_name'] . '.zip';
+            $versions[] = ltrim((string) $this->rawRelease['tag_name'], 'vV');
+            $versions[] = $this->rawRelease['tag_name'];
         }
+        $versions[] = $this->__toString();
 
-        $expectedFileNames[] = 'ChurchCRM-' . $this->__toString() . '.zip';
+        // SARA packages are SARA-<version>.zip; ChurchCRM-<version>.zip stays accepted.
+        $expectedFileNames = [];
+        foreach (['SARA-', 'ChurchCRM-'] as $prefix) {
+            foreach ($versions as $version) {
+                $expectedFileNames[] = $prefix . $version . '.zip';
+            }
+        }
 
         if (!isset($this->rawRelease['assets']) || !is_array($this->rawRelease['assets'])) {
             throw new \Exception('No assets found in release: ' . $this->rawRelease['name']);

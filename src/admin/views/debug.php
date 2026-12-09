@@ -338,7 +338,11 @@ $prereqRow = static function ($prerequisite) use ($appPrereqs): void {
                             <tbody>
                                 <tr>
                                     <td><?= gettext('Software Version') ?></td>
-                                    <td><?= VersionUtils::getInstalledVersion() ?></td>
+                                    <td><?= InputUtils::escapeHTML(VersionUtils::getDisplayVersion()) ?></td>
+                                </tr>
+                                <tr>
+                                    <td><?= gettext('Versão interna (banco de dados)') ?></td>
+                                    <td><?= InputUtils::escapeHTML(VersionUtils::getInstalledVersion()) ?></td>
                                 </tr>
                                 <?php foreach ($envPaths as $label => $value) {
                                     $safeValue = InputUtils::escapeHTML((string) $value);
@@ -501,6 +505,7 @@ $prereqRow = static function ($prerequisite) use ($appPrereqs): void {
     </div>
 </div>
 
+    <?php if (TelemetryService::isEnabled()): ?>
     <!-- Anonymous Telemetry configuration card -->
     <?php
     $telemetryLevel = TelemetryService::getLevel();
@@ -570,6 +575,7 @@ $prereqRow = static function ($prerequisite) use ($appPrereqs): void {
             </div>
         </div>
     </div>
+    <?php endif; ?>
 
 <script nonce="<?= SystemURLs::getCSPNonce() ?>">
     window.CRM.debugPage = <?= InputUtils::jsonEncodeForScript([

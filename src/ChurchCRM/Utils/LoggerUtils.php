@@ -5,6 +5,7 @@ namespace ChurchCRM\Utils;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Logging\PostHogLogHandler;
+use ChurchCRM\Service\TelemetryService;
 use Monolog\Formatter\LineFormatter;
 use Monolog\Handler\RotatingFileHandler;
 use Monolog\Level;
@@ -183,7 +184,9 @@ class LoggerUtils
 
             // PostHog handler must be pushed after the file handler so file logging
             // is never affected if the PostHog handler encounters an error.
-            self::$appLogger->pushHandler(new PostHogLogHandler());
+            if (TelemetryService::isEnabled()) {
+                self::$appLogger->pushHandler(new PostHogLogHandler());
+            }
         }
 
         return self::$appLogger;
