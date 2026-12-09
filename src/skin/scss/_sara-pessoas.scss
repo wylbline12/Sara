@@ -53,3 +53,37 @@ button.sara-iniciais {
         }
     }
 }
+
+// Editores de pessoa e família: cartões espaçados e barra de salvar sempre à vista.
+.sara-editor {
+    > .card,
+    > .card + .card {
+        margin-bottom: 1rem;
+    }
+
+    .sara-editor-acoes {
+        position: sticky;
+        bottom: 0;
+        z-index: 10;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin: 1rem 0 0;
+        padding: 0.75rem 1rem;
+        background-color: var(--tblr-bg-surface);
+        border: var(--tblr-border-width) solid var(--tblr-border-color);
+        border-radius: var(--tblr-border-radius-lg);
+        box-shadow: 0 -0.25rem 1rem rgba(var(--tblr-body-color-rgb), 0.06);
+
+        // No celular a barra ocuparia meia tela: fica no fim do formulário, um botão por linha.
+        @media (max-width: 575.98px) {
+            position: static;
+            flex-direction: column;
+            box-shadow: none;
+
+            .btn {
+                white-space: normal;
+            }
+        }
+    }
+}

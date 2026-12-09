@@ -849,7 +849,7 @@ require_once __DIR__ . '/Include/Header.php';
     exit;
 }
 ?>
-<form method="post" action="PersonEditor.php?PersonID=<?= $iPersonID ?><?= $isGroupAssignmentRetry ? '&GroupAssignmentRetry=1' : '' ?>" name="PersonEditor" id="personEditor">
+<form method="post" action="PersonEditor.php?PersonID=<?= $iPersonID ?><?= $isGroupAssignmentRetry ? '&GroupAssignmentRetry=1' : '' ?>" name="PersonEditor" id="personEditor" class="sara-editor">
     <?= CSRFUtils::getTokenInputField() ?>
     <?php if ($bErrorFlag) {
     ?>
@@ -873,13 +873,13 @@ require_once __DIR__ . '/Include/Header.php';
         </div>
         <div class="card-body">
             <div class="row">
-                <div class="mb-3 col-12 col-sm-6 col-md-2">
+                <div class="mb-3 col-12 col-sm-4 col-md-2 col-xl-1">
                     <label for="Title"><?= gettext('Title') ?>:</label>
                     <input type="text" name="Title" id="Title"
                         value="<?= InputUtils::escapeAttribute(stripslashes($sTitle)) ?>"
                         class="form-control" placeholder="<?= gettext('Mr., Mrs., Dr.') ?>">
                 </div>
-                <div class="mb-3 col-12 col-sm-6 col-md-3">
+                <div class="mb-3 col-12 col-sm-8 col-md-4 col-xl-3">
                     <label for="FirstName"><?= gettext('First Name') ?>:</label>
                     <input type="text" name="FirstName" id="FirstName"
                         value="<?= InputUtils::escapeAttribute(stripslashes($sFirstName)) ?>"
@@ -888,7 +888,7 @@ require_once __DIR__ . '/Include/Header.php';
                         <span class="text-danger small"><?= $sFirstNameError ?></span>
                     <?php } ?>
                 </div>
-                <div class="mb-3 col-12 col-sm-6 col-md-2">
+                <div class="mb-3 col-12 col-sm-6 col-md-3 col-xl-2">
                     <label for="MiddleName"><?= gettext('Middle') ?>:</label>
                     <input type="text" name="MiddleName" id="MiddleName"
                         value="<?= InputUtils::escapeAttribute(stripslashes($sMiddleName)) ?>"
@@ -897,7 +897,7 @@ require_once __DIR__ . '/Include/Header.php';
                         <span class="text-danger small"><?= $sMiddleNameError ?></span>
                     <?php } ?>
                 </div>
-                <div class="mb-3 col-12 col-sm-6 col-md-3">
+                <div class="mb-3 col-12 col-sm-6 col-md-3 col-xl-3">
                     <label for="LastName"><?= gettext('Last Name') ?>:</label>
                     <input type="text" name="LastName" id="LastName"
                         value="<?= InputUtils::escapeAttribute(stripslashes($sLastName)) ?>"
@@ -906,13 +906,13 @@ require_once __DIR__ . '/Include/Header.php';
                         <span class="text-danger small"><?= $sLastNameError ?></span>
                     <?php } ?>
                 </div>
-                <div class="mb-3 col-6 col-sm-4 col-md-1">
+                <div class="mb-3 col-6 col-md-2 col-xl-2">
                     <label for="Suffix"><?= gettext('Suffix') ?>:</label>
                     <input type="text" name="Suffix" id="Suffix"
                         value="<?= InputUtils::escapeAttribute(stripslashes($sSuffix)) ?>"
                         placeholder="<?= gettext('Jr., Sr.') ?>" class="form-control">
                 </div>
-                <div class="mb-3 col-6 col-sm-4 col-md-1">
+                <div class="mb-3 col-6 col-md-2 col-xl-1">
                     <label for="Gender"><?= gettext('Gender') ?>:</label>
                     <select id="Gender" name="Gender" class="form-select">
                         <option value="0">-</option>
@@ -1426,6 +1426,7 @@ require_once __DIR__ . '/Include/Header.php';
                 <h3 class="card-title"><?= gettext('Custom Fields') ?></h3>
             </div>
             <div class="card-body">
+                <div class="row">
                 <?php
                 $customPhoneFields = [];
                 foreach ($customFields as $customField) {
@@ -1434,7 +1435,7 @@ require_once __DIR__ . '/Include/Header.php';
                     $type_ID = $customField->getTypeId();
                     $custom_Special = $customField->getSpecial();
                     if ($customFieldService->canView((int) $customField->getFieldSecurity())) {
-                        echo '<div class="row"><div class="mb-3 col-12 col-md-6"><label for="' . InputUtils::escapeAttribute($custom_Field) . '">' . InputUtils::escapeHTML($custom_Name) . '</label>';
+                        echo '<div class="mb-3 col-12 col-md-6"><label for="' . InputUtils::escapeAttribute($custom_Field) . '">' . InputUtils::escapeHTML($custom_Name) . '</label>';
 
                         if (array_key_exists($custom_Field, $aCustomData)) {
                             $currentFieldData = trim($aCustomData[$custom_Field]);
@@ -1451,10 +1452,11 @@ require_once __DIR__ . '/Include/Header.php';
                         if (isset($aCustomErrors[$custom_Field]) && !empty($aCustomErrors[$custom_Field])) {
                             echo '<span class="text-danger small">' . $aCustomErrors[$custom_Field] . '</span>';
                         }
-                        echo '</div></div>';
+                        echo '</div>';
                     }
                 }
                 ?>
+                </div>
             </div>
         </div>
     <?php } ?>
@@ -1475,24 +1477,21 @@ require_once __DIR__ . '/Include/Header.php';
     </div>
 
     <!-- Form submit buttons -->
-    <div class="d-flex gap-2 mt-4">
-        <!-- Primary action: Save (green) -->
-        <button type="submit" name="PersonSubmit" class="btn btn-success flex-grow-1">
+    <div class="sara-editor-acoes">
+        <button type="submit" name="PersonSubmit" class="btn btn-primary">
             <i class="fa-solid fa-check me-2"></i><?= gettext('Save') ?>
         </button>
-        <!-- Secondary action: Save and Add (blue) -->
         <?php if (AuthenticationManager::getCurrentUser()->isAddRecordsEnabled()) { ?>
-            <button type="submit" name="PersonSubmitAndAdd" class="btn btn-info flex-grow-1">
+            <button type="submit" name="PersonSubmitAndAdd" class="btn btn-outline-primary">
                 <i class="fa-solid fa-user-plus me-2"></i><?= gettext('Save and Add') ?>
             </button>
         <?php } ?>
-        <!-- Tertiary action: Cancel (gray) -->
         <?php if ($iPersonID > 0) { ?>
-            <a href="<?= Person::getViewURIForId($iPersonID) ?>" class="btn btn-secondary">
+            <a href="<?= Person::getViewURIForId($iPersonID) ?>" class="btn btn-ghost-secondary ms-sm-auto">
                 <i class="fa-solid fa-xmark me-2"></i><?= gettext('Cancel') ?>
             </a>
         <?php } else { ?>
-            <a href="people/list" class="btn btn-secondary">
+            <a href="people/list" class="btn btn-ghost-secondary ms-sm-auto">
                 <i class="fa-solid fa-xmark me-2"></i><?= gettext('Cancel') ?>
             </a>
         <?php } ?>
