@@ -1,0 +1,35 @@
+/* Gabinete pastoral (SARA). */
+
+.gabinete-filtro {
+  width: auto;
+  max-width: 100%;
+}
+
+.gabinete-hoje {
+  background: var(--tblr-primary-lt);
+}
+
+.gabinete-item {
+  color: inherit;
+  text-decoration: none;
+  border-top: 1px dashed var(--tblr-border-color);
+}
+
+.gabinete-item:hover .fw-medium {
+  color: var(--tblr-primary);
+}
+
+.gabinete-hora {
+  font-variant-numeric: tabular-nums;
+  min-width: 6.5rem;
+}
+
+.gabinete-nota {
+  border-left: 3px solid var(--tblr-warning);
+  padding-left: 0.75rem;
+}
+
+.gabinete-nota-texto {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}

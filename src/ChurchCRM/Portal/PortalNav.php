@@ -44,6 +44,7 @@ class PortalNav
     public const CELULA = 'celula';
     public const DISCIPULADO = 'discipulado';
     public const ORACAO = 'oracao';
+    public const GABINETE = 'gabinete';
     public const CONTRIBUIR = 'contribuir';
 
     /**
@@ -173,6 +174,18 @@ class PortalNav
                 'icon' => 'fa-solid fa-hands-praying',
                 'capability' => null,
                 'badge' => $pendentes > 0 ? (string) $pendentes : '',
+            ]]);
+        }
+
+        // SARA: pedir uma conversa com o pastor.
+        if ($pessoa !== null) {
+            array_splice($entries, (int) array_search(self::PROFILE, array_column($entries, 'id'), true), 0, [[
+                'id' => self::GABINETE,
+                'label' => gettext('Falar com um pastor'),
+                'url' => $rootPath . '/portal/gabinete',
+                'icon' => 'fa-solid fa-user-tie',
+                'capability' => null,
+                'badge' => '',
             ]]);
         }
 
