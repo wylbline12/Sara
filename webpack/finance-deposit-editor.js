@@ -45,6 +45,7 @@ import { confirmAction } from "./common/confirm-action";
         orderable: false,
         searchable: false,
         className: "w-1",
+        responsivePriority: 1,
         render: (_data, _type, row) =>
           `<input type="checkbox" class="form-check-input row-select"${selectedKeys.has(String(row.GroupKey)) ? " checked" : ""}>`,
       });
@@ -54,6 +55,7 @@ import { confirmAction } from "./common/confirm-action";
       {
         title: i18next.t("Family"),
         data: "FamilyString",
+        responsivePriority: 1,
         render: (data) =>
           data?.trim()
             ? window.CRM.escapeHtml(data)
@@ -62,12 +64,14 @@ import { confirmAction } from "./common/confirm-action";
       {
         title: i18next.t("Check Number"),
         data: "CheckNo",
+        responsivePriority: 6,
         render: (data) =>
           data ? `<code>${window.CRM.escapeHtml(String(data))}</code>` : '<span class="text-body-secondary">-</span>',
       },
       {
         title: i18next.t("Fund"),
         data: "FundName",
+        responsivePriority: 4,
         render: (data, type) => {
           if (!data) {
             return '<span class="text-body-secondary">-</span>';
@@ -84,13 +88,15 @@ import { confirmAction } from "./common/confirm-action";
       {
         title: i18next.t("Amount"),
         data: "sumAmount",
-        className: "text-end",
+        className: "text-end text-nowrap",
+        responsivePriority: 2,
         render: (data, type) =>
           type === "display" ? `<strong>${window.CRM.currency.format(data)}</strong>` : parseFloat(data || 0),
       },
       {
         title: i18next.t("Method"),
         data: "Method",
+        responsivePriority: 5,
         render: (data) => {
           const badge = METHOD_BADGES[data] || { cls: "bg-secondary-lt text-secondary", icon: "fa-circle-question" };
           return `<span class="badge ${badge.cls}"><i class="fa-solid ${badge.icon} me-1"></i>${window.CRM.escapeHtml(String(data ?? ""))}</span>`;
@@ -102,6 +108,7 @@ import { confirmAction } from "./common/confirm-action";
         orderable: false,
         searchable: false,
         className: "w-1 no-export",
+        responsivePriority: 3,
         render: (groupKey) => {
           const key = window.CRM.escapeAttribute(String(groupKey));
           const linkBack = encodeURIComponent(`/finance/deposit/${config.depositId}`);

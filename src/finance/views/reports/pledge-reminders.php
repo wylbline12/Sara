@@ -106,7 +106,7 @@ require SystemURLs::getDocumentRoot() . '/Include/ReportPresets.php';
     </div>
 
     <div class="d-flex flex-wrap gap-2">
-        <a class="btn btn-secondary" href="<?= InputUtils::escapeAttribute(SystemURLs::getRootPath() . '/finance/reports') ?>"><?= gettext('Back') ?></a>
+        <a class="btn btn-ghost-secondary" href="<?= InputUtils::escapeAttribute(SystemURLs::getRootPath() . '/finance/reports') ?>"><?= gettext('Back') ?></a>
         <button type="submit" class="btn btn-primary" id="downloadPledgeReminders"><i class="fa-solid fa-file-pdf me-1"></i><?= gettext('Download PDF') ?></button>
     </div>
 </form>

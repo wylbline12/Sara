@@ -118,4 +118,15 @@ button.sara-iniciais {
             overflow-wrap: normal;
         }
     }
+
+    @media (max-width: 575.98px) {
+        .avatar {
+            --tblr-avatar-size: 1.75rem;
+        }
+
+        .col > div:first-child {
+            font-size: 1.125rem;
+            overflow-wrap: anywhere;
+        }
+    }
 }

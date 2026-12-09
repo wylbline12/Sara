@@ -31,7 +31,6 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 $linkBackTarget = $linkBack !== '' ? $sRootPath . '/' . ltrim($linkBack, '/') : $sRootPath . '/finance/';
 
 $isPledge = ($type === 'Pledge');
-$cardClass = $isPledge ? 'bg-warning' : 'bg-primary text-white';
 $alertClass = $isPledge ? 'alert-warning' : 'alert-primary';
 $iconClass = $isPledge ? 'fa-file-signature' : 'fa-hand-holding-dollar';
 
@@ -81,7 +80,7 @@ if ($givenByPersonId !== null && $familyId && $familyName) {
 
     <!-- Main Form Card -->
     <div class="card mb-3">
-        <div class="card-header <?= $cardClass ?>">
+        <div class="card-header">
             <h3 class="card-title">
                 <i class="fa-solid <?= $iconClass ?> me-2"></i>
                 <?= $isEdit ? gettext('Edit') : gettext('New') ?>
@@ -203,13 +202,13 @@ if ($givenByPersonId !== null && $familyId && $familyName) {
 
     <!-- Fund Allocation Card -->
     <div class="card mb-3">
-        <div class="card-header <?= $cardClass ?>">
+        <div class="card-header">
             <h3 class="card-title">
                 <i class="fa-solid fa-hand-holding-dollar me-2"></i>
                 <?= gettext('Fund Allocation') ?>
             </h3>
             <div class="card-options">
-                <button type="button" class="btn btn-sm btn-light" id="addFundRow">
+                <button type="button" class="btn btn-sm btn-outline-primary" id="addFundRow">
                     <i class="fa-solid fa-plus me-1"></i><?= gettext('Add Fund') ?>
                 </button>
             </div>
@@ -331,16 +330,16 @@ if ($givenByPersonId !== null && $familyId && $familyName) {
                 <i class="fa-solid fa-floppy-disk me-1"></i><?= gettext('Save') ?>
             </button>
             <?php if (!$isEdit): ?>
-            <button type="button" class="btn btn-success" id="saveAndAddBtn" aria-keyshortcuts="Control+Enter Meta+Enter">
+            <button type="button" class="btn btn-outline-primary" id="saveAndAddBtn" aria-keyshortcuts="Control+Enter Meta+Enter">
                 <i class="fa-solid fa-plus me-1"></i><?= gettext('Save and Add Another') ?>
             </button>
             <?php endif; ?>
             <small class="text-body-secondary align-self-center d-none" id="saveShortcutHint"><kbd class="shortcut-mod">Ctrl</kbd>+<kbd>Enter</kbd></small>
-            <a href="<?= InputUtils::escapeAttribute($linkBackTarget) ?>" class="btn btn-secondary">
+            <a href="<?= InputUtils::escapeAttribute($linkBackTarget) ?>" class="btn btn-ghost-secondary">
                 <i class="fa-solid fa-xmark me-1"></i><?= gettext('Cancel') ?>
             </a>
             <?php if ($isEdit): ?>
-            <button type="button" class="btn btn-danger ms-auto" id="deletePledgeBtn">
+            <button type="button" class="btn btn-outline-danger ms-sm-auto" id="deletePledgeBtn">
                 <i class="fa-solid fa-trash me-1"></i><?= gettext('Delete') ?>
             </button>
             <?php endif; ?>

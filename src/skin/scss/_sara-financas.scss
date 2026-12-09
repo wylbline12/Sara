@@ -1,0 +1,11 @@
+// Telas de finanças herdadas do ChurchCRM no visual do SARA.
+
+@media (max-width: 575.98px) {
+    .sara-financas-acoes {
+        width: 100%;
+
+        > .btn {
+            flex: 1 1 100%;
+        }
+    }
+}

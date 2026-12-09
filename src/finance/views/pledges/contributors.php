@@ -58,7 +58,7 @@ $statusClasses = [
         </div>
         <div class="col-md-6 text-end">
             <a href="<?= $sRootPathEsc ?>/finance/pledge/dashboard?fyid=<?= (int) $selectedFyid ?>"
-               class="btn btn-secondary me-2">
+               class="btn btn-ghost-secondary me-2">
                 <i class="fa-solid fa-arrow-left me-1"></i>
                 <?= gettext('Back to Pledge Dashboard') ?>
             </a>
@@ -72,7 +72,7 @@ $statusClasses = [
     </div>
 
     <!-- Stats Cards -->
-    <div class="row mb-3">
+    <div class="row row-cards g-2 mb-3 sara-painel-numeros">
         <!-- Total Pledged -->
         <div class="col-6 col-lg-3">
             <div class="card card-sm">
@@ -84,7 +84,7 @@ $statusClasses = [
                             </span>
                         </div>
                         <div class="col">
-                            <div class="fw-medium"><?= CurrencyFormatter::formatHtml($stats['total_pledged']) ?></div>
+                            <div><?= CurrencyFormatter::formatHtml($stats['total_pledged']) ?></div>
                             <div class="text-body-secondary"><?= gettext('Total Pledged') ?></div>
                         </div>
                     </div>
@@ -103,7 +103,7 @@ $statusClasses = [
                             </span>
                         </div>
                         <div class="col">
-                            <div class="fw-medium"><?= CurrencyFormatter::formatHtml($stats['total_paid']) ?></div>
+                            <div><?= CurrencyFormatter::formatHtml($stats['total_paid']) ?></div>
                             <div class="text-body-secondary">
                                 <?php if ($stats['total_pledged'] > 0): ?>
                                     <?= number_format($stats['percent_paid'], 1) ?>% <?= gettext('of pledges') ?>
@@ -128,7 +128,7 @@ $statusClasses = [
                             </span>
                         </div>
                         <div class="col">
-                            <div class="fw-medium"><?= CurrencyFormatter::formatHtml($stats['total_remaining']) ?></div>
+                            <div><?= CurrencyFormatter::formatHtml($stats['total_remaining']) ?></div>
                             <div class="text-body-secondary"><?= gettext('Remaining') ?></div>
                         </div>
                     </div>
@@ -147,7 +147,7 @@ $statusClasses = [
                             </span>
                         </div>
                         <div class="col">
-                            <div class="fw-medium"><?= (int) $stats['contributor_count'] ?></div>
+                            <div><?= (int) $stats['contributor_count'] ?></div>
                             <div class="text-body-secondary"><?= $stats['contributor_count'] == 1 ? gettext('Contributor') : gettext('Contributors') ?></div>
                         </div>
                     </div>
@@ -165,7 +165,6 @@ $statusClasses = [
         </div>
     <?php else: ?>
         <div class="card">
-            <div class="card-status-top bg-info"></div>
             <div class="card-header py-2">
                 <h3 class="card-title">
                     <i class="fa-solid fa-users me-1"></i>

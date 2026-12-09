@@ -30,8 +30,6 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
  */
 
 $isPledge   = ($pledge['pledgeOrPayment'] === 'Pledge');
-$cardClass  = $isPledge ? 'bg-warning' : 'bg-primary text-white';
-$badgeClass = $isPledge ? 'bg-warning text-dark' : 'bg-primary';
 $iconClass  = $isPledge ? 'fa-file-signature' : 'fa-hand-holding-dollar';
 
 $fyLabel    = FinancialService::formatFiscalYear($pledge['fyId']);
@@ -50,17 +48,14 @@ $methodLabel = $methodLabels[$pledge['method']] ?? InputUtils::escapeHTML($pledg
 
     <!-- Header Card -->
     <div class="card mb-3">
-        <div class="card-header <?= $cardClass ?>">
+        <div class="card-header">
             <h3 class="card-title">
                 <i class="fa-solid <?= $iconClass ?> me-2"></i>
                 <?= $isPledge ? gettext('Pledge') : gettext('Payment') ?>
-                <span class="badge <?= $badgeClass ?> ms-2">
-                    <?= InputUtils::escapeHTML($pledge['pledgeOrPayment']) ?>
-                </span>
             </h3>
             <div class="card-options">
                 <a href="<?= $sRootPath ?>/finance/pledge/<?= urlencode($pledge['groupKey']) ?>/edit"
-                   class="btn btn-sm btn-light">
+                   class="btn btn-sm btn-primary">
                     <i class="fa-solid fa-pencil me-1"></i><?= gettext('Edit') ?>
                 </a>
             </div>
@@ -95,7 +90,7 @@ $methodLabel = $methodLabels[$pledge['method']] ?? InputUtils::escapeHTML($pledg
 
                 <div class="col-sm-6 col-lg-3">
                     <div class="text-muted small mb-1"><?= gettext('Date') ?></div>
-                    <div class="fw-bold"><?= InputUtils::escapeHTML($pledge['date']) ?></div>
+                    <div class="fw-bold"><?= InputUtils::escapeHTML(DateTimeUtils::formatDate($pledge['date'])) ?></div>
                 </div>
 
                 <div class="col-sm-6 col-lg-3">
@@ -188,7 +183,7 @@ $methodLabel = $methodLabels[$pledge['method']] ?? InputUtils::escapeHTML($pledg
                             <td class="text-end fw-bold"><?= InputUtils::escapeHTML($f['amount_formatted']) ?></td>
                             <?php if ($hasNonDeductible): ?>
                             <td class="text-end text-muted">
-                                <?= (float) $f['nonDeductible'] > 0 ? '$' . number_format((float) $f['nonDeductible'], 2) : '—' ?>
+                                <?= (float) $f['nonDeductible'] > 0 ? InputUtils::escapeHTML(CurrencyFormatter::format((float) $f['nonDeductible'])) : '—' ?>
                             </td>
                             <?php endif; ?>
                             <td class="text-muted"><?= InputUtils::escapeHTML($f['comment']) ?></td>
@@ -198,7 +193,7 @@ $methodLabel = $methodLabels[$pledge['method']] ?? InputUtils::escapeHTML($pledg
                     <tfoot>
                         <tr class="fw-bold border-top">
                             <td><?= gettext('Total') ?></td>
-                            <td class="text-end text-success">$<?= number_format((float) $pledge['total'], 2) ?></td>
+                            <td class="text-end text-success"><?= InputUtils::escapeHTML(CurrencyFormatter::format((float) $pledge['total'])) ?></td>
                             <?php if ($hasNonDeductible): ?>
                             <td></td>
                             <?php endif; ?>
@@ -242,10 +237,10 @@ $methodLabel = $methodLabels[$pledge['method']] ?? InputUtils::escapeHTML($pledg
                class="btn btn-primary">
                 <i class="fa-solid fa-pencil me-1"></i><?= gettext('Edit') ?>
             </a>
-            <a href="<?= $sRootPath ?>/finance/" class="btn btn-secondary">
+            <a href="<?= $sRootPath ?>/finance/" class="btn btn-ghost-secondary">
                 <i class="fa-solid fa-arrow-left me-1"></i><?= gettext('Back to Finance') ?>
             </a>
-            <button type="button" class="btn btn-danger ms-auto" id="deletePledgeBtn"
+            <button type="button" class="btn btn-outline-danger ms-sm-auto" id="deletePledgeBtn"
                 data-group-key="<?= InputUtils::escapeAttribute($pledge['groupKey']) ?>">
                 <i class="fa-solid fa-trash me-1"></i><?= gettext('Delete') ?>
             </button>

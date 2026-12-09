@@ -57,7 +57,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
              'note' => gettext('Paid beyond the pledge')],
         ];
     ?>
-    <div class="row row-cards mb-3">
+    <div class="row row-cards g-2 mb-3 sara-painel-numeros">
         <?php foreach ($stats as $stat): ?>
         <div class="col-6 col-lg-3">
             <div class="card card-sm h-100">
@@ -69,7 +69,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                             </span>
                         </div>
                         <div class="col">
-                            <div class="fw-medium"><?= CurrencyFormatter::formatHtml($stat['value']) ?></div>
+                            <div><?= CurrencyFormatter::formatHtml($stat['value']) ?></div>
                             <div class="text-body-secondary"><?= InputUtils::escapeHTML($stat['label']) ?></div>
                             <div class="text-body-secondary small"><?= InputUtils::escapeHTML($stat['note']) ?></div>
                         </div>
@@ -84,7 +84,6 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
     <!-- Category Summary (only when at least one fund has a category) -->
     <?php if (!empty($categoryTotals)): ?>
     <div class="card mb-3">
-        <div class="card-status-top bg-info"></div>
         <div class="card-header py-2">
             <h3 class="card-title">
                 <i class="fa-solid fa-tags me-1"></i>
@@ -135,7 +134,6 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
     <!-- Fund Summary DataTable -->
     <?php if (!empty($fundTotals)): ?>
     <div class="card mb-3">
-        <div class="card-status-top bg-info"></div>
         <div class="card-header py-2">
             <h3 class="card-title">
                 <i class="fa-solid fa-chart-bar me-1"></i>
@@ -224,7 +222,6 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         </div>
     <?php else: ?>
         <div class="card">
-            <div class="card-status-top bg-primary"></div>
             <div class="card-header py-2">
                 <h3 class="card-title">
                     <i class="fa-solid fa-handshake me-1"></i>

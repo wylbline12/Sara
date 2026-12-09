@@ -2,6 +2,7 @@
 
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\CurrencyFormatter;
+use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
 
 /**
@@ -22,7 +23,7 @@ use ChurchCRM\Utils\InputUtils;
 
 ob_start();
 ?>
-<a href="#" class="btn btn-success" id="newDepositButton" data-bs-toggle="modal" data-bs-target="#newDepositModal">
+<a href="#" class="btn btn-primary" id="newDepositButton" data-bs-toggle="modal" data-bs-target="#newDepositModal">
   <i class="fa-solid fa-circle-plus me-1"></i><?= gettext('New Deposit') ?>
 </a>
 <?php
@@ -54,7 +55,7 @@ $filterValues = [
     [gettext('Amount Max'), $filters['amountMax']],
     [gettext('Fund'), $selectedFundName],
     [gettext('Status'), match ($filters['closed']) {
-        '0' => gettext('Open'),
+        '0' => gettext('Aberto'),
         '1' => gettext('Closed'),
         default => '',
     }],
@@ -69,7 +70,7 @@ foreach ($filterValues as [$label, $value]) {
 $filterSummary = $activeFilters === [] ? gettext('No additional filters applied.') : implode(' · ', $activeFilters);
 ?>
 
-<div class="row row-cards mb-3 g-2">
+<div class="row row-cards mb-3 g-2 sara-painel-numeros">
   <?php foreach ([
       ['bg-warning', 'fa-folder-open', (string) count($openDeposits), gettext('Open Deposits')],
       ['bg-warning', 'fa-hand-holding-dollar', CurrencyFormatter::formatHtml($openTotal), gettext('Open total')],
@@ -82,7 +83,7 @@ $filterSummary = $activeFilters === [] ? gettext('No additional filters applied.
         <div class="row align-items-center">
           <div class="col-auto"><span class="<?= $bg ?> text-white avatar rounded-circle"><i class="fa-solid <?= $icon ?> icon"></i></span></div>
           <div class="col">
-            <div class="fw-medium text-body"><?= $value ?></div>
+            <div class="text-body"><?= $value ?></div>
             <div class="text-body-secondary"><?= $label ?></div>
           </div>
         </div>
@@ -119,7 +120,7 @@ $filterSummary = $activeFilters === [] ? gettext('No additional filters applied.
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= gettext('Cancel') ?></button>
+          <button type="button" class="btn btn-ghost-secondary" data-bs-dismiss="modal"><?= gettext('Cancel') ?></button>
           <button type="button" class="btn btn-primary" id="addNewDeposit"><?= gettext('Add New Deposit') ?></button>
         </div>
       </div>
@@ -194,7 +195,7 @@ $filterSummary = $activeFilters === [] ? gettext('No additional filters applied.
             <label for="closed" class="form-label"><?= gettext('Status') ?></label>
             <select class="form-select" id="closed" name="closed">
               <option value="" <?= $filters['closed'] === '' ? 'selected' : '' ?>><?= gettext('All') ?></option>
-              <option value="0" <?= $filters['closed'] === '0' ? 'selected' : '' ?>><?= gettext('Open') ?></option>
+              <option value="0" <?= $filters['closed'] === '0' ? 'selected' : '' ?>><?= gettext('Aberto') ?></option>
               <option value="1" <?= $filters['closed'] === '1' ? 'selected' : '' ?>><?= gettext('Closed') ?></option>
             </select>
           </div>
@@ -214,7 +215,7 @@ $filterSummary = $activeFilters === [] ? gettext('No additional filters applied.
             <button type="submit" class="btn btn-primary">
               <i class="fa-solid fa-search me-1"></i><?= gettext('Search') ?>
             </button>
-            <a href="<?= InputUtils::escapeAttribute($sRootPath) ?>/finance/deposit/search" class="btn btn-secondary">
+            <a href="<?= InputUtils::escapeAttribute($sRootPath) ?>/finance/deposit/search" class="btn btn-ghost-secondary">
               <i class="fa-solid fa-xmark me-1"></i><?= gettext('Clear') ?>
             </a>
           </div>
@@ -229,16 +230,16 @@ $filterSummary = $activeFilters === [] ? gettext('No additional filters applied.
       <h3 class="card-title"><?= gettext('Deposits') ?></h3>
       <div class="card-options d-flex align-items-center flex-wrap gap-2">
         <span id="selectedCount" class="badge bg-blue me-2" style="display:none!important"></span>
-        <button type="button" id="btnDeleteSelected" class="btn btn-sm btn-danger" disabled>
+        <button type="button" id="btnDeleteSelected" class="btn btn-sm btn-outline-danger" disabled>
           <i class="fa-solid fa-trash me-1"></i><?= gettext('Delete') ?>
         </button>
-        <button type="button" id="btnExportCSV" class="btn btn-sm btn-success" disabled data-export-type="csv">
+        <button type="button" id="btnExportCSV" class="btn btn-sm btn-outline-secondary" disabled data-export-type="csv">
           <i class="fa-solid fa-download me-1"></i>CSV
         </button>
-        <button type="button" id="btnExportOFX" class="btn btn-sm btn-success" disabled data-export-type="ofx">
+        <button type="button" id="btnExportOFX" class="btn btn-sm btn-outline-secondary" disabled data-export-type="ofx">
           <i class="fa-solid fa-download me-1"></i>OFX
         </button>
-        <button type="button" id="btnExportPDF" class="btn btn-sm btn-success" disabled data-export-type="pdf">
+        <button type="button" id="btnExportPDF" class="btn btn-sm btn-outline-secondary" disabled data-export-type="pdf">
           <i class="fa-solid fa-file-pdf me-1"></i>PDF
         </button>
       </div>
@@ -248,32 +249,33 @@ $filterSummary = $activeFilters === [] ? gettext('No additional filters applied.
         <table id="depositsTable" class="table table-hover table-vcenter card-table data-table">
           <thead>
             <tr>
-              <th class="w-1">
+              <th class="w-1" data-priority="1">
                 <input type="checkbox" id="selectAllCheckbox" class="form-check-input" aria-label="<?= gettext('Select All') ?>">
               </th>
-              <th><?= gettext('ID') ?></th>
-              <th><?= gettext('Date') ?></th>
-              <th><?= gettext('Type') ?></th>
-              <th><?= gettext('Comment') ?></th>
-              <th>
+              <th data-priority="1"><?= gettext('ID') ?></th>
+              <th data-priority="4"><?= gettext('Date') ?></th>
+              <th data-priority="7"><?= gettext('Type') ?></th>
+              <th data-priority="8"><?= gettext('Comment') ?></th>
+              <th data-priority="2">
                 <?php if (!empty($filters['fundId'])) : ?>
                   <?= gettext('Fund Total') ?> <span class="badge bg-orange ms-1" title="<?= InputUtils::escapeAttribute(gettext('Showing total for selected fund only')) ?>"><?= gettext('Fund') ?></span>
                 <?php else : ?>
                   <?= gettext('Total') ?>
                 <?php endif; ?>
               </th>
-              <th><?= gettext('Status') ?></th>
+              <th data-priority="5"><?= gettext('Status') ?></th>
               <?php if ($showTeller) : ?>
-                <th><?= gettext('Teller') ?></th>
+                <th data-priority="9"><?= gettext('Teller') ?></th>
               <?php endif; ?>
-              <th class="w-1"><?= gettext('Actions') ?></th>
+              <th class="w-1" data-priority="3"><?= gettext('Actions') ?></th>
             </tr>
           </thead>
           <tbody>
             <?php foreach ($deposits as $deposit) : ?>
               <?php
                 $depositId    = (int) ($deposit['Id'] ?? 0);
-                $depositDate  = InputUtils::escapeHTML($deposit['Date'] ?? '');
+                $depositIso   = (string) ($deposit['Date'] ?? '');
+                $depositDate  = InputUtils::escapeHTML($depositIso !== '' ? DateTimeUtils::formatForDatePicker($depositIso) : '');
                 $depositType  = InputUtils::escapeHTML($deposit['Type'] ?? '');
                 $depositComm  = InputUtils::escapeHTML($deposit['Comment'] ?? '');
                 $totalAmount  = CurrencyFormatter::formatHtml($deposit['totalAmount'] ?? 0);
@@ -291,15 +293,15 @@ $filterSummary = $activeFilters === [] ? gettext('No additional filters applied.
                          data-deposit-id="<?= $depositId ?>">
                 </td>
                 <td><a href="<?= $editUrl ?>"><?= $depositId ?></a></td>
-                <td><?= $depositDate ?></td>
+                <td class="text-nowrap" data-order="<?= InputUtils::escapeAttribute($depositIso) ?>"><?= $depositDate ?></td>
                 <td><?= $depositType ?></td>
                 <td><?= $depositComm ?></td>
-                <td data-order="<?= htmlspecialchars((string) ($deposit['totalAmount'] ?? 0), ENT_QUOTES, 'UTF-8') ?>"><?= $totalAmount ?></td>
+                <td class="text-nowrap" data-order="<?= htmlspecialchars((string) ($deposit['totalAmount'] ?? 0), ENT_QUOTES, 'UTF-8') ?>"><?= $totalAmount ?></td>
                 <td>
                   <?php if ($isClosed) : ?>
-                    <span class="badge bg-secondary"><?= gettext('Closed') ?></span>
+                    <span class="badge bg-green-lt text-green"><?= gettext('Closed') ?></span>
                   <?php else : ?>
-                    <span class="badge bg-success"><?= gettext('Open') ?></span>
+                    <span class="badge bg-yellow-lt text-yellow"><?= gettext('Aberto') ?></span>
                   <?php endif; ?>
                 </td>
                 <?php if ($showTeller) : ?>
