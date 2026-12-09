@@ -6,18 +6,10 @@ body.page-auth {
   flex-direction: column;
 }
 
-// Login background photo + dark overlay — only for login/auth flow pages.
+// Fundo neutro do SARA nas telas de entrada (login, senha, dois fatores).
 // Templates that need this must set $sBodyClass = 'page-auth page-login'.
 body.page-login {
-  background: url('../../webpack/images/login-photo.jpg') center/cover no-repeat fixed;
-
-  &::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.65);
-    z-index: 1;
-  }
+  background: var(--tblr-body-bg);
 }
 
 .login-container {
@@ -32,18 +24,18 @@ body.page-login {
 .login-card {
   background: var(--tblr-bg-surface, #fff);
   color: var(--tblr-body-color, #1a1a1a);
-  border-radius: 12px;
+  border: 1px solid var(--tblr-border-color);
+  border-radius: 14px;
   overflow: hidden;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.06);
 }
 
 // Card header — logo, church name, tagline
 .login-card-header {
   text-align: center;
   padding: 32px 40px 28px;
-  border-bottom: 2px solid var(--tblr-border-color, #f0f0f0);
-  background: linear-gradient(to bottom, rgba(102, 126, 234, 0.03), transparent);
-  border-radius: 12px 12px 0 0;
+  border-bottom: 1px solid var(--tblr-border-color, #f0f0f0);
+  border-radius: 14px 14px 0 0;
 }
 
 // Card body — pill control + form
@@ -84,14 +76,14 @@ body.page-login {
   }
 
   &.active {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: var(--tblr-primary);
     color: white;
-    box-shadow: 0 2px 8px rgba(102, 126, 234, 0.35);
+    box-shadow: 0 2px 8px rgba(var(--tblr-primary-rgb), 0.35);
   }
 
   &:hover:not(.active) {
-    background: rgba(102, 126, 234, 0.08);
-    color: #667eea;
+    background: rgba(var(--tblr-primary-rgb), 0.08);
+    color: var(--tblr-primary);
     text-decoration: none;
   }
 }
@@ -122,10 +114,10 @@ body.page-login {
     }
 
     &:hover {
-      color: #667eea;
+      color: var(--tblr-primary);
 
       i {
-        color: #667eea;
+        color: var(--tblr-primary);
       }
     }
   }
@@ -184,7 +176,7 @@ body.page-login {
 
     i {
       font-size: 24px;
-      color: #667eea;
+      color: var(--tblr-primary);
     }
   }
 
@@ -226,8 +218,8 @@ body.page-auth .mb-3 {
     &:focus {
       outline: none;
       background: var(--tblr-bg-surface, #fff);
-      border-color: #667eea;
-      box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.08);
+      border-color: var(--tblr-primary);
+      box-shadow: 0 0 0 4px rgba(var(--tblr-primary-rgb), 0.08);
     }
 
     &::placeholder {
@@ -253,12 +245,12 @@ body.page-auth .mb-3 {
   font-size: 12px;
 
   a {
-    color: #667eea;
+    color: var(--tblr-primary);
     text-decoration: none;
     transition: color 0.2s;
 
     &:hover {
-      color: #764ba2;
+      color: var(--tblr-primary);
     }
   }
 }
@@ -303,7 +295,7 @@ a.btn-sign-in:hover {
 .login-door-primary,
 .login-door-primary:hover {
   border-color: transparent;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--tblr-primary);
   color: #fff;
   text-decoration: none;
 }
@@ -311,7 +303,7 @@ a.btn-sign-in:hover {
 .btn-sign-in {
   width: 100%;
   padding: 14px 16px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--tblr-primary);
   color: white;
   border: none;
   border-radius: 8px;
@@ -327,28 +319,9 @@ a.btn-sign-in:hover {
   position: relative;
   overflow: hidden;
 
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: rgba(255, 255, 255, 0.2);
-    transition: left 0.3s ease;
-  }
-
-  &:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 12px 24px rgba(102, 126, 234, 0.4);
-
-    &::before {
-      left: 100%;
-    }
-  }
-
-  &:active {
-    transform: translateY(-1px);
+  &:hover,
+  &:focus-visible {
+    filter: brightness(0.92);
   }
 
   &:disabled {
@@ -401,8 +374,9 @@ body.page-auth .alert {
 .forgot-password-card {
   background: var(--tblr-bg-surface, #fff);
   color: var(--tblr-body-color, #1a1a1a);
-  border-radius: 12px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--tblr-border-color);
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.06);
   padding: 45px 40px;
   max-width: 420px;
   width: 100%;
@@ -449,7 +423,7 @@ body.page-auth .alert {
 .btn-reset {
   width: 100%;
   padding: 12px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--tblr-primary);
   color: white;
   border: none;
   border-radius: 6px;
@@ -459,9 +433,9 @@ body.page-auth .alert {
   transition: transform 0.2s, box-shadow 0.2s;
   margin-bottom: 20px;
 
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+  &:hover,
+  &:focus-visible {
+    filter: brightness(0.92);
   }
 
   &:disabled {
@@ -478,16 +452,16 @@ body.page-auth .alert {
   padding: 40px 20px 20px;
   padding-bottom: max(20px, env(safe-area-inset-bottom));
   text-align: center;
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--tblr-secondary-color);
   font-size: 13px;
 
   a {
-    color: rgba(255, 255, 255, 0.9);
+    color: var(--tblr-body-color);
     text-decoration: none;
     transition: color 0.2s;
 
     &:hover {
-      color: white;
+      color: var(--tblr-primary);
       text-decoration: underline;
     }
   }
@@ -508,13 +482,13 @@ body.page-auth .alert {
     width: 44px;
     height: 44px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid var(--tblr-border-color);
+    background: var(--tblr-bg-surface);
     transition: all 0.2s;
     cursor: pointer;
 
     &:hover {
-      background: rgba(255, 255, 255, 0.3);
-      transform: translateY(-2px);
+      background: var(--tblr-bg-surface-secondary);
     }
 
     i {
@@ -551,12 +525,11 @@ body.page-auth .btn {
   transition: all 0.2s;
 
   &.btn-primary {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: var(--tblr-primary);
     color: white;
 
     &:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+      filter: brightness(0.92);
     }
   }
 

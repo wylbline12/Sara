@@ -51,6 +51,8 @@ class PortalExtension extends AbstractExtension implements GlobalsInterface
     /** ChurchCRM's paper + blue mark, drawn for a dark background. */
     private const STOCK_LOGO_ON_DARK = '/Images/churchcrm-symbol-paper-blue.svg';
 
+    private const STOCK_SYMBOL = '/Images/churchcrm-symbol-ink-blue.svg';
+
     public function __construct(
         private readonly string $themeName,
         private readonly ?string $activeNavId = null
@@ -320,6 +322,8 @@ class PortalExtension extends AbstractExtension implements GlobalsInterface
     private function getChurch(): array
     {
         $logoUrl = ChurchMetaData::getChurchLogoURL();
+        $logoPath = ChurchMetaData::getChurchLogoPath();
+        $logoDeFabrica = $logoPath === SystemURLs::getRootPath() . self::STOCK_LOGO;
 
         return [
             'name' => ChurchMetaData::getChurchName(),
@@ -331,9 +335,8 @@ class PortalExtension extends AbstractExtension implements GlobalsInterface
             'email' => ChurchMetaData::getChurchEmail(),
             'website' => self::webAddressOrEmpty(ChurchMetaData::getChurchWebSite()),
             'logoUrl' => $logoUrl,
-            'logoOnDarkUrl' => $logoUrl === SystemURLs::getURL() . self::STOCK_LOGO
-                ? SystemURLs::getRootPath() . self::STOCK_LOGO_ON_DARK
-                : $logoUrl,
+            'logoPath' => $logoDeFabrica ? SystemURLs::getRootPath() . self::STOCK_SYMBOL : $logoPath,
+            'logoOnDarkUrl' => $logoDeFabrica ? SystemURLs::getRootPath() . self::STOCK_LOGO_ON_DARK : $logoPath,
             // The church's own social accounts (#9907), already filtered to
             // the configured ones and ordered X, YouTube, Facebook, Instagram.
             // Each entry is {id, label, url, icon}; empty when none is set.

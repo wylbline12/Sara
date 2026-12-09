@@ -22,19 +22,20 @@
  */
 
 :root {
-  --portal-primary: #1f4e79;
+  /* A cor de destaque da igreja chega em --sara-cor, posta no <html> pelo layout. */
+  --portal-primary: var(--sara-cor, #2f5bd3);
   --portal-primary-contrast: #ffffff;
   --portal-accent: #c9a227;
   --portal-surface: #ffffff;
-  --portal-surface-alt: #f4f6f8;
-  --portal-text: #1f1f1f;
-  --portal-muted: #6b6b6b;
-  --portal-border: #e3e6ea;
-  --portal-font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --portal-font-heading: Georgia, "Times New Roman", serif;
-  --portal-radius: 12px;
-  --portal-header-bg: var(--portal-primary);
-  --portal-header-text: var(--portal-primary-contrast);
+  --portal-surface-alt: #f5f6f8;
+  --portal-text: #15171c;
+  --portal-muted: #596070;
+  --portal-border: #e3e6eb;
+  --portal-font-body: var(--tblr-font-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+  --portal-font-heading: var(--sara-fonte-titulo, var(--portal-font-body));
+  --portal-radius: 14px;
+  --portal-header-bg: var(--portal-surface);
+  --portal-header-text: var(--portal-text);
   --portal-hero-image: none;
   --portal-success: #2fb344;
   --portal-success-contrast: #ffffff;
@@ -48,14 +49,14 @@
 }
 
 [data-bs-theme="dark"] {
-  --portal-primary: #6ea8d8;
-  --portal-primary-contrast: #101418;
+  --portal-primary: color-mix(in srgb, var(--sara-cor, #2f5bd3) 55%, #ffffff);
+  --portal-primary-contrast: #0f1115;
   --portal-accent: #e0bd4a;
-  --portal-surface: #1a1d21;
-  --portal-surface-alt: #22262b;
-  --portal-text: #f1f3f5;
-  --portal-muted: #a6acb3;
-  --portal-border: #343a40;
-  --portal-header-bg: #15334d;
-  --portal-header-text: #f1f3f5;
+  --portal-surface: #171a20;
+  --portal-surface-alt: #0f1115;
+  --portal-text: #eceef2;
+  --portal-muted: #a5acb9;
+  --portal-border: #2b303a;
+  --portal-header-bg: var(--portal-surface);
+  --portal-header-text: var(--portal-text);
 }

@@ -63,3 +63,10 @@
 .card-body:has(> .tab-pane.active > .volunteer-sticky-head) {
     overflow-x: visible;
 }
+
+// Tabler sizes `.empty-icon` as a 3rem box with a 3rem font; an `fa-2x` glyph inside
+// it doubles to 6rem and spills over the title below.
+.empty-icon > .fa-2x,
+.empty-icon > .fa-3x {
+    font-size: inherit;
+}
