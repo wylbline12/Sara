@@ -5,7 +5,7 @@
 O pacote pronto é gerado pelo CI do GitHub; o servidor não precisa de Node nem de Composer.
 
 - **Versão publicada:** em *Releases* do repositório (entre no GitHub com a sua conta, porque o repositório é privado), abra a versão mais recente, por exemplo **SARA 1.0.0-beta.1**, e baixe o arquivo `SARA-7.9.0.x.zip`.
-- **Versão de teste:** em *Actions* → execução do CI → artefato `sara-pacote`.
+- **Versão de teste:** rode `npm run build` e depois `node scripts/build/package-release.js` numa cópia do repositório; o pacote fica em `temp/`.
 
 O nome da versão (1.0.0-beta.1) é o que aparece no rodapé do sistema. O número no nome do arquivo (7.9.0.x) é a versão interna, que controla as atualizações do banco de dados. Os dois aparecem em *Admin → Depuração*.
 

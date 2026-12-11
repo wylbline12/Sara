@@ -46,12 +46,6 @@ jobs:
       - name: Pacote para a Hostinger
         run: node scripts/build/package-release.js
 
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
-        with:
-          name: sara-pacote
-          path: temp/SARA-*.zip
-          retention-days: 3
-
   release:
     name: Publicar versão
     needs: build
@@ -59,11 +53,31 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    # Monta o pacote de novo em vez de passar artefato entre jobs: o armazenamento
+    # de artefatos do Actions tem cota, e o arquivo da versão publicada não conta nela.
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
-          name: sara-pacote
+          php-version: '8.4'
+          extensions: bcmath, curl, fileinfo, gd, gettext, iconv, intl, mbstring, pdo_mysql, zip
+          tools: composer
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Dependências Node
+        run: npm ci --no-audit --no-fund
+
+      - name: Build (Composer, webpack, traduções, assinaturas)
+        run: npm run build
+
+      - name: Pacote para a Hostinger
+        run: node scripts/build/package-release.js
+
       - name: Criar release com o pacote
         env:
           GH_TOKEN: ${{ github.token }}
@@ -74,9 +88,9 @@ jobs:
           case "$NOME" in *-*) PRE="--prerelease" ;; esac
           # A versão pode ter sido criada à mão no site do GitHub: aí só anexa o pacote.
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
-            gh release upload "$TAG" SARA-*.zip --repo "$GITHUB_REPOSITORY" --clobber
+            gh release upload "$TAG" temp/SARA-*.zip --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create "$TAG" SARA-*.zip --repo "$GITHUB_REPOSITORY" --title "SARA $NOME" $PRE --generate-notes
+            gh release create "$TAG" temp/SARA-*.zip --repo "$GITHUB_REPOSITORY" --title "SARA $NOME" $PRE --generate-notes
           fi
 
   deploy:
@@ -97,9 +111,12 @@ jobs:
       URL_SITE: ${{ vars.HOSTINGER_URL }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-        with:
-          name: sara-pacote
+
+      - name: Baixar o pacote da versão
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'SARA-*.zip'
 
       - name: Conferir configuração
         run: |
