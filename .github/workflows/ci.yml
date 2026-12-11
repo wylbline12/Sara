@@ -50,7 +50,7 @@ jobs:
         with:
           name: sara-pacote
           path: temp/SARA-*.zip
-          retention-days: 30
+          retention-days: 3
 
   release:
     name: Publicar versão
