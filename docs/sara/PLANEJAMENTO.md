@@ -7,7 +7,7 @@
 
 | # | Decisão | Consequência no projeto |
 |---|---|---|
-| 1 | **Várias igrejas, uso próprio (não será vendido)** | Uma única instalação com **multi‑igreja** (sede, congregações, filiais). Sem cobrança, planos ou cadastro self‑service de igrejas. Ver seção 2.1 |
+| 1 | **Várias igrejas, uso próprio agora; venda no futuro** | Hoje: uma única instalação com **multi‑igreja** (sede, congregações, filiais), sem cobrança. A venda do sistema entra no futuro (Fase 11, seção 8.1). Ver seção 2.1 |
 | 2 | **Pesquisa = busca + questionários** | Os dois entram na Fase 4 |
 | 3 | **Marca ainda não definida** | Nome provisório “SARA”; nome, logo e cores ficam em configuração (troca sem mexer no código) |
 | 4 | **Hostinger, hospedagem compartilhada** | Ver seção 2.2 — sem Docker/Node/filas no servidor; tarefas por cron; deploy de pacote pronto |
@@ -218,7 +218,7 @@ Prioridade: **A** = alto impacto para igrejas brasileiras; **B** = importante; *
 | B | **Indicadores (BI)**: crescimento, frequência, retenção, % de membros servindo, carga/esgotamento de voluntários | Decisão baseada em dados |
 | A | **Multi‑igreja** (sede + congregações/filiais) com consolidação de relatórios | **Confirmado** — entra na Fase 0 |
 | C | **Assistente com IA**: sugerir escala, resumir sermão para o site/blog, legendas para redes sociais | Produtividade |
-| — | ~~SaaS com cobrança~~ | Descartado (decisão 1) |
+| C | **Venda do sistema** para outras igrejas (licença por instalação e, depois, assinatura) | Receita; ver seção 8.1 |
 
 ---
 
@@ -240,8 +240,30 @@ Critério da ordem: primeiro o que **mexe em tudo** (multi‑igreja, design), de
 | **8. Operação da igreja** | Check‑in infantil seguro, repertório do louvor ligado à escala, reserva de salas/patrimônio (usa o motor de conflitos) | 3 |
 | **9. Cuidado e gestão** | Trilhas de discipulado, pedidos de oração, gabinete pastoral, financeiro ampliado, indicadores consolidados da rede, LGPD completo | 4 |
 | **10. Futuro** | Assistente com IA | — |
+| **11. Futuro** | Venda do sistema (seção 8.1) | — |
 
 Cada fase termina com: testes automatizados (PHP unit + Cypress), revisão de segurança, documentação e versão para validação.
+
+### 8.1 Venda do sistema (Fase 11)
+
+Duas formas, nesta ordem:
+
+1. **Licença por instalação.** Cada igreja compradora tem a própria hospedagem (Hostinger ou outra) e o próprio banco, e instala o pacote do SARA. Encaixa no que já existe.
+   - Chave de licença validada pelo sistema; atualizações e suporte enquanto a licença estiver em dia.
+   - Marca configurável por cliente (nome, logo, cores), sem mexer no código.
+   - Instalador e guia para quem não é técnico; deploy de atualizações para várias instalações.
+   - Página de vendas, contrato e termos de uso.
+2. **Assinatura (SaaS), várias igrejas compradoras numa instalação.** Exige mais isolamento que o multi‑igreja atual, que foi feito para uma rede só:
+   - **Separar "rede" de "igreja"**: hoje o administrador do sistema vê todas as igrejas. Cada cliente precisa de um administrador que só enxerga a própria rede.
+   - **Configurações por cliente**: e‑mail, WhatsApp, push e as demais configurações do sistema, que hoje valem para a instalação inteira (meios de pagamento, site e cores já são por igreja).
+   - Cadastro self‑service, planos, cobrança recorrente, suspensão por falta de pagamento, limites por plano.
+   - Testes automáticos garantindo que dados de um cliente nunca apareçam para outro.
+   - Hospedagem maior que a compartilhada (VPS ou nuvem), backups por cliente, monitoramento.
+   - LGPD: o vendedor passa a ser **operador** dos dados das igrejas clientes (contrato de tratamento de dados).
+
+Pré‑requisito comum às duas: **administrador local da igreja** (ver seção 10), que já é útil no uso próprio.
+
+Licença do código: o ChurchCRM é MIT, então a venda é permitida, mantendo o arquivo `LICENSE` e os créditos.
 
 ---
 
@@ -255,5 +277,6 @@ Cada fase termina com: testes automatizados (PHP unit + Cypress), revisão de se
 ---
 
 ## 10. Pendências
+- **Administrador local da igreja:** hoje quem é administrador do sistema vê todas as igrejas e todas as configurações. O secretário ou pastor de uma congregação pode ter todas as permissões de dados limitadas à sua igreja, mas não cria usuários nem altera configurações. Falta um papel "administrador da igreja" que gerencie usuários e configurações só da própria igreja.
 - **Marca:** nome, logo e cores definitivos (a troca é por configuração).
 - **Contas de terceiros** quando chegar a fase correspondente: WhatsApp (Meta ou provedor), gateway PIX, conta Hostinger com SSH.
