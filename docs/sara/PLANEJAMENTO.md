@@ -1,23 +1,151 @@
 # Planejamento — SARA: Sistema de Gestão para Igrejas (baseado no ChurchCRM)
 
-> Status: **aprovado** em 07/12/2026. Nome “SARA” é provisório (repositório), até a marca ser definida.
+> Status: plano **revisado** em 11/12/2026. As fases 0 a 9 do plano aprovado em 07/12/2026 estão prontas; a especificação delas está no [Anexo A](#anexo-a--especificação-original-das-fases-0-a-9-concluídas).
+> Nome “SARA” é provisório (repositório), até a marca ser definida.
 > Base: ChurchCRM 7.9.0 — commit de origem registrado em [UPSTREAM.md](UPSTREAM.md).
 
 ## 0. Decisões tomadas
 
 | # | Decisão | Consequência no projeto |
 |---|---|---|
-| 1 | **Várias igrejas, uso próprio agora; venda no futuro** | Hoje: uma única instalação com **multi‑igreja** (sede, congregações, filiais), sem cobrança. A venda do sistema entra no futuro (Fase 11, seção 8.1). Ver seção 2.1 |
-| 2 | **Pesquisa = busca + questionários** | Os dois entram na Fase 4 |
-| 3 | **Marca ainda não definida** | Nome provisório “SARA”; nome, logo e cores ficam em configuração (troca sem mexer no código) |
-| 4 | **Hostinger, hospedagem compartilhada** | Ver seção 2.2 — sem Docker/Node/filas no servidor; tarefas por cron; deploy de pacote pronto |
-| 5 | **Ordem Design → Escalas → Site → Pesquisa** | Mantida; extras encaixados na seção 8 |
-| 6 | **Repositório** | `wylbline12/sara` (privado) |
-| 7 | **Ordem das funcionalidades extras** | Definida na seção 8 |
+| 1 | **Várias igrejas, uso próprio agora; venda no futuro** | Hoje: uma instalação com **multi‑igreja** (sede, congregações, filiais), sem cobrança. A venda vem depois de uso real (seção 3) |
+| 2 | **Pesquisa = busca + questionários** | Entregue na Fase 4 |
+| 3 | **Marca ainda não definida** | Nome provisório “SARA”; nome, logo e identidade visual ficam em configuração (troca sem mexer no código) |
+| 4 | **Hostinger, hospedagem compartilhada** | Sem Docker/Node/filas no servidor; tarefas por cron; deploy de pacote pronto (Anexo A, seção 2.2) |
+| 5 | **Repositório** | `wylbline12/sara` (privado) |
+| 6 | **Novos módulos param até haver uso real** (11/12/2026) | O objetivo agora é uma igreja usando o sistema; depois, crescer |
+| 7 | **Ordem do plano revisado** (11/12/2026) | No ar → primeiro uso → papéis → design e identidade → venda → IA (seção 2) |
+| 8 | **Forma de venda: assinatura com uma instalação por cliente** (11/12/2026) | Cada igreja cliente tem sistema e banco próprios num servidor gerenciado (seção 3) |
 
 ---
 
-## 1. Diagnóstico do ChurchCRM atual
+## 1. Situação atual
+
+Pronto (fases 0 a 9): multi‑igreja, padrões brasileiros, LGPD, design system e painel por papel, escalas com motor de conflitos e gerador automático, site/CMS, busca e questionários, app do membro (PWA) com push e WhatsApp, consolidação e células, contribuições e eventos com pagamento, check‑in infantil, louvor, reservas, discipulado, oração, gabinete pastoral, financeiro ampliado e indicadores da rede.
+
+O que impede o uso real hoje:
+
+| Problema | Exemplo |
+|---|---|
+| **Não está no ar** | A versão beta não foi publicada; o deploy automático ainda não foi integrado |
+| **Funções difíceis de achar** | Não há menu “Escalas”: elas ficam dentro de cada ministério, e a área só aparece depois que o primeiro ministério é criado |
+| **Visual pela metade** | Telas novas seguem o design; as antigas do ChurchCRM não. A cor de destaque muda só parte do sistema, e cores como o rosa aparecem fora da identidade escolhida |
+| **Acesso tudo ou nada** | O administrador do sistema vê todas as igrejas e todas as configurações; não existe administrador só da igreja |
+| **Testes de navegador fora do CI** | Os testes Cypress não rodam no CI do SARA |
+
+---
+
+## 2. Plano revisado
+
+### Etapa 1 — Colocar no ar (≈ 1 semana)
+- Integrar o idioma da página e o deploy automático para a Hostinger.
+- Publicar a versão beta no GitHub.
+- Instalar na Hostinger, ligar o deploy automático ([DEPLOY-AUTOMATICO.md](DEPLOY-AUTOMATICO.md)).
+- Restaurar um backup de teste para provar que a recuperação funciona.
+
+### Etapa 2 — Primeiro uso sem tropeço (≈ 2 semanas)
+- **Assistente de configuração inicial**, na primeira entrada do administrador:
+  1. dados da igreja, logo e identidade visual;
+  2. congregações;
+  3. usuários e papéis;
+  4. primeiros ministérios (Louvor, Recepção, Mídia, Infantil), com a escala de cada um;
+  5. importação de membros por planilha.
+- **Telas vazias que orientam:** em vez de uma lista em branco, “crie o primeiro…” com o botão certo.
+- **Menu por tarefa:** item **Escalas** visível no menu, levando aos ministérios; aviso para criar o primeiro ministério quando não houver nenhum.
+- Dados de exemplo opcionais, para testar sem medo e apagar depois.
+
+Descartado: resolver só com o guia de instalação (ninguém lê guia; o problema continua).
+
+### Etapa 3 — Papéis e acesso por igreja (≈ 2 semanas)
+- **Administrador local da igreja:** cria e edita usuários só da própria igreja, dá a eles apenas permissões que ele mesmo tem e altera as configurações da própria igreja; não vê as outras igrejas nem as configurações da rede.
+- **Papéis prontos:** Pastor, Secretaria, Tesouraria, Líder de ministério, Líder de célula. Cada pessoa recebe um papel em vez de marcar permissão por permissão.
+- Testes automáticos de que um administrador local não alcança outra igreja.
+
+Descartado: continuar só com o administrador da rede criando usuários (vira gargalo com muitas igrejas).
+
+### Etapa 4 — Design consistente e identidade escolhível (≈ 3 semanas)
+- **Casca nova** para o sistema inteiro de uma vez: menu lateral, topo, busca, tema claro/escuro, responsivo em computador, tablet e celular.
+- **Identidade visual escolhível que muda tudo.** Hoje só a cor de destaque é escolhida, e ela não chega a todas as telas. Passa a existir:
+  - **Identidades prontas** (por exemplo: Clássica, Moderna, Sóbria, Vibrante), cada uma com paleta completa (destaque, secundária, fundos, bordas, sucesso/alerta/erro), fontes, cantos e sombras, validadas para contraste (AA) no claro e no escuro.
+  - **Identidade própria:** a igreja escolhe cores a partir do logo, com pré‑visualização antes de aplicar.
+  - **Aplicação em tudo:** painel, telas antigas do ChurchCRM, portal e app do membro, site, e‑mails, recibos e relatórios em PDF, etiquetas do check‑in e quiosque.
+  - **Fim das cores soltas:** cores fixas no código (como rosa, roxo e vermelho de telas antigas, gráficos e etiquetas) passam a vir dos tokens da identidade; uma verificação no `npm run lint` impede cor fixa nova.
+  - Quem escolhe: a identidade é da **rede** (padrão) e pode ser ajustada por **igreja**; o usuário mantém só claro/escuro (a escolha de cor pessoal sai, para a marca ficar uniforme).
+- Migração das **10 telas mais usadas**; as telas raras migram aos poucos.
+
+Descartado: migrar todas as telas antigas antes de seguir (meses de trabalho, atrasa o uso real).
+
+### Etapa 5 — Confiabilidade (em paralelo às etapas 2 a 4)
+- Testes Cypress rodando no CI.
+- Testes de isolamento entre igrejas em todas as áreas.
+- Backup criptografado; alerta por e‑mail quando houver erro no servidor.
+- **Configurações por igreja:** remetente de e‑mail, WhatsApp e push (hoje valem para a instalação inteira). Necessário para a rede e para a venda.
+
+### Etapa 6 — Venda do sistema (após ≈ 3 meses de uso real)
+Ver seção 3.
+
+### Etapa 7 — Inteligência artificial (depois)
+Só com uso real para medir o que ajuda. Candidatos: sugerir quem escalar, resumir relatórios de células, redigir avisos e textos do site.
+
+### Ordem e prazo
+
+| Ordem | Etapa | Tempo |
+|---|---|---|
+| 1 | Colocar no ar | ≈ 1 semana |
+| 2 | Primeiro uso (assistente, menu, Escalas visível) | ≈ 2 semanas |
+| 3 | Administrador local e papéis prontos | ≈ 2 semanas |
+| 4 | Casca, identidade escolhível e telas principais | ≈ 3 semanas |
+| 5 | Confiabilidade | em paralelo |
+| 6 | Venda (instância por cliente) | após ≈ 3 meses de uso |
+| 7 | IA | depois |
+
+Cada etapa termina com testes automatizados, revisão de segurança, documentação e versão para validação.
+
+---
+
+## 3. Venda do sistema
+
+| Forma | Como funciona | Prós | Contras |
+|---|---|---|---|
+| Licença por instalação | A igreja compra e instala na própria hospedagem | Simples; sem custo de servidor | A igreja precisa de alguém técnico; suporte difícil |
+| **Assinatura com uma instalação por cliente (escolhida)** | Um servidor VPS gerenciado; cada igreja cliente tem sistema e banco próprios e paga mensalidade | Isolamento total entre clientes; reaproveita o deploy automático; sem reescrita | Custo do VPS (≈ R$ 50–150/mês para dezenas de clientes); mais instalações para atualizar (automatizado) |
+| Assinatura com todos numa instalação só | Um sistema só com todas as igrejas clientes | Escala para centenas de clientes | Exige reescrever o isolamento; um erro expõe dados de um cliente a outro. Só com muitos clientes |
+
+O que a forma escolhida exige:
+- **Provisionamento:** criar a instalação de um cliente novo (banco, pasta, domínio ou subdomínio, primeiro administrador) com um comando.
+- **Atualização em lote:** o deploy automático passa a atualizar todas as instalações, com backup antes de cada uma.
+- **Cadastro e cobrança:** página de vendas, assinatura recorrente (Mercado Pago ou Asaas), suspensão por falta de pagamento, limites por plano.
+- **Marca configurável** por cliente (nome, logo, identidade visual da etapa 4).
+- **Hospedagem:** VPS com backups por cliente e monitoramento.
+- **LGPD:** o vendedor passa a ser **operador** dos dados das igrejas clientes (contrato de tratamento de dados); termos de uso.
+- Pré‑requisitos: administrador local da igreja (etapa 3) e configurações por igreja (etapa 5).
+
+Licença do código: o ChurchCRM é MIT, então a venda é permitida, mantendo o arquivo `LICENSE` e os créditos.
+
+---
+
+## 4. Riscos e cuidados
+- **Divergência do upstream:** código novo em módulos separados; sincronizar correções do ChurchCRM periodicamente ([UPSTREAM.md](UPSTREAM.md)).
+- **Marca e licença:** nome próprio; manter `LICENSE` MIT e créditos ao ChurchCRM.
+- **Telas legadas:** migração gradual; a casca e a identidade cobrem todas, o redesenho completo só as mais usadas.
+- **Dados sensíveis:** backups criptografados, permissões finas, auditoria (LGPD).
+- **WhatsApp/PIX:** dependem de contas e custos de terceiros (Meta, gateway de pagamento).
+- **Venda cedo demais:** vender antes de uso real multiplica o suporte; por isso a venda espera ≈ 3 meses de uso.
+
+---
+
+## 5. Pendências (decisões do responsável)
+- **Marca:** nome, logo e identidade definitivos (necessários antes da venda).
+- **Contas de terceiros** quando chegar a etapa correspondente: WhatsApp (Meta ou provedor), gateway PIX, conta Hostinger com SSH, VPS para a venda.
+- **Menu de suporte e notícias do ChurchCRM:** manter, trocar pelo suporte do SARA ou remover.
+
+---
+
+## Anexo A — Especificação original das fases 0 a 9 (concluídas)
+
+Mantida como referência do que foi construído. As decisões novas estão nas seções 0 a 5.
+
+### 1. Diagnóstico do ChurchCRM atual
 
 | Aspecto | Situação encontrada |
 |---|---|
@@ -35,19 +163,19 @@
 
 ---
 
-## 2. Decisão de arquitetura (recomendação)
+### 2. Decisão de arquitetura (recomendação)
 
-### Opção recomendada — Fork evolutivo
+#### Opção recomendada — Fork evolutivo
 - Fazer fork do ChurchCRM com **nova marca** (o nome/logo “ChurchCRM” não pode ser usado; a licença MIT exige manter o aviso de copyright original).
 - Manter o backend PHP/Slim/Perpl e o banco MySQL.
 - Todo código novo em **módulos isolados** (`src/ChurchCRM/<Modulo>`, rotas Slim próprias, tabelas com prefixo próprio) para continuar conseguindo trazer correções do upstream.
 - Telas legadas são migradas aos poucos para o novo design system, priorizando as mais usadas.
 - Roda em hospedagem compartilhada comum no Brasil (PHP + MySQL) — custo baixo para igrejas.
 
-### Alternativa descartada — Reescrita total (ex.: Laravel/Next.js)
+#### Alternativa descartada — Reescrita total (ex.: Laravel/Next.js)
 Ganha liberdade técnica, mas joga fora 75 tabelas, finanças, quiosque, portal, permissões e traduções prontas; multiplica o prazo várias vezes. Como o sistema não será vendido como SaaS, não compensa.
 
-### 2.1 Multi‑igreja (decisão 1)
+#### 2.1 Multi‑igreja (decisão 1)
 - **Uma instalação, um banco de dados.** Cada registro principal (pessoas, famílias, grupos, eventos, ministérios, escalas, páginas do site, finanças) ganha a coluna `igreja_id`.
 - Entidade **Igreja**: nome, tipo (sede/congregação/filial), endereço, horários de culto, logo/cores próprias, domínio ou subpasta do site.
 - **Pessoa pertence a uma igreja**, mas pode servir em outra. Como tudo está no mesmo banco, o **motor de conflitos enxerga escalas em todas as igrejas** (ex.: músico que toca na sede de manhã e na congregação à noite).
@@ -56,7 +184,7 @@ Ganha liberdade técnica, mas joga fora 75 tabelas, finanças, quiosque, portal,
 - Implementação: filtro automático por `igreja_id` na camada de consultas (ORM) + verificação nas rotas da API; testes garantindo que dados de uma igreja não vazem para outra.
 - Feito **na Fase 0**, antes dos módulos novos, porque mexe em tudo; os módulos novos já nascem com `igreja_id`.
 
-### 2.2 Restrições da Hostinger compartilhada (decisão 4)
+#### 2.2 Restrições da Hostinger compartilhada (decisão 4)
 | Restrição | Solução |
 |---|---|
 | Sem Node.js/Composer no servidor para build | GitHub Actions gera um **pacote .zip pronto** (vendor + JS/CSS compilados); deploy por upload/SSH/Git |
@@ -68,7 +196,7 @@ Ganha liberdade técnica, mas joga fora 75 tabelas, finanças, quiosque, portal,
 | E‑mail | SMTP da própria Hostinger (com limite diário) ou provedor externo |
 | Vários sites/igrejas | Cada igreja pode ter domínio próprio apontando para a mesma instalação (domínio adicional/alias no hPanel) |
 
-### Visão de componentes
+#### Visão de componentes
 ```
 ┌──────────── Site público (tema + CMS) ───────────┐   domínio.com.br
 │ páginas · blog · sermões · agenda · formulários  │
@@ -91,7 +219,7 @@ Ganha liberdade técnica, mas joga fora 75 tabelas, finanças, quiosque, portal,
 
 ---
 
-## 3. Design moderno (Design System)
+### 3. Design moderno (Design System)
 
 - **Base:** Tabler/Bootstrap 5 (já no projeto), com camada própria de tokens (cores, tipografia, espaçamentos, raios, sombras) configuráveis por igreja: logo, cor primária, cor secundária.
 - **Tema claro/escuro** automático.
@@ -104,12 +232,12 @@ Ganha liberdade técnica, mas joga fora 75 tabelas, finanças, quiosque, portal,
 
 ---
 
-## 4. Escalas de ministérios interligadas com detecção de conflitos
+### 4. Escalas de ministérios interligadas com detecção de conflitos
 
-### 4.1 Conceito
+#### 4.1 Conceito
 Todas as escalas de todos os ministérios passam a compartilhar **uma única linha do tempo por pessoa**. Antes de salvar qualquer escala (manual, automática ou troca), um **Motor de Conflitos** avalia a pessoa em todos os ministérios.
 
-### 4.2 Tipos de conflito
+#### 4.2 Tipos de conflito
 
 | Regra | Exemplo | Severidade padrão |
 |---|---|---|
@@ -127,7 +255,7 @@ Todas as escalas de todos os ministérios passam a compartilhar **uma única lin
 - Cada regra é **configurável**: ligada/desligada, severidade (bloqueio ou alerta), valores (limites, intervalos) e escopo (global ou por ministério).
 - **Bloqueio pode ser liberado** por quem tem permissão, com justificativa obrigatória e registro em auditoria.
 
-### 4.3 Funcionalidades de escala
+#### 4.3 Funcionalidades de escala
 1. **Visão matriz** pessoa × data com todos os ministérios, conflitos destacados em vermelho/amarelo.
 2. **Visão por culto/evento:** quem serve em cada ministério naquele culto.
 3. **Gerador automático de escala** por período, respeitando todas as regras, com **rodízio justo** (distribui pelo histórico de quem serviu menos) e preferências.
@@ -140,7 +268,7 @@ Todas as escalas de todos os ministérios passam a compartilhar **uma única lin
 10. **Integração com repertório** (para o Louvor): setlist do culto ligado à escala.
 11. **Salas e equipamentos** usam o mesmo motor (reserva de sala/equipamento sem choque de horário).
 
-### 4.4 Implementação técnica
+#### 4.4 Implementação técnica
 - Novo serviço `ConflictDetector` com regras plugáveis (`ConflictRuleInterface`: `evaluate(pessoa, janela, contexto) → lista de conflitos`).
 - Normalização de horário de cada ocorrência: início − antecedência da posição → fim + margem, usando o método já existente `resolveOccurrenceWindow()`.
 - Novas tabelas (prefixo `vol_`/`sch_`): indisponibilidades, regras de conflito, exclusividades entre ministérios, limites por pessoa/ministério, liberações (overrides) com auditoria.
@@ -150,9 +278,9 @@ Todas as escalas de todos os ministérios passam a compartilhar **uma única lin
 
 ---
 
-## 5. Site da igreja administrado pelo painel (CMS)
+### 5. Site da igreja administrado pelo painel (CMS)
 
-### 5.1 Funcionalidades
+#### 5.1 Funcionalidades
 - **Construtor de páginas por blocos** (sem código): banner/hero, texto, imagem, galeria, vídeo, chamada para ação, cards de ministérios, agenda, mapa, contato, depoimentos, contador, FAQ, doação/PIX.
 - **Blocos dinâmicos ligados ao sistema:** próximos eventos (do calendário), ministérios e líderes, células com mapa, horários de culto, últimas pregações, avisos.
 - **Blog/Notícias** com categorias, agendamento de publicação e rascunho.
@@ -167,18 +295,18 @@ Todas as escalas de todos os ministérios passam a compartilhar **uma única lin
 - **Permissões:** editor de site separado de quem administra pessoas/finanças; histórico de versões das páginas.
 - **LGPD:** aviso de cookies e política de privacidade editáveis.
 
-### 5.2 Implementação técnica
+#### 5.2 Implementação técnica
 - Novo módulo `Cms` com tabelas: páginas, blocos (JSON), posts, categorias, sermões, séries, menus, mídias, formulários, respostas, configurações de tema, redirecionamentos.
 - Renderização no servidor com Twig (já existe no projeto) para SEO; site público na raiz do domínio e painel movido para `/painel`.
 - Editor visual no painel (blocos com formulário lateral + pré‑visualização ao vivo).
 
 ---
 
-## 6. Pesquisa
+### 6. Pesquisa
 
 > “Pesquisa” pode significar **busca** ou **questionário**. O plano cobre os dois — confirme a prioridade.
 
-### 6.1 Busca global inteligente
+#### 6.1 Busca global inteligente
 - Barra **Ctrl+K** (paleta de comandos) em todo o painel: pessoas, famílias, grupos, ministérios, escalas, eventos, páginas e posts do site, sermões, doações (conforme permissão).
 - Busca **sem acento e tolerante a erros** (“joao” acha “João”), por telefone, e‑mail, CPF.
 - Ações rápidas pelo resultado (“escalar”, “enviar WhatsApp”, “abrir ficha”).
@@ -186,7 +314,7 @@ Todas as escalas de todos os ministérios passam a compartilhar **uma única lin
 - Busca pública no site (posts, sermões, eventos).
 - Técnica: índices FULLTEXT do MySQL + novos provedores no sistema de busca existente.
 
-### 6.2 Pesquisas e formulários (questionários)
+#### 6.2 Pesquisas e formulários (questionários)
 - Construtor de formulários: múltipla escolha, caixas, escala 1–5, NPS, texto, data, upload, lógica condicional.
 - Público: membros logados, link/QR Code público ou **anônimo**.
 - Usos: censo de membros, avaliação pós‑evento, interesse em ministérios, satisfação, pesquisa de dons.
@@ -195,7 +323,7 @@ Todas as escalas de todos os ministérios passam a compartilhar **uma única lin
 
 ---
 
-## 7. Funcionalidades adicionais sugeridas (análise)
+### 7. Funcionalidades adicionais sugeridas (análise)
 
 Prioridade: **A** = alto impacto para igrejas brasileiras; **B** = importante; **C** = futuro.
 
@@ -218,11 +346,11 @@ Prioridade: **A** = alto impacto para igrejas brasileiras; **B** = importante; *
 | B | **Indicadores (BI)**: crescimento, frequência, retenção, % de membros servindo, carga/esgotamento de voluntários | Decisão baseada em dados |
 | A | **Multi‑igreja** (sede + congregações/filiais) com consolidação de relatórios | **Confirmado** — entra na Fase 0 |
 | C | **Assistente com IA**: sugerir escala, resumir sermão para o site/blog, legendas para redes sociais | Produtividade |
-| C | **Venda do sistema** para outras igrejas (licença por instalação e, depois, assinatura) | Receita; ver seção 8.1 |
+| C | **Venda do sistema** para outras igrejas (licença por instalação e, depois, assinatura) | Receita; ver seção 3 do plano |
 
 ---
 
-## 8. Roadmap por fases (ordem definida)
+### 8. Roadmap original das fases 0 a 9
 
 Estimativas em **sprints de 2 semanas** (1 desenvolvedor full‑stack + IA), aproximadas.
 Critério da ordem: primeiro o que **mexe em tudo** (multi‑igreja, design), depois o que **mais pesa no dia a dia** (escalas), depois o que **depende dos anteriores** (site lê eventos e ministérios; WhatsApp e app servem às escalas).
@@ -239,44 +367,3 @@ Critério da ordem: primeiro o que **mexe em tudo** (multi‑igreja, design), de
 | **7. Contribuições e eventos** | PIX/contribuição online, recibos, eventos com inscrição e pagamento, check‑in por QR | 3 |
 | **8. Operação da igreja** | Check‑in infantil seguro, repertório do louvor ligado à escala, reserva de salas/patrimônio (usa o motor de conflitos) | 3 |
 | **9. Cuidado e gestão** | Trilhas de discipulado, pedidos de oração, gabinete pastoral, financeiro ampliado, indicadores consolidados da rede, LGPD completo | 4 |
-| **10. Futuro** | Assistente com IA | — |
-| **11. Futuro** | Venda do sistema (seção 8.1) | — |
-
-Cada fase termina com: testes automatizados (PHP unit + Cypress), revisão de segurança, documentação e versão para validação.
-
-### 8.1 Venda do sistema (Fase 11)
-
-Duas formas, nesta ordem:
-
-1. **Licença por instalação.** Cada igreja compradora tem a própria hospedagem (Hostinger ou outra) e o próprio banco, e instala o pacote do SARA. Encaixa no que já existe.
-   - Chave de licença validada pelo sistema; atualizações e suporte enquanto a licença estiver em dia.
-   - Marca configurável por cliente (nome, logo, cores), sem mexer no código.
-   - Instalador e guia para quem não é técnico; deploy de atualizações para várias instalações.
-   - Página de vendas, contrato e termos de uso.
-2. **Assinatura (SaaS), várias igrejas compradoras numa instalação.** Exige mais isolamento que o multi‑igreja atual, que foi feito para uma rede só:
-   - **Separar "rede" de "igreja"**: hoje o administrador do sistema vê todas as igrejas. Cada cliente precisa de um administrador que só enxerga a própria rede.
-   - **Configurações por cliente**: e‑mail, WhatsApp, push e as demais configurações do sistema, que hoje valem para a instalação inteira (meios de pagamento, site e cores já são por igreja).
-   - Cadastro self‑service, planos, cobrança recorrente, suspensão por falta de pagamento, limites por plano.
-   - Testes automáticos garantindo que dados de um cliente nunca apareçam para outro.
-   - Hospedagem maior que a compartilhada (VPS ou nuvem), backups por cliente, monitoramento.
-   - LGPD: o vendedor passa a ser **operador** dos dados das igrejas clientes (contrato de tratamento de dados).
-
-Pré‑requisito comum às duas: **administrador local da igreja** (ver seção 10), que já é útil no uso próprio.
-
-Licença do código: o ChurchCRM é MIT, então a venda é permitida, mantendo o arquivo `LICENSE` e os créditos.
-
----
-
-## 9. Riscos e cuidados
-- **Divergência do upstream:** manter código novo em módulos separados e sincronizar correções do ChurchCRM periodicamente.
-- **Marca e licença:** usar nome próprio; manter `LICENSE` MIT e créditos ao ChurchCRM.
-- **Telas legadas:** migração gradual; nem tudo ganha o novo visual na primeira versão.
-- **Dados sensíveis:** criptografia de backups, permissões finas, auditoria (LGPD).
-- **WhatsApp/PIX:** dependem de contas e custos de terceiros (Meta, gateway de pagamento).
-
----
-
-## 10. Pendências
-- **Administrador local da igreja:** hoje quem é administrador do sistema vê todas as igrejas e todas as configurações. O secretário ou pastor de uma congregação pode ter todas as permissões de dados limitadas à sua igreja, mas não cria usuários nem altera configurações. Falta um papel "administrador da igreja" que gerencie usuários e configurações só da própria igreja.
-- **Marca:** nome, logo e cores definitivos (a troca é por configuração).
-- **Contas de terceiros** quando chegar a fase correspondente: WhatsApp (Meta ou provedor), gateway PIX, conta Hostinger com SSH.
