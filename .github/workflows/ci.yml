@@ -72,4 +72,84 @@ jobs:
           NOME="$(node -p "require('./src/sara-version.json').version")"
           PRE=""
           case "$NOME" in *-*) PRE="--prerelease" ;; esac
-          gh release create "$TAG" SARA-*.zip --repo "$GITHUB_REPOSITORY" --title "SARA $NOME" $PRE --generate-notes
+          # A versão pode ter sido criada à mão no site do GitHub: aí só anexa o pacote.
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$TAG" SARA-*.zip --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$TAG" SARA-*.zip --repo "$GITHUB_REPOSITORY" --title "SARA $NOME" $PRE --generate-notes
+          fi
+
+  deploy:
+    name: Deploy na Hostinger
+    needs: release
+    # Desligado até a variável HOSTINGER_DEPLOY valer "sim" (docs/sara/DEPLOY-AUTOMATICO.md).
+    if: startsWith(github.ref, 'refs/tags/v') && vars.HOSTINGER_DEPLOY == 'sim'
+    runs-on: ubuntu-latest
+    environment: producao
+    concurrency:
+      group: deploy-hostinger
+      cancel-in-progress: false
+    env:
+      HOST: ${{ secrets.HOSTINGER_HOST }}
+      PORTA: ${{ secrets.HOSTINGER_PORTA || '65002' }}
+      USUARIO: ${{ secrets.HOSTINGER_USUARIO }}
+      PASTA: ${{ vars.HOSTINGER_PASTA_SITE }}
+      URL_SITE: ${{ vars.HOSTINGER_URL }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: sara-pacote
+
+      - name: Conferir configuração
+        run: |
+          for nome in HOST USUARIO PASTA; do
+            if [ -z "${!nome}" ]; then echo "::error::Falta configurar $nome (veja docs/sara/DEPLOY-AUTOMATICO.md)"; exit 1; fi
+          done
+          case "$PASTA" in /*|*..*) echo "::error::HOSTINGER_PASTA_SITE deve ser relativa à pasta do usuário, sem '..'"; exit 1 ;; esac
+
+      - name: Chave SSH
+        env:
+          CHAVE: ${{ secrets.HOSTINGER_SSH_KEY }}
+          HOSTS_CONHECIDOS: ${{ secrets.HOSTINGER_KNOWN_HOSTS }}
+        run: |
+          if [ -z "$CHAVE" ] || [ -z "$HOSTS_CONHECIDOS" ]; then
+            echo "::error::Falta HOSTINGER_SSH_KEY ou HOSTINGER_KNOWN_HOSTS"; exit 1
+          fi
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$CHAVE" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$HOSTS_CONHECIDOS" > ~/.ssh/known_hosts
+          printf 'Host sara\n  HostName %s\n  Port %s\n  User %s\n  IdentityFile %s\n  UserKnownHostsFile %s\n  IdentitiesOnly yes\n  BatchMode yes\n  StrictHostKeyChecking yes\n' \
+            "$HOST" "$PORTA" "$USUARIO" "$HOME/.ssh/id_deploy" "$HOME/.ssh/known_hosts" > ~/.ssh/config
+
+      - name: Backup do banco e dos arquivos no servidor
+        run: |
+          scp -F ~/.ssh/config scripts/deploy/backup-servidor.php sara:sara-backup.php
+          ssh -F ~/.ssh/config sara "php sara-backup.php $(printf '%q' "$PASTA") sara-backups; s=\$?; rm -f sara-backup.php; exit \$s"
+
+      - name: Enviar a nova versão
+        run: |
+          mkdir site
+          unzip -q SARA-*.zip -d site
+          # Não apaga nada no servidor: o que é da instalação (Config.php, fotos, logos, arquivos do site) nunca é apagado nem trocado.
+          rsync -rlpz --chmod=D755,F644 -e "ssh -F $HOME/.ssh/config" \
+            --exclude=/Include/Config.php \
+            --exclude=/Include/SystemID.php \
+            --exclude=/Include/cache/ \
+            --exclude=/Images/Family/ \
+            --exclude=/Images/Person/ \
+            --exclude=/Images/church-logo.png \
+            --exclude=/Images/TaxSignatures/ \
+            --exclude=/Images/Site/ \
+            --exclude=/logs/ \
+            --exclude=/.user.ini \
+            --exclude=/.well-known/ \
+            site/ "sara:$PASTA/"
+
+      - name: Conferir o site
+        if: env.URL_SITE != ''
+        run: |
+          codigo="$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 "$URL_SITE")"
+          echo "Resposta do site: $codigo"
+          case "$codigo" in 2*|3*) ;; *) echo "::error::O site respondeu $codigo depois do deploy. Backup em ~/sara-backups no servidor."; exit 1 ;; esac

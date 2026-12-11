@@ -72,6 +72,8 @@ A política fica pública em `/portal/privacidade`. No cadastro de cada pessoa, 
 
 ## Atualizar para uma versão nova
 
+Para cada versão publicada no GitHub ir sozinha para o ar, configure o [deploy automático](DEPLOY-AUTOMATICO.md).
+
 A atualização automática pelo painel não funciona enquanto o repositório for privado: o servidor não consegue consultar as versões no GitHub. Atualize à mão:
 
 1. Faça um backup pelo próprio sistema (*Admin → Backup*) e baixe-o.
