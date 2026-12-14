@@ -9,7 +9,7 @@
 | # | Decisão | Consequência no projeto |
 |---|---|---|
 | 1 | **Produto para vender a outras igrejas** (14/12/2026) | Cada igreja cliente tem a sua instalação e os seus dados; a venda é assinatura (seção 4) |
-| 2 | **Cada usuário vê somente a sua igreja** | Já existe no multi‑igreja; vira regra testada em toda área nova (etapa 3) |
+| 2 | **Cada usuário vê somente a sua igreja; só o dono do sistema cadastra igrejas e libera acessos** (14/12/2026) | Já existe no multi‑igreja. Sem administrador local: você cria a igreja, os usuários e as permissões. Regra testada em toda área nova (etapa 3) |
 | 3 | **Hostinger compartilhada hoje; VPS para venda e WhatsApp** | Sem Node/Docker/processo contínuo na Hostinger; tarefas por cron |
 | 4 | **Novo módulo: Cantina** com escala por dia, fiado e cobrança por WhatsApp | Etapa 4 |
 | 5 | **WhatsApp por QR code, sem API oficial** | Exige um “conector” em VPS e traz risco de bloqueio do número (seção 3) |
@@ -49,8 +49,9 @@ Instalar o pacote beta na Hostinger e restaurar um backup de teste. Sem deploy a
 - Telas vazias que orientam (“crie o primeiro…”), item **Escalas** no menu, dados de exemplo opcionais.
 
 ### Etapa 3 — Cada igreja só vê a sua (≈ 2 semanas)
-- **Administrador local da igreja**: cria usuários da própria igreja, dá só permissões que tem, não vê outras igrejas nem a rede.
-- **Papéis prontos**: Pastor, Secretaria, Tesouraria, Líder de ministério, Líder de célula, **Cantina**.
+- **Você (administrador do sistema)** cadastra cada igreja e libera os acessos: cria o usuário, vincula à igreja e escolhe o papel. Não existe administrador local; o usuário da igreja só usa o sistema.
+- **Papéis prontos** para você atribuir com um clique: Pastor, Secretaria, Tesouraria, Líder de ministério, Líder de célula, **Cantina**.
+- **Tela “Igrejas e acessos”**: lista de igrejas, usuários de cada uma, papel, ativar/suspender acesso.
 - **Testes automáticos de isolamento** em todas as áreas (um usuário nunca alcança dados de outra igreja, nem por URL nem por API).
 - **Configurações por igreja**: remetente de e‑mail, WhatsApp, push, identidade, módulos ligados/desligados.
 
@@ -118,7 +119,7 @@ Retomado quando você quiser (PR 59 quase pronto, ≈ 1 dia).
 |---|---|---|
 | 1 | No ar (manual) | poucos dias |
 | 2 | Primeiro uso | ≈ 2 semanas |
-| 3 | Isolamento por igreja, administrador local, papéis | ≈ 2 semanas |
+| 3 | Isolamento por igreja, papéis prontos e tela de acessos | ≈ 1 semana |
 | 4 | **Cantina** com cobrança por WhatsApp | ≈ 3 semanas |
 | 5 | **Construtor de questionários** | ≈ 3 semanas |
 | 6 | Design e identidade | ≈ 3 semanas |
