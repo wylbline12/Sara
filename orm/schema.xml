@@ -2247,6 +2247,37 @@
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
     </table>
+    <table name="cantina_dia_cdi" idMethod="native" phpName="CantinaDia" description="Um dia de venda da cantina, com a equipe responsável e o caixa">
+        <column name="cdi_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="cdi_igr_ID" phpName="IgrejaId" type="INTEGER" required="true"/>
+        <column name="cdi_Data" phpName="Data" type="DATE" required="true"/>
+        <column name="cdi_Equipe" phpName="Equipe" type="VARCHAR" size="80" required="true"/>
+        <column name="cdi_CaixaInicial" phpName="CaixaInicial" type="DECIMAL" size="10" scale="2" required="true" defaultValue="0.00"/>
+        <column name="cdi_AbertoEm" phpName="AbertoEm" type="TIMESTAMP" required="true"/>
+        <column name="cdi_AbertoPor" phpName="AbertoPor" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <column name="cdi_FechadoEm" phpName="FechadoEm" type="TIMESTAMP"/>
+        <column name="cdi_CaixaContado" phpName="CaixaContado" type="DECIMAL" size="10" scale="2" description="Dinheiro contado no fechamento"/>
+        <foreign-key foreignTable="igreja_igr" phpName="Igreja">
+            <reference local="cdi_igr_ID" foreign="igr_ID"/>
+        </foreign-key>
+        <index name="cdi_igreja_data_idx"><index-column name="cdi_igr_ID"/><index-column name="cdi_Data"/></index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+    <table name="cantina_dia_item_cdt" idMethod="native" phpName="CantinaDiaItem" isCrossRef="true" description="Produtos do cardápio de um dia da cantina">
+        <column name="cdt_cdi_ID" phpName="DiaId" type="INTEGER" primaryKey="true" required="true"/>
+        <column name="cdt_cpr_ID" phpName="ProdutoId" type="INTEGER" primaryKey="true" required="true"/>
+        <foreign-key foreignTable="cantina_dia_cdi" onDelete="CASCADE">
+            <reference local="cdt_cdi_ID" foreign="cdi_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="cantina_produto_cpr" onDelete="CASCADE">
+            <reference local="cdt_cpr_ID" foreign="cpr_ID"/>
+        </foreign-key>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
     <table name="indisponibilidade_ind" idMethod="native" phpName="Indisponibilidade" description="Quando uma pessoa declarou que não pode servir">
         <column name="ind_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
         <column name="ind_per_ID" phpName="PessoaId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
