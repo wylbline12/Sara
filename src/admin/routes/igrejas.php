@@ -4,6 +4,7 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Igreja;
 use ChurchCRM\model\ChurchCRM\IgrejaQuery;
 use ChurchCRM\Sara\Igreja\IgrejaService;
+use ChurchCRM\Sara\PrimeirosPassos\PrimeirosPassosService;
 use ChurchCRM\Service\FlashService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\SlimUtils;
@@ -108,3 +109,19 @@ function renderizarEditorIgreja(Response $response, Igreja $igreja, array $envia
         'usuarios' => $usuarios,
     ]);
 }
+
+$app->get('/primeiros-passos', function (Request $request, Response $response): Response {
+    $passos = PrimeirosPassosService::passosDaIgrejaAtiva();
+
+    return (new PhpRenderer(__DIR__ . '/../views/'))->render($response, 'primeiros-passos.php', [
+        'sRootPath'     => SystemURLs::getRootPath(),
+        'sPageTitle'    => gettext('Primeiros passos'),
+        'sPageSubtitle' => gettext('O que falta para a sua igreja começar a usar o sistema'),
+        'aBreadcrumbs'  => PageHeader::breadcrumbs([
+            [gettext('Admin'), '/admin/'],
+            [gettext('Primeiros passos')],
+        ]),
+        'passos'     => $passos,
+        'progresso'  => PrimeirosPassosService::progresso($passos),
+    ]);
+});
