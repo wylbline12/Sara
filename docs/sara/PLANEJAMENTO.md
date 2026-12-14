@@ -1,6 +1,6 @@
 # Planejamento — SARA: Sistema de Gestão para Igrejas (baseado no ChurchCRM)
 
-> Status: plano **revisado** em 11/12/2026. As fases 0 a 9 do plano aprovado em 07/12/2026 estão prontas; a especificação delas está no [Anexo A](#anexo-a--especificação-original-das-fases-0-a-9-concluídas).
+> Status: plano **redesenhado** em 14/12/2026 (venda a outras igrejas, cantina, construtor de questionários, gestão completa). As fases 0 a 9 do plano de 07/12/2026 estão prontas ([Anexo A](#anexo-a--especificação-original-das-fases-0-a-9-concluídas)). O plano de 11/12/2026 foi mantido no [Anexo B](#anexo-b--plano-anterior-11122026).
 > Nome “SARA” é provisório (repositório), até a marca ser definida.
 > Base: ChurchCRM 7.9.0 — commit de origem registrado em [UPSTREAM.md](UPSTREAM.md).
 
@@ -8,42 +8,215 @@
 
 | # | Decisão | Consequência no projeto |
 |---|---|---|
-| 1 | **Várias igrejas, uso próprio agora; venda no futuro** | Hoje: uma instalação com **multi‑igreja** (sede, congregações, filiais), sem cobrança. A venda vem depois de uso real (seção 3) |
-| 2 | **Pesquisa = busca + questionários** | Entregue na Fase 4 |
-| 3 | **Marca ainda não definida** | Nome provisório “SARA”; nome, logo e identidade visual ficam em configuração (troca sem mexer no código) |
-| 4 | **Hostinger, hospedagem compartilhada** | Sem Docker/Node/filas no servidor; tarefas por cron; deploy de pacote pronto (Anexo A, seção 2.2) |
-| 5 | **Repositório** | `wylbline12/sara` (privado) |
-| 6 | **Novos módulos param até haver uso real** (11/12/2026) | O objetivo agora é uma igreja usando o sistema; depois, crescer |
-| 7 | **Ordem do plano revisado** (11/12/2026) | No ar → primeiro uso → papéis → design e identidade → venda → IA (seção 2) |
-| 8 | **Forma de venda: assinatura com uma instalação por cliente** (11/12/2026) | Cada igreja cliente tem sistema e banco próprios num servidor gerenciado (seção 3) |
+| 1 | **Produto para vender a outras igrejas** (14/12/2026) | Cada igreja cliente tem a sua instalação e os seus dados; a venda é assinatura (seção 4) |
+| 2 | **Cada usuário vê somente a sua igreja** | Já existe no multi‑igreja; vira regra testada em toda área nova (etapa 3) |
+| 3 | **Hostinger compartilhada hoje; VPS para venda e WhatsApp** | Sem Node/Docker/processo contínuo na Hostinger; tarefas por cron |
+| 4 | **Novo módulo: Cantina** com escala por dia, fiado e cobrança por WhatsApp | Etapa 4 |
+| 5 | **WhatsApp por QR code, sem API oficial** | Exige um “conector” em VPS e traz risco de bloqueio do número (seção 3) |
+| 6 | **Questionários robustos, montados arrastando blocos** | Etapa 5 |
+| 7 | **Marca ainda não definida** | Nome, logo e identidade ficam em configuração |
+| 8 | **Repositório** | `wylbline12/sara` (privado) |
+| 9 | **Deploy automático fica para depois** | Atualização manual por pacote `.zip` até lá |
 
 ---
 
 ## 1. Situação atual
 
-Pronto (fases 0 a 9): multi‑igreja, padrões brasileiros, LGPD, design system e painel por papel, escalas com motor de conflitos e gerador automático, site/CMS, busca e questionários, app do membro (PWA) com push e WhatsApp, consolidação e células, contribuições e eventos com pagamento, check‑in infantil, louvor, reservas, discipulado, oração, gabinete pastoral, financeiro ampliado e indicadores da rede.
+Pronto (fases 0 a 9): multi‑igreja, padrões brasileiros, LGPD, design system, escalas com motor de conflitos, site/CMS, busca e questionários simples, app do membro (PWA) com push e WhatsApp por API, consolidação e células, contribuições e eventos com pagamento, check‑in infantil, louvor, reservas, discipulado, oração, gabinete pastoral, financeiro ampliado e indicadores da rede.
 
-O que impede o uso real hoje:
+Falta para o uso real e para a venda:
 
 | Problema | Exemplo |
 |---|---|
-| **Não está no ar** | A versão beta não foi publicada; o deploy automático ainda não foi integrado |
-| **Funções difíceis de achar** | Não há menu “Escalas”: elas ficam dentro de cada ministério, e a área só aparece depois que o primeiro ministério é criado |
-| **Visual pela metade** | Telas novas seguem o design; as antigas do ChurchCRM não. A cor de destaque muda só parte do sistema, e cores como o rosa aparecem fora da identidade escolhida |
-| **Acesso tudo ou nada** | O administrador do sistema vê todas as igrejas e todas as configurações; não existe administrador só da igreja |
-| **Testes de navegador fora do CI** | Os testes Cypress não rodam no CI do SARA |
+| Não está no ar | Versão beta não instalada/validada |
+| Funções difíceis de achar | Não há menu “Escalas”; sem assistente de primeiro uso |
+| Acesso tudo ou nada | Sem administrador só da igreja; sem papéis prontos |
+| Visual pela metade | Cores soltas (rosa) fora da identidade; identidade não muda tudo |
+| Sem cantina | Venda, fiado e cobrança são feitos fora do sistema |
+| Questionário limitado | Poucos tipos de campo, sem reordenar, sem lógica |
+| Configurações globais | E‑mail, WhatsApp e push valem para a instalação toda |
+| Testes de navegador fora do CI | Cypress não roda no CI |
 
 ---
 
-## 2. Plano revisado
+## 2. Plano redesenhado
 
-### Etapa 1 — Colocar no ar (≈ 1 semana)
+### Etapa 1 — No ar, versão manual (poucos dias)
+Instalar o pacote beta na Hostinger e restaurar um backup de teste. Sem deploy automático por enquanto.
+
+### Etapa 2 — Primeiro uso sem tropeço (≈ 2 semanas)
+- Assistente de configuração: dados da igreja, logo, congregações, usuários, primeiros ministérios, importação de membros por planilha.
+- Telas vazias que orientam (“crie o primeiro…”), item **Escalas** no menu, dados de exemplo opcionais.
+
+### Etapa 3 — Cada igreja só vê a sua (≈ 2 semanas)
+- **Administrador local da igreja**: cria usuários da própria igreja, dá só permissões que tem, não vê outras igrejas nem a rede.
+- **Papéis prontos**: Pastor, Secretaria, Tesouraria, Líder de ministério, Líder de célula, **Cantina**.
+- **Testes automáticos de isolamento** em todas as áreas (um usuário nunca alcança dados de outra igreja, nem por URL nem por API).
+- **Configurações por igreja**: remetente de e‑mail, WhatsApp, push, identidade, módulos ligados/desligados.
+
+### Etapa 4 — Módulo Cantina (≈ 3 semanas)
+A cantina funciona em dias fixos da semana, cada dia com uma equipe responsável.
+
+**4a. Cadastro e venda**
+- **Equipes e dias**: cada dia da semana tem uma equipe e um responsável (usa as escalas/ministérios existentes); calendário da cantina.
+- **Produtos**: nome, categoria, preço, foto, ativo/inativo, estoque opcional.
+- **Cardápio do dia**: o que será vendido naquele dia (copiado do dia anterior, ajustável).
+- **Abertura e fechamento do dia**: caixa inicial, vendas, sangria, total por forma de pagamento, diferença do caixa.
+- **Tela de venda rápida (PDV)** pensada para celular: toque nos produtos, quantidade, cliente (membro ou nome e telefone), forma de pagamento.
+- **Formas de pagamento**: dinheiro, PIX, cartão e **fiado**.
+
+**4b. Fiado**
+- Conta do cliente: lista de compras em aberto, valor, data, equipe que vendeu.
+- Baixa total ou parcial (com forma de pagamento), histórico, limite de fiado por pessoa (opcional).
+- **Fechamento do ciclo** (por exemplo mensal): data configurável, que entra no texto da cobrança.
+
+**4c. Cobrança automática por WhatsApp** (detalhes técnicos na seção 3)
+- **Modelo padrão editável** com variáveis. Exemplo:
+  > Olá {nome}! Aqui é a *{cantina}* 🙏. Em {data_cantina} (equipe {equipe}) ficou registrado no seu nome: {produtos}, total R$ {valor}. O fechamento é em {data_fechamento}. Pode acertar pelo PIX {chave_pix} ou na próxima cantina. Obrigado! Responda SAIR para não receber mais avisos.
+- Variáveis: `{nome}`, `{cantina}` (ex.: “Cantina Parceiro de Deus”), `{equipe}`, `{data_cantina}`, `{produtos}`, `{valor}`, `{total_em_aberto}`, `{data_fechamento}`, `{chave_pix}`.
+- **Regras de envio**: lembrete X dias depois da compra, aviso antes do fechamento, aviso no fechamento; máximo de tentativas; horário permitido; pausa por pessoa; só para quem aceitou receber (LGPD); resposta **SAIR** encerra.
+- **Fila de mensagens** com status (pendente, enviada, falhou), pré‑visualização antes de disparar e botão “enviar agora”.
+- Pagou? Ao dar baixa, a cobrança pendente é cancelada.
+
+**4d. Relatórios**: vendas por dia, por equipe e por produto; fiado em aberto por pessoa; caixa por dia; produtos mais vendidos; lucro simples (se custo informado). Exportação em planilha e PDF.
+
+### Etapa 5 — Construtor de questionários e formulários (≈ 3 semanas)
+Evolui a pesquisa que já existe para um construtor completo.
+- **Blocos arrastáveis**: você monta o formulário arrastando e reordenando. Cada bloco é um módulo que pode ser inserido, duplicado, movido e removido.
+- **Blocos disponíveis**: nome, telefone, e‑mail, CPF, data de nascimento, endereço com CEP, texto curto, parágrafo, número, data, hora, escolha única, múltipla escolha, lista suspensa, escala 1 a 5, nota 0 a 10 (NPS), sim/não, upload de arquivo, assinatura, aceite LGPD, título, texto explicativo, imagem, divisor, quebra de página.
+- **Configuração de cada bloco**: obrigatório, título e ajuda, texto de exemplo, valor padrão, máscara e validação (telefone, CPF, e‑mail), opções com pontuação, largura (inteira ou meia linha).
+- **Lógica condicional**: “mostrar este bloco se a resposta de X for Y”; pular para outra página.
+- **Várias páginas** com barra de progresso.
+- **Configuração do formulário**: abre e fecha em data/hora, limite de respostas, uma resposta por pessoa, anônimo ou identificado, exigir login, mensagem de agradecimento ou redirecionamento, aviso por e‑mail a cada resposta, tema e cores (identidade da igreja).
+- **Ligação ao cadastro**: campos nome/telefone/e‑mail podem criar ou atualizar a pessoa (com aceite LGPD) e inscrever em evento, grupo ou ministério.
+- **Pagamento** no formulário (reaproveita o de eventos).
+- **Modelos prontos**: cadastro de visitante, inscrição em evento, inscrição em ministério, pedido de oração, pesquisa de satisfação, cadastro de membro.
+- **Resultados**: resumo com gráficos, respostas individuais, filtros, exportação CSV, pré‑visualização em computador e celular, duplicar formulário, versões.
+- Técnica: formulário guardado como esquema JSON versionado; arrastar com biblioteca de ordenação em um entry do webpack.
+
+### Etapa 6 — Design consistente e identidade escolhível (≈ 3 semanas)
+Casca nova para o sistema inteiro, identidades prontas (Clássica, Moderna, Sóbria, Vibrante) e própria a partir do logo, aplicadas em tudo (painel, portal, site, e‑mails, PDFs, etiquetas), fim das cores soltas com verificação no `npm run lint`, claro/escuro, responsivo. Migração das 10 telas mais usadas.
+
+### Etapa 7 — Confiabilidade (em paralelo)
+Cypress no CI, backup criptografado, alerta por e‑mail em erro, monitoramento, teste de restauração.
+
+### Etapa 8 — Venda (após ≈ 3 meses de uso real)
+Seção 4.
+
+### Etapa 9 — Gestão completa da igreja (módulos sugeridos)
+Seção 5, em ordem de prioridade, sempre depois de uso real.
+
+### Etapa 10 — Inteligência artificial (depois)
+Sugerir escalas, resumir relatórios de células, redigir avisos e textos do site.
+
+### Deploy automático
+Retomado quando você quiser (PR 59 quase pronto, ≈ 1 dia).
+
+### Ordem e prazo
+
+| Ordem | Etapa | Tempo |
+|---|---|---|
+| 1 | No ar (manual) | poucos dias |
+| 2 | Primeiro uso | ≈ 2 semanas |
+| 3 | Isolamento por igreja, administrador local, papéis | ≈ 2 semanas |
+| 4 | **Cantina** com cobrança por WhatsApp | ≈ 3 semanas |
+| 5 | **Construtor de questionários** | ≈ 3 semanas |
+| 6 | Design e identidade | ≈ 3 semanas |
+| 7 | Confiabilidade | em paralelo |
+| 8 | Venda | após ≈ 3 meses de uso |
+| 9 | Módulos de gestão completa | depois |
+| 10 | IA | depois |
+
+Cada etapa termina com testes automatizados, revisão de segurança, documentação e versão para validação.
+
+---
+
+## 3. WhatsApp por QR code: como fazer e o que arriscar
+
+Conectar por QR code usa o WhatsApp Web (bibliotecas não oficiais, como Baileys). Funciona, mas:
+
+| Ponto | Situação |
+|---|---|
+| **Hospedagem** | A conexão precisa de um **processo sempre ligado**. A Hostinger compartilhada não permite. Precisa de uma **VPS pequena** (≈ R$ 25–50/mês) com um “conector WhatsApp” |
+| **Risco de bloqueio** | O uso não oficial vai contra os termos do WhatsApp; o número pode ser **banido**. Use um **número dedicado à cantina**, nunca o da igreja principal |
+| **Como o SARA fala com ele** | O SARA grava as mensagens numa **fila no banco**; o conector busca e envia por HTTP com token. A tela do SARA mostra o **QR code** (Configurações → WhatsApp → Conectar) e o estado da conexão |
+| **Por igreja** | Cada igreja tem o seu número e a sua sessão (necessário para a venda) |
+| **Reduzir o risco** | Envio espaçado com intervalo aleatório, limite diário, só quem tem fiado e aceitou, saída por “SAIR”, texto personalizado com nome |
+| **Plano B** | Se o número for bloqueado, trocar o QR em outro número; a API oficial (Meta ou provedor) fica como alternativa paga |
+
+**Entrega em duas partes:** primeiro o botão **“Cobrar”**, que abre o WhatsApp com a mensagem pronta (um toque por devedor, sem risco e sem VPS); depois o envio **automático** pelo conector, quando a VPS existir.
+
+---
+
+## 4. Venda do sistema
+
+Forma escolhida: **assinatura, uma instalação por cliente**.
+
+| Item | Como fica |
+|---|---|
+| Isolamento | Cada igreja cliente tem sistema e banco próprios; dentro dela, sede e congregações com cada usuário vendo só a sua |
+| Servidor | VPS gerenciada com backups por cliente, também hospedando o conector de WhatsApp |
+| Provisionamento | Um comando cria a instalação (banco, pasta, domínio, primeiro administrador) |
+| Atualização | Deploy automático em lote, com backup antes de cada instalação |
+| Planos | Essencial, Completo e Rede; **módulos ligados por plano** (Cantina, Questionários avançados, WhatsApp etc.) |
+| Cobrança | Assinatura recorrente (Mercado Pago ou Asaas), suspensão por falta de pagamento, limites por plano |
+| Marca | Nome, logo e identidade visual por cliente |
+| LGPD | O vendedor passa a **operador** dos dados; contrato de tratamento e termos de uso |
+| Pré‑requisitos | Etapas 3 (isolamento e configurações por igreja) e 7 (confiabilidade) |
+
+Licença: o ChurchCRM é MIT; manter `LICENSE` e créditos.
+
+---
+
+## 5. Para a gestão completa da igreja (sugestões)
+
+| Prioridade | Módulo | O que entrega |
+|---|---|---|
+| Alta | **Secretaria** | Carta de membro e de transferência, certificados (batismo, casamento, apresentação de criança), atas e reuniões, aniversariantes |
+| Alta | **Comunicação** | Central de mensagens (WhatsApp, e‑mail, push) com segmentação (ministério, célula, aniversariantes), mural de avisos |
+| Alta | **Financeiro avançado** | Contas a pagar e receber, orçamento por ministério, centros de custo, conciliação bancária, prestação de contas à assembleia, **comprovante anual de contribuição** |
+| Alta | **Visitantes e novos convertidos** | Funil de acompanhamento com tarefas e lembretes para quem visita |
+| Média | **Escola Bíblica / formação** | Turmas, trilhas, frequência, certificados |
+| Média | **Ação social** | Beneficiários, cestas básicas, atendimentos, entradas e saídas de doações |
+| Média | **Patrimônio e estoque** | Bens, manutenção, empréstimos, responsáveis |
+| Média | **Eventos grandes** | Inscrição com ingresso por QR code, lista de espera, retiros e congressos |
+| Média | **Mídia e sermões** | Biblioteca de pregações e séries no site e no app |
+| Baixa | Missões e projetos | Missionários, sustento, relatórios |
+| Baixa | Integrações | Agenda Google, contabilidade, transmissão ao vivo |
+| Contínua | Painéis e auditoria | Painel do pastor, trilha de auditoria, direitos do titular (LGPD) |
+
+---
+
+## 6. Riscos e cuidados
+- **WhatsApp não oficial:** bloqueio do número e desrespeito aos termos; mitigações na seção 3.
+- **Cobrança de fiado:** só com consentimento e opção de saída (LGPD); mensagem sem constrangimento.
+- **Divergência do upstream:** código novo em módulos separados; sincronizar com o ChurchCRM periodicamente.
+- **Venda cedo demais:** esperar ≈ 3 meses de uso real para não multiplicar suporte.
+- **Escopo:** nenhum módulo da seção 5 começa antes das etapas 1 a 5 estarem em uso.
+
+## 7. Pendências (decisões do responsável)
+- **Marca** definitiva (antes da venda).
+- **Número de WhatsApp dedicado** para a cantina e **VPS** (antes de 4c automático).
+- **Chave PIX** e nome oficial da cantina (“Cantina Parceiro de Deus”).
+- **Ciclo de fechamento do fiado** (semanal, quinzenal ou mensal) e limite por pessoa.
+- **Contas de terceiros**: gateway de cobrança da venda; PIX.
+- **Menu de suporte e notícias do ChurchCRM:** manter, trocar ou remover.
+
+---
+
+## Anexo B — Plano anterior (11/12/2026)
+
+Mantido como referência. Onde houver divergência, vale a seção 2 acima.
+
+### B.1 Plano revisado
+
+#### Etapa 1 — Colocar no ar (≈ 1 semana)
 - Integrar o idioma da página e o deploy automático para a Hostinger.
 - Publicar a versão beta no GitHub.
 - Instalar na Hostinger, ligar o deploy automático ([DEPLOY-AUTOMATICO.md](DEPLOY-AUTOMATICO.md)).
 - Restaurar um backup de teste para provar que a recuperação funciona.
 
-### Etapa 2 — Primeiro uso sem tropeço (≈ 2 semanas)
+#### Etapa 2 — Primeiro uso sem tropeço (≈ 2 semanas)
 - **Assistente de configuração inicial**, na primeira entrada do administrador:
   1. dados da igreja, logo e identidade visual;
   2. congregações;
@@ -56,14 +229,14 @@ O que impede o uso real hoje:
 
 Descartado: resolver só com o guia de instalação (ninguém lê guia; o problema continua).
 
-### Etapa 3 — Papéis e acesso por igreja (≈ 2 semanas)
+#### Etapa 3 — Papéis e acesso por igreja (≈ 2 semanas)
 - **Administrador local da igreja:** cria e edita usuários só da própria igreja, dá a eles apenas permissões que ele mesmo tem e altera as configurações da própria igreja; não vê as outras igrejas nem as configurações da rede.
 - **Papéis prontos:** Pastor, Secretaria, Tesouraria, Líder de ministério, Líder de célula. Cada pessoa recebe um papel em vez de marcar permissão por permissão.
 - Testes automáticos de que um administrador local não alcança outra igreja.
 
 Descartado: continuar só com o administrador da rede criando usuários (vira gargalo com muitas igrejas).
 
-### Etapa 4 — Design consistente e identidade escolhível (≈ 3 semanas)
+#### Etapa 4 — Design consistente e identidade escolhível (≈ 3 semanas)
 - **Casca nova** para o sistema inteiro de uma vez: menu lateral, topo, busca, tema claro/escuro, responsivo em computador, tablet e celular.
 - **Identidade visual escolhível que muda tudo.** Hoje só a cor de destaque é escolhida, e ela não chega a todas as telas. Passa a existir:
   - **Identidades prontas** (por exemplo: Clássica, Moderna, Sóbria, Vibrante), cada uma com paleta completa (destaque, secundária, fundos, bordas, sucesso/alerta/erro), fontes, cantos e sombras, validadas para contraste (AA) no claro e no escuro.
@@ -75,16 +248,16 @@ Descartado: continuar só com o administrador da rede criando usuários (vira ga
 
 Descartado: migrar todas as telas antigas antes de seguir (meses de trabalho, atrasa o uso real).
 
-### Etapa 5 — Confiabilidade (em paralelo às etapas 2 a 4)
+#### Etapa 5 — Confiabilidade (em paralelo às etapas 2 a 4)
 - Testes Cypress rodando no CI.
 - Testes de isolamento entre igrejas em todas as áreas.
 - Backup criptografado; alerta por e‑mail quando houver erro no servidor.
 - **Configurações por igreja:** remetente de e‑mail, WhatsApp e push (hoje valem para a instalação inteira). Necessário para a rede e para a venda.
 
-### Etapa 6 — Venda do sistema (após ≈ 3 meses de uso real)
+#### Etapa 6 — Venda do sistema (após ≈ 3 meses de uso real)
 Ver seção 3.
 
-### Etapa 7 — Inteligência artificial (depois)
+#### Etapa 7 — Inteligência artificial (depois)
 Só com uso real para medir o que ajuda. Candidatos: sugerir quem escalar, resumir relatórios de células, redigir avisos e textos do site.
 
 ### Ordem e prazo
@@ -103,7 +276,7 @@ Cada etapa termina com testes automatizados, revisão de segurança, documentaç
 
 ---
 
-## 3. Venda do sistema
+### B.2 Venda do sistema
 
 | Forma | Como funciona | Prós | Contras |
 |---|---|---|---|
@@ -124,7 +297,7 @@ Licença do código: o ChurchCRM é MIT, então a venda é permitida, mantendo o
 
 ---
 
-## 4. Riscos e cuidados
+### B.3 Riscos e cuidados
 - **Divergência do upstream:** código novo em módulos separados; sincronizar correções do ChurchCRM periodicamente ([UPSTREAM.md](UPSTREAM.md)).
 - **Marca e licença:** nome próprio; manter `LICENSE` MIT e créditos ao ChurchCRM.
 - **Telas legadas:** migração gradual; a casca e a identidade cobrem todas, o redesenho completo só as mais usadas.
@@ -134,12 +307,13 @@ Licença do código: o ChurchCRM é MIT, então a venda é permitida, mantendo o
 
 ---
 
-## 5. Pendências (decisões do responsável)
+### B.4 Pendências
 - **Marca:** nome, logo e identidade definitivos (necessários antes da venda).
 - **Contas de terceiros** quando chegar a etapa correspondente: WhatsApp (Meta ou provedor), gateway PIX, conta Hostinger com SSH, VPS para a venda.
 - **Menu de suporte e notícias do ChurchCRM:** manter, trocar pelo suporte do SARA ou remover.
 
 ---
+
 
 ## Anexo A — Especificação original das fases 0 a 9 (concluídas)
 
