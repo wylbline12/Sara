@@ -69,7 +69,7 @@ $_currencyAttrs     = ' data-currency-position="' . InputUtils::escapeAttribute(
 $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
 ?>
 <!DOCTYPE html>
-<html data-bs-navbar-position="combined"<?= $localeInfo->isRTL() ? ' dir="rtl"' : '' ?><?= $_themeAttrs ?><?= $_currencyAttrs ?>>
+<html lang="<?= InputUtils::escapeAttribute(str_replace('_', '-', (string) $localeInfo->getLocale())) ?>" data-bs-navbar-position="combined"<?= $localeInfo->isRTL() ? ' dir="rtl"' : '' ?><?= $_themeAttrs ?><?= $_currencyAttrs ?>>
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -622,7 +622,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
       <div class="container-xl">
         <?php if (!empty($aBreadcrumbs) || !empty($sPageHeaderButtons)) : ?>
         <div class="row g-2 align-items-center mb-1 d-print-none">
-          <div class="col">
+          <div class="col-12 col-md">
             <?php if (!empty($aBreadcrumbs)) : ?>
             <ol class="breadcrumb mb-0" aria-label="breadcrumbs">
               <li class="breadcrumb-item">
@@ -639,7 +639,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
             <?php endif; ?>
           </div>
           <?php if (!empty($sPageHeaderButtons)) : ?>
-          <div class="col-auto ms-auto">
+          <div class="col-12 col-md-auto ms-md-auto d-flex flex-wrap gap-2">
             <?= $sPageHeaderButtons ?>
           </div>
           <?php endif; ?>
