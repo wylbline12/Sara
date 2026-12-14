@@ -51,7 +51,7 @@ Instalar o pacote beta na Hostinger e restaurar um backup de teste. Sem deploy a
 ### Etapa 3 — Níveis de acesso e isolamento por igreja (≈ 2 semanas)
 - **Master (você):** cadastra as igrejas, vê todas, cria o primeiro usuário de cada uma (o Pastor), ativa e suspende acessos, liga módulos por igreja.
 - **Pastor:** vê e altera **tudo da própria igreja** e **adiciona usuários abaixo dele** com permissões menores. Nunca concede mais do que ele mesmo tem e nunca alcança outra igreja.
-- **Papéis acumuláveis:** uma pessoa pode ter vários papéis ao mesmo tempo (por exemplo, líder de célula e secretaria); as permissões se somam.
+- **Papéis acumuláveis:** **qualquer combinação de papéis** é permitida, sem restrição (por exemplo, líder de célula, secretaria e líder de equipe ao mesmo tempo); as permissões se somam. O Pastor só atribui papéis dentro das permissões que ele mesmo tem.
 - **Papéis prontos:** Pastor, Secretaria, Tesouraria, Líder de ministério, **Líder de equipe** (novo: gerencia a escala e os membros da própria equipe), Líder de célula e **Cantina**. Cada papel pode ser ajustado pelo Pastor.
 - **Tela “Igrejas e acessos”:** o Master vê todas as igrejas; o Pastor vê só os usuários da sua. Mostra papéis, ativar/suspender e último acesso.
 - **Testes automáticos de isolamento** em todas as áreas (nem por URL nem por API).
