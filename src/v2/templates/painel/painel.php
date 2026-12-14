@@ -31,6 +31,24 @@ $iniciais = static function (string $nome): string {
 </div>
 <?php endif; ?>
 
+<?php if (!empty($primeirosPassos)) : ?>
+<div class="card mb-3" id="painelPrimeirosPassos">
+    <div class="card-body d-flex flex-wrap align-items-center gap-3">
+        <div class="flex-fill">
+            <div class="fw-bold"><?= gettext("Primeiros passos") ?> · <?= (int) $primeirosPassos["progresso"] ?>%</div>
+            <div class="progress my-2">
+                <div class="progress-bar" role="progressbar" style="width: <?= (int) $primeirosPassos["progresso"] ?>%"
+                     aria-valuenow="<?= (int) $primeirosPassos["progresso"] ?>" aria-valuemin="0" aria-valuemax="100"></div>
+            </div>
+            <?php if ($primeirosPassos["proximo"] !== null) : ?>
+                <div class="text-body-secondary"><?= gettext("Próximo passo:") ?> <?= InputUtils::escapeHTML($primeirosPassos["proximo"]["titulo"]) ?></div>
+            <?php endif; ?>
+        </div>
+        <a class="btn btn-primary" href="<?= InputUtils::escapeAttribute($sRootPath . "/admin/primeiros-passos") ?>"><?= gettext("Continuar configuração") ?></a>
+    </div>
+</div>
+<?php endif; ?>
+
 <div class="row row-cards g-2 mb-3" id="painelIndicadores">
     <?php foreach ($painel['indicadores'] as $indicador) : ?>
         <div class="col-6 col-lg-3">
