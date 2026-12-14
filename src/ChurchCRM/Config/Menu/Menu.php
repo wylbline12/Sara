@@ -394,7 +394,7 @@ class Menu
             return $ministriesMenu;
         }
 
-        $ministriesMenu->addSubMenu(new MenuItem(gettext('Dashboard'), 'ministries/dashboard', true, 'fa-gauge'));
+        $ministriesMenu->addSubMenu(new MenuItem(gettext('Escalas'), 'ministries/dashboard', true, 'fa-calendar-check'));
         self::addMinistryEntries($ministriesMenu, $currentUser, true);
         foreach ((new VolunteerAuthorizationService())->getTeamLedMinistries($currentUser) as $ministryId => $name) {
             $ministriesMenu->addSubMenu(new MenuItem($name, 'ministries/' . $ministryId, true, 'fa-people-group'));
