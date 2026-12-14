@@ -2208,6 +2208,16 @@
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
     </table>
+    <table name="usuario_papel_upa" idMethod="native" phpName="UsuarioPapel" isCrossRef="true" description="Papéis prontos de um usuário da equipe; as permissões somam">
+        <column name="upa_usr_ID" phpName="UsuarioId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" primaryKey="true" required="true"/>
+        <column name="upa_Papel" phpName="Papel" type="VARCHAR" size="30" primaryKey="true" required="true"/>
+        <foreign-key foreignTable="user_usr" onDelete="CASCADE">
+            <reference local="upa_usr_ID" foreign="usr_per_ID"/>
+        </foreign-key>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
     <table name="indisponibilidade_ind" idMethod="native" phpName="Indisponibilidade" description="Quando uma pessoa declarou que não pode servir">
         <column name="ind_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
         <column name="ind_per_ID" phpName="PessoaId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>

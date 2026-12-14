@@ -323,5 +323,10 @@
     "versions": ["7.9.0.27"],
     "scripts": ["/mysql/upgrade/7.9.0.28-sara-lgpd.sql"],
     "dbVersion": "7.9.0.28"
+  },
+  "sara-7.9.0.29": {
+    "versions": ["7.9.0.28"],
+    "scripts": ["/mysql/upgrade/7.9.0.29-sara-papeis.sql"],
+    "dbVersion": "7.9.0.29"
   }
 }
