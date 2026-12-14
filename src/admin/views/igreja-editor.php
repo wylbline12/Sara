@@ -112,6 +112,11 @@ $acao = SystemURLs::getRootPath() . '/admin/igrejas/' . ($igreja->isNew() ? 'nov
         <div class="card-header"><h3 class="card-title"><?= gettext('Acesso da equipe') ?></h3></div>
         <div class="card-body">
           <p class="text-secondary small"><?= gettext('Marque quem pode ver e editar os dados desta igreja. Administradores sempre têm acesso a todas.') ?></p>
+          <?php if (!$igreja->isNew()): ?>
+          <div class="alert alert-info small" id="igrejaDicaPastor">
+            <?= gettext('Para criar o Pastor desta igreja: escolha a igreja no seletor do topo, abra Acessos da igreja, crie o usuário e marque o papel Pastor. Ele passa a gerir os usuários abaixo dele.') ?>
+          </div>
+          <?php endif; ?>
           <div class="list-group list-group-flush overflow-auto igreja-usuarios-lista">
             <?php foreach ($usuarios as $usuario): ?>
             <label class="list-group-item d-flex align-items-center gap-2">

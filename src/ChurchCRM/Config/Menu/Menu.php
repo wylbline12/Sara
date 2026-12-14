@@ -95,7 +95,7 @@ class Menu
             $menus['Email'] = $menus['Communication'];
         }
 
-        if (!$isAdmin && \ChurchCRM\Sara\Acesso\AcessoService::podeGerirUsuarios($currentUser)) {
+        if (\ChurchCRM\Sara\Acesso\AcessoService::podeGerirUsuarios($currentUser)) {
             $menus['Acessos'] = new MenuItem(gettext('Acessos da igreja'), 'v2/acessos', true, 'fa-user-lock');
         }
 
