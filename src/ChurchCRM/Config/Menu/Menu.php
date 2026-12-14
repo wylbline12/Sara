@@ -48,7 +48,7 @@ class Menu
             'Site' => gettext('Site'),
             'Questionarios' => gettext('Pesquisas'),
             'Communication' => gettext('Comunicação'),
-            'Deposits', 'Fundraiser' => gettext('Finanças'),
+            'Deposits', 'Fundraiser', 'Cantina' => gettext('Finanças'),
             'Indicadores', 'Reports' => gettext('Relatórios'),
             'Acessos', 'Privacidade', 'Admin' => gettext('Administração'),
             default => null,
@@ -97,6 +97,10 @@ class Menu
 
         if (\ChurchCRM\Sara\Acesso\AcessoService::podeGerirUsuarios($currentUser)) {
             $menus['Acessos'] = new MenuItem(gettext('Acessos da igreja'), 'v2/acessos', true, 'fa-user-lock');
+        }
+
+        if (\ChurchCRM\Sara\Acesso\AcessoService::podeUsarCantina($currentUser)) {
+            $menus['Cantina'] = new MenuItem(gettext('Cantina'), 'v2/cantina', true, 'fa-burger');
         }
 
         // Admin menu is always last (at bottom of nav)

@@ -8,6 +8,9 @@ namespace ChurchCRM\Sara\Acesso;
  */
 class Papeis
 {
+    /** Permissão do módulo da cantina: produtos, equipes, vendas e fiado. */
+    public const CANTINA = 'cantina';
+
     /** Permissão nova: criar e editar usuários da própria igreja. */
     public const GERIR_USUARIOS = 'gerir_usuarios';
 
@@ -15,13 +18,13 @@ class Papeis
     public static function permissoes(): array
     {
         return [
-            'pastor'            => ['add', 'edit', 'delete', 'grupos', 'financas', 'arrecadacoes', 'ministerios', 'meus_ministerios', 'notas', self::GERIR_USUARIOS],
+            'pastor'            => ['add', 'edit', 'delete', 'grupos', 'financas', 'arrecadacoes', 'ministerios', 'meus_ministerios', 'notas', self::CANTINA, self::GERIR_USUARIOS],
             'secretaria'        => ['add', 'edit', 'grupos', 'notas'],
             'tesouraria'        => ['financas', 'arrecadacoes'],
             'lider_ministerio'  => ['meus_ministerios'],
             'lider_equipe'      => ['meus_ministerios'],
             'lider_celula'      => [],
-            'cantina'           => [],
+            'cantina'           => [self::CANTINA],
         ];
     }
 
