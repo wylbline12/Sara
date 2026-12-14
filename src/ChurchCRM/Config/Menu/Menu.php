@@ -50,7 +50,7 @@ class Menu
             'Communication' => gettext('Comunicação'),
             'Deposits', 'Fundraiser' => gettext('Finanças'),
             'Indicadores', 'Reports' => gettext('Relatórios'),
-            'Privacidade', 'Admin' => gettext('Administração'),
+            'Acessos', 'Privacidade', 'Admin' => gettext('Administração'),
             default => null,
         };
     }
@@ -93,6 +93,10 @@ class Menu
         // Backward compatibility: plugins that declare parent 'Email' still attach to Communication
         if (isset($menus['Communication'])) {
             $menus['Email'] = $menus['Communication'];
+        }
+
+        if (!$isAdmin && \ChurchCRM\Sara\Acesso\AcessoService::podeGerirUsuarios($currentUser)) {
+            $menus['Acessos'] = new MenuItem(gettext('Acessos da igreja'), 'v2/acessos', true, 'fa-user-lock');
         }
 
         // Admin menu is always last (at bottom of nav)
