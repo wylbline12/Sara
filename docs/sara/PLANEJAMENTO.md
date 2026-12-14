@@ -9,10 +9,10 @@
 | # | Decisão | Consequência no projeto |
 |---|---|---|
 | 1 | **Produto para vender a outras igrejas** (14/12/2026) | Cada igreja cliente tem a sua instalação e os seus dados; a venda é assinatura (seção 4) |
-| 2 | **Cada usuário vê somente a sua igreja; só o dono do sistema cadastra igrejas e libera acessos** (14/12/2026) | Já existe no multi‑igreja. Sem administrador local: você cria a igreja, os usuários e as permissões. Regra testada em toda área nova (etapa 3) |
-| 3 | **Hostinger compartilhada hoje; VPS para venda e WhatsApp** | Sem Node/Docker/processo contínuo na Hostinger; tarefas por cron |
-| 4 | **Novo módulo: Cantina** com escala por dia, fiado e cobrança por WhatsApp | Etapa 4 |
-| 5 | **WhatsApp por QR code, sem API oficial** | Exige um “conector” em VPS e traz risco de bloqueio do número (seção 3) |
+| 2 | **Três níveis de acesso** (14/12/2026): **Master** (você), **Pastor** (tudo da sua igreja) e **usuários abaixo do pastor** com permissões menores | Cada usuário vê só a sua igreja; o Pastor cria usuários da própria igreja, sem passar das próprias permissões. Um usuário pode **acumular papéis** (etapa 3) |
+| 3 | **Hostinger compartilhada hoje; VPS só na venda** | Sem Node/Docker/processo contínuo na Hostinger; tarefas por cron |
+| 4 | **Novo módulo: Cantina** com escala por dia (e dias extras), pedidos com comanda impressa e entrega, fiado e cobrança por WhatsApp | Etapa 4 |
+| 5 | **WhatsApp por botão com mensagem pronta** (sem QR code, sem API) | Abre o WhatsApp do operador com o texto preenchido; sem servidor extra e sem risco de bloqueio (seção 3) |
 | 6 | **Questionários robustos, montados arrastando blocos** | Etapa 5 |
 | 7 | **Marca ainda não definida** | Nome, logo e identidade ficam em configuração |
 | 8 | **Repositório** | `wylbline12/sara` (privado) |
@@ -48,12 +48,24 @@ Instalar o pacote beta na Hostinger e restaurar um backup de teste. Sem deploy a
 - Assistente de configuração: dados da igreja, logo, congregações, usuários, primeiros ministérios, importação de membros por planilha.
 - Telas vazias que orientam (“crie o primeiro…”), item **Escalas** no menu, dados de exemplo opcionais.
 
-### Etapa 3 — Cada igreja só vê a sua (≈ 2 semanas)
-- **Você (administrador do sistema)** cadastra cada igreja e libera os acessos: cria o usuário, vincula à igreja e escolhe o papel. Não existe administrador local; o usuário da igreja só usa o sistema.
-- **Papéis prontos** para você atribuir com um clique: Pastor, Secretaria, Tesouraria, Líder de ministério, Líder de célula, **Cantina**.
-- **Tela “Igrejas e acessos”**: lista de igrejas, usuários de cada uma, papel, ativar/suspender acesso.
-- **Testes automáticos de isolamento** em todas as áreas (um usuário nunca alcança dados de outra igreja, nem por URL nem por API).
-- **Configurações por igreja**: remetente de e‑mail, WhatsApp, push, identidade, módulos ligados/desligados.
+### Etapa 3 — Níveis de acesso e isolamento por igreja (≈ 2 semanas)
+- **Master (você):** cadastra as igrejas, vê todas, cria o primeiro usuário de cada uma (o Pastor), ativa e suspende acessos, liga módulos por igreja.
+- **Pastor:** vê e altera **tudo da própria igreja** e **adiciona usuários abaixo dele** com permissões menores. Nunca concede mais do que ele mesmo tem e nunca alcança outra igreja.
+- **Papéis acumuláveis:** uma pessoa pode ter vários papéis ao mesmo tempo (por exemplo, líder de célula e secretaria); as permissões se somam.
+- **Papéis prontos:** Pastor, Secretaria, Tesouraria, Líder de ministério, **Líder de equipe** (novo: gerencia a escala e os membros da própria equipe), Líder de célula e **Cantina**. Cada papel pode ser ajustado pelo Pastor.
+- **Tela “Igrejas e acessos”:** o Master vê todas as igrejas; o Pastor vê só os usuários da sua. Mostra papéis, ativar/suspender e último acesso.
+- **Testes automáticos de isolamento** em todas as áreas (nem por URL nem por API).
+- **Configurações por igreja:** remetente de e‑mail, WhatsApp, push, identidade, módulos ligados.
+
+#### Painel do Master: atualizar versão e backup
+Área exclusiva do Master (ninguém mais vê), reaproveitando o serviço de atualização que o sistema já tem.
+- **Atualizar versão enviando o arquivo:** o Master sobe o pacote `.zip` da versão (o mesmo gerado na publicação); o sistema confere a **assinatura** do pacote, mostra a versão atual e a nova, e só então aplica.
+- **Sem apagar dados:** antes de aplicar, faz **backup automático** (banco e arquivos enviados); troca só o código; **preserva** configuração (`Config.php`), imagens, anexos e logs; roda as **migrações do banco** da nova versão em ordem, sem apagar tabelas.
+- **Se algo falhar:** volta sozinho ao backup anterior e mostra o motivo; o sistema fica em “manutenção” durante a troca.
+- **Histórico:** quem atualizou, quando, de qual versão para qual, e o resultado.
+- **Backup:** botão **“Fazer backup agora”** (banco + arquivos), lista de backups com data e tamanho, **baixar**, **restaurar** (com confirmação dupla) e **apagar**; backup automático agendado por cron (diário ou semanal), com retenção configurável e, depois, criptografia.
+- **Limite da hospedagem:** em hospedagem compartilhada o envio do arquivo depende do tamanho máximo de upload do PHP e do tempo de execução; o pacote deve caber nesses limites (ajustável no hPanel). Se não couber, o envio por FTP continua valendo.
+- Como é o único jeito de atualizar sem SSH, isto **substitui o deploy automático** enquanto ele estiver pausado.
 
 ### Etapa 4 — Módulo Cantina (≈ 3 semanas)
 A cantina funciona em dias fixos da semana, cada dia com uma equipe responsável.
@@ -71,7 +83,8 @@ A cantina funciona em dias fixos da semana, cada dia com uma equipe responsável
 - Baixa total ou parcial (com forma de pagamento), histórico, limite de fiado por pessoa (opcional).
 - **Fechamento do ciclo** (por exemplo mensal): data configurável, que entra no texto da cobrança.
 
-**4c. Cobrança automática por WhatsApp** (detalhes técnicos na seção 3)
+**4c. Cobrança por WhatsApp com botão e mensagem pronta** (seção 3)
+- Em vez de QR code, cada devedor tem um botão **“Cobrar no WhatsApp”**: abre o WhatsApp do operador já com o texto preenchido; a pessoa só toca em enviar. A lista “a cobrar hoje” mostra quem já foi avisado.
 - **Modelo padrão editável** com variáveis. Exemplo:
   > Olá {nome}! Aqui é a *{cantina}* 🙏. Em {data_cantina} (equipe {equipe}) ficou registrado no seu nome: {produtos}, total R$ {valor}. O fechamento é em {data_fechamento}. Pode acertar pelo PIX {chave_pix} ou na próxima cantina. Obrigado! Responda SAIR para não receber mais avisos.
 - Variáveis: `{nome}`, `{cantina}` (ex.: “Cantina Parceiro de Deus”), `{equipe}`, `{data_cantina}`, `{produtos}`, `{valor}`, `{total_em_aberto}`, `{data_fechamento}`, `{chave_pix}`.
@@ -79,7 +92,17 @@ A cantina funciona em dias fixos da semana, cada dia com uma equipe responsável
 - **Fila de mensagens** com status (pendente, enviada, falhou), pré‑visualização antes de disparar e botão “enviar agora”.
 - Pagou? Ao dar baixa, a cobrança pendente é cancelada.
 
-**4d. Relatórios**: vendas por dia, por equipe e por produto; fiado em aberto por pessoa; caixa por dia; produtos mais vendidos; lucro simples (se custo informado). Exportação em planilha e PDF.
+**4d. Pedidos estilo iFood, impressão e entrega**
+- **Cardápio digital** por igreja com fotos, categorias, adicionais e observações; link para o público pedir (opcional).
+- **Pedido numerado** com cliente, itens, total, forma de pagamento e observações.
+- **Comanda impressa**: cupom para impressora térmica (58 mm ou 80 mm), via de cozinha e via do cliente, com número do pedido, itens e observações, impressão pelo navegador (sem programa extra).
+- **Entrega opcional**: endereço, taxa de entrega, entregador e status (recebido → preparando → pronto → saiu para entrega → entregue); aviso ao cliente pelo botão de WhatsApp em cada mudança.
+- **Painel da cozinha**: fila de pedidos por status, em tela de computador ou tablet.
+- **Retirada no balcão** ou entrega, escolhida no pedido.
+
+**4e. Dias da cantina**: além dos dias fixos de cada equipe, a igreja pode **abrir a cantina em outros dias** (cultos especiais, eventos, retiros), escolhendo equipe e cardápio, com o mesmo caixa, fiado e relatórios.
+
+**4f. Relatórios**: vendas por dia, por equipe e por produto; fiado em aberto por pessoa; caixa por dia; produtos mais vendidos; lucro simples (se custo informado). Exportação em planilha e PDF.
 
 ### Etapa 5 — Construtor de questionários e formulários (≈ 3 semanas)
 Evolui a pesquisa que já existe para um construtor completo.
@@ -119,8 +142,8 @@ Retomado quando você quiser (PR 59 quase pronto, ≈ 1 dia).
 |---|---|---|
 | 1 | No ar (manual) | poucos dias |
 | 2 | Primeiro uso | ≈ 2 semanas |
-| 3 | Isolamento por igreja, papéis prontos e tela de acessos | ≈ 1 semana |
-| 4 | **Cantina** com cobrança por WhatsApp | ≈ 3 semanas |
+| 3 | Níveis Master/Pastor, papéis acumuláveis, Líder de equipe, isolamento, **painel do Master (atualizar e backup)** | ≈ 3 semanas |
+| 4 | **Cantina** (pedidos, comanda impressa, entrega, fiado, cobrança por botão) | ≈ 4 semanas |
 | 5 | **Construtor de questionários** | ≈ 3 semanas |
 | 6 | Design e identidade | ≈ 3 semanas |
 | 7 | Confiabilidade | em paralelo |
@@ -132,20 +155,20 @@ Cada etapa termina com testes automatizados, revisão de segurança, documentaç
 
 ---
 
-## 3. WhatsApp por QR code: como fazer e o que arriscar
+## 3. WhatsApp: botão com mensagem pronta
 
-Conectar por QR code usa o WhatsApp Web (bibliotecas não oficiais, como Baileys). Funciona, mas:
+Decisão de 14/12/2026: **sem QR code e sem conector**. O sistema monta a mensagem e gera um link `wa.me` com o texto; ao tocar, abre o WhatsApp da pessoa que está operando.
 
 | Ponto | Situação |
 |---|---|
-| **Hospedagem** | A conexão precisa de um **processo sempre ligado**. A Hostinger compartilhada não permite. Precisa de uma **VPS pequena** (≈ R$ 25–50/mês) com um “conector WhatsApp” |
-| **Risco de bloqueio** | O uso não oficial vai contra os termos do WhatsApp; o número pode ser **banido**. Use um **número dedicado à cantina**, nunca o da igreja principal |
-| **Como o SARA fala com ele** | O SARA grava as mensagens numa **fila no banco**; o conector busca e envia por HTTP com token. A tela do SARA mostra o **QR code** (Configurações → WhatsApp → Conectar) e o estado da conexão |
-| **Por igreja** | Cada igreja tem o seu número e a sua sessão (necessário para a venda) |
-| **Reduzir o risco** | Envio espaçado com intervalo aleatório, limite diário, só quem tem fiado e aceitou, saída por “SAIR”, texto personalizado com nome |
-| **Plano B** | Se o número for bloqueado, trocar o QR em outro número; a API oficial (Meta ou provedor) fica como alternativa paga |
+| Servidor | Nenhum extra; funciona na Hostinger compartilhada |
+| Risco de bloqueio | Nenhum: o envio é feito pela própria pessoa, no aplicativo oficial |
+| Custo | Zero |
+| Limite | Não é automático: alguém toca “enviar” para cada pessoa. A lista “a cobrar hoje” facilita |
+| Onde usa | Cobrança de fiado, aviso de pedido pronto ou saiu para entrega, confirmação de escala, aniversário |
+| Futuro | Se um dia quiser envio 100% automático, entra a API oficial (Meta ou provedor), por igreja e opcional |
 
-**Entrega em duas partes:** primeiro o botão **“Cobrar”**, que abre o WhatsApp com a mensagem pronta (um toque por devedor, sem risco e sem VPS); depois o envio **automático** pelo conector, quando a VPS existir.
+Todas as mensagens usam o **modelo padrão editável** com as variáveis da etapa 4c e respeitam o aceite LGPD (quem pediu para sair não aparece na lista).
 
 ---
 
@@ -156,7 +179,7 @@ Forma escolhida: **assinatura, uma instalação por cliente**.
 | Item | Como fica |
 |---|---|
 | Isolamento | Cada igreja cliente tem sistema e banco próprios; dentro dela, sede e congregações com cada usuário vendo só a sua |
-| Servidor | VPS gerenciada com backups por cliente, também hospedando o conector de WhatsApp |
+| Servidor | VPS gerenciada com backups por cliente |
 | Provisionamento | Um comando cria a instalação (banco, pasta, domínio, primeiro administrador) |
 | Atualização | Deploy automático em lote, com backup antes de cada instalação |
 | Planos | Essencial, Completo e Rede; **módulos ligados por plano** (Cantina, Questionários avançados, WhatsApp etc.) |
@@ -189,7 +212,7 @@ Licença: o ChurchCRM é MIT; manter `LICENSE` e créditos.
 ---
 
 ## 6. Riscos e cuidados
-- **WhatsApp não oficial:** bloqueio do número e desrespeito aos termos; mitigações na seção 3.
+- **WhatsApp manual:** depende de alguém tocar em enviar; envio automático só com API oficial (paga).
 - **Cobrança de fiado:** só com consentimento e opção de saída (LGPD); mensagem sem constrangimento.
 - **Divergência do upstream:** código novo em módulos separados; sincronizar com o ChurchCRM periodicamente.
 - **Venda cedo demais:** esperar ≈ 3 meses de uso real para não multiplicar suporte.
@@ -197,7 +220,7 @@ Licença: o ChurchCRM é MIT; manter `LICENSE` e créditos.
 
 ## 7. Pendências (decisões do responsável)
 - **Marca** definitiva (antes da venda).
-- **Número de WhatsApp dedicado** para a cantina e **VPS** (antes de 4c automático).
+- **Impressora térmica** (58 ou 80 mm) para a comanda da cantina, se a igreja já tiver.
 - **Chave PIX** e nome oficial da cantina (“Cantina Parceiro de Deus”).
 - **Ciclo de fechamento do fiado** (semanal, quinzenal ou mensal) e limite por pessoa.
 - **Contas de terceiros**: gateway de cobrança da venda; PIX.
