@@ -5,6 +5,7 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Sara\Acesso\AcessoService;
 use ChurchCRM\Sara\Cantina\CantinaService;
+use ChurchCRM\Sara\Cantina\DiaDaCantina;
 use ChurchCRM\Sara\Igreja\IgrejaContexto;
 use ChurchCRM\Service\FlashService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
@@ -20,6 +21,8 @@ $app->group('/cantina', function (RouteCollectorProxy $group): void {
     $group->post('/produtos', 'salvarProdutoDaCantina')->add(new CSRFMiddleware());
     $group->post('/produtos/{id:[0-9]+}', 'salvarProdutoDaCantina')->add(new CSRFMiddleware());
     $group->post('/produtos/{id:[0-9]+}/remover', 'removerProdutoDaCantina')->add(new CSRFMiddleware());
+    $group->post('/dia/abrir', 'abrirDiaDaCantina')->add(new CSRFMiddleware());
+    $group->post('/dia/{id:[0-9]+}/fechar', 'fecharDiaDaCantina')->add(new CSRFMiddleware());
     $group->post('/equipes', 'salvarEquipeDaCantina')->add(new CSRFMiddleware());
     $group->post('/equipes/{id:[0-9]+}/remover', 'removerEquipeDaCantina')->add(new CSRFMiddleware());
 });
@@ -58,6 +61,10 @@ function verCantina(Request $request, Response $response): Response
         }
     }
 
+    $igreja = $erro === '' ? igrejaDaCantina($request) : 0;
+    $hoje = new \DateTimeImmutable();
+    $diaAberto = $erro === '' ? DiaDaCantina::aberto($igreja) : null;
+
     return (new PhpRenderer('templates/cantina/'))->render($response, 'inicio.php', [
         'sRootPath'           => SystemURLs::getRootPath(),
         'sPageTitle'          => gettext('Cantina'),
@@ -69,6 +76,10 @@ function verCantina(Request $request, Response $response): Response
         'equipes'             => $erro === '' ? CantinaService::equipes() : [],
         'dias'                => CantinaService::dias(),
         'pessoas'             => $pessoas,
+        'diaAberto'          => $diaAberto,
+        'cardapio'           => $diaAberto !== null ? DiaDaCantina::cardapio($diaAberto) : [],
+        'equipeSugerida'     => $erro === '' ? DiaDaCantina::equipeSugerida($hoje) : '',
+        'ultimosDias'        => $erro === '' ? DiaDaCantina::ultimos($igreja) : [],
     ]);
 }
 
@@ -115,6 +126,32 @@ function removerEquipeDaCantina(Request $request, Response $response, array $arg
         CantinaService::removerEquipe(igrejaDaCantina($request), (int) $args['id']);
         FlashService::set(gettext('Equipe do dia removida.'));
     } catch (\RuntimeException $e) {
+        FlashService::set($e->getMessage(), 'danger');
+    }
+
+    return voltarParaCantina($response);
+}
+
+function abrirDiaDaCantina(Request $request, Response $response): Response
+{
+    try {
+        $igreja = igrejaDaCantina($request);
+        DiaDaCantina::abrir($igreja, (int) AuthenticationManager::getCurrentUser()->getId(), (array) $request->getParsedBody(), new \DateTimeImmutable());
+        FlashService::set(gettext('Dia da cantina aberto.'));
+    } catch (\InvalidArgumentException | \RuntimeException $e) {
+        FlashService::set($e->getMessage(), 'danger');
+    }
+
+    return voltarParaCantina($response);
+}
+
+function fecharDiaDaCantina(Request $request, Response $response, array $args): Response
+{
+    try {
+        $dados = (array) $request->getParsedBody();
+        DiaDaCantina::fechar(igrejaDaCantina($request), (int) $args['id'], (string) ($dados['caixa'] ?? ''), new \DateTimeImmutable());
+        FlashService::set(gettext('Dia da cantina fechado.'));
+    } catch (\InvalidArgumentException | \RuntimeException $e) {
         FlashService::set($e->getMessage(), 'danger');
     }
 

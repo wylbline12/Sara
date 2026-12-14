@@ -12,6 +12,69 @@ $base = SystemURLs::getRootPath() . '/v2/cantina';
   <div class="alert alert-info"><?= InputUtils::escapeHTML($erro) ?></div>
 <?php else : ?>
 
+<div class="card mb-3" id="cantinaDia">
+  <div class="card-header"><h3 class="card-title"><?= gettext('Dia da cantina') ?></h3></div>
+  <?php if ($diaAberto !== null) : ?>
+    <div class="card-body">
+      <p class="mb-2">
+        <span class="badge bg-success-lt"><?= gettext('Aberto') ?></span>
+        <?= InputUtils::escapeHTML($diaAberto->getData('d/m/Y')) ?> · <?= gettext('Equipe') ?> <strong><?= InputUtils::escapeHTML($diaAberto->getEquipe()) ?></strong>
+        · <?= gettext('Caixa inicial') ?> R$ <?= InputUtils::escapeHTML(number_format((float) $diaAberto->getCaixaInicial(), 2, ',', '.')) ?>
+      </p>
+      <div class="mb-3">
+        <div class="text-secondary small"><?= gettext('Cardápio do dia') ?></div>
+        <?php foreach ($produtos as $produto) : if (!in_array((int) $produto->getId(), $cardapio, true)) { continue; } ?>
+          <span class="badge bg-secondary-lt me-1"><?= InputUtils::escapeHTML($produto->getNome()) ?> · R$ <?= InputUtils::escapeHTML(number_format((float) $produto->getPreco(), 2, ',', '.')) ?></span>
+        <?php endforeach; ?>
+      </div>
+      <form method="post" action="<?= $base ?>/dia/<?= (int) $diaAberto->getId() ?>/fechar" class="row g-2 align-items-end">
+        <?= CSRFUtils::getTokenInputField() ?>
+        <div class="col-md-4"><label class="form-label" for="diaCaixaContado"><?= gettext('Dinheiro contado no caixa (R$)') ?></label>
+          <input class="form-control" id="diaCaixaContado" name="caixa" inputmode="decimal" placeholder="120,00" required></div>
+        <div class="col-md-3"><button class="btn btn-danger" type="submit"><?= gettext('Fechar o dia') ?></button></div>
+      </form>
+    </div>
+  <?php else : ?>
+    <form method="post" action="<?= $base ?>/dia/abrir" class="card-body">
+      <?= CSRFUtils::getTokenInputField() ?>
+      <div class="row g-2">
+        <div class="col-md-5"><label class="form-label" for="diaEquipe"><?= gettext('Equipe de hoje') ?></label>
+          <input class="form-control" id="diaEquipe" name="equipe" maxlength="80" required value="<?= InputUtils::escapeAttribute($equipeSugerida) ?>"></div>
+        <div class="col-md-3"><label class="form-label" for="diaCaixa"><?= gettext('Caixa inicial (R$)') ?></label>
+          <input class="form-control" id="diaCaixa" name="caixa" inputmode="decimal" placeholder="50,00"></div>
+      </div>
+      <div class="mt-3">
+        <div class="form-label"><?= gettext('Cardápio do dia') ?></div>
+        <?php $aVenda = array_filter($produtos, static fn ($p): bool => (bool) $p->getAtivo()); ?>
+        <?php if ($aVenda === []) : ?>
+          <div class="text-body-secondary"><?= gettext('Cadastre produtos à venda abaixo para montar o cardápio.') ?></div>
+        <?php endif; ?>
+        <?php foreach ($aVenda as $produto) : ?>
+          <label class="form-check form-check-inline">
+            <input class="form-check-input" type="checkbox" name="produtos[]" value="<?= (int) $produto->getId() ?>" checked>
+            <span class="form-check-label"><?= InputUtils::escapeHTML($produto->getNome()) ?></span>
+          </label>
+        <?php endforeach; ?>
+      </div>
+      <div class="mt-3"><button class="btn btn-primary" type="submit"><?= gettext('Abrir o dia') ?></button></div>
+    </form>
+  <?php endif; ?>
+  <?php if ($ultimosDias !== []) : ?>
+    <div class="table-responsive border-top">
+      <table class="table table-vcenter card-table">
+        <thead><tr><th><?= gettext('Dia') ?></th><th><?= gettext('Equipe') ?></th><th class="text-end"><?= gettext('Caixa inicial') ?></th><th class="text-end"><?= gettext('Caixa contado') ?></th></tr></thead>
+        <tbody>
+          <?php foreach ($ultimosDias as $d) : ?>
+            <tr><td><?= InputUtils::escapeHTML($d->getData('d/m/Y')) ?></td><td><?= InputUtils::escapeHTML($d->getEquipe()) ?></td>
+              <td class="text-end">R$ <?= InputUtils::escapeHTML(number_format((float) $d->getCaixaInicial(), 2, ',', '.')) ?></td>
+              <td class="text-end">R$ <?= InputUtils::escapeHTML(number_format((float) $d->getCaixaContado(), 2, ',', '.')) ?></td></tr>
+          <?php endforeach; ?>
+        </tbody>
+      </table>
+    </div>
+  <?php endif; ?>
+</div>
+
 <div class="row row-cards">
   <div class="col-lg-7">
     <div class="card" id="cantinaProdutos">
