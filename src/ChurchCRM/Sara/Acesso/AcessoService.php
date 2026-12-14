@@ -57,6 +57,11 @@ class AcessoService
         return $usuario->isAdmin() || in_array(Papeis::GERIR_USUARIOS, self::permissoesDe($usuario), true);
     }
 
+    public static function podeUsarCantina(User $usuario): bool
+    {
+        return $usuario->isAdmin() || in_array(Papeis::CANTINA, self::permissoesDe($usuario), true);
+    }
+
     /**
      * Define os papéis do usuário alvo. O operador só pode dar o que já tem; senão lança
      * InvalidArgumentException e nada é gravado.

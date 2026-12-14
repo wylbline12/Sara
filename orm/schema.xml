@@ -2218,6 +2218,35 @@
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
     </table>
+    <table name="cantina_produto_cpr" idMethod="native" phpName="CantinaProduto" description="Produto à venda na cantina da igreja">
+        <column name="cpr_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="cpr_igr_ID" phpName="IgrejaId" type="INTEGER" required="true"/>
+        <column name="cpr_Nome" phpName="Nome" type="VARCHAR" size="80" required="true"/>
+        <column name="cpr_Categoria" phpName="Categoria" type="VARCHAR" size="40" required="true" defaultValue=""/>
+        <column name="cpr_Preco" phpName="Preco" type="DECIMAL" size="10" scale="2" required="true" defaultValue="0.00"/>
+        <column name="cpr_Ativo" phpName="Ativo" type="BOOLEAN" size="1" required="true" defaultValue="true"/>
+        <foreign-key foreignTable="igreja_igr" phpName="Igreja">
+            <reference local="cpr_igr_ID" foreign="igr_ID"/>
+        </foreign-key>
+        <index name="cpr_igreja_idx"><index-column name="cpr_igr_ID"/></index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+    <table name="cantina_equipe_cqe" idMethod="native" phpName="CantinaEquipe" description="Equipe responsável pela cantina em cada dia da semana">
+        <column name="cqe_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="cqe_igr_ID" phpName="IgrejaId" type="INTEGER" required="true"/>
+        <column name="cqe_Dia" phpName="Dia" type="TINYINT" required="true" description="1 = segunda ... 7 = domingo"/>
+        <column name="cqe_Equipe" phpName="Equipe" type="VARCHAR" size="80" required="true"/>
+        <column name="cqe_Responsavel" phpName="ResponsavelId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" description="Pessoa responsável pela equipe naquele dia"/>
+        <foreign-key foreignTable="igreja_igr" phpName="Igreja">
+            <reference local="cqe_igr_ID" foreign="igr_ID"/>
+        </foreign-key>
+        <index name="cqe_igreja_idx"><index-column name="cqe_igr_ID"/></index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
     <table name="indisponibilidade_ind" idMethod="native" phpName="Indisponibilidade" description="Quando uma pessoa declarou que não pode servir">
         <column name="ind_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
         <column name="ind_per_ID" phpName="PessoaId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>

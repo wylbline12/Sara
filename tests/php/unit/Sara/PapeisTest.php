@@ -13,7 +13,10 @@ Assert::contains('financas', $soma);
 Assert::contains('add', $soma);
 Assert::contains('meus_ministerios', $soma);
 Assert::same(count($soma), count(array_unique($soma)));
-Assert::same([], Papeis::combinar(['lider_celula', 'cantina']));
+Assert::same([], Papeis::combinar(['lider_celula']));
+Assert::same([Papeis::CANTINA], Papeis::combinar(['cantina']));
+Assert::contains(Papeis::CANTINA, Papeis::combinar(['pastor']));
+Assert::notContains(Papeis::CANTINA, Papeis::combinar(['secretaria']));
 Assert::same([], Papeis::combinar(['inexistente']));
 
 // O pastor tem tudo, inclusive gerir usuários, e pode dar qualquer papel
@@ -25,7 +28,8 @@ Assert::true(Papeis::podeAtribuir($pastor, array_keys(Papeis::permissoes())));
 $secretaria = Papeis::combinar(['secretaria']);
 Assert::false(Papeis::podeAtribuir($secretaria, ['tesouraria']));
 Assert::false(Papeis::podeAtribuir($secretaria, ['pastor']));
-Assert::true(Papeis::podeAtribuir($secretaria, ['secretaria', 'lider_celula', 'cantina']));
+Assert::true(Papeis::podeAtribuir($secretaria, ['secretaria', 'lider_celula']));
+Assert::false(Papeis::podeAtribuir($secretaria, ['cantina']));
 
 // Papel inexistente nunca é aceito
 Assert::false(Papeis::podeAtribuir($pastor, ['admin']));

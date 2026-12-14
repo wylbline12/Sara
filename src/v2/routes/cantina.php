@@ -1,0 +1,122 @@
+<?php
+
+use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\Sara\Acesso\AcessoService;
+use ChurchCRM\Sara\Cantina\CantinaService;
+use ChurchCRM\Sara\Igreja\IgrejaContexto;
+use ChurchCRM\Service\FlashService;
+use ChurchCRM\Slim\Middleware\CSRFMiddleware;
+use ChurchCRM\Slim\SlimUtils;
+use Psr\Http\Message\ResponseInterface as Response;
+use Psr\Http\Message\ServerRequestInterface as Request;
+use Slim\Exception\HttpForbiddenException;
+use Slim\Routing\RouteCollectorProxy;
+use Slim\Views\PhpRenderer;
+
+$app->group('/cantina', function (RouteCollectorProxy $group): void {
+    $group->get('', 'verCantina');
+    $group->post('/produtos', 'salvarProdutoDaCantina')->add(new CSRFMiddleware());
+    $group->post('/produtos/{id:[0-9]+}', 'salvarProdutoDaCantina')->add(new CSRFMiddleware());
+    $group->post('/produtos/{id:[0-9]+}/remover', 'removerProdutoDaCantina')->add(new CSRFMiddleware());
+    $group->post('/equipes', 'salvarEquipeDaCantina')->add(new CSRFMiddleware());
+    $group->post('/equipes/{id:[0-9]+}/remover', 'removerEquipeDaCantina')->add(new CSRFMiddleware());
+});
+
+function igrejaDaCantina(Request $request): int
+{
+    if (!AcessoService::podeUsarCantina(AuthenticationManager::getCurrentUser())) {
+        throw new HttpForbiddenException($request, gettext('Você não tem acesso à cantina.'));
+    }
+    $ativa = IgrejaContexto::ativaId();
+    if ($ativa === null || $ativa === IgrejaContexto::TODAS) {
+        throw new \RuntimeException(gettext('Escolha uma igreja no seletor do topo.'));
+    }
+
+    return $ativa;
+}
+
+function voltarParaCantina(Response $response): Response
+{
+    return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/v2/cantina');
+}
+
+function verCantina(Request $request, Response $response): Response
+{
+    $flash = FlashService::take();
+    $erro = '';
+    try {
+        igrejaDaCantina($request);
+    } catch (\RuntimeException $e) {
+        $erro = $e->getMessage();
+    }
+    $pessoas = [];
+    if ($erro === '') {
+        foreach (PersonQuery::create()->orderByLastName()->limit(500)->find() as $pessoa) {
+            $pessoas[(int) $pessoa->getId()] = $pessoa->getFullName();
+        }
+    }
+
+    return (new PhpRenderer('templates/cantina/'))->render($response, 'inicio.php', [
+        'sRootPath'           => SystemURLs::getRootPath(),
+        'sPageTitle'          => gettext('Cantina'),
+        'sPageSubtitle'       => gettext('Produtos à venda e a equipe responsável em cada dia'),
+        'sGlobalMessage'      => $flash['message'] ?? '',
+        'sGlobalMessageClass' => $flash['class'] ?? 'success',
+        'erro'                => $erro,
+        'produtos'            => $erro === '' ? CantinaService::produtos() : [],
+        'equipes'             => $erro === '' ? CantinaService::equipes() : [],
+        'dias'                => CantinaService::dias(),
+        'pessoas'             => $pessoas,
+    ]);
+}
+
+function salvarProdutoDaCantina(Request $request, Response $response, array $args = []): Response
+{
+    try {
+        $igreja = igrejaDaCantina($request);
+        CantinaService::salvarProduto($igreja, isset($args['id']) ? (int) $args['id'] : null, (array) $request->getParsedBody());
+        FlashService::set(gettext('Produto salvo.'));
+    } catch (\InvalidArgumentException | \RuntimeException $e) {
+        FlashService::set($e->getMessage(), 'danger');
+    }
+
+    return voltarParaCantina($response);
+}
+
+function removerProdutoDaCantina(Request $request, Response $response, array $args): Response
+{
+    try {
+        CantinaService::removerProduto(igrejaDaCantina($request), (int) $args['id']);
+        FlashService::set(gettext('Produto removido.'));
+    } catch (\RuntimeException $e) {
+        FlashService::set($e->getMessage(), 'danger');
+    }
+
+    return voltarParaCantina($response);
+}
+
+function salvarEquipeDaCantina(Request $request, Response $response): Response
+{
+    try {
+        CantinaService::salvarEquipe(igrejaDaCantina($request), (array) $request->getParsedBody());
+        FlashService::set(gettext('Equipe do dia salva.'));
+    } catch (\InvalidArgumentException | \RuntimeException $e) {
+        FlashService::set($e->getMessage(), 'danger');
+    }
+
+    return voltarParaCantina($response);
+}
+
+function removerEquipeDaCantina(Request $request, Response $response, array $args): Response
+{
+    try {
+        CantinaService::removerEquipe(igrejaDaCantina($request), (int) $args['id']);
+        FlashService::set(gettext('Equipe do dia removida.'));
+    } catch (\RuntimeException $e) {
+        FlashService::set($e->getMessage(), 'danger');
+    }
+
+    return voltarParaCantina($response);
+}
