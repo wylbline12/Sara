@@ -59,6 +59,7 @@ require __DIR__ . '/routes/export.php';
 require __DIR__ . '/routes/system.php';
 require __DIR__ . '/routes/settings.php';
 require __DIR__ . '/routes/igrejas.php';
+require __DIR__ . '/routes/atualizar.php';
 require __DIR__ . '/routes/people.php';
 require __DIR__ . '/routes/people/custom-fields.php';
 require __DIR__ . '/routes/person-merge.php';
