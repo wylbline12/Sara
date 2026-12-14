@@ -1756,6 +1756,13 @@ CREATE TABLE IF NOT EXISTS `usuario_igreja_uig` (
 INSERT IGNORE INTO `usuario_igreja_uig` (`uig_usr_ID`, `uig_igr_ID`)
 SELECT `usr_per_ID`, 1 FROM `user_usr`;
 
+CREATE TABLE IF NOT EXISTS `usuario_papel_upa` (
+  `upa_usr_ID` mediumint(9) unsigned NOT NULL,
+  `upa_Papel`  varchar(30)           NOT NULL,
+  PRIMARY KEY (`upa_usr_ID`, `upa_Papel`),
+  CONSTRAINT `fk_upa_usuario` FOREIGN KEY (`upa_usr_ID`) REFERENCES `user_usr` (`usr_per_ID`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 SET @_sql = IF(
     (SELECT COUNT(*) FROM information_schema.COLUMNS
      WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='family_fam' AND COLUMN_NAME='fam_igr_ID')=0,
