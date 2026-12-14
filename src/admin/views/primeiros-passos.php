@@ -42,4 +42,14 @@ include SystemURLs::getDocumentRoot() . '/Include/Header.php';
   <?php endforeach; ?>
 </div>
 
+<div class="card mt-3" id="passosExemplo">
+  <div class="card-body d-flex flex-wrap align-items-center gap-3">
+    <div class="flex-fill">
+      <div class="fw-bold"><?= gettext('Quer testar sem medo?') ?></div>
+      <div class="text-secondary"><?= gettext('Carregue famílias, pessoas, grupos, eventos e ministérios de exemplo. Depois é possível apagar tudo e começar com os dados da sua igreja.') ?></div>
+    </div>
+    <a class="btn btn-outline-secondary" href="<?= SystemURLs::getRootPath() ?>/admin/setup"><?= gettext('Dados de exemplo') ?></a>
+  </div>
+</div>
+
 <?php include SystemURLs::getDocumentRoot() . '/Include/Footer.php'; ?>
