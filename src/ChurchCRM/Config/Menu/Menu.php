@@ -616,6 +616,7 @@ class Menu
         $menu->addSubMenu(new MenuItem(gettext('Localization & Formats'), 'admin/system/localization', $isAdmin, 'fa-globe'));
         $menu->addSubMenu(new MenuItem(gettext('Set Up Your Data'), 'admin/setup', $isAdmin, 'fa-rocket'));
         $menu->addSubMenu(new MenuItem(gettext('Atualizar o sistema'), 'admin/system/atualizar', $isAdmin, 'fa-cloud-arrow-up'));
+        $menu->addSubMenu(new MenuItem(gettext('Backups do servidor'), 'admin/system/backups', $isAdmin, 'fa-database'));
         $menu->addSubMenu(new MenuItem(gettext('System Users'), 'admin/system/users', $isAdmin, 'fa-user-gear'));
         $menu->addSubMenu(new MenuItem(gettext('Feature Toggles'), 'admin/system/feature-toggles', $isAdmin, 'fa-toggle-on'));
         $menu->addSubMenu(new MenuItem(gettext('Plugins'), 'plugins/management', $isAdmin, 'fa-plug'));

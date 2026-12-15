@@ -393,5 +393,10 @@
     "versions": ["7.9.0.41"],
     "scripts": ["/mysql/upgrade/7.9.0.42-sara-sem-mudanca-de-banco.sql"],
     "dbVersion": "7.9.0.42"
+  },
+  "sara-7.9.0.43": {
+    "versions": ["7.9.0.42"],
+    "scripts": ["/mysql/upgrade/7.9.0.43-sara-sem-mudanca-de-banco.sql"],
+    "dbVersion": "7.9.0.43"
   }
 }

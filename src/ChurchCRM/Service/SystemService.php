@@ -178,6 +178,11 @@ class SystemService
             (new InscricaoService())->rotina();
         });
 
+        // SARA: backup diário do banco, guardado fora do site, com rodízio.
+        self::runTimerJob('BackupsGuardados', static function (): void {
+            \ChurchCRM\Sara\Backup\BackupsGuardados::rotinaDiaria();
+        });
+
         // Fire the CRON_RUN hook so plugins can register scheduled tasks.
         // Each active plugin registers a handler on Hooks::CRON_RUN in boot().
         // HookManager catches and logs any per-plugin errors so one failing
