@@ -245,6 +245,29 @@ function perguntaNova(tipo: Tipo): Pergunta {
   };
 }
 
+const MODULOS: { icone: string; nome: () => string; tipo: Tipo; titulo: () => string; opcoes?: () => string[] }[] = [
+  { icone: "fa-user", nome: () => t("Nome completo"), tipo: "texto", titulo: () => t("Nome completo") },
+  { icone: "fa-phone", nome: () => t("Telefone"), tipo: "telefone", titulo: () => t("Telefone ou WhatsApp") },
+  { icone: "fa-at", nome: () => t("E-mail"), tipo: "email", titulo: () => t("E-mail") },
+  { icone: "fa-cake-candles", nome: () => t("Nascimento"), tipo: "data", titulo: () => t("Data de nascimento") },
+  { icone: "fa-location-dot", nome: () => t("Endereço"), tipo: "texto", titulo: () => t("Endereço (rua e número)") },
+  { icone: "fa-map", nome: () => t("Bairro"), tipo: "texto", titulo: () => t("Bairro") },
+  {
+    icone: "fa-ring",
+    nome: () => t("Estado civil"),
+    tipo: "lista",
+    titulo: () => t("Estado civil"),
+    opcoes: () => [t("Solteiro(a)"), t("Casado(a)"), t("Divorciado(a)"), t("Viúvo(a)"), t("União estável")],
+  },
+  { icone: "fa-church", nome: () => t("É membro?"), tipo: "simnao", titulo: () => t("Você é membro da igreja?") },
+  {
+    icone: "fa-house-user",
+    nome: () => t("Quer uma visita?"),
+    tipo: "simnao",
+    titulo: () => t("Gostaria de receber uma visita?"),
+  },
+];
+
 class Construtor {
   private id: number | null;
   private perguntas: Pergunta[] = [];
@@ -294,6 +317,7 @@ class Construtor {
     this.form.addEventListener("change", (evento) => this.aoDigitar(evento.target as HTMLElement, "change"));
     this.lista.addEventListener("click", (evento) => this.aoClicar(evento));
     this.lista.addEventListener("keydown", (evento) => this.aoTeclar(evento));
+    this.ativarArrastar();
     el("questionarioCopiar").addEventListener(
       "click",
       () => void copiarLink(el<HTMLInputElement>("questionarioLink").value),
@@ -307,16 +331,30 @@ class Construtor {
 
   private montarTipos(): void {
     const tipos = el<HTMLElement>("questionarioTipos");
-    tipos.innerHTML = TIPOS.map(
-      (item) =>
-        `<button type="button" class="btn btn-sm" data-tipo="${item.tipo}"><i class="fa-solid ${item.icone} me-2 text-primary"></i>${escapeHtml(item.nome())}</button>`,
-    ).join("");
+    tipos.innerHTML =
+      TIPOS.map(
+        (item) =>
+          `<button type="button" class="btn btn-sm" data-tipo="${item.tipo}"><i class="fa-solid ${item.icone} me-2 text-primary"></i>${escapeHtml(item.nome())}</button>`,
+      ).join("") +
+      `<div class="w-100 text-body-secondary small mt-2">${escapeHtml(t("Campos prontos"))}</div>` +
+      MODULOS.map(
+        (item, i) =>
+          `<button type="button" class="btn btn-sm" data-modulo="${i}"><i class="fa-solid ${item.icone} me-2 text-primary"></i>${escapeHtml(item.nome())}</button>`,
+      ).join("");
     tipos.addEventListener("click", (evento) => {
-      const botao = (evento.target as HTMLElement).closest<HTMLButtonElement>("button[data-tipo]");
+      const botao = (evento.target as HTMLElement).closest<HTMLButtonElement>("button[data-tipo], button[data-modulo]");
       if (!botao) {
         return;
       }
-      this.perguntas.push(perguntaNova(botao.dataset.tipo as Tipo));
+      const modulo = botao.dataset.modulo !== undefined ? MODULOS[Number(botao.dataset.modulo)] : undefined;
+      if (modulo) {
+        const nova = perguntaNova(modulo.tipo);
+        nova.titulo = modulo.titulo();
+        nova.opcoes = modulo.opcoes ? modulo.opcoes() : nova.opcoes;
+        this.perguntas.push(nova);
+      } else {
+        this.perguntas.push(perguntaNova(botao.dataset.tipo as Tipo));
+      }
       this.marcarAlterado();
       this.desenhar();
       const ultima = this.lista.lastElementChild?.querySelector<HTMLInputElement>("[data-campo='titulo']");
@@ -447,6 +485,7 @@ class Construtor {
     return `<div class="card sara-questionario-pergunta" data-indice="${indice}">
       <div class="card-body">
         <div class="d-flex align-items-center gap-2 mb-3">
+          <span class="sara-questionario-alca" draggable="true" data-alca title="${escapeAttribute(t("Arraste para mudar a ordem"))}" aria-hidden="true"><i class="fa-solid fa-grip-vertical"></i></span>
           <span class="avatar avatar-sm bg-primary-lt"><i class="fa-solid ${iconeDoTipo(p.tipo)}"></i></span>
           <span class="fw-semibold">${escapeHtml(t("Pergunta {{n}}", { n: indice + 1 }))}</span>
           <select class="form-select form-select-sm w-auto ms-auto" data-campo="tipo" aria-label="${escapeAttribute(t("Tipo da pergunta {{n}}", { n: indice + 1 }))}">${tipos}</select>
@@ -785,6 +824,70 @@ class Construtor {
         : this.lista.querySelector<HTMLElement>(`[data-indice="${focoIndice}"] [data-campo='titulo']`)
       )?.focus();
     }
+  }
+
+  private ativarArrastar(): void {
+    let origem: number | null = null;
+    const limpar = (): void => {
+      for (const cartao of this.lista.querySelectorAll(".sara-arrastando, .sara-solte-antes, .sara-solte-depois")) {
+        cartao.classList.remove("sara-arrastando", "sara-solte-antes", "sara-solte-depois");
+      }
+    };
+    const cartaoDe = (alvo: EventTarget | null): HTMLElement | null =>
+      (alvo as HTMLElement | null)?.closest<HTMLElement>("[data-indice]") ?? null;
+    this.lista.addEventListener("dragstart", (evento) => {
+      const alca = (evento.target as HTMLElement).closest("[data-alca]");
+      const cartao = cartaoDe(evento.target);
+      if (!alca || !cartao || !evento.dataTransfer) {
+        evento.preventDefault();
+        return;
+      }
+      origem = Number(cartao.dataset.indice);
+      evento.dataTransfer.effectAllowed = "move";
+      evento.dataTransfer.setData("text/plain", String(origem));
+      cartao.classList.add("sara-arrastando");
+    });
+    this.lista.addEventListener("dragover", (evento) => {
+      const cartao = cartaoDe(evento.target);
+      if (origem === null || !cartao) {
+        return;
+      }
+      evento.preventDefault();
+      const caixa = cartao.getBoundingClientRect();
+      const antes = evento.clientY < caixa.top + caixa.height / 2;
+      for (const outro of this.lista.querySelectorAll(".sara-solte-antes, .sara-solte-depois")) {
+        outro.classList.remove("sara-solte-antes", "sara-solte-depois");
+      }
+      cartao.classList.add(antes ? "sara-solte-antes" : "sara-solte-depois");
+    });
+    this.lista.addEventListener("drop", (evento) => {
+      const cartao = cartaoDe(evento.target);
+      if (origem === null || !cartao) {
+        return;
+      }
+      evento.preventDefault();
+      const caixa = cartao.getBoundingClientRect();
+      let destino = Number(cartao.dataset.indice) + (evento.clientY < caixa.top + caixa.height / 2 ? 0 : 1);
+      const [movida] = this.perguntas.splice(origem, 1);
+      if (origem < destino) {
+        destino--;
+      }
+      this.perguntas.splice(destino, 0, movida);
+      this.perguntas.forEach((pergunta, posicao) => {
+        const fonte = pergunta.condicao ? this.perguntas.findIndex((q) => q.id === pergunta.condicao?.pergunta) : -1;
+        if (pergunta.condicao && (fonte < 0 || fonte >= posicao)) {
+          pergunta.condicao = null;
+        }
+      });
+      origem = null;
+      limpar();
+      this.marcarAlterado();
+      this.desenhar();
+    });
+    this.lista.addEventListener("dragend", () => {
+      origem = null;
+      limpar();
+    });
   }
 
   private novaOpcao(indice: number, posicao: number): void {

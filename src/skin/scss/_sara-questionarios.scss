@@ -259,3 +259,30 @@
         gap: 0.25rem;
     }
 }
+
+.sara-questionario-alca {
+  cursor: grab;
+  color: var(--tblr-secondary);
+  padding: 0.25rem 0.5rem;
+  margin-left: -0.5rem;
+  border-radius: var(--tblr-border-radius);
+  touch-action: none;
+
+  &:hover {
+    background: var(--tblr-bg-surface-secondary);
+  }
+}
+
+.sara-questionario-pergunta {
+  &.sara-arrastando {
+    opacity: 0.45;
+  }
+
+  &.sara-solte-antes {
+    box-shadow: 0 -3px 0 0 var(--tblr-primary);
+  }
+
+  &.sara-solte-depois {
+    box-shadow: 0 3px 0 0 var(--tblr-primary);
+  }
+}
