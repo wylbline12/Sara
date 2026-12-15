@@ -70,6 +70,16 @@ jobs:
       - name: Build (Composer, webpack, traduções, assinaturas)
         run: npm run build
 
+      - name: Variáveis do ambiente de teste (valores de desenvolvimento, sem segredos)
+        run: |
+          cat > docker/.env <<'ENV'
+          MYSQL_DB_HOST=database
+          MYSQL_ROOT_PASSWORD=changeme
+          MYSQL_DATABASE=churchcrm
+          MYSQL_USER=churchcrm
+          MYSQL_PASSWORD=changeme
+          ENV
+
       - name: Sobe o sistema sem configuração (assistente de instalação)
         run: |
           npm run docker:ci:new-system:build
