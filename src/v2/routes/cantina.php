@@ -9,6 +9,7 @@ use ChurchCRM\Sara\Cantina\DiaDaCantina;
 use ChurchCRM\Sara\Cantina\FiadoDaCantina;
 use ChurchCRM\Sara\Cantina\VendaDaCantina;
 use ChurchCRM\Sara\Igreja\IgrejaContexto;
+use ChurchCRM\Sara\Rede\RedeDeDiscipulado;
 use ChurchCRM\Service\FlashService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\SlimUtils;
@@ -86,6 +87,15 @@ function verCantina(Request $request, Response $response): Response
     $hoje = new \DateTimeImmutable();
     $diaAberto = $erro === '' ? DiaDaCantina::aberto($igreja) : null;
     $gestao = $erro === '' && AcessoService::podeGerirCantina(AuthenticationManager::getCurrentUser());
+    $ultimosDias = [];
+    $totaisDosDias = [];
+    if ($erro === '') {
+        $eu = (int) AuthenticationManager::getCurrentUser()->getPersonId();
+        $ultimosDias = DiaDaCantina::ultimos($igreja, 10, $gestao ? null : array_merge([$eu], RedeDeDiscipulado::ramo($igreja, $eu)));
+        foreach ($ultimosDias as $dia) {
+            $totaisDosDias[(int) $dia->getId()] = VendaDaCantina::resumo(VendaDaCantina::doDia($igreja, $dia))['total'];
+        }
+    }
 
     return (new PhpRenderer('templates/cantina/'))->render($response, 'inicio.php', [
         'sRootPath'           => SystemURLs::getRootPath(),
@@ -102,7 +112,8 @@ function verCantina(Request $request, Response $response): Response
         'cardapio'           => $diaAberto !== null ? DiaDaCantina::cardapio($diaAberto) : [],
         'vendasDoDia'       => $diaAberto !== null ? VendaDaCantina::doDia($igreja, $diaAberto) : [],
         'equipeSugerida'     => $erro === '' ? DiaDaCantina::equipeSugerida($hoje) : '',
-        'ultimosDias'        => $gestao ? DiaDaCantina::ultimos($igreja) : [],
+        'ultimosDias'        => $ultimosDias,
+        'totaisDosDias'      => $totaisDosDias,
         'gestao'             => $gestao,
     ]);
 }
@@ -160,7 +171,7 @@ function abrirDiaDaCantina(Request $request, Response $response): Response
 {
     try {
         $igreja = igrejaDaCantina($request);
-        DiaDaCantina::abrir($igreja, (int) AuthenticationManager::getCurrentUser()->getId(), (array) $request->getParsedBody(), new \DateTimeImmutable());
+        DiaDaCantina::abrir($igreja, (int) AuthenticationManager::getCurrentUser()->getId(), (array) $request->getParsedBody(), new \DateTimeImmutable(), (int) AuthenticationManager::getCurrentUser()->getPersonId());
         FlashService::set(gettext('Dia da cantina aberto.'));
     } catch (\InvalidArgumentException | \RuntimeException $e) {
         FlashService::set($e->getMessage(), 'danger');

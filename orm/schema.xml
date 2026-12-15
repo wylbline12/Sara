@@ -2252,6 +2252,7 @@
         <column name="cdi_igr_ID" phpName="IgrejaId" type="INTEGER" required="true"/>
         <column name="cdi_Data" phpName="Data" type="DATE" required="true"/>
         <column name="cdi_Equipe" phpName="Equipe" type="VARCHAR" size="80" required="true"/>
+        <column name="cdi_Lider" phpName="LiderId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" description="Lider da equipe responsavel pelo dia (na rede de discipulado)"/>
         <column name="cdi_CaixaInicial" phpName="CaixaInicial" type="DECIMAL" size="10" scale="2" required="true" defaultValue="0.00"/>
         <column name="cdi_AbertoEm" phpName="AbertoEm" type="TIMESTAMP" required="true"/>
         <column name="cdi_AbertoPor" phpName="AbertoPor" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
