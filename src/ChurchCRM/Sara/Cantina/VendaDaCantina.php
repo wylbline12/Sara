@@ -17,6 +17,41 @@ class VendaDaCantina
     public const CARTAO = 'cartao';
     public const FIADO = 'fiado';
 
+    public const BALCAO = 'balcao';
+    public const RETIRADA = 'retirada';
+    public const ENTREGA = 'entrega';
+
+    /** @return array<string, string> */
+    public static function tipos(): array
+    {
+        return [
+            self::BALCAO => gettext('No balcão'),
+            self::RETIRADA => gettext('Retirada'),
+            self::ENTREGA => gettext('Entrega'),
+        ];
+    }
+
+    /** @return array<string, string> */
+    public static function statusRotulos(): array
+    {
+        return [
+            'novo' => gettext('Novo'),
+            'preparo' => gettext('Em preparo'),
+            'pronto' => gettext('Pronto'),
+            'saiu' => gettext('Saiu para entrega'),
+            'entregue' => gettext('Entregue'),
+        ];
+    }
+
+    /** O passo seguinte do pedido, ou null quando já terminou. */
+    public static function proximoStatus(string $tipo, string $status): ?string
+    {
+        $fluxo = $tipo === self::ENTREGA ? ['novo', 'preparo', 'pronto', 'saiu', 'entregue'] : ['novo', 'preparo', 'pronto', 'entregue'];
+        $posicao = array_search($status, $fluxo, true);
+
+        return $posicao === false ? null : ($fluxo[$posicao + 1] ?? null);
+    }
+
     /** @return array<string, string> */
     public static function formas(): array
     {
@@ -67,6 +102,27 @@ class VendaDaCantina
             throw new \InvalidArgumentException(gettext('No fiado, informe o nome de quem vai pagar depois.'));
         }
 
+        $tipo = (string) ($dados['tipo'] ?? self::BALCAO);
+        if (!isset(self::tipos()[$tipo])) {
+            throw new \InvalidArgumentException(gettext('Escolha se é no balcão, retirada ou entrega.'));
+        }
+        $endereco = trim((string) ($dados['endereco'] ?? ''));
+        $telefone = FiadoDaCantina::normalizarTelefone((string) ($dados['telefone'] ?? ''));
+        $taxa = '0.00';
+        if ($tipo !== self::BALCAO && $cliente === '') {
+            throw new \InvalidArgumentException(gettext('Informe o nome de quem fez o pedido.'));
+        }
+        if ($tipo === self::ENTREGA) {
+            if ($endereco === '') {
+                throw new \InvalidArgumentException(gettext('Informe o endereço da entrega.'));
+            }
+            $taxaTexto = trim((string) ($dados['taxa'] ?? ''));
+            $taxa = $taxaTexto === '' ? '0.00' : CantinaService::preco($taxaTexto);
+            if ($taxa === null) {
+                throw new \InvalidArgumentException(gettext('Informe um valor válido para a taxa de entrega, por exemplo 5,00.'));
+            }
+        }
+
         $pedido = [];
         foreach ((array) ($dados['qtd'] ?? []) as $produtoId => $quantidade) {
             $quantidade = (int) $quantidade;
@@ -90,7 +146,7 @@ class VendaDaCantina
             }
             $linhas[] = ['produto' => $produtos[$produtoId], 'quantidade' => $quantidade, 'preco' => (string) $produtos[$produtoId]->getPreco()];
         }
-        $total = self::centavos(self::totalEmCentavos($linhas));
+        $total = self::centavos(self::totalEmCentavos($linhas) + (int) round(((float) $taxa) * 100));
 
         $venda = (new CantinaVenda())
             ->setIgrejaId($igrejaId)
@@ -99,6 +155,12 @@ class VendaDaCantina
             ->setForma($forma)
             ->setCliente($cliente === '' ? null : mb_substr($cliente, 0, 80))
             ->setPago($forma !== self::FIADO)
+            ->setTipo($tipo)
+            ->setStatus($tipo === self::BALCAO ? 'entregue' : 'novo')
+            ->setEndereco($tipo === self::ENTREGA ? mb_substr($endereco, 0, 200) : null)
+            ->setTelefone($telefone)
+            ->setTaxa($taxa)
+            ->setObs(trim((string) ($dados['obs'] ?? '')) === '' ? null : mb_substr(trim((string) $dados['obs']), 0, 200))
             ->setCriadoEm($agora)
             ->setCriadoPor($usuarioId > 0 ? $usuarioId : null);
 
@@ -123,11 +185,42 @@ class VendaDaCantina
     /** @throws \InvalidArgumentException */
     public static function cancelar(int $igrejaId, int $vendaId): void
     {
-        $venda = CantinaVendaQuery::create()->filterByIgrejaId($igrejaId)->findPk($vendaId);
+        $venda = CantinaVendaQuery::create()->filterByIgrejaId($igrejaId)->filterById($vendaId)->findOne();
         if ($venda === null || $venda->getCancelada() || $venda->getDia()->getFechadoEm() !== null) {
             throw new \InvalidArgumentException(gettext('Venda não encontrada, já cancelada ou de um dia já fechado.'));
         }
         $venda->setCancelada(true)->save();
+    }
+
+    /** @throws \InvalidArgumentException */
+    public static function avancar(int $igrejaId, int $vendaId): CantinaVenda
+    {
+        $venda = CantinaVendaQuery::create()->filterByIgrejaId($igrejaId)->filterById($vendaId)->findOne();
+        $proximo = $venda !== null && !$venda->getCancelada() ? self::proximoStatus($venda->getTipo(), $venda->getStatus()) : null;
+        if ($venda === null || $proximo === null) {
+            throw new \InvalidArgumentException(gettext('Pedido não encontrado ou já finalizado.'));
+        }
+        $venda->setStatus($proximo)->save();
+
+        return $venda;
+    }
+
+    /** @return list<CantinaVenda> pedidos de retirada/entrega ainda em andamento, os mais antigos primeiro */
+    public static function emAndamento(int $igrejaId): array
+    {
+        return iterator_to_array(CantinaVendaQuery::create()
+            ->filterByIgrejaId($igrejaId)
+            ->filterByCancelada(false)
+            ->filterByTipo(self::BALCAO, \Propel\Runtime\ActiveQuery\Criteria::NOT_EQUAL)
+            ->filterByStatus('entregue', \Propel\Runtime\ActiveQuery\Criteria::NOT_EQUAL)
+            ->orderById()
+            ->find(), false);
+    }
+
+    /** @return list<CantinaVendaItem> */
+    public static function itens(CantinaVenda $venda): array
+    {
+        return iterator_to_array(\ChurchCRM\model\ChurchCRM\CantinaVendaItemQuery::create()->filterByVendaId($venda->getId())->orderById()->find(), false);
     }
 
     /** @return list<CantinaVenda> mais recentes primeiro */

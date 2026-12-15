@@ -195,6 +195,7 @@ module.exports = {
     'sara-privacidade': './webpack/privacidade/privacidade.js',
     'sara-filtros-pessoas': './webpack/pessoas/filtros-pessoas.ts',
     'sara-celulas': './webpack/celulas/celulas.js',
+    'sara-cantina': './webpack/cantina/cantina.js',
     'sara-questionarios': './webpack/questionarios/questionarios.ts',
     'sara-questionarios-resultados': './webpack/questionarios/resultados.ts',
     // Page-specific portal bundles, loaded by the templates that need them

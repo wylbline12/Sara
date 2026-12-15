@@ -27,6 +27,9 @@ $app->group('/cantina', function (RouteCollectorProxy $group): void {
     $group->post('/dia/{id:[0-9]+}/fechar', 'fecharDiaDaCantina')->add(new CSRFMiddleware());
     $group->post('/venda', 'registrarVendaDaCantina')->add(new CSRFMiddleware());
     $group->post('/venda/{id:[0-9]+}/cancelar', 'cancelarVendaDaCantina')->add(new CSRFMiddleware());
+    $group->get('/cozinha', 'verCozinhaDaCantina');
+    $group->post('/venda/{id:[0-9]+}/avancar', 'avancarPedidoDaCantina')->add(new CSRFMiddleware());
+    $group->get('/venda/{id:[0-9]+}/comanda', 'comandaDaCantina');
     $group->get('/fiado', 'verFiadoDaCantina');
     $group->post('/fiado/pagamento', 'pagarFiadoDaCantina')->add(new CSRFMiddleware());
     $group->post('/fiado/cliente', 'salvarClienteDoFiado')->add(new CSRFMiddleware());
@@ -276,4 +279,58 @@ function salvarAvisoDoFiado(Request $request, Response $response): Response
     }
 
     return voltarParaFiado($response);
+}
+
+function verCozinhaDaCantina(Request $request, Response $response): Response
+{
+    $flash = FlashService::take();
+    $erro = '';
+    $igreja = 0;
+    try {
+        $igreja = igrejaDaCantina($request);
+    } catch (\RuntimeException $e) {
+        $erro = $e->getMessage();
+    }
+    $pedidos = [];
+    foreach ($erro === '' ? VendaDaCantina::emAndamento($igreja) : [] as $venda) {
+        $pedidos[] = ['venda' => $venda, 'itens' => VendaDaCantina::itens($venda), 'proximo' => VendaDaCantina::proximoStatus($venda->getTipo(), $venda->getStatus())];
+    }
+
+    return (new PhpRenderer('templates/cantina/'))->render($response, 'cozinha.php', [
+        'sRootPath'           => SystemURLs::getRootPath(),
+        'sPageTitle'          => gettext('Pedidos e cozinha'),
+        'sPageSubtitle'       => gettext('Retiradas e entregas em andamento'),
+        'sGlobalMessage'      => $flash['message'] ?? '',
+        'sGlobalMessageClass' => $flash['class'] ?? 'success',
+        'erro'                => $erro,
+        'pedidos'             => $pedidos,
+    ]);
+}
+
+function avancarPedidoDaCantina(Request $request, Response $response, array $args): Response
+{
+    try {
+        VendaDaCantina::avancar(igrejaDaCantina($request), (int) $args['id']);
+    } catch (\InvalidArgumentException | \RuntimeException $e) {
+        FlashService::set($e->getMessage(), 'danger');
+    }
+
+    return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/v2/cantina/cozinha');
+}
+
+function comandaDaCantina(Request $request, Response $response, array $args): Response
+{
+    $igreja = igrejaDaCantina($request);
+    $venda = \ChurchCRM\model\ChurchCRM\CantinaVendaQuery::create()->filterByIgrejaId($igreja)->filterById((int) $args['id'])->findOne();
+    if ($venda === null) {
+        throw new \Slim\Exception\HttpNotFoundException($request);
+    }
+
+    return (new PhpRenderer('templates/cantina/'))->render($response, 'comanda.php', [
+        'venda' => $venda,
+        'itens' => VendaDaCantina::itens($venda),
+        'dia'   => $venda->getDia(),
+        'aviso' => FiadoDaCantina::aviso($igreja),
+        'imprimir' => ($request->getQueryParams()['imprimir'] ?? '') === '1',
+    ]);
 }

@@ -2288,6 +2288,12 @@
         <column name="cve_Cliente" phpName="Cliente" type="VARCHAR" size="80" description="Nome do cliente (obrigatorio no fiado)"/>
         <column name="cve_Pago" phpName="Pago" type="BOOLEAN" required="true" defaultValue="true"/>
         <column name="cve_Cancelada" phpName="Cancelada" type="BOOLEAN" required="true" defaultValue="false"/>
+        <column name="cve_Tipo" phpName="Tipo" type="VARCHAR" size="10" required="true" defaultValue="balcao" description="balcao, retirada ou entrega"/>
+        <column name="cve_Status" phpName="Status" type="VARCHAR" size="10" required="true" defaultValue="entregue" description="novo, preparo, pronto, saiu ou entregue"/>
+        <column name="cve_Endereco" phpName="Endereco" type="VARCHAR" size="200"/>
+        <column name="cve_Telefone" phpName="Telefone" type="VARCHAR" size="20"/>
+        <column name="cve_Taxa" phpName="Taxa" type="DECIMAL" size="10" scale="2" required="true" defaultValue="0.00" description="Taxa de entrega"/>
+        <column name="cve_Obs" phpName="Obs" type="VARCHAR" size="200"/>
         <column name="cve_CriadoEm" phpName="CriadoEm" type="TIMESTAMP" required="true"/>
         <column name="cve_CriadoPor" phpName="CriadoPor" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
         <foreign-key foreignTable="igreja_igr" phpName="Igreja">

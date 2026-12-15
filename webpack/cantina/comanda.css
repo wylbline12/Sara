@@ -1,0 +1,45 @@
+@page {
+  size: 80mm auto;
+  margin: 3mm;
+}
+.comanda {
+  font-family: "Courier New", monospace;
+  font-size: 13px;
+  width: 74mm;
+  margin: 0 auto;
+  padding: 8px 0;
+  color: #000;
+}
+h1 {
+  font-size: 16px;
+  text-align: center;
+  margin: 0 0 4px;
+}
+.c {
+  text-align: center;
+}
+.linha {
+  border-top: 1px dashed #000;
+  margin: 6px 0;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+td.v {
+  text-align: right;
+  white-space: nowrap;
+}
+.grande {
+  font-size: 15px;
+  font-weight: bold;
+}
+.acoes {
+  margin: 12px 0;
+  text-align: center;
+}
+@media print {
+  .acoes {
+    display: none;
+  }
+}
