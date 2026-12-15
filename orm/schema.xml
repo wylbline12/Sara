@@ -658,6 +658,13 @@
         <column name="plg_aut_ResultID" phpName="AutResultId" type="SMALLINT" size="9" sqlType="mediumint(9)" required="true" defaultValue="0"/>
         <column name="plg_NonDeductible" phpName="Nondeductible" type="DECIMAL" size="8" scale="2" required="true"/>
         <column name="plg_GroupKey" phpName="GroupKey" type="VARCHAR" size="64" required="true"/>
+        <column name="plg_igr_ID" phpName="IgrejaId" type="INTEGER" required="true" defaultValue="1" description="Igreja (sede, congregação ou filial) dona do registro"/>
+        <foreign-key foreignTable="igreja_igr" phpName="Igreja">
+            <reference local="plg_igr_ID" foreign="igr_ID"/>
+        </foreign-key>
+        <index name="idx_plg_igr_ID">
+            <index-column name="plg_igr_ID"/>
+        </index>
         <index name="idx_plg_FamID">
             <index-column name="plg_FamID"/>
         </index>
@@ -2188,6 +2195,7 @@
         <column name="igr_Telefone" phpName="Telefone" type="VARCHAR" size="20"/>
         <column name="igr_Email" phpName="Email" type="VARCHAR" size="100"/>
         <column name="igr_Cor" phpName="Cor" type="VARCHAR" size="20" description="Cor de destaque do Tabler (data-bs-theme-primary)"/>
+        <column name="igr_Dominio" phpName="Dominio" type="VARCHAR" size="190" description="Endereço (domínio, sem www) pelo qual esta igreja usa o sistema; quem entra por ele só vê esta igreja"/>
         <column name="igr_Ativa" phpName="Ativa" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="1"/>
         <column name="igr_Ordem" phpName="Ordem" type="INTEGER" required="true" defaultValue="0"/>
         <column name="igr_CriadaEm" phpName="CriadaEm" type="TIMESTAMP" required="true"/>

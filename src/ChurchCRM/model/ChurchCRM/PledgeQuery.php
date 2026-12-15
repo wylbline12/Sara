@@ -6,6 +6,7 @@ use ChurchCRM\model\ChurchCRM\Base\PledgeQuery as BasePledgeQuery;
 use ChurchCRM\model\ChurchCRM\Map\DepositTableMap;
 use ChurchCRM\model\ChurchCRM\Map\DonationFundTableMap;
 use ChurchCRM\model\ChurchCRM\Map\FamilyTableMap;
+use ChurchCRM\Sara\Igreja\FiltroPorIgreja;
 use Propel\Runtime\ActiveQuery\Criteria;
 
 /**
@@ -19,6 +20,8 @@ use Propel\Runtime\ActiveQuery\Criteria;
  */
 class PledgeQuery extends BasePledgeQuery
 {
+    use FiltroPorIgreja;
+
     public function filterByDepositPayments(int $depositId): self
     {
         return $this->filterByDepId($depositId)->filterByPledgeOrPayment(Pledge::TYPE_PAYMENT);

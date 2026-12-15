@@ -106,8 +106,19 @@ class IgrejaService
         $email = trim((string) ($dados['email'] ?? ''));
         $ativa = !empty($dados['ativa']);
         $cor = (string) ($dados['cor'] ?? '');
+        $dominio = IgrejaContexto::normalizarEndereco((string) ($dados['dominio'] ?? ''));
 
         $erros = [];
+        if ($dominio !== '') {
+            if (preg_match('/^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/', $dominio) !== 1) {
+                $erros[] = gettext('O endereço deve ser um domínio como igrejavilanova.com.br.');
+            } else {
+                $outra = IgrejaQuery::create()->filterByDominio($dominio)->findOne();
+                if ($outra !== null && (int) $outra->getId() !== (int) $igreja->getId()) {
+                    $erros[] = sprintf(gettext('O endereço %1$s já é da igreja %2$s.'), $dominio, $outra->getNome());
+                }
+            }
+        }
         if ($nome === '' || mb_strlen($nome) > 100) {
             $erros[] = gettext('Informe o nome da igreja (até 100 caracteres).');
         }
@@ -142,6 +153,7 @@ class IgrejaService
             ->setTelefone(self::textoOuNulo($dados['telefone'] ?? '', 20))
             ->setEmail($email !== '' ? $email : null)
             ->setCor($cor !== '' ? $cor : null)
+            ->setDominio($dominio !== '' ? $dominio : null)
             ->setOrdem((int) ($dados['ordem'] ?? 0))
             ->setAtiva($ativa);
         if ($igreja->isNew()) {

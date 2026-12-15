@@ -71,6 +71,11 @@ $acao = SystemURLs::getRootPath() . '/admin/igrejas/' . ($igreja->isNew() ? 'nov
               <input type="email" class="form-control" id="email" name="email" maxlength="100" value="<?= $valor('email', $igreja->getEmail()) ?>">
             </div>
             <div class="col-12">
+              <label class="form-label" for="dominio"><?= gettext('Endereço do sistema desta igreja') ?></label>
+              <input type="text" class="form-control" id="dominio" name="dominio" maxlength="190" placeholder="igrejavilanova.com.br" value="<?= $valor('dominio', $igreja->getDominio()) ?>">
+              <div class="form-text"><?= gettext('Quem entra por este endereço só vê os dados desta igreja, e só entra quem tem acesso a ela. Sem endereço, o sistema não separa pelo endereço.') ?></div>
+            </div>
+            <div class="col-12">
               <span class="form-label"><?= gettext('Cor da igreja') ?></span>
               <div class="row g-2" role="radiogroup" aria-label="<?= InputUtils::escapeAttribute(gettext('Cor da igreja')) ?>">
                 <div class="col-auto">

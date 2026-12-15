@@ -7,6 +7,7 @@ use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\IgrejaQuery;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\model\ChurchCRM\SiteQuery;
 use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\model\ChurchCRM\UsuarioIgrejaQuery;
 use ChurchCRM\Portal\Auth\PortalMemberUser;
@@ -21,12 +22,16 @@ final class IgrejaContexto
     public const SESSAO = 'sara_igreja_ativa';
     public const TODAS = 0;
     public const SEDE = 1;
+    /** Id que nenhuma igreja tem: o usuário não alcança a igreja deste endereço. */
+    public const NENHUMA = -1;
 
     /** @var int[]|null */
     private static ?array $acessiveis = null;
     private static ?int $usuarioCache = null;
     private static bool $resolvendo = false;
     private static int $semFiltro = 0;
+    /** @var array<string, ?int> */
+    private static array $enderecos = [];
 
     /**
      * Igrejas que filtram as consultas agora; null quando nada deve ser filtrado.
@@ -186,6 +191,13 @@ final class IgrejaContexto
         self::$resolvendo = true;
         try {
             $ids = self::resolverAcesso($usuario);
+            $doEndereco = self::igrejaDoEndereco();
+            if ($doEndereco !== null) {
+                $ids = self::acessoPeloEndereco($ids, $doEndereco);
+                if ($ids === []) {
+                    $ids = [self::NENHUMA];
+                }
+            }
         } catch (\Throwable) {
             // Banco ainda sem as tabelas de igreja (atualização pendente): nada é filtrado até ela rodar.
             return null;
@@ -221,6 +233,72 @@ final class IgrejaContexto
     {
         self::$acessiveis = null;
         self::$usuarioCache = null;
+        self::$enderecos = [];
+    }
+
+    /** Endereço como o sistema o compara: minúsculo, sem porta, sem www e sem barra. */
+    public static function normalizarEndereco(string $host): string
+    {
+        $host = strtolower(trim($host));
+        $host = (string) preg_replace('#^https?://#', '', $host);
+        $host = explode('/', $host)[0];
+        $host = (string) preg_replace('/:\d+$/', '', $host);
+
+        return (string) preg_replace('/^www\./', '', $host);
+    }
+
+    /**
+     * Quem entra pelo endereço de uma igreja só vê essa igreja (o Master também). Sem acesso a ela, nada.
+     *
+     * @param int[] $acessiveis igrejas que o usuário alcança
+     *
+     * @return int[]
+     */
+    public static function acessoPeloEndereco(array $acessiveis, int $igrejaDoEndereco): array
+    {
+        return in_array($igrejaDoEndereco, $acessiveis, true) ? [$igrejaDoEndereco] : [];
+    }
+
+    /** Igreja cadastrada para o endereço atual (campo Endereço da igreja ou domínio do site), ou null se nenhuma. */
+    public static function igrejaDoEndereco(?string $host = null): ?int
+    {
+        $host = self::normalizarEndereco($host ?? (string) ($_SERVER['HTTP_HOST'] ?? ''));
+        if ($host === '') {
+            return null;
+        }
+        if (array_key_exists($host, self::$enderecos)) {
+            return self::$enderecos[$host];
+        }
+        $id = self::semFiltro(function () use ($host): ?int {
+            $igreja = IgrejaQuery::create()->filterByDominio($host)->findOne();
+            if ($igreja !== null) {
+                return (int) $igreja->getId();
+            }
+            $site = SiteQuery::create()->filterByDominio($host)->findOne();
+
+            return $site !== null ? (int) $site->getIgrejaId() : null;
+        });
+
+        return self::$enderecos[$host] = $id;
+    }
+
+    /** Se o usuário pode usar o sistema pelo endereço atual (sem endereço cadastrado, sempre pode). */
+    public static function podeEntrarPeloEndereco(User $usuario): bool
+    {
+        try {
+            $doEndereco = self::igrejaDoEndereco();
+            if ($doEndereco === null) {
+                return true;
+            }
+            self::$resolvendo = true;
+            try {
+                return self::acessoPeloEndereco(self::resolverAcesso($usuario), $doEndereco) !== [];
+            } finally {
+                self::$resolvendo = false;
+            }
+        } catch (\Throwable) {
+            return true;
+        }
     }
 
     /** @return int[] */
