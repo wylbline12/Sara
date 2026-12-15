@@ -13,6 +13,7 @@ require __DIR__ . '/routes/root.php';
 require __DIR__ . '/routes/igreja.php';
 require __DIR__ . '/routes/painel.php';
 require __DIR__ . '/routes/acessos.php';
+require __DIR__ . '/routes/rede.php';
 require __DIR__ . '/routes/cantina.php';
 require __DIR__ . '/routes/site.php';
 require __DIR__ . '/routes/pessoas.php';

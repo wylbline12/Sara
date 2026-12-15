@@ -222,6 +222,22 @@ Prioridade: **A** = alto impacto para igrejas brasileiras; **B** = importante; *
 
 ---
 
+## 7b. Rede de discipulado (pastor, 12, 144…)
+
+Decidido com o usuário: muitas igrejas funcionam em equipes de discipulado em árvore. O pastor tem seus discípulos, cada discípulo tem os seus, e assim por diante.
+
+- **Uma pessoa pode ter mais de um discipulador.** O ramo de um líder é ele mais todos os que estão abaixo dele, em qualquer nível. O sistema não aceita círculos.
+- **Cada líder vê apenas a sua equipe (o seu ramo):** pessoas e fichas, células e relatórios, visitantes e consolidação, escalas, trilhas e pedidos de oração. Finanças e Cantina continuam por papel.
+- **Cantina:** o dia da cantina passa a ter um líder responsável (o responsável da equipe cadastrada). O líder acompanha o histórico das cantinas que a sua equipe realizou. Pastor, financeiro e Master veem todas.
+- Quem tem um papel amplo (Pastor, Secretaria, Tesouraria) continua vendo a igreja toda; o filtro por ramo vale para quem é líder.
+
+Ordem de entrega:
+1. Base: tabela da rede, tela "Rede de discipulado" (árvore, ligar e remover), regras contra círculos. **Feita.**
+2. Pessoas e fichas filtradas pelo ramo.
+3. Células e relatórios; visitantes e consolidação.
+4. Escalas, trilhas e pedidos de oração.
+5. Cantina: dia ligado ao líder e histórico por ramo.
+
 ## 8. Roadmap por fases (ordem definida)
 
 Estimativas em **sprints de 2 semanas** (1 desenvolvedor full‑stack + IA), aproximadas.

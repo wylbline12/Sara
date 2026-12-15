@@ -2365,6 +2365,27 @@
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
     </table>
+    <table name="rede_discipulado_rde" idMethod="native" phpName="RedeDiscipulado" description="Quem discipula quem: a arvore de equipes (12, 144...) de cada igreja">
+        <column name="rde_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="rde_igr_ID" phpName="IgrejaId" type="INTEGER" required="true"/>
+        <column name="rde_Discipulo" phpName="DiscipuloId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="rde_Discipulador" phpName="DiscipuladorId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="rde_CriadoEm" phpName="CriadoEm" type="TIMESTAMP" required="true"/>
+        <foreign-key foreignTable="igreja_igr" phpName="Igreja">
+            <reference local="rde_igr_ID" foreign="igr_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="person_per" onDelete="CASCADE" phpName="Discipulo">
+            <reference local="rde_Discipulo" foreign="per_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="person_per" onDelete="CASCADE" phpName="Discipulador">
+            <reference local="rde_Discipulador" foreign="per_ID"/>
+        </foreign-key>
+        <unique name="rde_par_uq"><unique-column name="rde_Discipulo"/><unique-column name="rde_Discipulador"/></unique>
+        <index name="rde_discipulador_idx"><index-column name="rde_Discipulador"/></index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
     <table name="indisponibilidade_ind" idMethod="native" phpName="Indisponibilidade" description="Quando uma pessoa declarou que não pode servir">
         <column name="ind_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
         <column name="ind_per_ID" phpName="PessoaId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
