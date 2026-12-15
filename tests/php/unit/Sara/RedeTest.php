@@ -35,3 +35,12 @@ Assert::same('Davi', $arvore['filhos'][1]['filhos'][0]['nome']);
 Assert::same('Davi', $arvore['filhos'][0]['filhos'][1]['nome']);
 Assert::same([], RedeDeDiscipulado::arvore($filhos, $nomes, 1, 0)['filhos']);
 Assert::same([], RedeDeDiscipulado::arvore([1 => [2], 2 => [1]], $nomes, 1)['filhos'][0]['filhos']);
+
+use ChurchCRM\Sara\Rede\EscopoDeRede;
+
+Assert::true(EscopoDeRede::papeisRestringem(['lider_celula']));
+Assert::true(EscopoDeRede::papeisRestringem(['lider_equipe', 'lider_ministerio']));
+Assert::false(EscopoDeRede::papeisRestringem([]));
+Assert::false(EscopoDeRede::papeisRestringem(['pastor']));
+Assert::false(EscopoDeRede::papeisRestringem(['lider_celula', 'secretaria']));
+Assert::false(EscopoDeRede::papeisRestringem(['tesouraria']));
