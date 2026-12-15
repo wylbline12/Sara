@@ -57,6 +57,12 @@ class AcessoService
         return $usuario->isAdmin() || in_array(Papeis::GERIR_USUARIOS, self::permissoesDe($usuario), true);
     }
 
+    /** Vê e gere a cantina de todos os dias: Master, Pastor e quem tem o acesso financeiro. */
+    public static function podeGerirCantina(User $usuario): bool
+    {
+        return $usuario->isAdmin() || $usuario->isFinanceEnabled() || in_array(Papeis::FINANCAS, self::permissoesDe($usuario), true);
+    }
+
     public static function podeUsarCantina(User $usuario): bool
     {
         return $usuario->isAdmin() || in_array(Papeis::CANTINA, self::permissoesDe($usuario), true);

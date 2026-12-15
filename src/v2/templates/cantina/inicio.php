@@ -13,7 +13,7 @@ $base = SystemURLs::getRootPath() . '/v2/cantina';
 <?php else : ?>
 
 <div class="mb-3"><a class="btn btn-outline-primary" href="<?= $base ?>/cozinha"><?= gettext('Pedidos e cozinha') ?></a>
-  <a class="btn btn-outline-primary" href="<?= $base ?>/fiado"><?= gettext('Fiado e cobranças') ?></a></div>
+  <?php if ($gestao) : ?><a class="btn btn-outline-primary" href="<?= $base ?>/fiado"><?= gettext('Fiado e cobranças') ?></a><?php endif; ?></div>
 
 <div class="card mb-3" id="cantinaDia">
   <div class="card-header"><h3 class="card-title"><?= gettext('Dia da cantina') ?></h3></div>
@@ -50,7 +50,7 @@ $base = SystemURLs::getRootPath() . '/v2/cantina';
         <div class="form-label"><?= gettext('Cardápio do dia') ?></div>
         <?php $aVenda = array_filter($produtos, static fn ($p): bool => (bool) $p->getAtivo()); ?>
         <?php if ($aVenda === []) : ?>
-          <div class="text-body-secondary"><?= gettext('Cadastre produtos à venda abaixo para montar o cardápio.') ?></div>
+          <div class="text-body-secondary"><?= gettext('Ainda não há produtos à venda. Peça ao pastor ou ao financeiro para cadastrá-los.') ?></div>
         <?php endif; ?>
         <?php foreach ($aVenda as $produto) : ?>
           <label class="form-check form-check-inline">
@@ -62,7 +62,7 @@ $base = SystemURLs::getRootPath() . '/v2/cantina';
       <div class="mt-3"><button class="btn btn-primary" type="submit"><?= gettext('Abrir o dia') ?></button></div>
     </form>
   <?php endif; ?>
-  <?php if ($ultimosDias !== []) : ?>
+  <?php if ($gestao && $ultimosDias !== []) : ?>
     <div class="table-responsive border-top">
       <table class="table table-vcenter card-table">
         <thead><tr><th><?= gettext('Dia') ?></th><th><?= gettext('Equipe') ?></th><th class="text-end"><?= gettext('Caixa inicial') ?></th><th class="text-end"><?= gettext('Caixa contado') ?></th></tr></thead>
@@ -158,6 +158,7 @@ $base = SystemURLs::getRootPath() . '/v2/cantina';
 </div>
 <?php endif; ?>
 
+<?php if ($gestao) : ?>
 <div class="row row-cards">
   <div class="col-lg-7">
     <div class="card" id="cantinaProdutos">
@@ -254,6 +255,7 @@ $base = SystemURLs::getRootPath() . '/v2/cantina';
   </div>
 </div>
 
+<?php endif; ?>
 <?php endif; ?>
 
 <?php require SystemURLs::getDocumentRoot() . '/Include/Footer.php'; ?>

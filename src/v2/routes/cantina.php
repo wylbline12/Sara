@@ -51,6 +51,16 @@ function igrejaDaCantina(Request $request): int
     return $ativa;
 }
 
+function igrejaDaGestaoDaCantina(Request $request): int
+{
+    $igreja = igrejaDaCantina($request);
+    if (!AcessoService::podeGerirCantina(AuthenticationManager::getCurrentUser())) {
+        throw new HttpForbiddenException($request, gettext('Só o pastor e o financeiro veem e gerem toda a cantina.'));
+    }
+
+    return $igreja;
+}
+
 function voltarParaCantina(Response $response): Response
 {
     return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/v2/cantina');
@@ -75,6 +85,7 @@ function verCantina(Request $request, Response $response): Response
     $igreja = $erro === '' ? igrejaDaCantina($request) : 0;
     $hoje = new \DateTimeImmutable();
     $diaAberto = $erro === '' ? DiaDaCantina::aberto($igreja) : null;
+    $gestao = $erro === '' && AcessoService::podeGerirCantina(AuthenticationManager::getCurrentUser());
 
     return (new PhpRenderer('templates/cantina/'))->render($response, 'inicio.php', [
         'sRootPath'           => SystemURLs::getRootPath(),
@@ -91,14 +102,15 @@ function verCantina(Request $request, Response $response): Response
         'cardapio'           => $diaAberto !== null ? DiaDaCantina::cardapio($diaAberto) : [],
         'vendasDoDia'       => $diaAberto !== null ? VendaDaCantina::doDia($igreja, $diaAberto) : [],
         'equipeSugerida'     => $erro === '' ? DiaDaCantina::equipeSugerida($hoje) : '',
-        'ultimosDias'        => $erro === '' ? DiaDaCantina::ultimos($igreja) : [],
+        'ultimosDias'        => $gestao ? DiaDaCantina::ultimos($igreja) : [],
+        'gestao'             => $gestao,
     ]);
 }
 
 function salvarProdutoDaCantina(Request $request, Response $response, array $args = []): Response
 {
     try {
-        $igreja = igrejaDaCantina($request);
+        $igreja = igrejaDaGestaoDaCantina($request);
         CantinaService::salvarProduto($igreja, isset($args['id']) ? (int) $args['id'] : null, (array) $request->getParsedBody());
         FlashService::set(gettext('Produto salvo.'));
     } catch (\InvalidArgumentException | \RuntimeException $e) {
@@ -111,7 +123,7 @@ function salvarProdutoDaCantina(Request $request, Response $response, array $arg
 function removerProdutoDaCantina(Request $request, Response $response, array $args): Response
 {
     try {
-        CantinaService::removerProduto(igrejaDaCantina($request), (int) $args['id']);
+        CantinaService::removerProduto(igrejaDaGestaoDaCantina($request), (int) $args['id']);
         FlashService::set(gettext('Produto removido.'));
     } catch (\RuntimeException $e) {
         FlashService::set($e->getMessage(), 'danger');
@@ -123,7 +135,7 @@ function removerProdutoDaCantina(Request $request, Response $response, array $ar
 function salvarEquipeDaCantina(Request $request, Response $response): Response
 {
     try {
-        CantinaService::salvarEquipe(igrejaDaCantina($request), (array) $request->getParsedBody());
+        CantinaService::salvarEquipe(igrejaDaGestaoDaCantina($request), (array) $request->getParsedBody());
         FlashService::set(gettext('Equipe do dia salva.'));
     } catch (\InvalidArgumentException | \RuntimeException $e) {
         FlashService::set($e->getMessage(), 'danger');
@@ -135,7 +147,7 @@ function salvarEquipeDaCantina(Request $request, Response $response): Response
 function removerEquipeDaCantina(Request $request, Response $response, array $args): Response
 {
     try {
-        CantinaService::removerEquipe(igrejaDaCantina($request), (int) $args['id']);
+        CantinaService::removerEquipe(igrejaDaGestaoDaCantina($request), (int) $args['id']);
         FlashService::set(gettext('Equipe do dia removida.'));
     } catch (\RuntimeException $e) {
         FlashService::set($e->getMessage(), 'danger');
@@ -210,7 +222,7 @@ function verFiadoDaCantina(Request $request, Response $response): Response
     $erro = '';
     $igreja = 0;
     try {
-        $igreja = igrejaDaCantina($request);
+        $igreja = igrejaDaGestaoDaCantina($request);
     } catch (\RuntimeException $e) {
         $erro = $e->getMessage();
     }
@@ -247,7 +259,7 @@ function pagarFiadoDaCantina(Request $request, Response $response): Response
 {
     try {
         $d = (array) $request->getParsedBody();
-        FiadoDaCantina::registrarPagamento(igrejaDaCantina($request), (int) AuthenticationManager::getCurrentUser()->getId(), (string) ($d['cliente'] ?? ''), (string) ($d['valor'] ?? ''), (string) ($d['forma'] ?? ''), new \DateTimeImmutable());
+        FiadoDaCantina::registrarPagamento(igrejaDaGestaoDaCantina($request), (int) AuthenticationManager::getCurrentUser()->getId(), (string) ($d['cliente'] ?? ''), (string) ($d['valor'] ?? ''), (string) ($d['forma'] ?? ''), new \DateTimeImmutable());
         FlashService::set(gettext('Pagamento registrado.'));
     } catch (\InvalidArgumentException | \RuntimeException $e) {
         FlashService::set($e->getMessage(), 'danger');
@@ -260,7 +272,7 @@ function salvarClienteDoFiado(Request $request, Response $response): Response
 {
     try {
         $d = (array) $request->getParsedBody();
-        FiadoDaCantina::salvarCliente(igrejaDaCantina($request), (string) ($d['cliente'] ?? ''), (string) ($d['telefone'] ?? ''), !empty($d['nao_cobrar']));
+        FiadoDaCantina::salvarCliente(igrejaDaGestaoDaCantina($request), (string) ($d['cliente'] ?? ''), (string) ($d['telefone'] ?? ''), !empty($d['nao_cobrar']));
         FlashService::set(gettext('Cliente salvo.'));
     } catch (\InvalidArgumentException | \RuntimeException $e) {
         FlashService::set($e->getMessage(), 'danger');
@@ -272,7 +284,7 @@ function salvarClienteDoFiado(Request $request, Response $response): Response
 function salvarAvisoDoFiado(Request $request, Response $response): Response
 {
     try {
-        FiadoDaCantina::salvarAviso(igrejaDaCantina($request), (array) $request->getParsedBody());
+        FiadoDaCantina::salvarAviso(igrejaDaGestaoDaCantina($request), (array) $request->getParsedBody());
         FlashService::set(gettext('Mensagem de cobrança salva.'));
     } catch (\InvalidArgumentException | \RuntimeException $e) {
         FlashService::set($e->getMessage(), 'danger');
@@ -292,7 +304,11 @@ function verCozinhaDaCantina(Request $request, Response $response): Response
         $erro = $e->getMessage();
     }
     $pedidos = [];
-    foreach ($erro === '' ? VendaDaCantina::emAndamento($igreja) : [] as $venda) {
+    $gestao = $erro === '' && AcessoService::podeGerirCantina(AuthenticationManager::getCurrentUser());
+    $diaAberto = $erro === '' ? DiaDaCantina::aberto($igreja) : null;
+    $somenteDia = $gestao ? null : ($diaAberto !== null ? (int) $diaAberto->getId() : 0);
+    $andamento = $erro !== '' || $somenteDia === 0 ? [] : VendaDaCantina::emAndamento($igreja, $somenteDia);
+    foreach ($andamento as $venda) {
         $pedidos[] = ['venda' => $venda, 'itens' => VendaDaCantina::itens($venda), 'proximo' => VendaDaCantina::proximoStatus($venda->getTipo(), $venda->getStatus())];
     }
 
@@ -310,7 +326,10 @@ function verCozinhaDaCantina(Request $request, Response $response): Response
 function avancarPedidoDaCantina(Request $request, Response $response, array $args): Response
 {
     try {
-        VendaDaCantina::avancar(igrejaDaCantina($request), (int) $args['id']);
+        $igreja = igrejaDaCantina($request);
+        $dia = DiaDaCantina::aberto($igreja);
+        $somenteDia = AcessoService::podeGerirCantina(AuthenticationManager::getCurrentUser()) ? null : ($dia !== null ? (int) $dia->getId() : 0);
+        VendaDaCantina::avancar($igreja, (int) $args['id'], $somenteDia);
     } catch (\InvalidArgumentException | \RuntimeException $e) {
         FlashService::set($e->getMessage(), 'danger');
     }
@@ -322,7 +341,9 @@ function comandaDaCantina(Request $request, Response $response, array $args): Re
 {
     $igreja = igrejaDaCantina($request);
     $venda = \ChurchCRM\model\ChurchCRM\CantinaVendaQuery::create()->filterByIgrejaId($igreja)->filterById((int) $args['id'])->findOne();
-    if ($venda === null) {
+    $aberto = DiaDaCantina::aberto($igreja);
+    $doDiaAberto = $venda !== null && $aberto !== null && (int) $venda->getDiaId() === (int) $aberto->getId();
+    if ($venda === null || (!$doDiaAberto && !AcessoService::podeGerirCantina(AuthenticationManager::getCurrentUser()))) {
         throw new \Slim\Exception\HttpNotFoundException($request);
     }
 
