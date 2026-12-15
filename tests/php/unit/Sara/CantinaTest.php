@@ -35,3 +35,29 @@ Assert::same(1010, VendaDaCantina::totalEmCentavos([['quantidade' => 10, 'preco'
 Assert::same('25.50', VendaDaCantina::centavos(2550));
 Assert::same(['dinheiro', 'pix', 'cartao', 'fiado'], array_keys(VendaDaCantina::formas()));
 Assert::same(['vendas' => 0, 'total' => 0, 'dinheiro' => 0, 'pix' => 0, 'cartao' => 0, 'fiado' => 0], VendaDaCantina::resumo([]));
+
+use ChurchCRM\Sara\Cantina\FiadoDaCantina;
+
+$contas = FiadoDaCantina::saldos(
+    [
+        ['cliente' => 'Maria Silva', 'centavos' => 1000, 'vendaId' => 1],
+        ['cliente' => 'João', 'centavos' => 500, 'vendaId' => 2],
+        ['cliente' => ' maria  silva ', 'centavos' => 250, 'vendaId' => 3],
+    ],
+    [['cliente' => 'MARIA SILVA', 'centavos' => 400]]
+);
+Assert::same(2, count($contas));
+Assert::same(1250, $contas['maria silva']['devido']);
+Assert::same(850, $contas['maria silva']['saldo']);
+Assert::same(3, $contas['maria silva']['ultimaVendaId']);
+Assert::same(500, $contas['joão']['saldo']);
+
+Assert::same('5511912345678', FiadoDaCantina::normalizarTelefone('(11) 91234-5678'));
+Assert::same('551132345678', FiadoDaCantina::normalizarTelefone('11 3234-5678'));
+Assert::same('5511912345678', FiadoDaCantina::normalizarTelefone('+55 11 91234 5678'));
+Assert::null(FiadoDaCantina::normalizarTelefone(''));
+Assert::exception(static fn () => FiadoDaCantina::normalizarTelefone('1234'), InvalidArgumentException::class);
+
+Assert::same('Olá Ana, deve R$ 10,00', FiadoDaCantina::montarMensagem('Olá {nome}, deve R$ {valor}', ['nome' => 'Ana', 'valor' => '10,00']));
+Assert::same('x {desconhecido}', FiadoDaCantina::montarMensagem('x {desconhecido}', ['nome' => 'Ana']));
+Assert::same('https://wa.me/5511912345678?text=Ol%C3%A1%20Ana%0ASAIR', FiadoDaCantina::linkWhatsApp('5511912345678', "Olá Ana\nSAIR"));

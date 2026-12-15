@@ -6,6 +6,7 @@ use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Sara\Acesso\AcessoService;
 use ChurchCRM\Sara\Cantina\CantinaService;
 use ChurchCRM\Sara\Cantina\DiaDaCantina;
+use ChurchCRM\Sara\Cantina\FiadoDaCantina;
 use ChurchCRM\Sara\Cantina\VendaDaCantina;
 use ChurchCRM\Sara\Igreja\IgrejaContexto;
 use ChurchCRM\Service\FlashService;
@@ -26,6 +27,10 @@ $app->group('/cantina', function (RouteCollectorProxy $group): void {
     $group->post('/dia/{id:[0-9]+}/fechar', 'fecharDiaDaCantina')->add(new CSRFMiddleware());
     $group->post('/venda', 'registrarVendaDaCantina')->add(new CSRFMiddleware());
     $group->post('/venda/{id:[0-9]+}/cancelar', 'cancelarVendaDaCantina')->add(new CSRFMiddleware());
+    $group->get('/fiado', 'verFiadoDaCantina');
+    $group->post('/fiado/pagamento', 'pagarFiadoDaCantina')->add(new CSRFMiddleware());
+    $group->post('/fiado/cliente', 'salvarClienteDoFiado')->add(new CSRFMiddleware());
+    $group->post('/fiado/aviso', 'salvarAvisoDoFiado')->add(new CSRFMiddleware());
     $group->post('/equipes', 'salvarEquipeDaCantina')->add(new CSRFMiddleware());
     $group->post('/equipes/{id:[0-9]+}/remover', 'removerEquipeDaCantina')->add(new CSRFMiddleware());
 });
@@ -189,4 +194,86 @@ function cancelarVendaDaCantina(Request $request, Response $response, array $arg
     }
 
     return voltarParaCantina($response);
+}
+
+function voltarParaFiado(Response $response): Response
+{
+    return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/v2/cantina/fiado');
+}
+
+function verFiadoDaCantina(Request $request, Response $response): Response
+{
+    $flash = FlashService::take();
+    $erro = '';
+    $igreja = 0;
+    try {
+        $igreja = igrejaDaCantina($request);
+    } catch (\RuntimeException $e) {
+        $erro = $e->getMessage();
+    }
+    $aviso = $erro === '' ? FiadoDaCantina::aviso($igreja) : null;
+    $contas = [];
+    if ($erro === '') {
+        foreach (FiadoDaCantina::emAberto($igreja) as $conta) {
+            $cliente = FiadoDaCantina::cliente($igreja, $conta['cliente']);
+            $fone = $cliente !== null ? $cliente->getTelefone() : null;
+            $naoCobrar = $cliente !== null && $cliente->getNaoCobrar();
+            $conta['telefone'] = $fone;
+            $conta['naoCobrar'] = $naoCobrar;
+            $conta['whatsapp'] = ($fone !== null && !$naoCobrar)
+                ? FiadoDaCantina::linkWhatsApp($fone, FiadoDaCantina::mensagemDoCliente($igreja, $conta, $aviso))
+                : null;
+            $contas[] = $conta;
+        }
+    }
+
+    return (new PhpRenderer('templates/cantina/'))->render($response, 'fiado.php', [
+        'sRootPath'           => SystemURLs::getRootPath(),
+        'sPageTitle'          => gettext('Fiado da cantina'),
+        'sPageSubtitle'       => gettext('Quem ainda deve, pagamentos e cobrança por WhatsApp'),
+        'sGlobalMessage'      => $flash['message'] ?? '',
+        'sGlobalMessageClass' => $flash['class'] ?? 'success',
+        'erro'                => $erro,
+        'contas'              => $contas,
+        'aviso'               => $aviso,
+        'modeloPadrao'        => FiadoDaCantina::MODELO_PADRAO,
+    ]);
+}
+
+function pagarFiadoDaCantina(Request $request, Response $response): Response
+{
+    try {
+        $d = (array) $request->getParsedBody();
+        FiadoDaCantina::registrarPagamento(igrejaDaCantina($request), (int) AuthenticationManager::getCurrentUser()->getId(), (string) ($d['cliente'] ?? ''), (string) ($d['valor'] ?? ''), (string) ($d['forma'] ?? ''), new \DateTimeImmutable());
+        FlashService::set(gettext('Pagamento registrado.'));
+    } catch (\InvalidArgumentException | \RuntimeException $e) {
+        FlashService::set($e->getMessage(), 'danger');
+    }
+
+    return voltarParaFiado($response);
+}
+
+function salvarClienteDoFiado(Request $request, Response $response): Response
+{
+    try {
+        $d = (array) $request->getParsedBody();
+        FiadoDaCantina::salvarCliente(igrejaDaCantina($request), (string) ($d['cliente'] ?? ''), (string) ($d['telefone'] ?? ''), !empty($d['nao_cobrar']));
+        FlashService::set(gettext('Cliente salvo.'));
+    } catch (\InvalidArgumentException | \RuntimeException $e) {
+        FlashService::set($e->getMessage(), 'danger');
+    }
+
+    return voltarParaFiado($response);
+}
+
+function salvarAvisoDoFiado(Request $request, Response $response): Response
+{
+    try {
+        FiadoDaCantina::salvarAviso(igrejaDaCantina($request), (array) $request->getParsedBody());
+        FlashService::set(gettext('Mensagem de cobrança salva.'));
+    } catch (\InvalidArgumentException | \RuntimeException $e) {
+        FlashService::set($e->getMessage(), 'danger');
+    }
+
+    return voltarParaFiado($response);
 }

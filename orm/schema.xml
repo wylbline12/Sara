@@ -2316,6 +2316,49 @@
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
     </table>
+    <table name="cantina_cliente_ccl" idMethod="native" phpName="CantinaCliente" description="Cliente da cantina com telefone para cobranca por WhatsApp">
+        <column name="ccl_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="ccl_igr_ID" phpName="IgrejaId" type="INTEGER" required="true"/>
+        <column name="ccl_Nome" phpName="Nome" type="VARCHAR" size="80" required="true"/>
+        <column name="ccl_Telefone" phpName="Telefone" type="VARCHAR" size="20"/>
+        <column name="ccl_NaoCobrar" phpName="NaoCobrar" type="BOOLEAN" required="true" defaultValue="false" description="Pediu para nao receber avisos"/>
+        <unique name="ccl_igreja_nome_uq"><unique-column name="ccl_igr_ID"/><unique-column name="ccl_Nome"/></unique>
+        <foreign-key foreignTable="igreja_igr" phpName="Igreja">
+            <reference local="ccl_igr_ID" foreign="igr_ID"/>
+        </foreign-key>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+    <table name="cantina_pagamento_cpg" idMethod="native" phpName="CantinaPagamento" description="Pagamento (total ou parcial) de uma conta de fiado">
+        <column name="cpg_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="cpg_igr_ID" phpName="IgrejaId" type="INTEGER" required="true"/>
+        <column name="cpg_Cliente" phpName="Cliente" type="VARCHAR" size="80" required="true"/>
+        <column name="cpg_Valor" phpName="Valor" type="DECIMAL" size="10" scale="2" required="true"/>
+        <column name="cpg_Forma" phpName="Forma" type="VARCHAR" size="10" required="true"/>
+        <column name="cpg_CriadoEm" phpName="CriadoEm" type="TIMESTAMP" required="true"/>
+        <column name="cpg_CriadoPor" phpName="CriadoPor" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <index name="cpg_igreja_cliente_idx"><index-column name="cpg_igr_ID"/><index-column name="cpg_Cliente"/></index>
+        <foreign-key foreignTable="igreja_igr" phpName="Igreja">
+            <reference local="cpg_igr_ID" foreign="igr_ID"/>
+        </foreign-key>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+    <table name="cantina_aviso_cav" idMethod="native" phpName="CantinaAviso" description="Mensagem padrao e dados da cobranca da cantina de cada igreja">
+        <column name="cav_igr_ID" phpName="IgrejaId" type="INTEGER" primaryKey="true" required="true"/>
+        <column name="cav_Nome" phpName="Nome" type="VARCHAR" size="80" required="true" defaultValue="Cantina"/>
+        <column name="cav_Pix" phpName="Pix" type="VARCHAR" size="120"/>
+        <column name="cav_Fechamento" phpName="Fechamento" type="DATE"/>
+        <column name="cav_Modelo" phpName="Modelo" type="LONGVARCHAR"/>
+        <foreign-key foreignTable="igreja_igr" phpName="Igreja">
+            <reference local="cav_igr_ID" foreign="igr_ID"/>
+        </foreign-key>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
     <table name="indisponibilidade_ind" idMethod="native" phpName="Indisponibilidade" description="Quando uma pessoa declarou que não pode servir">
         <column name="ind_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
         <column name="ind_per_ID" phpName="PessoaId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>

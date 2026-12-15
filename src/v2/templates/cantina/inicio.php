@@ -12,6 +12,8 @@ $base = SystemURLs::getRootPath() . '/v2/cantina';
   <div class="alert alert-info"><?= InputUtils::escapeHTML($erro) ?></div>
 <?php else : ?>
 
+<div class="mb-3"><a class="btn btn-outline-primary" href="<?= $base ?>/fiado"><?= gettext('Fiado e cobranças') ?></a></div>
+
 <div class="card mb-3" id="cantinaDia">
   <div class="card-header"><h3 class="card-title"><?= gettext('Dia da cantina') ?></h3></div>
   <?php if ($diaAberto !== null) : ?>
