@@ -90,7 +90,7 @@ jobs:
           done
 
       - name: Instala, importa, restaura backup e zera (Cypress)
-        run: npx cypress run --config-file cypress/configs/new-system.config.ts --trace off
+        run: npx cypress run --config-file cypress/configs/new-system.config.ts
 
       - name: Derruba o ambiente
         if: always()
