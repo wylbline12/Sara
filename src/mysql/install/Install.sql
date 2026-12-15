@@ -1890,6 +1890,18 @@ CREATE TABLE IF NOT EXISTS `rede_discipulado_rde` (
   CONSTRAINT `fk_rde_discipulador` FOREIGN KEY (`rde_Discipulador`) REFERENCES `person_per` (`per_ID`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS `equipe_eqp` (
+  `eqp_ID`     int(11)               NOT NULL AUTO_INCREMENT,
+  `eqp_igr_ID` int(11)               NOT NULL,
+  `eqp_Lider`  mediumint(9) unsigned NOT NULL,
+  `eqp_Nome`   varchar(80)           NOT NULL,
+  PRIMARY KEY (`eqp_ID`),
+  UNIQUE KEY `eqp_lider_uq` (`eqp_Lider`),
+  KEY `eqp_igreja_idx` (`eqp_igr_ID`),
+  CONSTRAINT `fk_eqp_igreja` FOREIGN KEY (`eqp_igr_ID`) REFERENCES `igreja_igr` (`igr_ID`),
+  CONSTRAINT `fk_eqp_lider`  FOREIGN KEY (`eqp_Lider`)  REFERENCES `person_per` (`per_ID`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS `usuario_papel_upa` (
   `upa_usr_ID` mediumint(9) unsigned NOT NULL,
   `upa_Papel`  varchar(30)           NOT NULL,

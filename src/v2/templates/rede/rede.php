@@ -60,6 +60,26 @@ $desenhar = static function (array $no, ?int $pai) use (&$desenhar, $base): void
   </form>
 </div>
 
+<?php if ($equipes !== []) : ?>
+<div class="card mb-3" id="redeEquipes">
+  <div class="card-header"><h3 class="card-title"><?= gettext('Equipes') ?></h3></div>
+  <div class="list-group list-group-flush">
+    <?php foreach ($equipes as $e) : ?>
+      <form method="post" action="<?= $base ?>/equipe" class="list-group-item">
+        <?= CSRFUtils::getTokenInputField() ?>
+        <input type="hidden" name="lider" value="<?= (int) $e['lider'] ?>">
+        <div class="row g-2 align-items-center">
+          <div class="col-md-6"><input class="form-control" name="nome" maxlength="80" required value="<?= InputUtils::escapeAttribute($e['nome']) ?>" aria-label="<?= gettext('Nome da equipe') ?>"></div>
+          <div class="col-6 col-md-3 text-body-secondary"><?= sprintf(gettext('%d na equipe'), (int) $e['membros']) ?></div>
+          <div class="col-6 col-md-3 text-end"><button class="btn btn-outline-primary btn-sm" type="submit"><?= gettext('Salvar nome') ?></button></div>
+        </div>
+      </form>
+    <?php endforeach; ?>
+  </div>
+  <div class="card-footer text-body-secondary small"><?= gettext('Cada líder que tem discípulos forma uma equipe: ele e todos abaixo dele.') ?></div>
+</div>
+<?php endif; ?>
+
 <div class="card mb-3" id="redeArvore">
   <div class="card-header"><h3 class="card-title"><?= $veTudo ? gettext('Rede da igreja') : gettext('Minha equipe') ?></h3></div>
   <div class="card-body">

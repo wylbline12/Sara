@@ -4,6 +4,7 @@ use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Sara\Igreja\IgrejaContexto;
+use ChurchCRM\Sara\Rede\EquipeDaRede;
 use ChurchCRM\Sara\Rede\RedeDeDiscipulado;
 use ChurchCRM\Service\FlashService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
@@ -17,6 +18,7 @@ $app->group('/rede', function (RouteCollectorProxy $group): void {
     $group->get('', 'verRedeDeDiscipulado');
     $group->post('/adicionar', 'adicionarNaRede')->add(new CSRFMiddleware());
     $group->post('/remover', 'removerDaRede')->add(new CSRFMiddleware());
+    $group->post('/equipe', 'nomearEquipeDaRede')->add(new CSRFMiddleware());
 });
 
 function igrejaDaRede(): int
@@ -39,6 +41,7 @@ function verRedeDeDiscipulado(Request $request, Response $response): Response
     $usuario = AuthenticationManager::getCurrentUser();
     $flash = FlashService::take();
     $erro = '';
+    $equipes = [];
     $arvores = $opcoesDiscipulador = $pessoas = [];
     $veTudo = RedeDeDiscipulado::veTudo($usuario);
     try {
@@ -58,6 +61,7 @@ function verRedeDeDiscipulado(Request $request, Response $response): Response
         foreach (PersonQuery::create()->filterByIgrejaId($igreja)->orderByLastName()->limit(500)->find() as $pessoa) {
             $pessoas[(int) $pessoa->getId()] = $pessoa->getFullName();
         }
+        $equipes = EquipeDaRede::visiveis($igreja, $usuario);
         $opcoesDiscipulador = $veTudo ? $pessoas : array_intersect_key($pessoas, array_flip(array_merge([$eu], RedeDeDiscipulado::descendentes($filhos, $eu))));
     } catch (\RuntimeException $e) {
         $erro = $e->getMessage();
@@ -71,6 +75,7 @@ function verRedeDeDiscipulado(Request $request, Response $response): Response
         'sGlobalMessageClass' => $flash['class'] ?? 'success',
         'erro'                => $erro,
         'arvores'             => $arvores,
+        'equipes'             => $equipes,
         'pessoas'             => $pessoas,
         'opcoesDiscipulador'  => $opcoesDiscipulador,
         'veTudo'              => $veTudo,
@@ -96,6 +101,19 @@ function removerDaRede(Request $request, Response $response): Response
         $d = (array) $request->getParsedBody();
         RedeDeDiscipulado::remover(igrejaDaRede(), AuthenticationManager::getCurrentUser(), (int) ($d['discipulo'] ?? 0), (int) ($d['discipulador'] ?? 0));
         FlashService::set(gettext('Ligação removida da rede.'));
+    } catch (\InvalidArgumentException | \RuntimeException $e) {
+        FlashService::set($e->getMessage(), 'danger');
+    }
+
+    return voltarParaRede($response);
+}
+
+function nomearEquipeDaRede(Request $request, Response $response): Response
+{
+    try {
+        $d = (array) $request->getParsedBody();
+        EquipeDaRede::salvarNome(igrejaDaRede(), AuthenticationManager::getCurrentUser(), (int) ($d['lider'] ?? 0), (string) ($d['nome'] ?? ''));
+        FlashService::set(gettext('Nome da equipe salvo.'));
     } catch (\InvalidArgumentException | \RuntimeException $e) {
         FlashService::set($e->getMessage(), 'danger');
     }

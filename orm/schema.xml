@@ -2387,6 +2387,19 @@
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
     </table>
+    <table name="equipe_eqp" idMethod="native" phpName="Equipe" description="Nome da equipe de cada lider da rede de discipulado (lider + ramo)">
+        <column name="eqp_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="eqp_igr_ID" phpName="IgrejaId" type="INTEGER" required="true"/>
+        <column name="eqp_Lider" phpName="LiderId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="eqp_Nome" phpName="Nome" type="VARCHAR" size="80" required="true"/>
+        <foreign-key foreignTable="igreja_igr" phpName="Igreja">
+            <reference local="eqp_igr_ID" foreign="igr_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="person_per" onDelete="CASCADE" phpName="Lider">
+            <reference local="eqp_Lider" foreign="per_ID"/>
+        </foreign-key>
+        <unique name="eqp_lider_uq"><unique-column name="eqp_Lider"/></unique>
+    </table>
     <table name="indisponibilidade_ind" idMethod="native" phpName="Indisponibilidade" description="Quando uma pessoa declarou que não pode servir">
         <column name="ind_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
         <column name="ind_per_ID" phpName="PessoaId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>

@@ -42,8 +42,18 @@ $base = SystemURLs::getRootPath() . '/v2/cantina';
     <form method="post" action="<?= $base ?>/dia/abrir" class="card-body">
       <?= CSRFUtils::getTokenInputField() ?>
       <div class="row g-2">
+        <?php if ($equipesDaRede !== []) : ?>
+        <div class="col-md-5"><label class="form-label" for="diaLider"><?= gettext('Equipe de hoje') ?></label>
+          <select class="form-select" id="diaLider" name="lider" required>
+            <option value=""><?= gettext('Escolha a equipe…') ?></option>
+            <?php foreach ($equipesDaRede as $eq) : ?>
+              <option value="<?= (int) $eq['lider'] ?>"><?= InputUtils::escapeHTML($eq['nome']) ?></option>
+            <?php endforeach; ?>
+          </select></div>
+        <?php else : ?>
         <div class="col-md-5"><label class="form-label" for="diaEquipe"><?= gettext('Equipe de hoje') ?></label>
           <input class="form-control" id="diaEquipe" name="equipe" maxlength="80" required value="<?= InputUtils::escapeAttribute($equipeSugerida) ?>"></div>
+        <?php endif; ?>
         <div class="col-md-3"><label class="form-label" for="diaCaixa"><?= gettext('Caixa inicial (R$)') ?></label>
           <input class="form-control" id="diaCaixa" name="caixa" inputmode="decimal" placeholder="50,00"></div>
       </div>
