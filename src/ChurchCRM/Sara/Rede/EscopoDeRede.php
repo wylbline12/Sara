@@ -68,6 +68,24 @@ class EscopoDeRede
         return self::$cache[$eu] = $resultado;
     }
 
+    /** @var list<int>|null */
+    private static ?array $celulas = null;
+
+    /**
+     * Células que o usuário restrito pode ver (as lideradas por alguém do seu ramo), ou null quando
+     * não há restrição.
+     *
+     * @return list<int>|null
+     */
+    public static function celulas(): ?array
+    {
+        if (self::ids() === null) {
+            return null;
+        }
+
+        return self::$celulas ??= array_map('intval', \ChurchCRM\model\ChurchCRM\CelulaQuery::create()->select(['Id'])->find()->toArray());
+    }
+
     public static function permite(int $pessoaId): bool
     {
         $ids = self::ids();
@@ -78,5 +96,6 @@ class EscopoDeRede
     public static function limparCache(): void
     {
         self::$cache = [];
+        self::$celulas = null;
     }
 }
