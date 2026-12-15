@@ -193,11 +193,11 @@ class VendaDaCantina
     }
 
     /** @throws \InvalidArgumentException */
-    public static function avancar(int $igrejaId, int $vendaId): CantinaVenda
+    public static function avancar(int $igrejaId, int $vendaId, ?int $somenteDiaId = null): CantinaVenda
     {
         $venda = CantinaVendaQuery::create()->filterByIgrejaId($igrejaId)->filterById($vendaId)->findOne();
         $proximo = $venda !== null && !$venda->getCancelada() ? self::proximoStatus($venda->getTipo(), $venda->getStatus()) : null;
-        if ($venda === null || $proximo === null) {
+        if ($venda === null || $proximo === null || ($somenteDiaId !== null && (int) $venda->getDiaId() !== $somenteDiaId)) {
             throw new \InvalidArgumentException(gettext('Pedido não encontrado ou já finalizado.'));
         }
         $venda->setStatus($proximo)->save();
@@ -206,10 +206,14 @@ class VendaDaCantina
     }
 
     /** @return list<CantinaVenda> pedidos de retirada/entrega ainda em andamento, os mais antigos primeiro */
-    public static function emAndamento(int $igrejaId): array
+    public static function emAndamento(int $igrejaId, ?int $somenteDiaId = null): array
     {
-        return iterator_to_array(CantinaVendaQuery::create()
-            ->filterByIgrejaId($igrejaId)
+        $consulta = CantinaVendaQuery::create()->filterByIgrejaId($igrejaId);
+        if ($somenteDiaId !== null) {
+            $consulta->filterByDiaId($somenteDiaId);
+        }
+
+        return iterator_to_array($consulta
             ->filterByCancelada(false)
             ->filterByTipo(self::BALCAO, \Propel\Runtime\ActiveQuery\Criteria::NOT_EQUAL)
             ->filterByStatus('entregue', \Propel\Runtime\ActiveQuery\Criteria::NOT_EQUAL)

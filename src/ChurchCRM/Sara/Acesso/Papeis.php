@@ -10,6 +10,7 @@ class Papeis
 {
     /** Permissão do módulo da cantina: produtos, equipes, vendas e fiado. */
     public const CANTINA = 'cantina';
+    public const FINANCAS = 'financas';
 
     /** Permissão nova: criar e editar usuários da própria igreja. */
     public const GERIR_USUARIOS = 'gerir_usuarios';
@@ -38,7 +39,7 @@ class Papeis
             'lider_ministerio' => gettext('Líder de ministério'),
             'lider_equipe'     => gettext('Líder de equipe'),
             'lider_celula'     => gettext('Líder de célula'),
-            'cantina'          => gettext('Cantina'),
+            'cantina'          => gettext('Equipe da cantina'),
         ];
     }
 
