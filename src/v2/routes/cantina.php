@@ -7,6 +7,8 @@ use ChurchCRM\Sara\Acesso\AcessoService;
 use ChurchCRM\Sara\Cantina\CantinaService;
 use ChurchCRM\Sara\Cantina\DiaDaCantina;
 use ChurchCRM\Sara\Cantina\FiadoDaCantina;
+use ChurchCRM\Sara\Cantina\RelatorioDaCantina;
+use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Sara\Cantina\VendaDaCantina;
 use ChurchCRM\Sara\Igreja\IgrejaContexto;
 use ChurchCRM\Sara\Rede\RedeDeDiscipulado;
@@ -29,6 +31,7 @@ $app->group('/cantina', function (RouteCollectorProxy $group): void {
     $group->post('/venda', 'registrarVendaDaCantina')->add(new CSRFMiddleware());
     $group->post('/venda/{id:[0-9]+}/cancelar', 'cancelarVendaDaCantina')->add(new CSRFMiddleware());
     $group->get('/cozinha', 'verCozinhaDaCantina');
+    $group->get('/relatorio', 'verRelatorioDaCantina');
     $group->post('/venda/{id:[0-9]+}/avancar', 'avancarPedidoDaCantina')->add(new CSRFMiddleware());
     $group->get('/venda/{id:[0-9]+}/comanda', 'comandaDaCantina');
     $group->get('/fiado', 'verFiadoDaCantina');
@@ -364,5 +367,41 @@ function comandaDaCantina(Request $request, Response $response, array $args): Re
         'dia'   => $venda->getDia(),
         'aviso' => FiadoDaCantina::aviso($igreja),
         'imprimir' => ($request->getQueryParams()['imprimir'] ?? '') === '1',
+    ]);
+}
+
+function verRelatorioDaCantina(Request $request, Response $response): Response
+{
+    $erro = '';
+    $igreja = 0;
+    try {
+        $igreja = igrejaDaCantina($request);
+    } catch (\RuntimeException $e) {
+        $erro = $e->getMessage();
+    }
+    $consulta = $request->getQueryParams();
+    $hoje = new \DateTimeImmutable();
+    $de = DateTimeUtils::parseIsoDate($consulta['de'] ?? null) ?: $hoje->format('Y-m-01');
+    $ate = DateTimeUtils::parseIsoDate($consulta['ate'] ?? null) ?: $hoje->format('Y-m-d');
+    if ($ate < $de) {
+        [$de, $ate] = [$ate, $de];
+    }
+    $resumo = null;
+    if ($erro === '') {
+        $gestao = AcessoService::podeGerirCantina(AuthenticationManager::getCurrentUser());
+        $eu = (int) AuthenticationManager::getCurrentUser()->getPersonId();
+        $lideres = $gestao ? null : array_merge([$eu], RedeDeDiscipulado::ramo($igreja, $eu));
+        $resumo = RelatorioDaCantina::agregar(RelatorioDaCantina::carregar($igreja, $de, $ate, $lideres));
+    }
+
+    return (new PhpRenderer('templates/cantina/'))->render($response, 'relatorio.php', [
+        'sRootPath'     => SystemURLs::getRootPath(),
+        'sPageTitle'    => gettext('Relatório da cantina'),
+        'sPageSubtitle' => gettext('Vendas por produto, equipe e dia'),
+        'erro'          => $erro,
+        'de'            => $de,
+        'ate'           => $ate,
+        'resumo'        => $resumo,
+        'formas'        => VendaDaCantina::formas(),
     ]);
 }
