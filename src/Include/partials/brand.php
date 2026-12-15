@@ -13,13 +13,13 @@ use ChurchCRM\view\ChurchLogo;
   <?= ChurchLogo::img(['class' => 'navbar-brand-image crm-brand-logo']) ?>
   <?php else: ?>
   <img src="<?= SystemURLs::getRootPath() ?>/Images/churchcrm-symbol-ink-blue.svg"
-       alt="<?= InputUtils::escapeAttribute(ChurchMetaData::getChurchName() ?: 'SARA') ?>"
+       alt="<?= InputUtils::escapeAttribute(ChurchMetaData::getChurchName() ?: 'Emauz') ?>"
        class="navbar-brand-image crm-brand-logo crm-brand-logo-light">
   <img src="<?= SystemURLs::getRootPath() ?>/Images/churchcrm-symbol-paper-blue.svg"
-       alt="<?= InputUtils::escapeAttribute(ChurchMetaData::getChurchName() ?: 'SARA') ?>"
+       alt="<?= InputUtils::escapeAttribute(ChurchMetaData::getChurchName() ?: 'Emauz') ?>"
        class="navbar-brand-image crm-brand-logo crm-brand-logo-dark">
   <span class="navbar-brand-text ps-2 fs-4 fw-bold">
-    <?= InputUtils::escapeHTML(ChurchMetaData::getChurchName() ?: 'SARA') ?>
+    <?= InputUtils::escapeHTML(ChurchMetaData::getChurchName() ?: 'Emauz') ?>
   </span>
   <?php endif; ?>
 </a>

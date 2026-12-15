@@ -11,5 +11,5 @@ use ChurchCRM\Service\SystemService;
 use ChurchCRM\Utils\InputUtils;
 
 ?>
-<b>SARA</b> &copy; <?= InputUtils::escapeHTML((string) SystemService::getCopyrightDate()) ?> ·
+<b>Emauz</b> &copy; <?= InputUtils::escapeHTML((string) SystemService::getCopyrightDate()) ?> ·
 <?= InputUtils::escapeHTML(gettext('baseado no')) ?> <a href="<?= InputUtils::escapeAttribute(SystemURLs::attributed('https://churchcrm.io', $copyrightAttribution)) ?>" target="_blank" rel="noopener noreferrer">ChurchCRM</a> (<?= InputUtils::escapeHTML(gettext('licença MIT')) ?>)

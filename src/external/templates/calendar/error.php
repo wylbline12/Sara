@@ -27,7 +27,7 @@ require SystemURLs::getDocumentRoot() . '/Include/HeaderNotLoggedIn.php';
     <div class="text-center mb-4">
       <a href="<?= InputUtils::escapeAttribute($rootPath) ?>/" class="text-decoration-none d-inline-block">
         <img src="<?= InputUtils::escapeAttribute($logoURL) ?>"
-             alt="<?= InputUtils::escapeAttribute($churchName ?: 'SARA') ?>"
+             alt="<?= InputUtils::escapeAttribute($churchName ?: 'Emauz') ?>"
              class="mb-2"
              style="max-width: 280px; height: auto;">
         <?php if ($churchName !== ''): ?>

@@ -10,7 +10,7 @@ if (!fs.existsSync(outDir)) {
   fs.mkdirSync(outDir, { recursive: true });
 }
 
-const outPath = path.join(outDir, `SARA-${version}.zip`);
+const outPath = path.join(outDir, `Emauz-${version}.zip`);
 const output = fs.createWriteStream(outPath);
 const archive = archiver('zip', { zlib: { level: 9 } });
 

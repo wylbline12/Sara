@@ -119,7 +119,7 @@ class AvisosPorWhatsApp
         if ($numero === null) {
             throw new InvalidArgumentException(gettext('Digite um celular com DDD, por exemplo (11) 98765-4321.'));
         }
-        $this->entregar($numero, gettext('Teste do SARA'), gettext('Se esta mensagem chegou, os avisos de escala vão chegar no WhatsApp.'), SystemURLs::getURL() . '/portal/');
+        $this->entregar($numero, gettext('Teste do Emauz'), gettext('Se esta mensagem chegou, os avisos de escala vão chegar no WhatsApp.'), SystemURLs::getURL() . '/portal/');
     }
 
     private function entregar(string $telefone, string $titulo, string $corpo, string $url): void

@@ -17,7 +17,7 @@ class ChurchLogo
     {
         $attributes = [
             'src' => ChurchMetaData::getChurchLogoPath(),
-            'alt' => ChurchMetaData::getChurchName() ?: 'SARA',
+            'alt' => ChurchMetaData::getChurchName() ?: 'Emauz',
         ] + $attributes;
 
         $html = '<img';
