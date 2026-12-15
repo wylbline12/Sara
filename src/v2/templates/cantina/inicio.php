@@ -13,7 +13,8 @@ $base = SystemURLs::getRootPath() . '/v2/cantina';
 <?php else : ?>
 
 <div class="mb-3"><a class="btn btn-outline-primary" href="<?= $base ?>/cozinha"><?= gettext('Pedidos e cozinha') ?></a>
-  <?php if ($gestao) : ?><a class="btn btn-outline-primary" href="<?= $base ?>/fiado"><?= gettext('Fiado e cobranças') ?></a><?php endif; ?></div>
+  <?php if ($gestao) : ?><a class="btn btn-outline-primary" href="<?= $base ?>/fiado"><?= gettext('Fiado e cobranças') ?></a><?php endif; ?>
+  <a class="btn btn-outline-primary" href="<?= $base ?>/relatorio"><?= gettext('Relatório de vendas') ?></a></div>
 
 <div class="card mb-3" id="cantinaDia">
   <div class="card-header"><h3 class="card-title"><?= gettext('Dia da cantina') ?></h3></div>

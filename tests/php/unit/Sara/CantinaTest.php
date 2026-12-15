@@ -69,3 +69,29 @@ Assert::same('entregue', VendaDaCantina::proximoStatus('entrega', 'saiu'));
 Assert::null(VendaDaCantina::proximoStatus('entrega', 'entregue'));
 Assert::null(VendaDaCantina::proximoStatus('balcao', 'entregue'));
 Assert::null(VendaDaCantina::proximoStatus('retirada', 'invalido'));
+
+use ChurchCRM\Sara\Cantina\RelatorioDaCantina;
+
+$rel = RelatorioDaCantina::agregar([
+    ['dia' => '2026-05-02', 'equipe' => 'Jovens', 'forma' => 'pix', 'totalCentavos' => 2500, 'cancelada' => false, 'itens' => [
+        ['nome' => 'Pastel', 'quantidade' => 2, 'precoCentavos' => 1000], ['nome' => 'Suco', 'quantidade' => 1, 'precoCentavos' => 500],
+    ]],
+    ['dia' => '2026-05-02', 'equipe' => 'Jovens', 'forma' => 'fiado', 'totalCentavos' => 1000, 'cancelada' => false, 'itens' => [
+        ['nome' => 'Pastel', 'quantidade' => 1, 'precoCentavos' => 1000],
+    ]],
+    ['dia' => '2026-05-09', 'equipe' => 'Casais', 'forma' => 'dinheiro', 'totalCentavos' => 500, 'cancelada' => false, 'itens' => [
+        ['nome' => 'Suco', 'quantidade' => 1, 'precoCentavos' => 500],
+    ]],
+    ['dia' => '2026-05-09', 'equipe' => 'Casais', 'forma' => 'pix', 'totalCentavos' => 9900, 'cancelada' => true, 'itens' => [
+        ['nome' => 'Bolo', 'quantidade' => 9, 'precoCentavos' => 1100],
+    ]],
+]);
+Assert::same(3, $rel['vendas']);
+Assert::same(4000, $rel['total']);
+Assert::same(['nome' => 'Pastel', 'quantidade' => 3, 'total' => 3000], $rel['porProduto'][0]);
+Assert::same(2, count($rel['porProduto']));
+Assert::same('Jovens', $rel['porEquipe'][0]['equipe']);
+Assert::same(3500, $rel['porEquipe'][0]['total']);
+Assert::same(['pix' => 2500, 'fiado' => 1000, 'dinheiro' => 500], $rel['porForma']);
+Assert::same(['2026-05-02', '2026-05-09'], array_column($rel['porDia'], 'dia'));
+Assert::same(0, RelatorioDaCantina::agregar([])['vendas']);
