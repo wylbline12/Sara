@@ -19,6 +19,7 @@ $app->group('/rede', function (RouteCollectorProxy $group): void {
     $group->post('/adicionar', 'adicionarNaRede')->add(new CSRFMiddleware());
     $group->post('/remover', 'removerDaRede')->add(new CSRFMiddleware());
     $group->post('/equipe', 'nomearEquipeDaRede')->add(new CSRFMiddleware());
+    $group->get('/equipe/{id:[0-9]+}', 'verEquipeDaRede');
 });
 
 function igrejaDaRede(): int
@@ -119,4 +120,43 @@ function nomearEquipeDaRede(Request $request, Response $response): Response
     }
 
     return voltarParaRede($response);
+}
+
+function verEquipeDaRede(Request $request, Response $response, array $args): Response
+{
+    $usuario = AuthenticationManager::getCurrentUser();
+    $erro = '';
+    $equipe = null;
+    $membros = [];
+    try {
+        $igreja = igrejaDaRede();
+        $lider = (int) $args['id'];
+        foreach (EquipeDaRede::visiveis($igreja, $usuario) as $candidata) {
+            if ($candidata['lider'] === $lider) {
+                $equipe = $candidata;
+            }
+        }
+        if ($equipe === null) {
+            throw new \RuntimeException(gettext('Equipe não encontrada na sua rede.'));
+        }
+        $ids = array_merge([$lider], RedeDeDiscipulado::ramo($igreja, $lider));
+        foreach (PersonQuery::create()->filterByIgrejaId($igreja)->filterById($ids)->orderByLastName()->orderByFirstName()->find() as $pessoa) {
+            $membros[] = [
+                'id'       => (int) $pessoa->getId(),
+                'nome'     => $pessoa->getFullName(),
+                'telefone' => (string) ($pessoa->getCellPhone() ?: $pessoa->getHomePhone()),
+                'lider'    => (int) $pessoa->getId() === $lider,
+            ];
+        }
+    } catch (\RuntimeException $e) {
+        $erro = $e->getMessage();
+    }
+
+    return (new PhpRenderer('templates/rede/'))->render($response, 'equipe.php', [
+        'sRootPath'     => SystemURLs::getRootPath(),
+        'sPageTitle'    => $equipe !== null ? $equipe['nome'] : gettext('Equipe'),
+        'sPageSubtitle' => gettext('Líder e todos os que estão abaixo dele na rede'),
+        'erro'          => $erro,
+        'membros'       => $membros,
+    ]);
 }
