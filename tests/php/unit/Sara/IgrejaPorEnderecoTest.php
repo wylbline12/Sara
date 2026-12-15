@@ -16,3 +16,6 @@ Assert::same([2], IgrejaContexto::acessoPeloEndereco([1, 2, 3], 2), 'quem tem v�
 Assert::same([2], IgrejaContexto::acessoPeloEndereco([2], 2));
 Assert::same([], IgrejaContexto::acessoPeloEndereco([1], 2), 'sem acesso à igreja do endereço, nada');
 Assert::same([], IgrejaContexto::acessoPeloEndereco([], 2));
+
+Assert::same([1, 2, 3], IgrejaContexto::acessoPeloEndereco([1, 2, 3], 2, true), 'o Master continua vendo todas as igrejas');
+Assert::same([], IgrejaContexto::acessoPeloEndereco([1, 3], 2, true));

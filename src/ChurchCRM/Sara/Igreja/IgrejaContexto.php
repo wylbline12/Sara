@@ -100,7 +100,7 @@ final class IgrejaContexto
         if ($acessiveis === null) {
             return null;
         }
-        $naSessao = isset($_SESSION[self::SESSAO]) ? (int) $_SESSION[self::SESSAO] : null;
+        $naSessao = isset($_SESSION[self::SESSAO]) ? (int) $_SESSION[self::SESSAO] : self::igrejaDoEndereco();
 
         return self::escolherAtiva($naSessao, $acessiveis);
     }
@@ -193,7 +193,7 @@ final class IgrejaContexto
             $ids = self::resolverAcesso($usuario);
             $doEndereco = self::igrejaDoEndereco();
             if ($doEndereco !== null) {
-                $ids = self::acessoPeloEndereco($ids, $doEndereco);
+                $ids = self::acessoPeloEndereco($ids, $doEndereco, $usuario->isAdmin());
                 if ($ids === []) {
                     $ids = [self::NENHUMA];
                 }
@@ -248,15 +248,20 @@ final class IgrejaContexto
     }
 
     /**
-     * Quem entra pelo endereço de uma igreja só vê essa igreja (o Master também). Sem acesso a ela, nada.
+     * Quem entra pelo endereço de uma igreja só vê essa igreja; sem acesso a ela, nada.
+     * O Master continua vendo todas (o endereço só define a igreja com que ele começa).
      *
      * @param int[] $acessiveis igrejas que o usuário alcança
      *
      * @return int[]
      */
-    public static function acessoPeloEndereco(array $acessiveis, int $igrejaDoEndereco): array
+    public static function acessoPeloEndereco(array $acessiveis, int $igrejaDoEndereco, bool $master = false): array
     {
-        return in_array($igrejaDoEndereco, $acessiveis, true) ? [$igrejaDoEndereco] : [];
+        if (!in_array($igrejaDoEndereco, $acessiveis, true)) {
+            return [];
+        }
+
+        return $master ? $acessiveis : [$igrejaDoEndereco];
     }
 
     /** Igreja cadastrada para o endereço atual (campo Endereço da igreja ou domínio do site), ou null se nenhuma. */
@@ -292,7 +297,7 @@ final class IgrejaContexto
             }
             self::$resolvendo = true;
             try {
-                return self::acessoPeloEndereco(self::resolverAcesso($usuario), $doEndereco) !== [];
+                return self::acessoPeloEndereco(self::resolverAcesso($usuario), $doEndereco, $usuario->isAdmin()) !== [];
             } finally {
                 self::$resolvendo = false;
             }
