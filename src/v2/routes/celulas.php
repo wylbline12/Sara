@@ -107,6 +107,12 @@ function verCelulas(Request $request, Response $response): Response
     $inativas = $equipe && ($request->getQueryParams()['inativas'] ?? '') === '1';
     $servico = new CelulaService();
     $lista = $igreja === null ? [] : $servico->lista($igreja, $equipe ? null : pessoaLogada(), $inativas);
+    $equipes = $igreja === null ? [] : \ChurchCRM\Sara\Rede\EquipeDaRede::visiveis($igreja, \ChurchCRM\Authentication\AuthenticationManager::getCurrentUser());
+    $equipePedida = \ChurchCRM\Sara\Rede\EquipeDaRede::pedida($equipes, $request->getQueryParams()['equipe'] ?? null);
+    if ($igreja !== null && $equipePedida !== null) {
+        $doTime = \ChurchCRM\Sara\Rede\EquipeDaRede::idsDaEquipe($igreja, $equipePedida);
+        $lista = array_values(array_filter($lista, static fn (array $linha): bool => in_array((int) $linha['celula']->getLiderId(), $doTime, true)));
+    }
 
     return (new PhpRenderer('templates/celulas/'))->render($response, 'lista.php', paginaDeCelulas(
         gettext('Células'),
@@ -117,6 +123,8 @@ function verCelulas(Request $request, Response $response): Response
         'lista'     => $lista,
         'resumo'    => $servico->resumo($lista),
         'inativas'  => $inativas,
+        'equipes'   => $equipes,
+        'equipePedida' => $equipePedida,
     ]);
 }
 

@@ -36,6 +36,7 @@ $iniciais = static function (string $nome): string {
     <div class="alert alert-info"><?= gettext('Escolha uma igreja no seletor do topo para ver o acompanhamento dos visitantes dela.') ?></div>
 <?php else : ?>
 <div id="consolidacao">
+    <?php include __DIR__ . "/../rede/_filtro-equipe.php"; ?>
     <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
         <div class="btn-group" role="group" aria-label="<?= gettext('Quem aparece') ?>">
             <a class="btn <?= $meus ? 'btn-outline-secondary' : 'btn-secondary' ?>" href="<?= $raiz ?>/v2/consolidacao"><?= gettext('Todos') ?></a>

@@ -25,6 +25,7 @@ $selo = [
     <div class="alert alert-info"><?= gettext('Escolha uma igreja no seletor do topo para ver as células dela.') ?></div>
 <?php else : ?>
 <div id="celulas">
+    <?php include __DIR__ . "/../rede/_filtro-equipe.php"; ?>
     <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
         <?php if ($equipe) : ?>
             <a class="btn btn-primary" href="<?= $raiz ?>/v2/celulas/nova" id="celulasNova"><i class="fa-solid fa-plus me-1"></i><?= gettext('Nova célula') ?></a>
