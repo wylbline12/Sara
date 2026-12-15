@@ -36,12 +36,12 @@
                 {% set condicao %}{% if p.condicao %} data-depende="{{ p.condicao.pergunta }}" data-valores="{{ p.condicao.valores|json_encode }}"{% if p.obrigatoria %} data-obrigatoria{% endif %}{% endif %}{% endset %}
                 {% set quando %}{% if p.quando %}<p class="site-pergunta-quando">{{ p.quando }}</p>{% endif %}{% endset %}
                 {% set marca %}{% if p.obrigatoria %} <span class="site-obrigatoria" title="{{ gettext('obrigatória') }}">*</span>{% else %} <span class="site-opcional">{{ gettext('opcional') }}</span>{% endif %}{% endset %}
-                {% if p.tipo in ['unica', 'multipla', 'escala', 'nps'] %}
+                {% if p.tipo in ['unica', 'simnao', 'multipla', 'escala', 'nps'] %}
                 <fieldset class="site-pergunta" data-pergunta="{{ p.id }}"{{ condicao }}{% if p.ajuda %} aria-describedby="{{ campo }}-ajuda"{% endif %}>
                     <legend><span class="site-pergunta-numero">{{ loop.index }}</span>{{ p.titulo }}{{ marca }}</legend>
                     {{ quando }}
                     {% if p.ajuda %}<p class="site-pergunta-ajuda" id="{{ campo }}-ajuda">{{ p.ajuda }}</p>{% endif %}
-                    {% if p.tipo == 'unica' %}
+                    {% if p.tipo in ['unica', 'simnao'] %}
                         <div class="site-opcoes">
                             {% for o in p.opcoes %}<label class="site-opcao"><input type="radio" name="{{ nome }}" value="{{ o }}"{% if valor == o %} checked{% endif %}{% if p.obrigatoria and not p.condicao %} required{% endif %}> <span>{{ o }}</span></label>{% endfor %}
                         </div>
@@ -69,6 +69,13 @@
                         <textarea id="{{ campo }}" name="{{ nome }}" rows="4" maxlength="5000"{% if p.obrigatoria and not p.condicao %} required{% endif %}{% if p.ajuda %} aria-describedby="{{ campo }}-ajuda"{% endif %}>{{ valor }}</textarea>
                     {% elseif p.tipo == 'data' %}
                         <input id="{{ campo }}" name="{{ nome }}" type="date" value="{{ valor }}"{% if p.obrigatoria and not p.condicao %} required{% endif %}{% if p.ajuda %} aria-describedby="{{ campo }}-ajuda"{% endif %}>
+                    {% elseif p.tipo == 'lista' %}
+                        <select id="{{ campo }}" name="{{ nome }}"{% if p.obrigatoria and not p.condicao %} required{% endif %}{% if p.ajuda %} aria-describedby="{{ campo }}-ajuda"{% endif %}>
+                            <option value="">{{ gettext('Escolha uma opção') }}</option>
+                            {% for o in p.opcoes %}<option value="{{ o }}"{% if valor == o %} selected{% endif %}>{{ o }}</option>{% endfor %}
+                        </select>
+                    {% elseif p.tipo in ['numero', 'email', 'telefone'] %}
+                        <input id="{{ campo }}" name="{{ nome }}" type="{{ p.tipo == 'numero' ? 'text' : (p.tipo == 'email' ? 'email' : 'tel') }}"{% if p.tipo == 'numero' %} inputmode="decimal"{% endif %} maxlength="100" value="{{ valor }}"{% if p.obrigatoria and not p.condicao %} required{% endif %}{% if p.ajuda %} aria-describedby="{{ campo }}-ajuda"{% endif %}>
                     {% else %}
                         <input id="{{ campo }}" name="{{ nome }}" type="text" maxlength="300" value="{{ valor }}"{% if p.obrigatoria and not p.condicao %} required{% endif %}{% if p.ajuda %} aria-describedby="{{ campo }}-ajuda"{% endif %}>
                     {% endif %}

@@ -29,7 +29,9 @@ use Propel\Runtime\Propel;
  */
 final class QuestionarioService
 {
-    public const TIPOS = ['unica', 'multipla', 'escala', 'nps', 'texto', 'paragrafo', 'data'];
+    public const TIPOS = ['unica', 'multipla', 'lista', 'simnao', 'escala', 'nps', 'texto', 'paragrafo', 'numero', 'email', 'telefone', 'data'];
+    /** Tipos em que a pessoa escolhe entre opções (e que podem servir de condição para outra pergunta). */
+    public const COM_OPCOES = ['unica', 'multipla', 'lista', 'simnao'];
     public const RASCUNHO = 'rascunho';
     public const ABERTO = 'aberto';
     public const ENCERRADO = 'encerrado';
@@ -53,6 +55,11 @@ final class QuestionarioService
         return match ($tipo) {
             'unica' => gettext('Escolha única'),
             'multipla' => gettext('Caixas de seleção'),
+            'lista' => gettext('Lista suspensa'),
+            'simnao' => gettext('Sim ou não'),
+            'numero' => gettext('Número'),
+            'email' => gettext('E-mail'),
+            'telefone' => gettext('Telefone'),
             'escala' => gettext('Escala de 1 a 5'),
             'nps' => gettext('Nota de 0 a 10'),
             'texto' => gettext('Resposta curta'),
@@ -108,7 +115,9 @@ final class QuestionarioService
             $idsOriginais[$original] ??= $id;
 
             $opcoes = [];
-            if (in_array($tipo, ['unica', 'multipla'], true)) {
+            if ($tipo === 'simnao') {
+                $opcoes = ['Sim', 'Não'];
+            } elseif (in_array($tipo, self::COM_OPCOES, true)) {
                 foreach (is_array($pergunta['opcoes'] ?? null) ? $pergunta['opcoes'] : [] as $opcao) {
                     $opcao = self::texto($opcao, 200);
                     if ($opcao !== '' && !in_array($opcao, $opcoes, true)) {
@@ -123,7 +132,7 @@ final class QuestionarioService
                 }
             }
             $condicao = self::condicao($pergunta['condicao'] ?? null, $idsOriginais, $escolhas, $id, $numero);
-            if (in_array($tipo, ['unica', 'multipla'], true)) {
+            if (in_array($tipo, self::COM_OPCOES, true)) {
                 $escolhas[$id] = $opcoes;
             }
             $comRotulos = in_array($tipo, ['escala', 'nps'], true);
@@ -163,12 +172,15 @@ final class QuestionarioService
             }
             $valor = $enviado[$id] ?? null;
             $resposta = match ((string) $pergunta['tipo']) {
-                'unica' => is_string($valor) && in_array($valor, $pergunta['opcoes'], true) ? $valor : null,
+                'unica', 'lista', 'simnao' => is_string($valor) && in_array($valor, $pergunta['opcoes'], true) ? $valor : null,
                 'multipla' => self::marcadas($valor, $pergunta['opcoes']),
                 'escala' => self::nota($valor, 1, 5),
                 'nps' => self::nota($valor, 0, 10),
                 'texto' => self::texto($valor, 300),
                 'paragrafo' => self::texto($valor, 5000, true),
+                'numero' => self::formatado('numero', $valor, $pergunta['titulo']),
+                'email' => self::formatado('email', $valor, $pergunta['titulo']),
+                'telefone' => self::formatado('telefone', $valor, $pergunta['titulo']),
                 'data' => DateTimeUtils::parseIsoDate($valor),
                 default => null,
             };
@@ -698,6 +710,25 @@ final class QuestionarioService
         $nota = (int) $valor;
 
         return $nota >= $minimo && $nota <= $maximo ? $nota : null;
+    }
+
+    /** Número, e-mail ou telefone: vazio passa (a obrigatoriedade é conferida depois); preenchido e inválido avisa. */
+    private static function formatado(string $tipo, mixed $valor, string $titulo): string
+    {
+        $texto = self::texto($valor, 100);
+        if ($texto === '') {
+            return '';
+        }
+        $limpo = match ($tipo) {
+            'numero' => preg_match('/^-?\d{1,15}([.,]\d{1,6})?$/', $texto) === 1 ? str_replace(',', '.', $texto) : null,
+            'email' => filter_var($texto, FILTER_VALIDATE_EMAIL) !== false ? mb_strtolower($texto) : null,
+            default => preg_match('/^\+?[\d\s().-]{8,20}$/', $texto) === 1 && strlen((string) preg_replace('/\D/', '', $texto)) >= 8 ? $texto : null,
+        };
+        if ($limpo === null) {
+            throw new InvalidArgumentException(sprintf(gettext('Confira a resposta de: %s'), $titulo));
+        }
+
+        return $limpo;
     }
 
     private static function texto(mixed $valor, int $maximo, bool $varias = false): string

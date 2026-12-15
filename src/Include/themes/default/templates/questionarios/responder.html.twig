@@ -47,11 +47,11 @@
                 </legend>
                 {% if p.quando %}<p class="site-pergunta-quando form-text">{{ p.quando }}</p>{% endif %}
                 {% if p.ajuda %}<p class="form-text mt-0" id="{{ campo }}-ajuda">{{ p.ajuda }}</p>{% endif %}
-                {% if p.tipo == 'unica' or p.tipo == 'multipla' %}
+                {% if p.tipo == 'unica' or p.tipo == 'simnao' or p.tipo == 'multipla' %}
                 <div class="form-selectgroup form-selectgroup-boxes d-flex flex-column">
                     {% for o in p.opcoes %}
                     <label class="form-selectgroup-item flex-fill">
-                        <input class="form-selectgroup-input" type="{{ p.tipo == 'unica' ? 'radio' : 'checkbox' }}" name="{{ nome }}{{ p.tipo == 'multipla' ? '[]' : '' }}" value="{{ o }}"{% if (p.tipo == 'unica' and valor == o) or (p.tipo == 'multipla' and valor is iterable and o in valor) %} checked{% endif %}{% if exigir and p.tipo == 'unica' %} required{% endif %}>
+                        <input class="form-selectgroup-input" type="{{ p.tipo == 'multipla' ? 'checkbox' : 'radio' }}" name="{{ nome }}{{ p.tipo == 'multipla' ? '[]' : '' }}" value="{{ o }}"{% if (p.tipo != 'multipla' and valor == o) or (p.tipo == 'multipla' and valor is iterable and o in valor) %} checked{% endif %}{% if exigir and p.tipo != 'multipla' %} required{% endif %}>
                         <span class="form-selectgroup-label d-flex align-items-center p-3">
                             <span class="me-3"><span class="form-selectgroup-check"></span></span>
                             <span class="form-selectgroup-label-content">{{ o }}</span>
@@ -77,6 +77,13 @@
                 <textarea class="form-control" id="{{ campo }}" name="{{ nome }}" rows="4" maxlength="5000" aria-label="{{ p.titulo }}"{% if exigir %} required{% endif %}>{{ valor }}</textarea>
                 {% elseif p.tipo == 'data' %}
                 <input class="form-control portal-campo-curto" id="{{ campo }}" name="{{ nome }}" type="date" value="{{ valor }}" aria-label="{{ p.titulo }}"{% if exigir %} required{% endif %}>
+                {% elseif p.tipo == 'lista' %}
+                <select class="form-select" id="{{ campo }}" name="{{ nome }}" aria-label="{{ p.titulo }}"{% if exigir %} required{% endif %}>
+                    <option value="">{{ gettext('Escolha uma opção') }}</option>
+                    {% for o in p.opcoes %}<option value="{{ o }}"{% if valor == o %} selected{% endif %}>{{ o }}</option>{% endfor %}
+                </select>
+                {% elseif p.tipo in ['numero', 'email', 'telefone'] %}
+                <input class="form-control" id="{{ campo }}" name="{{ nome }}" type="{{ p.tipo == 'numero' ? 'text' : (p.tipo == 'email' ? 'email' : 'tel') }}"{% if p.tipo == 'numero' %} inputmode="decimal"{% endif %} maxlength="100" value="{{ valor }}" aria-label="{{ p.titulo }}"{% if exigir %} required{% endif %}>
                 {% else %}
                 <input class="form-control" id="{{ campo }}" name="{{ nome }}" type="text" maxlength="300" value="{{ valor }}" aria-label="{{ p.titulo }}"{% if exigir %} required{% endif %}>
                 {% endif %}
