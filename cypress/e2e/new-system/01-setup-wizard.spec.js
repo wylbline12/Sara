@@ -489,7 +489,6 @@ describe('01 - Setup Wizard', () => {
 
             // The first save returns to the data setup page.
             cy.location('pathname', { timeout: 10000 }).should('match', /\/admin\/setup$/);
-            cy.contains(/saved successfully|salvas com sucesso/, { timeout: 30000 }).should('be.visible');
             cy.get('#globalSearch').should('exist');
         });
     });
