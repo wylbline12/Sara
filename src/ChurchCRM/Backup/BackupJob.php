@@ -3,6 +3,7 @@
 namespace ChurchCRM\Backup;
 
 use ChurchCRM\Bootstrapper;
+use ChurchCRM\Sara\Backup\CofreDeBackup;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\SystemService;
 use ChurchCRM\Utils\ExecutionTime;
@@ -23,9 +24,14 @@ class BackupJob extends JobBase
     public bool $ExceedsUploadLimit = false;
 
     private string $tempDir;
+    private ?string $senha;
 
-    public function __construct(string $BaseName, string $BackupType)
+    public function __construct(string $BaseName, string $BackupType, ?string $senha = null)
     {
+        $this->senha = $senha !== null && $senha !== '' ? $senha : null;
+        if ($this->senha !== null) {
+            CofreDeBackup::validarSenha($this->senha);
+        }
         $this->BackupType = $BackupType;
         // Private per-job temp directory (0700) with random name
         $this->tempDir = sys_get_temp_dir() . '/churchcrm_backup_' . bin2hex(random_bytes(8));
@@ -200,6 +206,12 @@ class BackupJob extends JobBase
             $this->captureSQLFile($this->BackupFile);
         } elseif ($this->BackupType == BackupType::GZSQL) {
             $this->createGZSql();
+        }
+        if ($this->senha !== null) {
+            $cifrado = new \SplFileInfo($this->BackupFile->getPathname() . '.' . CofreDeBackup::EXTENSAO);
+            CofreDeBackup::cifrar($this->BackupFile->getPathname(), $cifrado->getPathname(), $this->senha);
+            unlink($this->BackupFile->getPathname());
+            $this->BackupFile = $cifrado;
         }
         $time->end();
         $percentExecutionTime = (($time->getMilliseconds() / 1000) / ini_get('max_execution_time')) * 100;

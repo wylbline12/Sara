@@ -4,6 +4,7 @@ namespace ChurchCRM\Backup;
 
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Sara\Backup\CofreDeBackup;
 use ChurchCRM\Service\InstallSetupService;
 use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\model\ChurchCRM\ConfigQuery;
@@ -47,6 +48,7 @@ class RestoreJob extends JobBase
         LoggerUtils::getAppLogger()->debug('Moving ' . $rawUploadedFile['tmp_name'] . ' to ' . $this->RestoreFile);
         move_uploaded_file($rawUploadedFile['tmp_name'], $this->RestoreFile);
         LoggerUtils::getAppLogger()->debug('File move complete');
+        $this->decifrarSeNecessario();
         $this->discoverBackupType();
         LoggerUtils::getAppLogger()->debug('Detected backup type: ' . $this->BackupType);
         LoggerUtils::getAppLogger()->info('Restore job created; ready to execute');
@@ -65,9 +67,9 @@ class RestoreJob extends JobBase
         $filename = basename($filename);
         
         // Validate against allowed backup file patterns (strict whitelist)
-        if (!preg_match('/^[\w\-\.]+\.(sql|sql\.gz|tar\.gz)$/i', $filename)) {
+        if (!preg_match('/^[\w\-\.]+\.(sql|sql\.gz|tar\.gz)(\.enc)?$/i', $filename)) {
             LoggerUtils::getAppLogger()->warning('Blocked invalid backup filename: ' . $filename);
-            throw new \Exception('Invalid backup file. Only .sql, .sql.gz, .tar.gz files are allowed.', 400);
+            throw new \Exception('Invalid backup file. Only .sql, .sql.gz, .tar.gz files (or the same with .enc) are allowed.', 400);
         }
         
         return $filename;
@@ -88,12 +90,27 @@ class RestoreJob extends JobBase
             $mimeType = finfo_file($finfo, $tmpPath);
             
             // Allow common backup file MIME types
-            $allowedMimeTypes = ['application/gzip', 'application/x-gzip', 'text/plain', 'text/x-sql', 'application/sql', 'application/x-tar'];
+            $allowedMimeTypes = ['application/gzip', 'application/x-gzip', 'text/plain', 'text/x-sql', 'application/sql', 'application/x-tar', 'application/octet-stream'];
             if (!in_array($mimeType, $allowedMimeTypes)) {
                 LoggerUtils::getAppLogger()->warning('Blocked file with invalid MIME type: ' . $mimeType);
                 throw new \Exception('Invalid file type. The uploaded file does not appear to be a valid backup file.', 400);
             }
         }
+    }
+
+    /** Backup cifrado pelo Emauz (.enc): abre com a senha informada e segue como o arquivo original. */
+    private function decifrarSeNecessario(): void
+    {
+        if (strtolower($this->RestoreFile->getExtension()) !== CofreDeBackup::EXTENSAO) {
+            return;
+        }
+        $aberto = new \SplFileInfo(substr($this->RestoreFile->getPathname(), 0, -strlen('.' . CofreDeBackup::EXTENSAO)));
+        try {
+            CofreDeBackup::decifrar($this->RestoreFile->getPathname(), $aberto->getPathname(), (string) ($_POST['senha'] ?? ''));
+        } finally {
+            unlink($this->RestoreFile->getPathname());
+        }
+        $this->RestoreFile = $aberto;
     }
 
     private function discoverBackupType(): void
