@@ -52,6 +52,15 @@ function verQuadroDeConsolidacao(Request $request, Response $response): Response
     $busca = trim((string) ($parametros['buscar'] ?? ''));
     $servico = new ConsolidacaoService();
     $flash = FlashService::take();
+    $equipes = $igreja === null ? [] : \ChurchCRM\Sara\Rede\EquipeDaRede::visiveis($igreja, AuthenticationManager::getCurrentUser());
+    $equipePedida = \ChurchCRM\Sara\Rede\EquipeDaRede::pedida($equipes, $parametros['equipe'] ?? null);
+    $quadro = $igreja === null ? [] : $servico->quadro($igreja, $meus ? $usuario : null);
+    if ($igreja !== null && $equipePedida !== null) {
+        $doTime = \ChurchCRM\Sara\Rede\EquipeDaRede::idsDaEquipe($igreja, $equipePedida);
+        foreach ($quadro as $etapa => $linhas) {
+            $quadro[$etapa] = array_values(array_filter($linhas, static fn (array $l): bool => in_array((int) $l['acompanhamento']->getResponsavelId(), $doTime, true)));
+        }
+    }
 
     return (new PhpRenderer('templates/consolidacao/'))->render($response, 'quadro.php', [
         'sRootPath'     => SystemURLs::getRootPath(),
@@ -59,7 +68,9 @@ function verQuadroDeConsolidacao(Request $request, Response $response): Response
         'sPageSubtitle' => gettext('Cada visitante acompanhado até se tornar membro: quem cuida, quando falar de novo e o que já foi conversado'),
         'aBreadcrumbs'  => PageHeader::breadcrumbs([[gettext('Pessoas'), '/people/dashboard'], [gettext('Consolidação')]]),
         'semIgreja'     => $igreja === null,
-        'quadro'        => $igreja === null ? [] : $servico->quadro($igreja, $meus ? $usuario : null),
+        'quadro'        => $quadro,
+        'equipes'       => $equipes,
+        'equipePedida'  => $equipePedida,
         'responsaveis'  => $igreja === null ? [] : array_column($servico->responsaveis($igreja), 'nome', 'id'),
         'meus'          => $meus,
         'busca'         => $busca,

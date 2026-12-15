@@ -106,6 +106,24 @@ class EquipeDaRede
         return array_map(static fn (int $l): array => ['lider' => $l, 'nome' => $nomes[$l]], $lideres);
     }
 
+    /**
+     * A equipe pedida na tela (id do líder), só se o usuário puder vê-la; senão null.
+     *
+     * @param list<array{lider: int, nome: string, membros: int}> $visiveis
+     */
+    public static function pedida(array $visiveis, mixed $valor): ?int
+    {
+        $id = (int) (is_scalar($valor) ? $valor : 0);
+
+        return $id > 0 && in_array($id, array_column($visiveis, 'lider'), true) ? $id : null;
+    }
+
+    /** @return list<int> o líder e todos abaixo dele */
+    public static function idsDaEquipe(int $igrejaId, int $liderId): array
+    {
+        return array_merge([$liderId], RedeDeDiscipulado::ramo($igrejaId, $liderId));
+    }
+
     /** @throws \InvalidArgumentException */
     public static function salvarNome(int $igrejaId, User $operador, int $liderId, string $nome): Equipe
     {
