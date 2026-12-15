@@ -88,6 +88,11 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                     </label>
                 </div>
             </div>
+            <div class="mb-3">
+                <label class="form-label" for="backupSenha"><?= gettext('Password to encrypt the backup (optional)') ?></label>
+                <input type="password" class="form-control" id="backupSenha" autocomplete="new-password" minlength="8">
+                <small class="form-text text-secondary"><?= gettext('With a password, the file is encrypted and ends in .enc. Without the password nobody can open it, not even us: store it somewhere safe.') ?></small>
+            </div>
         </div>
         <div class="card-footer">
             <div class="row">

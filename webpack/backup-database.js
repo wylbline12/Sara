@@ -56,6 +56,10 @@ function doBackup(isRemote) {
   var formData = {
     BackupType: $("input[name=archiveType]:checked").val(),
   };
+  const senha = $("#backupSenha").val();
+  if (senha && !isRemote) {
+    formData.Senha = senha;
+  }
 
   setStatus("running");
   $("#resultFiles").empty();

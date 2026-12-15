@@ -63,7 +63,7 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
             $input = $request->getParsedBody();
             $BaseName = preg_replace('/[^a-zA-Z0-9\-_]/', '', SystemConfig::getValue('sChurchName')) . '-' . date(SystemConfig::getValue('sDateFilenameFormat'));
             $BackupType = $input['BackupType'];
-            $Backup = new BackupJob($BaseName, $BackupType);
+            $Backup = new BackupJob($BaseName, $BackupType, isset($input['Senha']) ? (string) $input['Senha'] : null);
             $Backup->execute();
 
             return SlimUtils::renderJSON(

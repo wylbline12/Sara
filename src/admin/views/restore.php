@@ -66,11 +66,11 @@ $isOnboarding = $isOnboarding ?? false;
             <div class="mb-3">
                 <label class="form-label required"><?= gettext('Select Backup File') ?></label>
                 <div id="dropzone" class="dropzone-area text-center p-4 rounded">
-                    <input type="file" name="restoreFile" id="restoreFile" class="d-none" accept=".sql,.gz">
+                    <input type="file" name="restoreFile" id="restoreFile" class="d-none" accept=".sql,.gz,.enc">
                     <i class="fa-solid fa-cloud-upload-alt mb-3 admin-icon-md"></i>
                     <p class="mb-1"><?= gettext('Drag and drop your backup file here') ?></p>
                     <p class="text-secondary mb-0"><?= gettext('or click to browse') ?></p>
-                    <small class="text-secondary"><?= gettext('Supported formats') ?>: .sql, .sql.gz, .tar.gz</small>
+                    <small class="text-secondary"><?= gettext('Supported formats') ?>: .sql, .sql.gz, .tar.gz, .enc</small>
                 </div>
                 <div id="fileInfo" class="card card-sm mt-2 d-none">
                     <div class="card-body py-2 px-3">
@@ -83,6 +83,10 @@ $isOnboarding = $isOnboarding ?? false;
                 <small class="form-text text-secondary">
                     <?= gettext('Maximum upload size') ?>: <strong><?= $maxUploadSize ?></strong>
                 </small>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="restoreSenha"><?= gettext('Backup password (only for .enc files)') ?></label>
+                <input type="password" class="form-control" name="senha" id="restoreSenha" autocomplete="off">
             </div>
         </div>
         <div class="card-footer">
