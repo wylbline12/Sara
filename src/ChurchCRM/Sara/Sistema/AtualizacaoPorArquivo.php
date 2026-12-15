@@ -24,6 +24,9 @@ class AtualizacaoPorArquivo
             return null;
         }
         $json = $zip->getFromName('churchcrm/composer.json');
+        if ($json === false) {
+            $json = $zip->getFromName('composer.json');
+        }
         $zip->close();
         if ($json === false) {
             return null;

@@ -676,6 +676,13 @@ class ChurchCRMReleaseManager
 
                 // Verify the extracted directory exists
                 $extractedChurchCRM = $upgradeDir . '/churchcrm';
+                if (!is_dir($extractedChurchCRM) && is_file($upgradeDir . '/composer.json')) {
+                    $entradas = array_diff((array) scandir($upgradeDir), ['.', '..']);
+                    mkdir($extractedChurchCRM);
+                    foreach ($entradas as $entrada) {
+                        rename($upgradeDir . '/' . $entrada, $extractedChurchCRM . '/' . $entrada);
+                    }
+                }
                 if (!is_dir($extractedChurchCRM)) {
                     $logger->error('Extraction completed but expected directory not found', [
                         'upgradeDir' => $upgradeDir,
