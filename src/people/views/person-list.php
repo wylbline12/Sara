@@ -223,6 +223,23 @@ $statusLinks = [
     </div>
     <div id="people-filters" class="collapse">
         <div class="card-body border-bottom bg-body-tertiary">
+        <?php if (!empty($equipes)) : ?>
+        <form method="get" class="row g-2 align-items-end mb-3" id="filtro-equipe">
+            <?php foreach ($_GET as $chave => $valor) : if ($chave === 'Equipe' || !is_scalar($valor)) { continue; } ?>
+            <input type="hidden" name="<?= InputUtils::escapeAttribute((string) $chave) ?>" value="<?= InputUtils::escapeAttribute((string) $valor) ?>">
+            <?php endforeach; ?>
+            <div class="col-12 col-sm-6 col-lg-4">
+                <label class="form-label" for="filtro-equipe-lista"><?= gettext('Equipe') ?></label>
+                <select class="form-select" id="filtro-equipe-lista" name="Equipe">
+                    <option value=""><?= gettext('Todas as equipes') ?></option>
+                    <?php foreach ($equipes as $eq) : ?>
+                    <option value="<?= (int) $eq['lider'] ?>"<?= (int) $filterByEquipe === (int) $eq['lider'] ? ' selected' : '' ?>><?= InputUtils::escapeHTML($eq['nome']) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <div class="col-auto"><button class="btn btn-primary" type="submit"><?= gettext('Filtrar') ?></button></div>
+        </form>
+        <?php endif; ?>
         <div class="row g-3">
             <!-- Demographics and Classification Row -->
             <div class="col-12 col-sm-6 col-lg-3">

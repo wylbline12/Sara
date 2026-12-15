@@ -265,6 +265,19 @@ function listPeople(Request $request, Response $response, array $args): Response
         }
     }
 
+    $equipes = [];
+    $filterByEquipe = 0;
+    $igrejaAtiva = \ChurchCRM\Sara\Igreja\IgrejaContexto::ativaId();
+    if ($igrejaAtiva !== null && $igrejaAtiva !== \ChurchCRM\Sara\Igreja\IgrejaContexto::TODAS) {
+        $equipes = \ChurchCRM\Sara\Rede\EquipeDaRede::visiveis($igrejaAtiva, AuthenticationManager::getCurrentUser());
+        $pedida = InputUtils::filterInt($_GET['Equipe'] ?? 0);
+        if ($pedida > 0 && in_array($pedida, array_column($equipes, 'lider'), true)) {
+            $filterByEquipe = $pedida;
+            $members->filterById(array_merge([$pedida], \ChurchCRM\Sara\Rede\RedeDeDiscipulado::ramo($igrejaAtiva, $pedida)));
+            $sMode = $sMode . ' - ' . \ChurchCRM\Sara\Rede\EquipeDaRede::nome($igrejaAtiva, $pedida);
+        }
+    }
+
     $personService = new PersonService();
     $members = $members->find();
     Person::loadPhotoGuids($members);
@@ -287,6 +300,8 @@ function listPeople(Request $request, Response $response, array $args): Response
         'filterByGender'                  => $filterByGender,
         'filterByGradeId'                 => $filterByGradeId,
         'familyActiveStatus'              => $familyActiveStatus,
+        'equipes'                        => $equipes,
+        'filterByEquipe'                 => $filterByEquipe,
         'genderDataCheckCount'            => $personService->getMissingGenderDataCount(),
         'roleDataCheckCount'              => $personService->getMissingRoleDataCount(),
         'classificationDataCheckCount'    => $personService->getMissingClassificationDataCount(),
