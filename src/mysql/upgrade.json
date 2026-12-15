@@ -363,5 +363,10 @@
     "versions": ["7.9.0.35"],
     "scripts": ["/mysql/upgrade/7.9.0.36-sara-cantina-lider.sql"],
     "dbVersion": "7.9.0.36"
+  },
+  "sara-7.9.0.37": {
+    "versions": ["7.9.0.36"],
+    "scripts": ["/mysql/upgrade/7.9.0.37-sara-sem-mudanca-de-banco.sql"],
+    "dbVersion": "7.9.0.37"
   }
 }
