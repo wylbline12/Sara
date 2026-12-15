@@ -11,6 +11,7 @@ use ChurchCRM\Sara\Cantina\RelatorioDaCantina;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Sara\Cantina\VendaDaCantina;
 use ChurchCRM\Sara\Igreja\IgrejaContexto;
+use ChurchCRM\Sara\Rede\EquipeDaRede;
 use ChurchCRM\Sara\Rede\RedeDeDiscipulado;
 use ChurchCRM\Service\FlashService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
@@ -114,6 +115,7 @@ function verCantina(Request $request, Response $response): Response
         'diaAberto'          => $diaAberto,
         'cardapio'           => $diaAberto !== null ? DiaDaCantina::cardapio($diaAberto) : [],
         'vendasDoDia'       => $diaAberto !== null ? VendaDaCantina::doDia($igreja, $diaAberto) : [],
+        'equipesDaRede'     => $erro === '' ? EquipeDaRede::visiveis($igreja, AuthenticationManager::getCurrentUser()) : [],
         'equipeSugerida'     => $erro === '' ? DiaDaCantina::equipeSugerida($hoje) : '',
         'ultimosDias'        => $ultimosDias,
         'totaisDosDias'      => $totaisDosDias,
@@ -174,7 +176,11 @@ function abrirDiaDaCantina(Request $request, Response $response): Response
 {
     try {
         $igreja = igrejaDaCantina($request);
-        DiaDaCantina::abrir($igreja, (int) AuthenticationManager::getCurrentUser()->getId(), (array) $request->getParsedBody(), new \DateTimeImmutable(), (int) AuthenticationManager::getCurrentUser()->getPersonId());
+        $dadosDoDia = (array) $request->getParsedBody();
+        if ((int) ($dadosDoDia['lider'] ?? 0) > 0 && !in_array((int) $dadosDoDia['lider'], array_column(EquipeDaRede::visiveis($igreja, AuthenticationManager::getCurrentUser()), 'lider'), true)) {
+            throw new \InvalidArgumentException(gettext('Escolha uma equipe da sua rede.'));
+        }
+        DiaDaCantina::abrir($igreja, (int) AuthenticationManager::getCurrentUser()->getId(), $dadosDoDia, new \DateTimeImmutable(), (int) AuthenticationManager::getCurrentUser()->getPersonId());
         FlashService::set(gettext('Dia da cantina aberto.'));
     } catch (\InvalidArgumentException | \RuntimeException $e) {
         FlashService::set($e->getMessage(), 'danger');

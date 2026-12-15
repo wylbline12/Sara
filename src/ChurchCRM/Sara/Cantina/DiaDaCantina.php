@@ -88,6 +88,10 @@ class DiaDaCantina
         if (self::aberto($igrejaId) !== null) {
             throw new \InvalidArgumentException(gettext('Já existe um dia de cantina aberto. Feche-o antes de abrir outro.'));
         }
+        $lider = (int) ($dados['lider'] ?? 0);
+        if ($lider > 0) {
+            $dados['equipe'] = \ChurchCRM\Sara\Rede\EquipeDaRede::nome($igrejaId, $lider);
+        }
         $equipe = trim((string) ($dados['equipe'] ?? ''));
         if ($equipe === '') {
             throw new \InvalidArgumentException(gettext('Informe a equipe responsável pelo dia.'));
@@ -112,7 +116,7 @@ class DiaDaCantina
             ->setIgrejaId($igrejaId)
             ->setData($agora->format('Y-m-d'))
             ->setEquipe(mb_substr($equipe, 0, 80))
-            ->setLiderId(self::liderDaEquipe($equipe, $agora, $usuarioPessoaId))
+            ->setLiderId($lider > 0 ? $lider : self::liderDaEquipe($equipe, $agora, $usuarioPessoaId))
             ->setCaixaInicial($caixa)
             ->setAbertoEm($agora)
             ->setAbertoPor($usuarioId > 0 ? $usuarioId : null);

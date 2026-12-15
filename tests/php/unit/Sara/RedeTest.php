@@ -44,3 +44,11 @@ Assert::false(EscopoDeRede::papeisRestringem([]));
 Assert::false(EscopoDeRede::papeisRestringem(['pastor']));
 Assert::false(EscopoDeRede::papeisRestringem(['lider_celula', 'secretaria']));
 Assert::false(EscopoDeRede::papeisRestringem(['tesouraria']));
+
+use ChurchCRM\Sara\Rede\EquipeDaRede;
+
+$filhosEq = [1 => [2, 3], 2 => [4], 3 => [4]];
+Assert::same([1, 2, 3], EquipeDaRede::lideresDe($filhosEq, 4));
+Assert::same([1], EquipeDaRede::lideresDe($filhosEq, 2));
+Assert::same([], EquipeDaRede::lideresDe($filhosEq, 1));
+Assert::same('Equipe de Ana', EquipeDaRede::nomePadrao('Ana Souza'));
