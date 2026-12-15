@@ -3,6 +3,9 @@
 namespace ChurchCRM\model\ChurchCRM;
 
 use ChurchCRM\model\ChurchCRM\Base\Pledge as BasePledge;
+use ChurchCRM\model\ChurchCRM\Map\PledgeTableMap;
+use ChurchCRM\Sara\Igreja\IgrejaContexto;
+use ChurchCRM\Sara\Igreja\PertenceAIgreja;
 use ChurchCRM\Service\FinancialService;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Exception\PropelException;
@@ -19,8 +22,41 @@ use Propel\Runtime\Map\TableMap;
  */
 class Pledge extends BasePledge
 {
+    use PertenceAIgreja;
+
+    public const COLUNA_IGREJA = PledgeTableMap::COL_PLG_IGR_ID;
     public const TYPE_PLEDGE = 'Pledge';
     public const TYPE_PAYMENT = 'Payment';
+
+    /** O lançamento nasce na igreja do depósito; sem depósito, na da família; senão, na igreja ativa. */
+    public function preInsert(?ConnectionInterface $con = null): bool
+    {
+        if (!$this->isColumnModified(self::COLUNA_IGREJA)) {
+            $igreja = IgrejaContexto::semFiltro(function () use ($con): ?int {
+                if ($this->getDepId()) {
+                    $deposito = DepositQuery::create()->findPk($this->getDepId(), $con);
+                    if ($deposito !== null) {
+                        return (int) $deposito->getIgrejaId();
+                    }
+                }
+                if ($this->getFamId()) {
+                    $familia = FamilyQuery::create()->findPk($this->getFamId(), $con);
+                    if ($familia !== null) {
+                        return (int) $familia->getIgrejaId();
+                    }
+                }
+
+                return null;
+            });
+            if ($igreja !== null) {
+                $this->setIgrejaId($igreja);
+            } else {
+                $this->atribuirIgrejaAtiva();
+            }
+        }
+
+        return parent::preInsert($con);
+    }
 
     public function getFormattedFY(): string
     {
