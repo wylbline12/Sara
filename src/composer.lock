@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "e704dcf42d9d22cd96800fe99da019d2",
+    "content-hash": "f03a6ed2f44c74c9f799e349866884f3",
     "packages": [
         {
             "name": "azuyalabs/yasumi",
