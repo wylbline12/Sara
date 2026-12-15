@@ -4,6 +4,7 @@ use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\Photo;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Sara\Rede\EquipeDaRede;
 use ChurchCRM\Service\FinancialService;
 use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\CustomFieldUtils;
@@ -76,6 +77,9 @@ if ($person->isMale()) {
                     <?php if (!empty($sFamRole)) : ?>
                     <span class="badge bg-secondary-lt text-secondary"><i class="fa-solid fa-users me-1"></i><?= InputUtils::escapeHTML(gettext($sFamRole)) ?></span>
                     <?php endif; ?>
+                    <?php foreach (EquipeDaRede::daPessoa((int) $person->getIgrejaId(), (int) $iPersonID) as $equipe) : ?>
+                    <a href="<?= SystemURLs::getRootPath() ?>/v2/rede/equipe/<?= (int) $equipe['lider'] ?>" class="badge bg-azure-lt text-azure text-decoration-none" title="<?= InputUtils::escapeAttribute(gettext('Equipe')) ?>"><i class="fa-solid fa-people-group me-1"></i><?= InputUtils::escapeHTML($equipe['nome']) ?></a>
+                    <?php endforeach; ?>
                     <?php if ($person->getNeedsReview()) : ?>
                     <a href="<?= SystemURLs::getRootPath() ?>/people/self-register" class="badge bg-warning-lt text-warning text-decoration-none">
                         <i class="fa-solid fa-user-clock me-1"></i><?= gettext('Pending review') ?>

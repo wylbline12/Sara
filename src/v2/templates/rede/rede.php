@@ -70,7 +70,7 @@ $desenhar = static function (array $no, ?int $pai) use (&$desenhar, $base): void
         <input type="hidden" name="lider" value="<?= (int) $e['lider'] ?>">
         <div class="row g-2 align-items-center">
           <div class="col-md-6"><input class="form-control" name="nome" maxlength="80" required value="<?= InputUtils::escapeAttribute($e['nome']) ?>" aria-label="<?= gettext('Nome da equipe') ?>"></div>
-          <div class="col-6 col-md-3 text-body-secondary"><?= sprintf(gettext('%d na equipe'), (int) $e['membros']) ?></div>
+          <div class="col-6 col-md-3 text-body-secondary"><?= sprintf(gettext('%d na equipe'), (int) $e['membros']) ?> · <a href="<?= $base ?>/equipe/<?= (int) $e['lider'] ?>"><?= gettext('ver') ?></a></div>
           <div class="col-6 col-md-3 text-end"><button class="btn btn-outline-primary btn-sm" type="submit"><?= gettext('Salvar nome') ?></button></div>
         </div>
       </form>
