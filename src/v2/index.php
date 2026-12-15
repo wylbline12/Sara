@@ -31,5 +31,8 @@ require __DIR__ . '/routes/gabinete.php';
 require __DIR__ . '/routes/financeiro.php';
 require __DIR__ . '/routes/indicadores.php';
 require __DIR__ . '/routes/privacidade.php';
+require __DIR__ . '/routes/licenca.php';
+
+$app->add(new \ChurchCRM\Slim\Middleware\ModuloDoPlanoMiddleware());
 
 $app->run();

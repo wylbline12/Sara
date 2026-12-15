@@ -107,6 +107,18 @@ class Menu
             $menus['Cantina'] = new MenuItem(gettext('Cantina'), 'v2/cantina', true, 'fa-burger');
         }
 
+        // Emauz: módulos fora do plano da licença não aparecem no menu.
+        $licenca = \ChurchCRM\Sara\Venda\Licenca::estado();
+        foreach (['Cantina' => 'cantina', 'Consolidacao' => 'celulas', 'Celulas' => 'celulas', 'Discipulado' => 'discipulado', 'Oracao' => 'oracao', 'Gabinete' => 'gabinete', 'Site' => 'site', 'Questionarios' => 'questionarios', 'Indicadores' => 'rede', 'Rede' => 'rede'] as $item => $modulo) {
+            if (!\ChurchCRM\Sara\Venda\Licenca::tem($modulo, $licenca)) {
+                unset($menus[$item]);
+            }
+        }
+
+        if ($isAdmin) {
+            $menus['Licenca'] = new MenuItem(gettext('Licença e plano'), 'v2/licenca', true, 'fa-id-card');
+        }
+
         // Admin menu is always last (at bottom of nav)
         if ($isAdmin) {
             $menus['Privacidade'] = new MenuItem(gettext('Privacidade (LGPD)'), 'v2/privacidade', true, 'fa-user-shield');
@@ -372,9 +384,9 @@ class Menu
         $eventsMenu->addSubMenu(new MenuItem(gettext('Add Church Event'), 'event/editor', $canWriteEvents, 'fa-circle-plus'));
         $eventsMenu->addSubMenu(new MenuItem(gettext('Check-in and Check-out'), 'event/checkin', true, 'fa-user-check'));
         $eventsMenu->addSubMenu(new MenuItem(gettext('Inscrições'), 'v2/eventos/inscricoes', true, 'fa-ticket-simple'));
-        $eventsMenu->addSubMenu(new MenuItem(gettext('Check-in infantil'), 'v2/infantil', true, 'fa-children'));
-        $eventsMenu->addSubMenu(new MenuItem(gettext('Repertório do louvor'), 'v2/louvor', true, 'fa-music'));
-        $eventsMenu->addSubMenu(new MenuItem(gettext('Salas e patrimônio'), 'v2/recursos', true, 'fa-door-open'));
+        $eventsMenu->addSubMenu(new MenuItem(gettext('Check-in infantil'), 'v2/infantil', \ChurchCRM\Sara\Venda\Licenca::tem('infantil'), 'fa-children'));
+        $eventsMenu->addSubMenu(new MenuItem(gettext('Repertório do louvor'), 'v2/louvor', \ChurchCRM\Sara\Venda\Licenca::tem('louvor'), 'fa-music'));
+        $eventsMenu->addSubMenu(new MenuItem(gettext('Salas e patrimônio'), 'v2/recursos', \ChurchCRM\Sara\Venda\Licenca::tem('recursos'), 'fa-door-open'));
 
         if ($isAddEventEnabled) {
             $adminMenu = new MenuItem(gettext('Admin'), '', true, 'fa-screwdriver-wrench');
