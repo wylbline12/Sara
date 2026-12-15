@@ -12,6 +12,14 @@ $base = SystemURLs::getRootPath() . '/v2/rede';
 <?php if ($erro !== '') : ?>
   <div class="alert alert-info"><?= InputUtils::escapeHTML($erro) ?></div>
 <?php else : ?>
+<?php $reais = static fn (int $c): string => number_format($c / 100, 2, ',', '.'); ?>
+<div class="row row-cards mb-3">
+  <div class="col-6 col-md-3"><div class="card card-body"><div class="text-secondary small"><?= gettext('Pessoas') ?></div><strong class="h2 mb-0"><?= (int) $indicadores['membros'] ?></strong></div></div>
+  <div class="col-6 col-md-3"><div class="card card-body"><div class="text-secondary small"><?= gettext('Células ativas') ?></div><strong class="h2 mb-0"><?= (int) $indicadores['celulas'] ?></strong><div class="text-secondary small"><?= sprintf(gettext('%d participantes'), (int) $indicadores['participantes']) ?></div></div></div>
+  <div class="col-6 col-md-3"><div class="card card-body"><div class="text-secondary small"><?= gettext('Visitantes em acompanhamento') ?></div><strong class="h2 mb-0"><?= (int) $indicadores['visitantes'] ?></strong></div></div>
+  <div class="col-6 col-md-3"><div class="card card-body"><div class="text-secondary small"><?= gettext('Cantina no mês') ?></div><strong class="h2 mb-0">R0?= $reais((int) $indicadores['cantinaTotal']) ?></strong><div class="text-secondary small"><?= sprintf(gettext('%d vendas'), (int) $indicadores['cantinaVendas']) ?></div></div></div>
+</div>
+
 <div class="card">
   <div class="card-header"><h3 class="card-title"><?= sprintf(gettext('%d pessoas'), count($membros)) ?></h3></div>
   <div class="table-responsive">

@@ -127,6 +127,7 @@ function verEquipeDaRede(Request $request, Response $response, array $args): Res
     $usuario = AuthenticationManager::getCurrentUser();
     $erro = '';
     $equipe = null;
+    $indicadores = null;
     $membros = [];
     try {
         $igreja = igrejaDaRede();
@@ -139,6 +140,8 @@ function verEquipeDaRede(Request $request, Response $response, array $args): Res
         if ($equipe === null) {
             throw new \RuntimeException(gettext('Equipe não encontrada na sua rede.'));
         }
+        $hoje = new \DateTimeImmutable();
+        $indicadores = EquipeDaRede::indicadores($igreja, $lider, $hoje->format('Y-m-01'), $hoje->format('Y-m-d'));
         $ids = array_merge([$lider], RedeDeDiscipulado::ramo($igreja, $lider));
         foreach (PersonQuery::create()->filterByIgrejaId($igreja)->filterById($ids)->orderByLastName()->orderByFirstName()->find() as $pessoa) {
             $membros[] = [
@@ -157,6 +160,7 @@ function verEquipeDaRede(Request $request, Response $response, array $args): Res
         'sPageTitle'    => $equipe !== null ? $equipe['nome'] : gettext('Equipe'),
         'sPageSubtitle' => gettext('Líder e todos os que estão abaixo dele na rede'),
         'erro'          => $erro,
+        'indicadores'   => $indicadores,
         'membros'       => $membros,
     ]);
 }

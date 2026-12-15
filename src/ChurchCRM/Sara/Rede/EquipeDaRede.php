@@ -124,6 +124,37 @@ class EquipeDaRede
         return array_merge([$liderId], RedeDeDiscipulado::ramo($igrejaId, $liderId));
     }
 
+    /**
+     * Números da equipe: gente, células, visitantes em acompanhamento e vendas da cantina no período.
+     *
+     * @return array{membros: int, celulas: int, participantes: int, visitantes: int, cantinaVendas: int, cantinaTotal: int}
+     */
+    public static function indicadores(int $igrejaId, int $liderId, string $de, string $ate): array
+    {
+        $ids = self::idsDaEquipe($igrejaId, $liderId);
+        $celulas = \ChurchCRM\model\ChurchCRM\CelulaQuery::create()->filterByIgrejaId($igrejaId)->filterByAtiva(true)->filterByLiderId($ids)->find();
+        $celulaIds = [];
+        foreach ($celulas as $celula) {
+            $celulaIds[] = (int) $celula->getId();
+        }
+        $participantes = $celulaIds === [] ? 0 : \ChurchCRM\model\ChurchCRM\MembroDaCelulaQuery::create()->filterByCelulaId($celulaIds)->count();
+        $visitantes = \ChurchCRM\model\ChurchCRM\AcompanhamentoQuery::create()
+            ->filterByIgrejaId($igrejaId)
+            ->filterByEncerrado(false)
+            ->filterByResponsavelId($ids)
+            ->count();
+        $cantina = \ChurchCRM\Sara\Cantina\RelatorioDaCantina::agregar(\ChurchCRM\Sara\Cantina\RelatorioDaCantina::carregar($igrejaId, $de, $ate, $ids));
+
+        return [
+            'membros'       => count($ids),
+            'celulas'       => count($celulaIds),
+            'participantes' => $participantes,
+            'visitantes'    => $visitantes,
+            'cantinaVendas' => $cantina['vendas'],
+            'cantinaTotal'  => $cantina['total'],
+        ];
+    }
+
     /** @throws \InvalidArgumentException */
     public static function salvarNome(int $igrejaId, User $operador, int $liderId, string $nome): Equipe
     {
