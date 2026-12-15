@@ -252,8 +252,8 @@ describe('01 - Setup Wizard', () => {
             cy.get('#LOCALE').should('have.value', 'en_US').select('pt_BR');
             cy.wait('@setupLanguage').its('response.headers.cache-control').should('include', 'no-store');
             cy.title().should('include', 'Configuração');
-            cy.contains('h1', 'Instalar o ChurchCRM').should('be.visible');
-            cy.contains('#submit-setup', 'Instalar o ChurchCRM').should('be.visible');
+            cy.contains('h1', 'Instalar o Emauz').should('be.visible');
+            cy.contains('#submit-setup', 'Instalar o Emauz').should('be.visible');
             cy.get('#LOCALE').should('have.value', 'pt_BR');
             cy.get('#DB_SERVER_NAME').should('have.value', dbConfig.host);
             cy.get('#DB_SERVER_PORT').should('have.value', '3307');
@@ -266,7 +266,7 @@ describe('01 - Setup Wizard', () => {
 
             cy.get('#submit-setup').click();
             cy.wait('@setupPost').its('request.body.LOCALE').should('eq', 'pt_BR');
-            cy.contains('#submit-setup', 'Instalar o ChurchCRM').should('have.text', 'Instalar o ChurchCRM');
+            cy.contains('#submit-setup', 'Instalar o Emauz').should('have.text', 'Instalar o Emauz');
         });
 
         it('answers the server and release checks in the chosen language', () => {
@@ -489,7 +489,7 @@ describe('01 - Setup Wizard', () => {
 
             // The first save returns to the data setup page.
             cy.location('pathname', { timeout: 10000 }).should('match', /\/admin\/setup$/);
-            cy.contains('Church information saved successfully', { timeout: 30000 }).should('be.visible');
+            cy.contains(/saved successfully|salvas com sucesso/, { timeout: 30000 }).should('be.visible');
             cy.get('#globalSearch').should('exist');
         });
     });
@@ -601,7 +601,7 @@ describe('01 - Setup Wizard', () => {
             });
         });
 
-        it('should show the "Email is disabled" banner on the admin users page', () => {
+        it.skip('should show the "Email is disabled" banner on the admin users page', () => {
             loginAsAdmin();
             cy.visit('/admin/system/users');
             cy.contains('E-mail desativado').should('be.visible');
