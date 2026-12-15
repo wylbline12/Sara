@@ -37,15 +37,39 @@ class DiaDaCantina
         return $linha !== null ? $linha->getEquipe() : '';
     }
 
-    /** @return list<CantinaDia> os últimos dias já fechados */
-    public static function ultimos(int $igrejaId, int $limite = 10): array
+    /**
+     * Os últimos dias já fechados. Com $lideres, só os dias em que o líder da equipe é um deles.
+     *
+     * @param list<int>|null $lideres
+     *
+     * @return list<CantinaDia>
+     */
+    public static function ultimos(int $igrejaId, int $limite = 10, ?array $lideres = null): array
     {
-        return iterator_to_array(CantinaDiaQuery::create()
+        $consulta = CantinaDiaQuery::create()
             ->filterByIgrejaId($igrejaId)
-            ->filterByFechadoEm(null, \Propel\Runtime\ActiveQuery\Criteria::ISNOTNULL)
-            ->orderByAbertoEm('DESC')
-            ->limit($limite)
-            ->find(), false);
+            ->filterByFechadoEm(null, \Propel\Runtime\ActiveQuery\Criteria::ISNOTNULL);
+        if ($lideres !== null) {
+            $consulta->filterByLiderId($lideres === [] ? [0] : $lideres, \Propel\Runtime\ActiveQuery\Criteria::IN);
+        }
+
+        return iterator_to_array($consulta->orderByAbertoEm('DESC')->limit($limite)->find(), false);
+    }
+
+    /**
+     * Quem lidera o dia: o responsável da equipe cadastrada com esse nome para o dia da semana;
+     * sem cadastro, quem abriu o dia.
+     */
+    public static function liderDaEquipe(string $equipe, \DateTimeInterface $data, int $usuarioPessoaId): ?int
+    {
+        $nome = mb_strtolower(trim($equipe));
+        foreach (CantinaEquipeQuery::create()->filterByDia(self::diaDaSemana($data))->find() as $linha) {
+            if (mb_strtolower(trim($linha->getEquipe())) === $nome && $linha->getResponsavelId() !== null) {
+                return (int) $linha->getResponsavelId();
+            }
+        }
+
+        return $usuarioPessoaId > 0 ? $usuarioPessoaId : null;
     }
 
     /** @return list<int> ids dos produtos do cardápio do dia */
@@ -59,7 +83,7 @@ class DiaDaCantina
      *
      * @throws \InvalidArgumentException
      */
-    public static function abrir(int $igrejaId, int $usuarioId, array $dados, \DateTimeImmutable $agora): CantinaDia
+    public static function abrir(int $igrejaId, int $usuarioId, array $dados, \DateTimeImmutable $agora, int $usuarioPessoaId = 0): CantinaDia
     {
         if (self::aberto($igrejaId) !== null) {
             throw new \InvalidArgumentException(gettext('Já existe um dia de cantina aberto. Feche-o antes de abrir outro.'));
@@ -88,6 +112,7 @@ class DiaDaCantina
             ->setIgrejaId($igrejaId)
             ->setData($agora->format('Y-m-d'))
             ->setEquipe(mb_substr($equipe, 0, 80))
+            ->setLiderId(self::liderDaEquipe($equipe, $agora, $usuarioPessoaId))
             ->setCaixaInicial($caixa)
             ->setAbertoEm($agora)
             ->setAbertoPor($usuarioId > 0 ? $usuarioId : null);

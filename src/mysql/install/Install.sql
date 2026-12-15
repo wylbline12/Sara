@@ -1784,6 +1784,7 @@ CREATE TABLE IF NOT EXISTS `cantina_dia_cdi` (
   `cdi_igr_ID`       int(11)               NOT NULL,
   `cdi_Data`         date                  NOT NULL,
   `cdi_Equipe`       varchar(80)           NOT NULL,
+  `cdi_Lider`        mediumint(9) unsigned          DEFAULT NULL,
   `cdi_CaixaInicial` decimal(10,2)         NOT NULL DEFAULT 0.00,
   `cdi_AbertoEm`     timestamp             NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `cdi_AbertoPor`    mediumint(9) unsigned          DEFAULT NULL,

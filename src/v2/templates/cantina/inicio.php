@@ -62,14 +62,15 @@ $base = SystemURLs::getRootPath() . '/v2/cantina';
       <div class="mt-3"><button class="btn btn-primary" type="submit"><?= gettext('Abrir o dia') ?></button></div>
     </form>
   <?php endif; ?>
-  <?php if ($gestao && $ultimosDias !== []) : ?>
+  <?php if ($ultimosDias !== []) : ?>
     <div class="table-responsive border-top">
       <table class="table table-vcenter card-table">
-        <thead><tr><th><?= gettext('Dia') ?></th><th><?= gettext('Equipe') ?></th><th class="text-end"><?= gettext('Caixa inicial') ?></th><th class="text-end"><?= gettext('Caixa contado') ?></th></tr></thead>
+        <thead><tr><th><?= gettext('Dia') ?></th><th><?= gettext('Equipe') ?></th><th class="text-end"><?= gettext('Caixa inicial') ?></th><th class="text-end"><?= gettext('Vendido') ?></th><th class="text-end"><?= gettext('Caixa contado') ?></th></tr></thead>
         <tbody>
           <?php foreach ($ultimosDias as $d) : ?>
             <tr><td><?= InputUtils::escapeHTML($d->getData('d/m/Y')) ?></td><td><?= InputUtils::escapeHTML($d->getEquipe()) ?></td>
               <td class="text-end">R$ <?= InputUtils::escapeHTML(number_format((float) $d->getCaixaInicial(), 2, ',', '.')) ?></td>
+              <td class="text-end">R$ <?= InputUtils::escapeHTML(number_format(($totaisDosDias[(int) $d->getId()] ?? 0) / 100, 2, ',', '.')) ?></td>
               <td class="text-end">R$ <?= InputUtils::escapeHTML(number_format((float) $d->getCaixaContado(), 2, ',', '.')) ?></td></tr>
           <?php endforeach; ?>
         </tbody>

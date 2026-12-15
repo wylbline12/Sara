@@ -358,5 +358,10 @@
     "versions": ["7.9.0.34"],
     "scripts": ["/mysql/upgrade/7.9.0.35-sara-rede-discipulado.sql"],
     "dbVersion": "7.9.0.35"
+  },
+  "sara-7.9.0.36": {
+    "versions": ["7.9.0.35"],
+    "scripts": ["/mysql/upgrade/7.9.0.36-sara-cantina-lider.sql"],
+    "dbVersion": "7.9.0.36"
   }
 }

@@ -233,10 +233,10 @@ Decidido com o usuário: muitas igrejas funcionam em equipes de discipulado em �
 
 Ordem de entrega:
 1. Base: tabela da rede, tela "Rede de discipulado" (árvore, ligar e remover), regras contra círculos. **Feita.**
-2. Pessoas e fichas filtradas pelo ramo.
-3. Células e relatórios; visitantes e consolidação.
-4. Escalas, trilhas e pedidos de oração.
-5. Cantina: dia ligado ao líder e histórico por ramo.
+2. Pessoas e fichas filtradas pelo ramo. **Feita.**
+3. Células e relatórios; visitantes e consolidação. **Feita.**
+4. Escalas, trilhas e pedidos de oração. **Feita.**
+5. Cantina: dia ligado ao líder e histórico por ramo. **Feita.**
 
 ## 8. Roadmap por fases (ordem definida)
 
