@@ -1,6 +1,8 @@
 <?php
 
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Sara\Sistema\HistoricoDeAtualizacao;
 use ChurchCRM\Sara\Sistema\AtualizacaoPorArquivo;
 use ChurchCRM\Service\FlashService;
 use ChurchCRM\Service\SystemService;
@@ -43,6 +45,14 @@ function enviarAtualizacaoPorArquivo(Request $request, Response $response): Resp
     $arquivo = $request->getUploadedFiles()['pacote'] ?? null;
     $destino = SystemURLs::getRootPath() . '/admin/system/atualizar';
     $temporario = null;
+    $instalada = VersionUtils::getInstalledVersion();
+    $registrar = static function (bool $ok, string $para, string $mensagem) use ($instalada): void {
+        try {
+            HistoricoDeAtualizacao::registrar(AuthenticationManager::getCurrentUser()->getUserName(), $instalada, $para, $ok, $mensagem);
+        } catch (\Throwable) {
+            // o histórico não pode impedir a atualização nem esconder o erro dela
+        }
+    };
     try {
         if (empty($dados['fiz_backup'])) {
             throw new \RuntimeException(gettext('Confirme que você baixou um backup antes de atualizar.'));
@@ -58,11 +68,13 @@ function enviarAtualizacaoPorArquivo(Request $request, Response $response): Resp
         ob_start();
         $versao = AtualizacaoPorArquivo::aplicar($temporario);
         ob_end_clean();
+        $registrar(true, $versao, '');
         FlashService::set(sprintf(gettext('Sistema atualizado para a versão %s. Seus dados foram mantidos.'), $versao));
     } catch (\Throwable $e) {
         if (ob_get_level() > 0) {
             ob_end_clean();
         }
+        $registrar(false, (string) (AtualizacaoPorArquivo::versaoDoPacote((string) $temporario) ?? '?'), $e->getMessage());
         FlashService::set($e->getMessage(), 'danger');
     } finally {
         if ($temporario !== null && is_file($temporario)) {

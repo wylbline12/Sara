@@ -38,6 +38,7 @@ include SystemURLs::getDocumentRoot() . '/Include/Header.php';
           <li><?= gettext('As mudanças do banco da nova versão são aplicadas em ordem, sem apagar dados.') ?></li>
         </ol>
         <a class="btn btn-outline-secondary" href="<?= SystemURLs::getRootPath() ?>/admin/system/backup"><?= gettext('Fazer backup agora') ?></a>
+        <a class="btn btn-outline-secondary" href="<?= SystemURLs::getRootPath() ?>/admin/system/backups"><?= gettext('Backups do servidor') ?></a>
         <a class="btn btn-outline-secondary" href="<?= SystemURLs::getRootPath() ?>/admin/system/restore"><?= gettext('Restaurar um backup') ?></a>
       </div>
     </div>

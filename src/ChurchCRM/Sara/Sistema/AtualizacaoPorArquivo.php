@@ -5,6 +5,7 @@ namespace ChurchCRM\Sara\Sistema;
 use ChurchCRM\Backup\BackupJob;
 use ChurchCRM\Backup\BackupType;
 use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\Sara\Backup\BackupsGuardados;
 use ChurchCRM\Utils\ChurchCRMReleaseManager;
 use ChurchCRM\Utils\VersionUtils;
 
@@ -65,6 +66,11 @@ class AtualizacaoPorArquivo
         $backup = new BackupJob($nomeBackup, (string) BackupType::GZSQL);
         if (!$backup->execute()) {
             throw new \RuntimeException(gettext('Não foi possível fazer o backup do banco; a atualização foi cancelada.'));
+        }
+        try {
+            BackupsGuardados::guardar($backup);
+        } catch (\RuntimeException $e) {
+            throw new \RuntimeException(gettext('Não foi possível guardar o backup antes da atualização; ela foi cancelada.') . ' ' . $e->getMessage());
         }
 
         $destino = sys_get_temp_dir() . '/sara-atualizacao-' . bin2hex(random_bytes(8)) . '.zip';

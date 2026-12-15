@@ -47,6 +47,20 @@ class BackupJob extends JobBase
         );
     }
 
+    /** Arquivo pronto depois de execute(); quem o move para outro lugar deve apagar a pasta temporária com limparTemporario(). */
+    public function arquivoGerado(): ?\SplFileInfo
+    {
+        return $this->BackupFile;
+    }
+
+    public function limparTemporario(): void
+    {
+        foreach (glob($this->tempDir . '/*') ?: [] as $arquivo) {
+            @unlink($arquivo);
+        }
+        @rmdir($this->tempDir);
+    }
+
     public function copyToWebDAV(string $Endpoint, string $Username, string $Password): bool
     {
         LoggerUtils::getAppLogger()->info('Beginning to copy backup to: ' . $Endpoint);
