@@ -30,8 +30,8 @@ require_once __DIR__ . '/header.php';
 
 <div class="setup-container">
     <div class="setup-hero">
-        <img src="<?= $rootPath ?>/Images/churchcrm-logo-ink-blue.svg" alt="SARA" class="setup-logo">
-        <h1 class="setup-title"><?= gettext('Instalar o SARA') ?></h1>
+        <img src="<?= $rootPath ?>/Images/churchcrm-logo-ink-blue.svg" alt="Emauz" class="setup-logo">
+        <h1 class="setup-title"><?= gettext('Instalar o Emauz') ?></h1>
         <p class="setup-lead"><?= gettext('You need the database details from your web host, or from whoever set up your server.') ?></p>
     </div>
 
@@ -67,7 +67,7 @@ require_once __DIR__ . '/header.php';
                     <div class="check-list">
                         <div class="check-row">
                             <button type="button" class="check-header" data-bs-toggle="collapse" data-bs-target="#php-extensions-collapse" aria-expanded="false">
-                                <span class="check-title"><?= gettext('Programas do servidor que o SARA precisa') ?></span>
+                                <span class="check-title"><?= gettext('Programas do servidor que o Emauz precisa') ?></span>
                                 <span class="check-status" id="php-extensions-status"><i class="fa-solid fa-spinner fa-spin text-secondary"></i></span>
                             </button>
                             <div id="php-extensions-collapse" class="collapse check-details">
@@ -85,7 +85,7 @@ require_once __DIR__ . '/header.php';
                         </div>
                         <div class="check-row">
                             <button type="button" class="check-header" data-bs-toggle="collapse" data-bs-target="#integrity-collapse" aria-expanded="false">
-                                <span class="check-title"><?= gettext('Arquivos do SARA iguais aos da versão publicada') ?></span>
+                                <span class="check-title"><?= gettext('Arquivos do Emauz iguais aos da versão publicada') ?></span>
                                 <span class="check-status" id="integrity-status"><i class="fa-solid fa-spinner fa-spin text-secondary"></i></span>
                             </button>
                             <div id="integrity-collapse" class="collapse check-details">
@@ -189,7 +189,7 @@ require_once __DIR__ . '/header.php';
             </div>
             <div class="card-footer">
                 <button type="button" class="btn btn-primary btn-lg w-100" id="submit-setup" aria-describedby="db-connection-result" data-connecting-label="<?= InputUtils::escapeAttribute(gettext('Connecting to your database…')) ?>">
-                    <?= gettext('Instalar o SARA') ?>
+                    <?= gettext('Instalar o Emauz') ?>
                 </button>
             </div>
         </section>

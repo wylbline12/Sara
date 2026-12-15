@@ -72,9 +72,9 @@ class ChurchCRMRelease
         }
         $versions[] = $this->__toString();
 
-        // SARA packages are SARA-<version>.zip; ChurchCRM-<version>.zip stays accepted.
+        // Emauz packages are Emauz-<version>.zip; ChurchCRM-<version>.zip stays accepted.
         $expectedFileNames = [];
-        foreach (['SARA-', 'ChurchCRM-'] as $prefix) {
+        foreach (['Emauz-', 'SARA-', 'ChurchCRM-'] as $prefix) {
             foreach ($versions as $version) {
                 $expectedFileNames[] = $prefix . $version . '.zip';
             }

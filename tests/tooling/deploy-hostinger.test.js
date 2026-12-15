@@ -45,7 +45,7 @@ test('secrets reach run scripts only through env', () => {
 test('release job attaches the package to a release created by hand', () => {
     const release = ci.jobs.release.steps.find((step) => step.name === 'Criar release com o pacote').run;
     assert.match(release, /gh release view "\$TAG"/);
-    assert.match(release, /gh release upload "\$TAG" temp\/SARA-\*\.zip .*--clobber/);
+    assert.match(release, /gh release upload "\$TAG" temp\/Emauz-\*\.zip .*--clobber/);
 });
 
 test('no job passes the package as an Actions artifact', () => {

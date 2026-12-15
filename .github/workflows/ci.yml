@@ -88,9 +88,9 @@ jobs:
           case "$NOME" in *-*) PRE="--prerelease" ;; esac
           # A versão pode ter sido criada à mão no site do GitHub: aí só anexa o pacote.
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
-            gh release upload "$TAG" temp/SARA-*.zip --repo "$GITHUB_REPOSITORY" --clobber
+            gh release upload "$TAG" temp/Emauz-*.zip --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create "$TAG" temp/SARA-*.zip --repo "$GITHUB_REPOSITORY" --title "SARA $NOME" $PRE --generate-notes
+            gh release create "$TAG" temp/Emauz-*.zip --repo "$GITHUB_REPOSITORY" --title "Emauz $NOME" $PRE --generate-notes
           fi
 
   deploy:
@@ -116,7 +116,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
-        run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'SARA-*.zip'
+        run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'Emauz-*.zip'
 
       - name: Conferir configuração
         run: |
@@ -148,7 +148,7 @@ jobs:
       - name: Enviar a nova versão
         run: |
           mkdir site
-          unzip -q SARA-*.zip -d site
+          unzip -q Emauz-*.zip -d site
           # Não apaga nada no servidor: o que é da instalação (Config.php, fotos, logos, arquivos do site) nunca é apagado nem trocado.
           rsync -rlpz --chmod=D755,F644 -e "ssh -F $HOME/.ssh/config" \
             --exclude=/Include/Config.php \

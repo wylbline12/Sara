@@ -32,7 +32,7 @@ require SystemURLs::getDocumentRoot() . '/Include/HeaderNotLoggedIn.php';
         <div>
           <div class="kiosk-church d-flex align-items-center mb-1">
             <?= ChurchLogo::img(['class' => 'kiosk-church-logo']) ?>
-            <span class="kiosk-church-name"><?= InputUtils::escapeHTML(ChurchMetaData::getChurchName() ?: 'SARA') ?></span>
+            <span class="kiosk-church-name"><?= InputUtils::escapeHTML(ChurchMetaData::getChurchName() ?: 'Emauz') ?></span>
           </div>
           <h1 id="eventTitle"></h1>
           <div class="kiosk-time-info">

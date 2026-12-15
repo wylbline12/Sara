@@ -254,8 +254,8 @@ function renderStandaloneBrand($rootPath)
 {
     ?>
             <div class="text-center mb-4">
-                <img src="<?= standaloneEscape($rootPath . '/Images/churchcrm-symbol-ink-blue.svg') ?>" alt="SARA" class="standalone-brand hide-theme-dark">
-                <img src="<?= standaloneEscape($rootPath . '/Images/churchcrm-symbol-paper-blue.svg') ?>" alt="SARA" class="standalone-brand hide-theme-light">
+                <img src="<?= standaloneEscape($rootPath . '/Images/churchcrm-symbol-ink-blue.svg') ?>" alt="Emauz" class="standalone-brand hide-theme-dark">
+                <img src="<?= standaloneEscape($rootPath . '/Images/churchcrm-symbol-paper-blue.svg') ?>" alt="Emauz" class="standalone-brand hide-theme-light">
             </div>
     <?php
 }
@@ -294,7 +294,7 @@ function renderErrorPage($rootPath, $title, $icon, $variant, $content, $issueBod
                     </div>
                     <?= $content ?>
                     <p class="text-secondary small mt-3 mb-0">
-                        <?= standaloneEscape(function_exists('gettext') ? gettext('O log do SARA registra o motivo exato. Remova nomes antes de compartilhá-lo.') : 'O log do SARA registra o motivo exato. Remova nomes antes de compartilhá-lo.') ?>
+                        <?= standaloneEscape(function_exists('gettext') ? gettext('O log do Emauz registra o motivo exato. Remova nomes antes de compartilhá-lo.') : 'O log do SARA registra o motivo exato. Remova nomes antes de compartilhá-lo.') ?>
                         <a href="<?= standaloneEscape(standaloneLoggingDocsUrl()) ?>" target="_blank" rel="noopener noreferrer"><?= standaloneEscape(function_exists('gettext') ? gettext('How to find the log') : 'How to find the log') ?></a>
                     </p>
                 </div>
@@ -321,7 +321,7 @@ function renderErrorPage($rootPath, $title, $icon, $variant, $content, $issueBod
  */
 function renderGettingReadyPage($rootPath, $refreshSeconds)
 {
-    $title = function_exists('gettext') ? gettext('O SARA está se preparando') : 'O SARA está se preparando';
+    $title = function_exists('gettext') ? gettext('O Emauz está se preparando') : 'O Emauz está se preparando';
     $message = function_exists('gettext') ? gettext('This takes a moment. This page will continue on its own.') : 'This takes a moment. This page will continue on its own.';
 
     renderStandaloneHeader($rootPath, $title, '', $refreshSeconds);
