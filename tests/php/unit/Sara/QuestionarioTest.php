@@ -103,3 +103,19 @@ Assert::exception(static fn () => QuestionarioService::normalizarPerguntas([
     ['id' => 'a', 'tipo' => 'unica', 'titulo' => 'A', 'opcoes' => ['S', 'N']],
     ['id' => 'b', 'tipo' => 'texto', 'titulo' => 'B', 'condicao' => ['pergunta' => 'a', 'valores' => ['Outra']]],
 ]), InvalidArgumentException::class, 'Marque a resposta que faz a pergunta 2 aparecer.');
+
+$novos = QuestionarioService::normalizarPerguntas([
+    ['id' => 'l1', 'tipo' => 'lista', 'titulo' => 'Bairro', 'opcoes' => ['Centro', 'Norte']],
+    ['id' => 's1', 'tipo' => 'simnao', 'titulo' => 'Já é membro?', 'opcoes' => ['ignoradas']],
+    ['id' => 'n1', 'tipo' => 'numero', 'titulo' => 'Filhos'],
+    ['id' => 'e1', 'tipo' => 'email', 'titulo' => 'E-mail'],
+    ['id' => 't1', 'tipo' => 'telefone', 'titulo' => 'WhatsApp'],
+]);
+Assert::same(['Sim', 'Não'], $novos[1]['opcoes']);
+Assert::same(['Centro', 'Norte'], $novos[0]['opcoes']);
+$enviado = QuestionarioService::validarRespostas($novos, ['l1' => 'Norte', 's1' => 'Sim', 'n1' => '3,5', 'e1' => 'Ana@Igreja.com', 't1' => '(11) 99999-0000']);
+Assert::same(['l1' => 'Norte', 's1' => 'Sim', 'n1' => '3.5', 'e1' => 'ana@igreja.com', 't1' => '(11) 99999-0000'], $enviado);
+Assert::same(['l1' => 'Centro'], QuestionarioService::validarRespostas($novos, ['l1' => 'Centro', 's1' => 'Talvez', 'e1' => '']));
+Assert::exception(static fn () => QuestionarioService::validarRespostas($novos, ['l1' => 'Centro', 'e1' => 'não é e-mail']), InvalidArgumentException::class, 'Confira a resposta de: E-mail');
+Assert::exception(static fn () => QuestionarioService::validarRespostas($novos, ['l1' => 'Centro', 'n1' => 'abc']), InvalidArgumentException::class);
+Assert::exception(static fn () => QuestionarioService::validarRespostas($novos, ['l1' => 'Centro', 't1' => '123']), InvalidArgumentException::class);

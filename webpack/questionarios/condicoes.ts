@@ -25,13 +25,18 @@ export function iniciarCondicoes(form: HTMLFormElement): void {
           ...form.querySelectorAll<HTMLInputElement>(
             `[name="r[${depende}]"]:checked, [name="r[${depende}][]"]:checked`,
           ),
-        ].map((campo) => campo.value);
+          ...form.querySelectorAll<HTMLSelectElement>(`select[name="r[${depende}]"]`),
+        ]
+          .map((campo) => campo.value)
+          .filter((valor) => valor !== "");
         mostrar = visiveis.has(depende) && marcadas.some((valor) => valores.includes(valor));
       }
       pergunta.hidden = !mostrar;
-      for (const campo of pergunta.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea")) {
+      for (const campo of pergunta.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>(
+        "input, textarea, select",
+      )) {
         campo.disabled = !mostrar;
-        if (depende && campo.type !== "checkbox") {
+        if (depende && "type" in campo && campo.type !== "checkbox") {
           campo.required = mostrar && pergunta.hasAttribute("data-obrigatoria");
         }
       }

@@ -72,7 +72,7 @@ final class ResultadosDoQuestionario
                     $chave = (string) $item;
                     $contas[$id]['valores'][$chave] = ($contas[$id]['valores'][$chave] ?? 0) + 1;
                 }
-                if (in_array($pergunta['tipo'], ['paragrafo', 'data'], true)) {
+                if (in_array($pergunta['tipo'], ['paragrafo', 'numero', 'email', 'telefone', 'data'], true)) {
                     $contas[$id]['textos'][] = ['texto' => (string) $valor, 'em' => $resposta['em']];
                 }
             }
@@ -88,7 +88,7 @@ final class ResultadosDoQuestionario
                 'respondentes' => $conta['respondentes'],
             ];
             $resumo[] = $item + match ($pergunta['tipo']) {
-                'unica', 'multipla' => ['opcoes' => self::barrasDasOpcoes($pergunta['opcoes'], $conta['valores'], $conta['respondentes'])],
+                'unica', 'multipla', 'lista', 'simnao' => ['opcoes' => self::barrasDasOpcoes($pergunta['opcoes'], $conta['valores'], $conta['respondentes'])],
                 'escala' => self::notas($conta['valores'], $conta['respondentes'], 1, 5),
                 'nps' => self::nps($conta['valores'], $conta['respondentes']),
                 'texto' => self::maisComuns($conta['valores'], $conta['respondentes']),

@@ -22,7 +22,19 @@ interface Grupo {
 
 interface Resumo {
   id: string;
-  tipo: "unica" | "multipla" | "escala" | "nps" | "texto" | "paragrafo" | "data";
+  tipo:
+    | "unica"
+    | "multipla"
+    | "lista"
+    | "simnao"
+    | "escala"
+    | "nps"
+    | "texto"
+    | "paragrafo"
+    | "numero"
+    | "email"
+    | "telefone"
+    | "data";
   titulo: string;
   respondentes: number;
   opcoes?: Barra[];

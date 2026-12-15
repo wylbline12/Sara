@@ -7,7 +7,19 @@ import { notifyError, notifySuccess } from "../common/notify";
 import { escapeAttribute, escapeHtml } from "../ministries/components/ui";
 import { copiarLink, el, mensagemDe, pedir, respostasTexto, t } from "./api";
 
-type Tipo = "unica" | "multipla" | "escala" | "nps" | "texto" | "paragrafo" | "data";
+type Tipo =
+  | "unica"
+  | "multipla"
+  | "lista"
+  | "simnao"
+  | "escala"
+  | "nps"
+  | "texto"
+  | "paragrafo"
+  | "numero"
+  | "email"
+  | "telefone"
+  | "data";
 type Situacao = "rascunho" | "aberto" | "encerrado";
 
 interface Pergunta {
@@ -60,14 +72,20 @@ interface Questionario extends Resumo {
 const TIPOS: { tipo: Tipo; icone: string; nome: () => string }[] = [
   { tipo: "unica", icone: "fa-circle-dot", nome: () => t("Escolha única") },
   { tipo: "multipla", icone: "fa-square-check", nome: () => t("Caixas de seleção") },
+  { tipo: "lista", icone: "fa-caret-down", nome: () => t("Lista suspensa") },
+  { tipo: "simnao", icone: "fa-toggle-on", nome: () => t("Sim ou não") },
   { tipo: "escala", icone: "fa-star-half-stroke", nome: () => t("Escala de 1 a 5") },
   { tipo: "nps", icone: "fa-gauge-high", nome: () => t("Nota de 0 a 10") },
   { tipo: "texto", icone: "fa-font", nome: () => t("Resposta curta") },
   { tipo: "paragrafo", icone: "fa-align-left", nome: () => t("Parágrafo") },
+  { tipo: "numero", icone: "fa-hashtag", nome: () => t("Número") },
+  { tipo: "email", icone: "fa-at", nome: () => t("E-mail") },
+  { tipo: "telefone", icone: "fa-phone", nome: () => t("Telefone") },
   { tipo: "data", icone: "fa-calendar-day", nome: () => t("Data") },
 ];
 
-const COM_OPCOES: Tipo[] = ["unica", "multipla"];
+const COM_OPCOES: Tipo[] = ["unica", "multipla", "lista", "simnao"];
+const EDITA_OPCOES: Tipo[] = ["unica", "multipla", "lista"];
 const COM_ROTULOS: Tipo[] = ["escala", "nps"];
 
 function iconeDoTipo(tipo: Tipo): string {
@@ -219,7 +237,7 @@ function perguntaNova(tipo: Tipo): Pergunta {
     titulo: "",
     ajuda: "",
     obrigatoria: false,
-    opcoes: COM_OPCOES.includes(tipo) ? [t("Opção 1"), t("Opção 2")] : [],
+    opcoes: tipo === "simnao" ? ["Sim", "Não"] : EDITA_OPCOES.includes(tipo) ? [t("Opção 1"), t("Opção 2")] : [],
     rotuloMin: "",
     rotuloMax: "",
     condicao: null,
@@ -366,8 +384,15 @@ class Construtor {
         `<option value="${item.tipo}"${item.tipo === p.tipo ? " selected" : ""}>${escapeHtml(item.nome())}</option>`,
     ).join("");
     let corpo = "";
-    if (COM_OPCOES.includes(p.tipo)) {
-      const marcador = p.tipo === "unica" ? "fa-regular fa-circle" : "fa-regular fa-square";
+    if (p.tipo === "simnao") {
+      corpo = `<div class="sara-questionario-exemplo mt-3" aria-hidden="true">${escapeHtml(t("Sim"))} / ${escapeHtml(t("Não"))}</div>`;
+    } else if (EDITA_OPCOES.includes(p.tipo)) {
+      const marcador =
+        p.tipo === "unica"
+          ? "fa-regular fa-circle"
+          : p.tipo === "lista"
+            ? "fa-solid fa-caret-down"
+            : "fa-regular fa-square";
       corpo = `<div class="d-flex flex-column gap-2 mt-3" data-opcoes>
         ${p.opcoes
           .map(
@@ -403,7 +428,17 @@ class Construtor {
         </div>`;
     } else {
       const exemplo =
-        p.tipo === "paragrafo" ? t("Resposta longa") : p.tipo === "data" ? t("dd/mm/aaaa") : t("Resposta curta");
+        p.tipo === "paragrafo"
+          ? t("Resposta longa")
+          : p.tipo === "data"
+            ? t("dd/mm/aaaa")
+            : p.tipo === "numero"
+              ? t("Só números")
+              : p.tipo === "email"
+                ? t("nome@exemplo.com")
+                : p.tipo === "telefone"
+                  ? t("(00) 00000-0000")
+                  : t("Resposta curta");
       corpo = `<div class="sara-questionario-exemplo mt-3" aria-hidden="true">${escapeHtml(exemplo)}</div>`;
     }
 
@@ -492,7 +527,7 @@ class Construtor {
 
   private blocoDeMinisterios(p: Pergunta): string {
     const ministerios = ministeriosDaIgreja();
-    if (!COM_OPCOES.includes(p.tipo) || ministerios.length === 0 || !this.mostraMinisterios(p)) {
+    if (!EDITA_OPCOES.includes(p.tipo) || ministerios.length === 0 || !this.mostraMinisterios(p)) {
       return "";
     }
     const linhas = p.opcoes
@@ -634,7 +669,9 @@ class Construtor {
         return;
       }
       pergunta.tipo = tipo;
-      if (COM_OPCOES.includes(tipo) && pergunta.opcoes.length < 2) {
+      if (tipo === "simnao") {
+        pergunta.opcoes = ["Sim", "Não"];
+      } else if (EDITA_OPCOES.includes(tipo) && pergunta.opcoes.length < 2) {
         pergunta.opcoes = [t("Opção 1"), t("Opção 2")];
       }
       this.desenhar();
