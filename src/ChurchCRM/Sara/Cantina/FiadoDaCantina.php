@@ -203,7 +203,7 @@ class FiadoDaCantina
      */
     public static function mensagemDoCliente(int $igrejaId, array $conta, CantinaAviso $aviso): string
     {
-        $venda = CantinaVendaQuery::create()->filterByIgrejaId($igrejaId)->findPk($conta['ultimaVendaId']);
+        $venda = CantinaVendaQuery::create()->filterByIgrejaId($igrejaId)->filterById($conta["ultimaVendaId"])->findOne();
         $dia = $venda !== null ? CantinaDiaQuery::create()->findPk($venda->getDiaId()) : null;
         $itens = [];
         if ($venda !== null) {

@@ -61,3 +61,11 @@ Assert::exception(static fn () => FiadoDaCantina::normalizarTelefone('1234'), In
 Assert::same('Olá Ana, deve R$ 10,00', FiadoDaCantina::montarMensagem('Olá {nome}, deve R$ {valor}', ['nome' => 'Ana', 'valor' => '10,00']));
 Assert::same('x {desconhecido}', FiadoDaCantina::montarMensagem('x {desconhecido}', ['nome' => 'Ana']));
 Assert::same('https://wa.me/5511912345678?text=Ol%C3%A1%20Ana%0ASAIR', FiadoDaCantina::linkWhatsApp('5511912345678', "Olá Ana\nSAIR"));
+
+Assert::same('preparo', VendaDaCantina::proximoStatus('retirada', 'novo'));
+Assert::same('entregue', VendaDaCantina::proximoStatus('retirada', 'pronto'));
+Assert::same('saiu', VendaDaCantina::proximoStatus('entrega', 'pronto'));
+Assert::same('entregue', VendaDaCantina::proximoStatus('entrega', 'saiu'));
+Assert::null(VendaDaCantina::proximoStatus('entrega', 'entregue'));
+Assert::null(VendaDaCantina::proximoStatus('balcao', 'entregue'));
+Assert::null(VendaDaCantina::proximoStatus('retirada', 'invalido'));

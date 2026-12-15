@@ -12,7 +12,8 @@ $base = SystemURLs::getRootPath() . '/v2/cantina';
   <div class="alert alert-info"><?= InputUtils::escapeHTML($erro) ?></div>
 <?php else : ?>
 
-<div class="mb-3"><a class="btn btn-outline-primary" href="<?= $base ?>/fiado"><?= gettext('Fiado e cobranças') ?></a></div>
+<div class="mb-3"><a class="btn btn-outline-primary" href="<?= $base ?>/cozinha"><?= gettext('Pedidos e cozinha') ?></a>
+  <a class="btn btn-outline-primary" href="<?= $base ?>/fiado"><?= gettext('Fiado e cobranças') ?></a></div>
 
 <div class="card mb-3" id="cantinaDia">
   <div class="card-header"><h3 class="card-title"><?= gettext('Dia da cantina') ?></h3></div>
@@ -93,6 +94,12 @@ $base = SystemURLs::getRootPath() . '/v2/cantina';
       <?php endforeach; ?>
     </div>
     <div class="row g-2 mt-2 align-items-end">
+      <div class="col-md-3"><label class="form-label" for="vendaTipo"><?= gettext('Tipo do pedido') ?></label>
+        <select class="form-select" id="vendaTipo" name="tipo">
+          <?php foreach (\ChurchCRM\Sara\Cantina\VendaDaCantina::tipos() as $chave => $rotulo) : ?>
+            <option value="<?= InputUtils::escapeAttribute($chave) ?>"><?= InputUtils::escapeHTML($rotulo) ?></option>
+          <?php endforeach; ?>
+        </select></div>
       <div class="col-md-4"><label class="form-label" for="vendaForma"><?= gettext('Pagamento') ?></label>
         <select class="form-select" id="vendaForma" name="forma" required>
           <?php foreach (\ChurchCRM\Sara\Cantina\VendaDaCantina::formas() as $chave => $rotulo) : ?>
@@ -103,6 +110,17 @@ $base = SystemURLs::getRootPath() . '/v2/cantina';
         <input class="form-control" id="vendaCliente" name="cliente" maxlength="80"></div>
       <div class="col-md-3"><button class="btn btn-primary w-100" type="submit"><?= gettext('Registrar venda') ?></button></div>
     </div>
+    <div class="row g-2 mt-1">
+      <div class="col-md-4"><label class="form-label" for="vendaTelefone"><?= gettext('Telefone (pedidos)') ?></label>
+        <input class="form-control" id="vendaTelefone" name="telefone" inputmode="tel" placeholder="(11) 91234-5678"></div>
+      <div class="col-md-5"><label class="form-label" for="vendaEndereco"><?= gettext('Endereço (entrega)') ?></label>
+        <input class="form-control" id="vendaEndereco" name="endereco" maxlength="200"></div>
+      <div class="col-md-3"><label class="form-label" for="vendaTaxa"><?= gettext('Taxa de entrega (R$)') ?></label>
+        <input class="form-control" id="vendaTaxa" name="taxa" inputmode="decimal" placeholder="5,00"></div>
+      <div class="col-12"><label class="form-label" for="vendaObs"><?= gettext('Observação') ?></label>
+        <input class="form-control" id="vendaObs" name="obs" maxlength="200"></div>
+    </div>
+    <div class="form-text"><?= gettext('Retirada e entrega pedem o nome do cliente; a entrega também pede o endereço.') ?></div>
   </form>
   <div class="card-body border-top">
     <div class="row text-center">
@@ -126,7 +144,8 @@ $base = SystemURLs::getRootPath() . '/v2/cantina';
               <td><?php $nomes = []; foreach (\ChurchCRM\model\ChurchCRM\CantinaVendaItemQuery::create()->filterByVendaId($v->getId())->find() as $it) { $nomes[] = (int) $it->getQuantidade() . 'x ' . $it->getNome(); } echo InputUtils::escapeHTML(implode(', ', $nomes)); ?></td>
               <td><?= InputUtils::escapeHTML(\ChurchCRM\Sara\Cantina\VendaDaCantina::formas()[$v->getForma()] ?? $v->getForma()) ?><?= $v->getCliente() !== null ? ' · ' . InputUtils::escapeHTML($v->getCliente()) : '' ?></td>
               <td class="text-end">R$ <?= InputUtils::escapeHTML(number_format((float) $v->getTotal(), 2, ',', '.')) ?></td>
-              <td class="text-end"><?php if (!$v->getCancelada()) : ?>
+              <td class="text-end"><a class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener noreferrer" href="<?= $base ?>/venda/<?= (int) $v->getId() ?>/comanda?imprimir=1"><?= gettext('Comanda') ?></a>
+                <?php if (!$v->getCancelada()) : ?>
                 <form method="post" action="<?= $base ?>/venda/<?= (int) $v->getId() ?>/cancelar" class="d-inline"><?= CSRFUtils::getTokenInputField() ?>
                   <button class="btn btn-sm btn-outline-danger" type="submit"><?= gettext('Cancelar') ?></button></form>
               <?php endif; ?></td>
