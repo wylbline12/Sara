@@ -338,5 +338,10 @@
     "versions": ["7.9.0.30"],
     "scripts": ["/mysql/upgrade/7.9.0.31-sara-cantina-dia.sql"],
     "dbVersion": "7.9.0.31"
+  },
+  "sara-7.9.0.32": {
+    "versions": ["7.9.0.31"],
+    "scripts": ["/mysql/upgrade/7.9.0.32-sara-cantina-venda.sql"],
+    "dbVersion": "7.9.0.32"
   }
 }
