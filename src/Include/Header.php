@@ -57,6 +57,10 @@ $_themePrimary = $currentUser->getSettingValue('ui.theme.primary');
 if ($_themePrimary === '') {
     $_themePrimary = IgrejaService::corDaAtiva();
 }
+// Emauz: sem cor escolhida pela pessoa nem pela igreja, o destaque é o verde da marca.
+if ($_themePrimary === '') {
+    $_themePrimary = 'green';
+}
 if ($_themePrimary !== '') {
     $_themeAttrs .= ' data-bs-theme-primary="' . InputUtils::escapeAttribute($_themePrimary) . '"';
 }
