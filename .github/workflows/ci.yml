@@ -46,6 +46,46 @@ jobs:
       - name: Pacote para a Hostinger
         run: node scripts/build/package-release.js
 
+  instalacao-limpa:
+    name: Instalação limpa (Cypress)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.4'
+          extensions: bcmath, curl, fileinfo, gd, gettext, iconv, intl, mbstring, pdo_mysql, zip
+          tools: composer
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Dependências Node
+        run: npm ci --no-audit --no-fund
+
+      - name: Build (Composer, webpack, traduções, assinaturas)
+        run: npm run build
+
+      - name: Sobe o sistema sem configuração (assistente de instalação)
+        run: |
+          npm run docker:ci:new-system:build
+          npm run docker:ci:new-system:start
+          for i in $(seq 1 60); do
+            curl -fsS -o /dev/null http://localhost:8081/ && break
+            sleep 5
+          done
+
+      - name: Instala, importa, restaura backup e zera (Cypress)
+        run: npx cypress run --config-file cypress/configs/new-system.config.ts --trace off
+
+      - name: Derruba o ambiente
+        if: always()
+        run: npm run docker:ci:new-system:down
+
   release:
     name: Publicar versão
     needs: build
