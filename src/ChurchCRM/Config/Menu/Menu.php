@@ -44,7 +44,7 @@ class Menu
     {
         return match ($chave) {
             'People', 'Consolidacao', 'Celulas', 'Groups', 'SundaySchool' => gettext('Pessoas'),
-            'Ministries', 'Events', 'Calendar' => gettext('Ministérios e escalas'),
+            'Rede', 'Ministries', 'Events', 'Calendar' => gettext('Ministérios e escalas'),
             'Site' => gettext('Site'),
             'Questionarios' => gettext('Pesquisas'),
             'Communication' => gettext('Comunicação'),
@@ -97,6 +97,10 @@ class Menu
 
         if (\ChurchCRM\Sara\Acesso\AcessoService::podeGerirUsuarios($currentUser)) {
             $menus['Acessos'] = new MenuItem(gettext('Acessos da igreja'), 'v2/acessos', true, 'fa-user-lock');
+        }
+
+        if (\ChurchCRM\Sara\Rede\RedeDeDiscipulado::veTudo($currentUser) || \ChurchCRM\Sara\Rede\RedeDeDiscipulado::temDiscipulos((int) $currentUser->getPersonId())) {
+            $menus['Rede'] = new MenuItem(gettext('Rede de discipulado'), 'v2/rede', true, 'fa-sitemap');
         }
 
         if (\ChurchCRM\Sara\Acesso\AcessoService::podeUsarCantina($currentUser)) {
