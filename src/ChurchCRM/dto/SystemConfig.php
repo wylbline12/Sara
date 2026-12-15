@@ -178,6 +178,7 @@ class   SystemConfig
             'bLgpdExigirConsentimento'             => new ConfigItem('bLgpdExigirConsentimento', 'boolean', '1', gettext('O autocadastro só é enviado quando a pessoa marca que concorda com a Política de Privacidade.')),
             'sLgpdEncarregado'                     => new ConfigItem('sLgpdEncarregado', 'text', '', gettext('Nome e contato (e-mail ou telefone) de quem responde pelos dados pessoais na igreja. Aparece na Política de Privacidade.')),
             'sLgpdPolitica'                        => new ConfigItem('sLgpdPolitica', 'text', '', gettext('Texto da Política de Privacidade. Deixe vazio para usar o modelo padrão do SARA.')),
+            'sLicenca'                             => new ConfigItem('sLicenca', 'text', '', gettext('Licença de uso do Emauz (texto assinado). Pela tela Licença, só o administrador principal cola ou troca.')),
             'sPhoneFormat'                         => new ConfigItem('sPhoneFormat', 'text', '(99) 9999-9999'),
             'sPhoneFormatWithExt'                  => new ConfigItem('sPhoneFormatWithExt', 'text', '(99) 9999-9999 r9999'),
             'sPhoneFormatCell'                     => new ConfigItem('sPhoneFormatCell', 'text', '(99) 99999-9999'),
