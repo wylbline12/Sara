@@ -37,3 +37,7 @@ Assert::null(AtualizacaoPorArquivo::versaoDoPacote($invalido));
 foreach ([$bom, $semVersao, $outro, $invalido] as $f) {
     @unlink($f);
 }
+
+$naRaiz = criarZip(['composer.json' => '{"version":"7.9.0.37"}', 'index.php' => '<?php']);
+Assert::same('7.9.0.37', AtualizacaoPorArquivo::versaoDoPacote($naRaiz));
+@unlink($naRaiz);
