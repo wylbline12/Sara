@@ -88,7 +88,7 @@ describe('01 - Setup Wizard', () => {
             cy.url().should('include', '/setup');
 
             cy.get('.setup-logo').should('be.visible');
-            cy.contains('h1', 'Install ChurchCRM').should('be.visible');
+            cy.contains('h1', 'Instalar o Emauz').should('be.visible');
             cy.contains('#step-prerequisites', 'Server').should('be.visible');
             cy.contains('#step-website', 'Web address').should('be.visible');
             cy.contains('#step-database', 'Connect your database').should('be.visible');
@@ -243,7 +243,7 @@ describe('01 - Setup Wizard', () => {
             cy.intercept('POST', '**/setup/Language').as('setupLanguage');
             cy.visit('/setup', { headers: { 'Accept-Language': 'en-US,en;q=0.9' } });
             cy.get('#status-banner', { timeout: 30000 }).should('not.have.class', 'status-checking');
-            cy.contains('h1', 'Install ChurchCRM').should('be.visible');
+            cy.contains('h1', 'Instalar o Emauz').should('be.visible');
             fillDatabase({ port: '3307', password: typedPassword });
             cy.get('[data-bs-target="#advanced-settings-collapse"]').click();
             cy.get('#URL').clear().type('https://example.org/crm/');
@@ -472,10 +472,10 @@ describe('01 - Setup Wizard', () => {
             cy.get('#sChurchAddress').clear().type('123 Main Street');
             cy.get('#sChurchCity').clear().type('Springfield');
 
-            // Country defaults to US — wait for state dropdown then select state
+            // Country defaults to Brazil — wait for state dropdown then select state
             cy.get('#sChurchState', { timeout: 10000 }).siblings('.ts-wrapper').should('exist');
-            cy.tomSelectByValue('#sChurchState', 'IL');
-            cy.get('#sChurchState').should('have.value', 'IL');
+            cy.tomSelectByValue('#sChurchState', 'SP');
+            cy.get('#sChurchState').should('have.value', 'SP');
 
             cy.get('#sChurchZip').clear().type('62701');
             cy.get('#sChurchZip').should('have.value', '62701');
@@ -604,8 +604,8 @@ describe('01 - Setup Wizard', () => {
         it('should show the "Email is disabled" banner on the admin users page', () => {
             loginAsAdmin();
             cy.visit('/admin/system/users');
-            cy.contains('Email is disabled').should('be.visible');
-            cy.contains('Set Up Email').should('be.visible');
+            cy.contains('E-mail desativado').should('be.visible');
+            cy.contains('Configurar o e-mail').should('be.visible');
         });
 
         it('should hide the "Reset Password via Email" action from user dropdowns', () => {
