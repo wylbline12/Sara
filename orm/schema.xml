@@ -2278,6 +2278,44 @@
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
     </table>
+    <table name="cantina_venda_cve" idMethod="native" phpName="CantinaVenda" description="Uma venda da cantina em um dia aberto">
+        <column name="cve_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="cve_igr_ID" phpName="IgrejaId" type="INTEGER" required="true"/>
+        <column name="cve_cdi_ID" phpName="DiaId" type="INTEGER" required="true"/>
+        <column name="cve_Numero" phpName="Numero" type="INTEGER" required="true" description="Numero do pedido dentro do dia"/>
+        <column name="cve_Total" phpName="Total" type="DECIMAL" size="10" scale="2" required="true" defaultValue="0.00"/>
+        <column name="cve_Forma" phpName="Forma" type="VARCHAR" size="10" required="true" description="dinheiro, pix, cartao ou fiado"/>
+        <column name="cve_Cliente" phpName="Cliente" type="VARCHAR" size="80" description="Nome do cliente (obrigatorio no fiado)"/>
+        <column name="cve_Pago" phpName="Pago" type="BOOLEAN" required="true" defaultValue="true"/>
+        <column name="cve_Cancelada" phpName="Cancelada" type="BOOLEAN" required="true" defaultValue="false"/>
+        <column name="cve_CriadoEm" phpName="CriadoEm" type="TIMESTAMP" required="true"/>
+        <column name="cve_CriadoPor" phpName="CriadoPor" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <foreign-key foreignTable="igreja_igr" phpName="Igreja">
+            <reference local="cve_igr_ID" foreign="igr_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="cantina_dia_cdi" onDelete="CASCADE" phpName="Dia">
+            <reference local="cve_cdi_ID" foreign="cdi_ID"/>
+        </foreign-key>
+        <index name="cve_igreja_dia_idx"><index-column name="cve_igr_ID"/><index-column name="cve_cdi_ID"/></index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+    <table name="cantina_venda_item_cvi" idMethod="native" phpName="CantinaVendaItem" description="Itens de uma venda da cantina, com nome e preco do momento">
+        <column name="cvi_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="cvi_cve_ID" phpName="VendaId" type="INTEGER" required="true"/>
+        <column name="cvi_cpr_ID" phpName="ProdutoId" type="INTEGER"/>
+        <column name="cvi_Nome" phpName="Nome" type="VARCHAR" size="80" required="true"/>
+        <column name="cvi_Quantidade" phpName="Quantidade" type="INTEGER" required="true" defaultValue="1"/>
+        <column name="cvi_Preco" phpName="Preco" type="DECIMAL" size="10" scale="2" required="true"/>
+        <foreign-key foreignTable="cantina_venda_cve" onDelete="CASCADE" phpName="Venda">
+            <reference local="cvi_cve_ID" foreign="cve_ID"/>
+        </foreign-key>
+        <index name="cvi_venda_idx"><index-column name="cvi_cve_ID"/></index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
     <table name="indisponibilidade_ind" idMethod="native" phpName="Indisponibilidade" description="Quando uma pessoa declarou que não pode servir">
         <column name="ind_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
         <column name="ind_per_ID" phpName="PessoaId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>

@@ -6,6 +6,7 @@ use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Sara\Acesso\AcessoService;
 use ChurchCRM\Sara\Cantina\CantinaService;
 use ChurchCRM\Sara\Cantina\DiaDaCantina;
+use ChurchCRM\Sara\Cantina\VendaDaCantina;
 use ChurchCRM\Sara\Igreja\IgrejaContexto;
 use ChurchCRM\Service\FlashService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
@@ -23,6 +24,8 @@ $app->group('/cantina', function (RouteCollectorProxy $group): void {
     $group->post('/produtos/{id:[0-9]+}/remover', 'removerProdutoDaCantina')->add(new CSRFMiddleware());
     $group->post('/dia/abrir', 'abrirDiaDaCantina')->add(new CSRFMiddleware());
     $group->post('/dia/{id:[0-9]+}/fechar', 'fecharDiaDaCantina')->add(new CSRFMiddleware());
+    $group->post('/venda', 'registrarVendaDaCantina')->add(new CSRFMiddleware());
+    $group->post('/venda/{id:[0-9]+}/cancelar', 'cancelarVendaDaCantina')->add(new CSRFMiddleware());
     $group->post('/equipes', 'salvarEquipeDaCantina')->add(new CSRFMiddleware());
     $group->post('/equipes/{id:[0-9]+}/remover', 'removerEquipeDaCantina')->add(new CSRFMiddleware());
 });
@@ -78,6 +81,7 @@ function verCantina(Request $request, Response $response): Response
         'pessoas'             => $pessoas,
         'diaAberto'          => $diaAberto,
         'cardapio'           => $diaAberto !== null ? DiaDaCantina::cardapio($diaAberto) : [],
+        'vendasDoDia'       => $diaAberto !== null ? VendaDaCantina::doDia($igreja, $diaAberto) : [],
         'equipeSugerida'     => $erro === '' ? DiaDaCantina::equipeSugerida($hoje) : '',
         'ultimosDias'        => $erro === '' ? DiaDaCantina::ultimos($igreja) : [],
     ]);
@@ -152,6 +156,35 @@ function fecharDiaDaCantina(Request $request, Response $response, array $args): 
         DiaDaCantina::fechar(igrejaDaCantina($request), (int) $args['id'], (string) ($dados['caixa'] ?? ''), new \DateTimeImmutable());
         FlashService::set(gettext('Dia da cantina fechado.'));
     } catch (\InvalidArgumentException | \RuntimeException $e) {
+        FlashService::set($e->getMessage(), 'danger');
+    }
+
+    return voltarParaCantina($response);
+}
+
+function registrarVendaDaCantina(Request $request, Response $response): Response
+{
+    try {
+        $igreja = igrejaDaCantina($request);
+        $dia = DiaDaCantina::aberto($igreja);
+        if ($dia === null) {
+            throw new \InvalidArgumentException(gettext('Abra o dia da cantina antes de vender.'));
+        }
+        $venda = VendaDaCantina::registrar($igreja, (int) AuthenticationManager::getCurrentUser()->getId(), $dia, (array) $request->getParsedBody(), new \DateTimeImmutable());
+        FlashService::set(sprintf(gettext('Venda %d registrada: R$ %s.'), $venda->getNumero(), number_format((float) $venda->getTotal(), 2, ',', '.')));
+    } catch (\InvalidArgumentException $e) {
+        FlashService::set($e->getMessage(), 'danger');
+    }
+
+    return voltarParaCantina($response);
+}
+
+function cancelarVendaDaCantina(Request $request, Response $response, array $args): Response
+{
+    try {
+        VendaDaCantina::cancelar(igrejaDaCantina($request), (int) $args['id']);
+        FlashService::set(gettext('Venda cancelada.'));
+    } catch (\InvalidArgumentException $e) {
         FlashService::set($e->getMessage(), 'danger');
     }
 

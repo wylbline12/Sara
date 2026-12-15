@@ -75,6 +75,68 @@ $base = SystemURLs::getRootPath() . '/v2/cantina';
   <?php endif; ?>
 </div>
 
+<?php if ($diaAberto !== null) : ?>
+<?php $resumo = \ChurchCRM\Sara\Cantina\VendaDaCantina::resumo($vendasDoDia); $r2 = static fn (int $c): string => number_format($c / 100, 2, ',', '.'); ?>
+<div class="card mb-3" id="cantinaVenda">
+  <div class="card-header"><h3 class="card-title"><?= gettext('Venda rápida') ?></h3></div>
+  <form method="post" action="<?= $base ?>/venda" class="card-body">
+    <?= CSRFUtils::getTokenInputField() ?>
+    <div class="row g-2">
+      <?php foreach ($produtos as $produto) : if (!in_array((int) $produto->getId(), $cardapio, true)) { continue; } ?>
+        <div class="col-6 col-md-4 col-lg-3">
+          <label class="form-label" for="vendaQtd<?= (int) $produto->getId() ?>"><?= InputUtils::escapeHTML($produto->getNome()) ?>
+            <span class="text-secondary">· R$ <?= InputUtils::escapeHTML(number_format((float) $produto->getPreco(), 2, ',', '.')) ?></span></label>
+          <input class="form-control" type="number" min="0" max="99" value="0" inputmode="numeric" id="vendaQtd<?= (int) $produto->getId() ?>" name="qtd[<?= (int) $produto->getId() ?>]">
+        </div>
+      <?php endforeach; ?>
+    </div>
+    <div class="row g-2 mt-2 align-items-end">
+      <div class="col-md-4"><label class="form-label" for="vendaForma"><?= gettext('Pagamento') ?></label>
+        <select class="form-select" id="vendaForma" name="forma" required>
+          <?php foreach (\ChurchCRM\Sara\Cantina\VendaDaCantina::formas() as $chave => $rotulo) : ?>
+            <option value="<?= InputUtils::escapeAttribute($chave) ?>"><?= InputUtils::escapeHTML($rotulo) ?></option>
+          <?php endforeach; ?>
+        </select></div>
+      <div class="col-md-5"><label class="form-label" for="vendaCliente"><?= gettext('Cliente (obrigatório no fiado)') ?></label>
+        <input class="form-control" id="vendaCliente" name="cliente" maxlength="80"></div>
+      <div class="col-md-3"><button class="btn btn-primary w-100" type="submit"><?= gettext('Registrar venda') ?></button></div>
+    </div>
+  </form>
+  <div class="card-body border-top">
+    <div class="row text-center">
+      <div class="col"><div class="text-secondary small"><?= gettext('Vendas') ?></div><strong><?= (int) $resumo['vendas'] ?></strong></div>
+      <div class="col"><div class="text-secondary small"><?= gettext('Total') ?></div><strong>R$ <?= $r2($resumo['total']) ?></strong></div>
+      <div class="col"><div class="text-secondary small"><?= gettext('Dinheiro') ?></div><strong>R$ <?= $r2($resumo['dinheiro']) ?></strong></div>
+      <div class="col"><div class="text-secondary small"><?= gettext('PIX') ?></div><strong>R$ <?= $r2($resumo['pix']) ?></strong></div>
+      <div class="col"><div class="text-secondary small"><?= gettext('Cartão') ?></div><strong>R$ <?= $r2($resumo['cartao']) ?></strong></div>
+      <div class="col"><div class="text-secondary small"><?= gettext('Fiado') ?></div><strong>R$ <?= $r2($resumo['fiado']) ?></strong></div>
+    </div>
+    <div class="text-secondary small mt-2"><?= gettext('Caixa esperado em dinheiro') ?>: R$ <?= $r2((int) round(((float) $diaAberto->getCaixaInicial()) * 100) + $resumo['dinheiro']) ?></div>
+  </div>
+  <?php if ($vendasDoDia !== []) : ?>
+    <div class="table-responsive border-top">
+      <table class="table table-vcenter card-table">
+        <thead><tr><th>#</th><th><?= gettext('Itens') ?></th><th><?= gettext('Pagamento') ?></th><th class="text-end"><?= gettext('Total') ?></th><th></th></tr></thead>
+        <tbody>
+          <?php foreach ($vendasDoDia as $v) : ?>
+            <tr<?= $v->getCancelada() ? ' class="text-decoration-line-through text-secondary"' : '' ?>>
+              <td><?= (int) $v->getNumero() ?></td>
+              <td><?php $nomes = []; foreach (\ChurchCRM\model\ChurchCRM\CantinaVendaItemQuery::create()->filterByVendaId($v->getId())->find() as $it) { $nomes[] = (int) $it->getQuantidade() . 'x ' . $it->getNome(); } echo InputUtils::escapeHTML(implode(', ', $nomes)); ?></td>
+              <td><?= InputUtils::escapeHTML(\ChurchCRM\Sara\Cantina\VendaDaCantina::formas()[$v->getForma()] ?? $v->getForma()) ?><?= $v->getCliente() !== null ? ' · ' . InputUtils::escapeHTML($v->getCliente()) : '' ?></td>
+              <td class="text-end">R$ <?= InputUtils::escapeHTML(number_format((float) $v->getTotal(), 2, ',', '.')) ?></td>
+              <td class="text-end"><?php if (!$v->getCancelada()) : ?>
+                <form method="post" action="<?= $base ?>/venda/<?= (int) $v->getId() ?>/cancelar" class="d-inline"><?= CSRFUtils::getTokenInputField() ?>
+                  <button class="btn btn-sm btn-outline-danger" type="submit"><?= gettext('Cancelar') ?></button></form>
+              <?php endif; ?></td>
+            </tr>
+          <?php endforeach; ?>
+        </tbody>
+      </table>
+    </div>
+  <?php endif; ?>
+</div>
+<?php endif; ?>
+
 <div class="row row-cards">
   <div class="col-lg-7">
     <div class="card" id="cantinaProdutos">
