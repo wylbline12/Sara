@@ -245,6 +245,29 @@ function perguntaNova(tipo: Tipo): Pergunta {
   };
 }
 
+const MODULOS: { icone: string; nome: () => string; tipo: Tipo; titulo: () => string; opcoes?: () => string[] }[] = [
+  { icone: "fa-user", nome: () => t("Nome completo"), tipo: "texto", titulo: () => t("Nome completo") },
+  { icone: "fa-phone", nome: () => t("Telefone"), tipo: "telefone", titulo: () => t("Telefone ou WhatsApp") },
+  { icone: "fa-at", nome: () => t("E-mail"), tipo: "email", titulo: () => t("E-mail") },
+  { icone: "fa-cake-candles", nome: () => t("Nascimento"), tipo: "data", titulo: () => t("Data de nascimento") },
+  { icone: "fa-location-dot", nome: () => t("Endereço"), tipo: "texto", titulo: () => t("Endereço (rua e número)") },
+  { icone: "fa-map", nome: () => t("Bairro"), tipo: "texto", titulo: () => t("Bairro") },
+  {
+    icone: "fa-ring",
+    nome: () => t("Estado civil"),
+    tipo: "lista",
+    titulo: () => t("Estado civil"),
+    opcoes: () => [t("Solteiro(a)"), t("Casado(a)"), t("Divorciado(a)"), t("Viúvo(a)"), t("União estável")],
+  },
+  { icone: "fa-church", nome: () => t("É membro?"), tipo: "simnao", titulo: () => t("Você é membro da igreja?") },
+  {
+    icone: "fa-house-user",
+    nome: () => t("Quer uma visita?"),
+    tipo: "simnao",
+    titulo: () => t("Gostaria de receber uma visita?"),
+  },
+];
+
 class Construtor {
   private id: number | null;
   private perguntas: Pergunta[] = [];
@@ -308,16 +331,30 @@ class Construtor {
 
   private montarTipos(): void {
     const tipos = el<HTMLElement>("questionarioTipos");
-    tipos.innerHTML = TIPOS.map(
-      (item) =>
-        `<button type="button" class="btn btn-sm" data-tipo="${item.tipo}"><i class="fa-solid ${item.icone} me-2 text-primary"></i>${escapeHtml(item.nome())}</button>`,
-    ).join("");
+    tipos.innerHTML =
+      TIPOS.map(
+        (item) =>
+          `<button type="button" class="btn btn-sm" data-tipo="${item.tipo}"><i class="fa-solid ${item.icone} me-2 text-primary"></i>${escapeHtml(item.nome())}</button>`,
+      ).join("") +
+      `<div class="w-100 text-body-secondary small mt-2">${escapeHtml(t("Campos prontos"))}</div>` +
+      MODULOS.map(
+        (item, i) =>
+          `<button type="button" class="btn btn-sm" data-modulo="${i}"><i class="fa-solid ${item.icone} me-2 text-primary"></i>${escapeHtml(item.nome())}</button>`,
+      ).join("");
     tipos.addEventListener("click", (evento) => {
-      const botao = (evento.target as HTMLElement).closest<HTMLButtonElement>("button[data-tipo]");
+      const botao = (evento.target as HTMLElement).closest<HTMLButtonElement>("button[data-tipo], button[data-modulo]");
       if (!botao) {
         return;
       }
-      this.perguntas.push(perguntaNova(botao.dataset.tipo as Tipo));
+      const modulo = botao.dataset.modulo !== undefined ? MODULOS[Number(botao.dataset.modulo)] : undefined;
+      if (modulo) {
+        const nova = perguntaNova(modulo.tipo);
+        nova.titulo = modulo.titulo();
+        nova.opcoes = modulo.opcoes ? modulo.opcoes() : nova.opcoes;
+        this.perguntas.push(nova);
+      } else {
+        this.perguntas.push(perguntaNova(botao.dataset.tipo as Tipo));
+      }
       this.marcarAlterado();
       this.desenhar();
       const ultima = this.lista.lastElementChild?.querySelector<HTMLInputElement>("[data-campo='titulo']");
