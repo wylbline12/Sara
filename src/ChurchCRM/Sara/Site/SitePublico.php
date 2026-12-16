@@ -21,12 +21,42 @@ use ChurchCRM\Utils\LoggerUtils;
  */
 final class SitePublico
 {
+    /** Aviso do Mercado Pago sobre uma mensalidade de cliente (assinatura ou cobrança do mês). */
+    private static function avisoDeAssinatura(): bool
+    {
+        $corpo = json_decode((string) file_get_contents('php://input'), true);
+        $corpo = is_array($corpo) ? $corpo : [];
+        $dataId = '';
+        foreach (explode('&', (string) ($_SERVER['QUERY_STRING'] ?? '')) as $par) {
+            [$chave, $valor] = array_pad(explode('=', $par, 2), 2, '');
+            if (urldecode($chave) === 'data.id') {
+                $dataId = urldecode($valor);
+            }
+        }
+        $dataId = $dataId !== '' ? $dataId : (string) ($corpo['data']['id'] ?? '');
+        $tipo = (string) ($corpo['type'] ?? $_GET['type'] ?? '');
+        $status = (new \ChurchCRM\Sara\Venda\AssinaturaService())->avisar(
+            $tipo,
+            $dataId,
+            (string) ($_SERVER['HTTP_X_SIGNATURE'] ?? ''),
+            (string) ($_SERVER['HTTP_X_REQUEST_ID'] ?? '')
+        );
+        http_response_code($status);
+        header('Content-Type: application/json');
+        echo json_encode(['ok' => $status === 200]);
+
+        return true;
+    }
+
     public static function atender(string $caminho, bool $raiz, ?string $arquivoDoSistema): bool
     {
         $slug = rtrim($caminho, '/');
         $metodo = $_SERVER['REQUEST_METHOD'] ?? 'GET';
         if ($arquivoDoSistema === null && ($slug === 'contribuir' || str_starts_with($slug, 'contribuir/'))) {
             return ContribuicaoNoSite::atender($slug, $metodo);
+        }
+        if ($arquivoDoSistema === null && $slug === 'assinaturas/aviso') {
+            return $metodo === 'POST' && self::avisoDeAssinatura();
         }
         if ($arquivoDoSistema === null && (str_starts_with($slug, 'inscricao/') || str_starts_with($slug, 'ingresso/'))) {
             return InscricaoNoSite::atender($slug, $metodo);

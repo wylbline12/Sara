@@ -32,6 +32,7 @@ require __DIR__ . '/routes/financeiro.php';
 require __DIR__ . '/routes/indicadores.php';
 require __DIR__ . '/routes/privacidade.php';
 require __DIR__ . '/routes/licenca.php';
+require __DIR__ . '/routes/assinaturas.php';
 
 $app->add(new \ChurchCRM\Slim\Middleware\ModuloDoPlanoMiddleware());
 
