@@ -117,6 +117,7 @@ class Menu
 
         if ($isAdmin) {
             $menus['Licenca'] = new MenuItem(gettext('Licença e plano'), 'v2/licenca', true, 'fa-id-card');
+            $menus['Assinaturas'] = new MenuItem(gettext('Assinaturas dos clientes'), 'v2/assinaturas', true, 'fa-credit-card');
         }
 
         // Admin menu is always last (at bottom of nav)

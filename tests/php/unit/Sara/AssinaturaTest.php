@@ -1,0 +1,48 @@
+<?php
+
+declare(strict_types=1);
+
+use ChurchCRM\model\ChurchCRM\Assinatura;
+use ChurchCRM\Sara\Venda\AssinaturaService;
+use ChurchCRM\Sara\Venda\EmissorDeLicenca;
+use ChurchCRM\Sara\Venda\Licenca;
+use Tester\Assert;
+
+require dirname(__DIR__, 2) . '/bootstrap.php';
+
+// Chave no formato do "licenca.js nova-chave" (PKCS#8 Ed25519): prefixo fixo + semente de 32 bytes.
+$semente = random_bytes(32);
+$pem = "-----BEGIN PRIVATE KEY-----\n" . chunk_split(base64_encode(hex2bin('302e020100300506032b657004220420') . $semente), 64, "\n") . "-----END PRIVATE KEY-----\n";
+$publica = base64_encode(sodium_crypto_sign_publickey(sodium_crypto_sign_seed_keypair($semente)));
+
+Assert::same($semente, EmissorDeLicenca::semente($pem));
+Assert::null(EmissorDeLicenca::semente('lixo'));
+Assert::null(EmissorDeLicenca::semente("-----BEGIN PRIVATE KEY-----\nAAAA\n-----END PRIVATE KEY-----"));
+
+$token = EmissorDeLicenca::emitir($pem, 'Igreja Teste', 'completo', '2027-01-31');
+$dados = Licenca::verificar($token, $publica);
+Assert::same(['cliente' => 'Igreja Teste', 'plano' => 'completo', 'expira' => '2027-01-31'], $dados);
+Assert::null(Licenca::verificar($token, base64_encode(sodium_crypto_sign_publickey(sodium_crypto_sign_keypair()))), 'outra chave não confere');
+
+Assert::exception(fn () => EmissorDeLicenca::emitir('sem chave', 'X', 'completo', '2027-01-01'), InvalidArgumentException::class);
+Assert::exception(fn () => EmissorDeLicenca::emitir($pem, 'X', 'ouro', '2027-01-01'), InvalidArgumentException::class);
+Assert::exception(fn () => EmissorDeLicenca::emitir($pem, 'X', 'completo', 'amanhã'), InvalidArgumentException::class);
+
+Assert::same('ativa', AssinaturaService::situacaoDoMercadoPago('authorized'));
+Assert::same('suspensa', AssinaturaService::situacaoDoMercadoPago('paused'));
+Assert::same('cancelada', AssinaturaService::situacaoDoMercadoPago('cancelled'));
+Assert::same('pendente', AssinaturaService::situacaoDoMercadoPago('pending'));
+Assert::same('pendente', AssinaturaService::situacaoDoMercadoPago('qualquer coisa'));
+
+Assert::same('2026-07-10', AssinaturaService::novaDataPaga(null, '2026-06-10'));
+Assert::same('2026-07-10', AssinaturaService::novaDataPaga('2026-07-10', '2026-06-10'), 'o mesmo aviso repetido não soma de novo');
+Assert::same('2026-08-10', AssinaturaService::novaDataPaga('2026-07-10', '2026-07-10'), 'o pagamento seguinte soma um mês');
+Assert::same('2026-09-02', AssinaturaService::novaDataPaga('2026-06-01', '2026-08-02'), 'pagamento atrasado conta da data em que foi pago');
+Assert::same('2026-02-28', AssinaturaService::novaDataPaga(null, '2026-01-31'), 'fim de mês não pula para março');
+Assert::same('2026-07-10', AssinaturaService::novaDataPaga('', '2026-06-10'));
+
+$a = (new Assinatura())->setCliente('Igreja X')->setPlano('rede')->setPagaAte('2026-07-10');
+$lic = Licenca::verificar((string) AssinaturaService::licencaDe($a, $pem), $publica);
+Assert::same('2026-07-15', $lic['expira'], 'margem de 5 dias');
+Assert::same('rede', $lic['plano']);
+Assert::null(AssinaturaService::licencaDe((new Assinatura())->setCliente('Y')->setPlano('rede'), $pem), 'nada pago, sem licença');
