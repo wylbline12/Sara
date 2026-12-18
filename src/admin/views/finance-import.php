@@ -103,12 +103,6 @@ $revision = $draft['revision'] ?? '';
                         <?php break;
                     case 2: ?>
                         <?php require __DIR__ . '/import-source-select.php'; ?>
-                        <?php if ($draft['mode'] !== 'Pledge'): ?>
-                            <p class="text-secondary"><?= gettext('In SimpleChurchCRM Giving Detail, map Date and Amount to the gift and Category or Campaign to the fund.') ?></p>
-                        <?php endif; ?>
-                        <?php if ($draft['mode'] !== 'Payment'): ?>
-                            <p class="text-secondary"><?= gettext('For SimpleChurchCRM Pledges, use Pledge Start, Pledge End, Frequency, and Pledged Amount. You can choose a fund for the whole file.') ?></p>
-                        <?php endif; ?>
                         <?php if ($draft['mode'] === 'both'): ?>
                             <p class="text-secondary"><?= gettext('If your system exports separate files, import each file on its own or combine the records into one CSV and add a column with Payment or Pledge on each row.') ?></p>
                         <?php endif; ?>
@@ -118,7 +112,7 @@ $revision = $draft['revision'] ?? '';
                             <p class="mb-1 fw-bold" id="finance-file-name"><?= gettext('Drag and drop your CSV file here') ?></p>
                             <p class="text-body-secondary mb-0"><?= gettext('or click to browse') ?></p>
                         </div>
-                        <div class="form-text"><?= gettext('Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.') ?></div>
+                        <div class="form-text"><?= gettext('Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.') ?></div>
                         <?php if (isset($draft['csv'])): ?>
                             <p class="mt-2"><?= gettext('Choose a file to replace the current upload or continue with it.') ?></p>
                         <?php endif; ?>
@@ -179,7 +173,9 @@ $revision = $draft['revision'] ?? '';
                         };
                         ?>
                         <p><?= gettext('ChurchCRM tries an exact External Family ID first, then an envelope number, then an exact family name.') ?></p>
-                        <p id="finance-family-counts"><?= sprintf(gettext('%1$d matched, %2$d to review'), count($draft['matches']) - $unmatched, $unmatched) ?></p>
+                        <p id="finance-family-counts"><?= $overlapping === []
+                            ? sprintf(gettext('%1$d matched, %2$d to review'), count($draft['matches']) - $unmatched, $unmatched)
+                            : sprintf(gettext('%1$d matched, %2$d to review, %3$d overlapping'), count($draft['matches']) - $unmatched - count($overlapping), $unmatched, count($overlapping)) ?></p>
                         <?php if ($unmatched > 0 || $overlapping !== []): ?>
                             <datalist id="finance-family-options">
                                 <?php foreach ($families as $family): ?>
@@ -426,7 +422,12 @@ $revision = $draft['revision'] ?? '';
                         </button>
                     </form>
                 <?php elseif ($step === 7): ?>
-                    <a class="btn btn-primary" href="<?= $attr($url) ?>"><?= gettext('Close Summary') ?></a>
+                    <div class="btn-list">
+                        <?php if (isset($result['batchId'])): ?>
+                            <a class="btn btn-primary" id="finance-import-check" href="<?= $attr(SystemURLs::getRootPath() . '/admin/import/batches/' . (int) $result['batchId']) ?>"><?= gettext('Check Import') ?></a>
+                        <?php endif; ?>
+                        <a class="btn" href="<?= $attr($url) ?>"><?= gettext('Close Summary') ?></a>
+                    </div>
                 <?php endif; ?>
             </div>
         </div>

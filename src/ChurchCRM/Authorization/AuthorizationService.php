@@ -111,6 +111,7 @@ final class AuthorizationService
     /** @return list<string> */
     private function roleKeysFor(User $user): array
     {
+        $assigned = [];
         if (!$user->isNew() && self::hasRoleSchema()) {
             self::$assignedRoleKeys ??= new WeakMap();
             $assigned = self::$assignedRoleKeys[$user] ??= RoleQuery::create()
@@ -121,17 +122,18 @@ final class AuthorizationService
                 ->select(['Key'])
                 ->find()
                 ->toArray();
-            if ($assigned !== []) {
+            // The Places role can coexist with V1 permissions before role conversion.
+            if (array_diff($assigned, [BuiltinRoles::PLACES_MANAGER]) !== []) {
                 return $assigned;
             }
         }
 
         // Until conversion assigns roles, the current staff editor still writes V1 switches.
         if ($user->getAdmin()) {
-            return ['legacy-administrator'];
+            return [...$assigned, 'legacy-administrator'];
         }
 
-        return array_keys(array_filter([
+        return [...$assigned, ...array_keys(array_filter([
             'people.add' => $user->isAddRecords(),
             'people.edit' => $user->isEditRecords(),
             'people.delete' => $user->isDeleteRecords(),
@@ -146,7 +148,7 @@ final class AuthorizationService
             'site.edit' => $this->hasUserConfigGrant($user, 'bEditarSite'),
             'surveys.edit' => $this->hasUserConfigGrant($user, 'bPesquisas'),
             'pastoral.edit' => $this->hasUserConfigGrant($user, 'bPastoral'),
-        ]));
+        ]))];
     }
 
     private static function hasRoleSchema(): bool

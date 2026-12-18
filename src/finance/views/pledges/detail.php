@@ -35,7 +35,7 @@ $iconClass  = $isPledge ? 'fa-file-signature' : 'fa-hand-holding-dollar';
 $fyLabel    = FinancialService::formatFiscalYear($pledge['fyId']);
 
 $methodLabels = [
-    'CHECK'      => gettext('Check'),
+    'CHECK'      => gettext('Check Payment'),
     'CASH'       => gettext('Cash'),
     'CREDITCARD' => gettext('Credit Card'),
     'BANKDRAFT'  => gettext('Bank Draft'),

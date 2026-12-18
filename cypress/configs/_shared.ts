@@ -47,6 +47,61 @@ function driverError(err: any) {
   };
 }
 
+const FAMILY_ID_TOKEN = 'FAMILY_ID';
+
+/**
+ * True when a statement that locks the given family_fam row is running on
+ * another connection. While this connection holds that row FOR UPDATE, such
+ * a statement can only be waiting on it.
+ */
+function locksHeldFamilyRow(queryText: string | null, familyId: number): boolean {
+  const text = queryText || '';
+  const onRow = new RegExp('\\bfamily_fam\\b[\\s\\S]*\\bfam_ID\\s*=\\s*[\'"]?' + familyId + '(?!\\d)', 'i');
+  return onRow.test(text) && /\b(?:FOR\s+UPDATE|FOR\s+SHARE|LOCK\s+IN\s+SHARE\s+MODE)\b/i.test(text);
+}
+
+/**
+ * True when another connection is waiting on the family_fam row this
+ * connection holds. The lock tables need PROCESS, which the app user lacks;
+ * PROCESSLIST still shows the app's own sessions because they use the same
+ * user. This connection's polling query is excluded, so it never counts itself.
+ */
+async function familyRowLockIsWaitedOn(connection: any, familyId: number): Promise<boolean> {
+  // A prepared statement often leaves trx_query empty, so a lock on the row
+  // counts too. INNODB_LOCKS is MariaDB; a server without it falls through.
+  try {
+    const [trx] = await connection.query(
+      "SELECT trx_query AS queryText FROM information_schema.INNODB_TRX WHERE trx_state = 'LOCK WAIT' AND trx_mysql_thread_id <> CONNECTION_ID()",
+    );
+    const waiting = trx as { queryText: string | null }[];
+    if (waiting.some((row) => locksHeldFamilyRow(row.queryText, familyId))) {
+      return true;
+    }
+    if (waiting.length > 0) {
+      const [locks] = await connection.query(
+        "SELECT r.lock_table AS lockTable, r.lock_data AS lockData FROM information_schema.INNODB_TRX t " +
+        "JOIN information_schema.INNODB_LOCKS r ON r.lock_id = t.trx_requested_lock_id " +
+        "WHERE t.trx_state = 'LOCK WAIT' AND t.trx_mysql_thread_id <> CONNECTION_ID()",
+      );
+      if ((locks as { lockTable: string | null; lockData: string | null }[]).some(
+        (row) => (row.lockTable || '').includes('family_fam') && String(row.lockData ?? '').trim() === String(familyId),
+      )) {
+        return true;
+      }
+    }
+  } catch {
+    // The lock tables are absent, or this user cannot read them.
+  }
+  try {
+    const [procs] = await connection.query(
+      "SELECT INFO AS queryText FROM information_schema.PROCESSLIST WHERE ID <> CONNECTION_ID() AND COMMAND = 'Query' AND INFO LIKE '%family_fam%'",
+    );
+    return (procs as { queryText: string | null }[]).some((row) => locksHeldFamilyRow(row.queryText, familyId));
+  } catch {
+    return false;
+  }
+}
+
 async function closeDbConnection(connection: any) {
   // A rejected await inside finally would replace the value returned
   // above, so never let end() reject; destroy() cannot.
@@ -69,10 +124,20 @@ const SCHEMA_CHANGE = /^\s*(?:CREATE|ALTER|DROP|TRUNCATE|RENAME|GRANT|REVOKE)\b|
 
 let currentSpec: string | null = null;
 
-/** Records which spec is running, so a task knows who called it. */
-export function trackCurrentSpec(on: (event: 'before:spec', handler: (spec: { relative: string }) => void) => void) {
-  on('before:spec', (spec) => {
+/**
+ * Records which spec is running, so a task knows who called it, and ends the
+ * public registration rate-limit window: every spec posts from one address, so
+ * the registrations of earlier specs would otherwise throttle later ones.
+ */
+export function trackCurrentSpec(on: (event: 'before:spec', handler: (spec: { relative: string }) => Promise<void>) => void) {
+  on('before:spec', async (spec) => {
     currentSpec = spec.relative.split('\\').join('/');
+    const connection = await openDbConnection(false);
+    try {
+      await connection.query("DELETE FROM rate_limit_rlm WHERE rlm_Bucket = 'public-register.ip'");
+    } finally {
+      await closeDbConnection(connection);
+    }
   });
 }
 
@@ -145,9 +210,14 @@ export const rebuildTasks = {
   /** Stands in for a rebuild that is running. */
   async 'rebuild:hold'() {
     const connection = await openRebuildPause();
-    const [rows] = await connection.query('SELECT GET_LOCK(?, 0) AS taken', [rebuildLockName()]);
+    // GET_LOCK waits out the timeout: a rebuild still draining from an
+    // earlier step (on MySQL the install after Start Fresh runs seconds
+    // past the end of its spec) is not this task's lock to take, but it is
+    // finished long before the timeout. Only a rebuild genuinely still
+    // running after the wait fails the hold.
+    const [rows] = await connection.query('SELECT GET_LOCK(?, 30) AS taken', [rebuildLockName()]);
     if (Number(rows[0].taken) !== 1) {
-      throw new Error('rebuild:hold: another request holds the rebuild lock');
+      throw new Error('rebuild:hold: another request still holds the rebuild lock after 30 seconds');
     }
     return null;
   },
@@ -210,6 +280,82 @@ export const dbTasks = {
       await connection.query('COMMIT');
       return await Promise.all(responses);
     } finally {
+      await closeDbConnection(connection);
+    }
+  },
+  /**
+   * Inserts a family, holds its row, and deletes that row once the request is
+   * waiting on the lock, so the write sees the family disappear under it.
+   * `url` and `body` contain the token FAMILY_ID, replaced with the new id.
+   */
+  async 'familyRow:deleteWhileRequestWaits'({ url, method, headers, body }: { url: string; method: string; headers: Record<string, string>; body: string }) {
+    if (!url.includes(FAMILY_ID_TOKEN) && !body.includes(FAMILY_ID_TOKEN)) {
+      throw new Error('familyRow:deleteWhileRequestWaits: url or body must contain FAMILY_ID');
+    }
+    const connection = await openDbConnection(false);
+    let familyId = 0;
+    try {
+      const [inserted] = await connection.query(
+        'INSERT INTO family_fam (fam_Name, fam_DateEntered) VALUES (?, NOW())',
+        [`LockTarget${Date.now()}`],
+      );
+      familyId = Number(inserted.insertId);
+      const familyUrl = url.replaceAll(FAMILY_ID_TOKEN, String(familyId));
+      const familyBody = body.replaceAll(FAMILY_ID_TOKEN, String(familyId));
+      await connection.query('START TRANSACTION');
+      await connection.query('SELECT fam_ID FROM family_fam WHERE fam_ID = ? FOR UPDATE', [familyId]);
+      let settled: { status: number; body: string } | null = null;
+      const pending = fetch(familyUrl, { method, headers, body: familyBody, redirect: 'manual' })
+        .then(async (response) => {
+          settled = { status: response.status, body: await response.text() };
+          return settled;
+        });
+      const deadline = Date.now() + 10000;
+      let waited = false;
+      while (settled === null && Date.now() < deadline) {
+        if (await familyRowLockIsWaitedOn(connection, familyId)) {
+          waited = true;
+          break;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      // Elapsed time proves nothing: a request still running at the deadline
+      // may be slow rather than waiting. Only an observed waiter on this row counts.
+      const pendingAtDeadline = settled === null;
+      // Delete before releasing the lock so a request that never reached the
+      // family lock cannot commit people or gifts onto this row either.
+      await connection.query('DELETE FROM family_fam WHERE fam_ID = ?', [familyId]);
+      await connection.query('COMMIT');
+      const result = await pending;
+      if (!waited) {
+        const snippet = result.body.replace(/\s+/g, ' ').slice(0, 200);
+        throw new Error(
+          `familyRow:deleteWhileRequestWaits: the write did not wait on the family row\n` +
+          (pendingAtDeadline ? '  still running after 10 s with no waiter seen on the row\n' : '  finished without waiting on the row\n') +
+          `  url: ${familyUrl}\n` +
+          `  familyId: ${familyId}\n` +
+          `  status: ${result.status}\n` +
+          `  body: ${snippet || '(empty)'}`,
+        );
+      }
+      return result;
+    } finally {
+      if (familyId > 0) {
+        try {
+          await connection.query('ROLLBACK');
+        } catch {
+          // The delete already committed, or the connection is closing.
+        }
+        try {
+          await connection.query('UPDATE person_per SET per_fam_ID = 0 WHERE per_fam_ID = ?', [familyId]);
+          await connection.query('DELETE FROM note_nte WHERE nte_fam_ID = ?', [familyId]);
+          await connection.query('DELETE FROM family_custom WHERE fam_ID = ?', [familyId]);
+          await connection.query('DELETE FROM pledge_plg WHERE plg_FamID = ?', [familyId]);
+          await connection.query('DELETE FROM family_fam WHERE fam_ID = ?', [familyId]);
+        } catch {
+          // The row is already gone. A leftover is reported by the row-count guard.
+        }
+      }
       await closeDbConnection(connection);
     }
   },

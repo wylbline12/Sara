@@ -42,6 +42,20 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 </div>
             </div>
         </div>
+        <details class="mt-3" id="csv-template-example">
+            <summary class="fw-bold"><?= gettext('See example rows') ?></summary>
+            <p class="text-secondary mt-2 mb-2"><?= gettext('The template starts empty. These rows only show how to fill it in: John and Jane share a FamilyID, so they become one family, and Alice has none, so she gets a family of her own.') ?></p>
+            <div class="table-responsive">
+                <table class="table table-sm table-bordered mb-0">
+                    <thead><tr><th>FamilyID</th><th>FirstName</th><th>LastName</th><th>FamilyRole</th><th>Email</th><th>BirthDate</th></tr></thead>
+                    <tbody>
+                        <tr><td>1001</td><td>John</td><td>Smith</td><td>Head of Household</td><td>john.smith@example.com</td><td>1980-05-12</td></tr>
+                        <tr><td>1001</td><td>Jane</td><td>Smith</td><td>Spouse</td><td>jane.smith@example.com</td><td>1982-08-20</td></tr>
+                        <tr><td></td><td>Alice</td><td>Walker</td><td></td><td>alice.walker@example.com</td><td>1990-02-02</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </details>
         <div class="alert alert-info mt-3 mb-0">
             <div class="d-flex">
                 <div><i class="fa-solid fa-lightbulb fs-3 me-2"></i></div>
@@ -205,6 +219,9 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         </div>
     </div>
     <div class="card-footer">
+        <a href="#" class="btn btn-primary me-2" id="summary-check-import" data-batch-url="<?= SystemURLs::getRootPath() ?>/admin/import/batches/">
+            <i class="fa-solid fa-list-check me-2"></i><?= gettext('Check Import') ?>
+        </a>
         <?php if ($rosterImport): ?>
         <a href="<?= SystemURLs::getRootPath() ?>/groups/" class="btn btn-outline-primary">
             <i class="fa-solid fa-people-group me-2"></i><?= gettext('View Groups') ?>
@@ -348,7 +365,10 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         <p id="preview-existing-groups" class="d-none"><?= gettext('This import will create no groups.') ?></p>
         <div id="preview-people-review" class="d-none mb-3">
             <h4><?= gettext('Review Person Matches') ?></h4>
-            <p id="preview-ambiguous-people-help" class="d-none"><?= gettext('To import ambiguous rows, add unique External Person IDs to the CSV and upload it again.') ?></p>
+            <p id="preview-ambiguous-people-help" class="d-none"><?= gettext('To import skipped rows, correct them in the CSV and upload it again. If you have already imported this file, upload only the skipped rows.') ?></p>
+            <p id="preview-repeated-name-help" class="d-none"><?= gettext('Name repeated in the file: give rows for the same person the same External Person ID. Give different people different IDs.') ?></p>
+            <p id="preview-existing-name-help" class="d-none"><?= gettext('Name already in ChurchCRM: add the group membership in ChurchCRM, or enter that person’s External Person ID if you also want to update their details from the CSV. A new ID adds another person.') ?></p>
+            <p id="preview-new-namesake-help" class="d-none"><?= gettext('Rows with a blank Group and no External Person ID add a new person. Remove the row if the person exists, or use their External Person ID to update their details from the CSV.') ?></p>
             <div class="table-responsive">
                 <table class="table table-sm mb-0">
                     <thead>
@@ -376,6 +396,23 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                             <th scope="col"><?= gettext('Group') ?></th>
                             <th scope="col"><?= gettext('Ministry') ?></th>
                             <th scope="col"><?= gettext('Team') ?></th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+        <div id="preview-unknown-roles" class="d-none mt-3">
+            <h4><?= gettext('Unrecognized Group Roles') ?></h4>
+            <p><?= gettext("These groups have no role with this name. New memberships from these rows get the group's default role unless you correct the file.") ?></p>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col"><?= gettext('CSV Row') ?></th>
+                            <th scope="col"><?= gettext('Name') ?></th>
+                            <th scope="col"><?= gettext('Group') ?></th>
+                            <th scope="col"><?= gettext('Group Role') ?></th>
                         </tr>
                     </thead>
                     <tbody></tbody>

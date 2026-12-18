@@ -93,6 +93,14 @@ function standaloneReportInstallFailure($reason, $databaseErrorCode = null)
     }
 }
 
+// Without the gettext extension the English source text is shown. Pages call gettext() with a literal so the string enters the catalog.
+if (!function_exists('gettext')) {
+    function gettext($text)
+    {
+        return $text;
+    }
+}
+
 function standaloneEscape($text)
 {
     return htmlspecialchars((string) $text, ENT_QUOTES, 'UTF-8');
@@ -223,10 +231,9 @@ function renderStandaloneHeader($rootPath, $title, $bodyClass = '', $refreshSeco
  */
 function renderStandaloneLinks()
 {
-    $hasGettext = function_exists('gettext');
     $links = array(
-        array('https://docs.churchcrm.io/', $hasGettext ? gettext('Documentation') : 'Documentation'),
-        array('https://github.com/ChurchCRM/CRM/issues', $hasGettext ? gettext('Support') : 'Support'),
+        array('https://docs.churchcrm.io/', gettext('Documentation')),
+        array('https://github.com/ChurchCRM/CRM/issues', gettext('Support')),
         array('https://github.com/ChurchCRM/CRM', 'GitHub'),
         array('https://discord.gg/tuWyFzj3Nj', 'Discord'),
     );
@@ -300,8 +307,8 @@ function renderErrorPage($rootPath, $title, $icon, $variant, $content, $issueBod
                 </div>
                 <div class="card-footer">
                     <div class="d-flex gap-2 flex-wrap">
-                        <a href="<?= standaloneEscape($rootPath . '/') ?>" class="btn btn-primary flex-grow-1"><?= standaloneEscape(function_exists('gettext') ? gettext('Return Home') : 'Return Home') ?></a>
-                        <a href="<?= standaloneEscape($issueUrl) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary flex-grow-1"><?= standaloneEscape(function_exists('gettext') ? gettext('Report Issue') : 'Report Issue') ?></a>
+                        <a href="<?= standaloneEscape($rootPath . '/') ?>" class="btn btn-primary flex-grow-1"><?= standaloneEscape(gettext('Return Home')) ?></a>
+                        <a href="<?= standaloneEscape($issueUrl) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary flex-grow-1"><?= standaloneEscape(gettext('Report Issue')) ?></a>
                     </div>
                 </div>
             </div>

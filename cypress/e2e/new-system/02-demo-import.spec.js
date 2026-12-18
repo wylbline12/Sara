@@ -110,6 +110,10 @@ describe('02 - Demo Data Import', () => {
                 importedPeople = response.body.imported.people;
             });
             cy.location('pathname', { timeout: 120000 }).should('match', /\/people\/dashboard$/);
+            cy.visit('/admin/setup');
+            cy.get('#keepExploring').should('be.visible');
+            cy.get('#retryDemoGiving').should('not.exist');
+            cy.visit('/people/dashboard');
             cy.get('#notificationCenterMenu').click();
             cy.get('[data-notification-id="demo-mode"]').should('be.visible').find('.js-start-fresh').should('be.visible');
         });
@@ -459,7 +463,7 @@ describe('02 - Demo Data Import', () => {
             });
         });
 
-        it('reports varied congregation and class attendance and leaves upcoming rosters open', () => {
+        it('reports varied attendance and removes the attendance batch while preserving its events', () => {
             cy.request('/api/calendars').its('body.Calendars').then((calendars) => {
                 calendarEvents(calendars, 'Church Events').then((events) => {
                     const today = eventDay(events.find(({ Title }) => Title === 'Midday Prayer Meeting'));
@@ -467,6 +471,10 @@ describe('02 - Demo Data Import', () => {
                     const from = pastWorship.map(eventDay).sort()[0];
                     attendanceReport(pastWorship[0].Type, from, today).then((counts) => {
                         expect(Math.min(...counts.filter((count) => count > 0)), 'worship check-ins').to.be.greaterThan(50);
+                    });
+                    const pastStudy = events.filter((event) => event.Title === 'Adult Bible Study' && eventDay(event) < today);
+                    attendanceReport(pastStudy[0].Type, pastStudy.map(eventDay).sort()[0], today).then((counts) => {
+                        expect(Math.min(...counts.filter((count) => count > 0)), 'adult study check-ins').to.be.greaterThan(0);
                     });
 
                     calendarEvents(calendars, 'Sunday School').then((events) => {
@@ -481,6 +489,16 @@ describe('02 - Demo Data Import', () => {
                             expect(stats.total).to.be.greaterThan(0);
                             expect(stats.checkedIn).to.equal(0);
                         });
+
+                        cy.visit('/admin/import/batches');
+                        cy.contains('#importBatches tbody th', 'events.csv').closest('tr').contains('Check Import').click();
+                        cy.get('#importBatchCounts tr[data-kind="attendance"] [data-count="landed"]').should(($count) => {
+                            expect(Number($count.text())).to.be.greaterThan(0);
+                        });
+                        cy.contains('button', 'Remove Import Batch').click();
+                        cy.get('.bootbox-confirm .bootbox-accept').click();
+                        cy.contains('[role="alert"]', 'Import batch removed.', { timeout: 120000 }).should('be.visible');
+                        cy.request(`/api/events/${past.Id}/roster`).its('body.stats.checkedIn').should('eq', 0);
                     });
                 });
             });
@@ -739,13 +757,15 @@ describe('02 - Demo Data Import', () => {
             cy.get('#portal-family-members').should('contain.text', 'Thomas Hernandez');
 
             cy.visit('/portal/giving');
-            cy.get('#year').invoke('val').then((year) => {
+            cy.get('#history-year option:selected').invoke('val').then((year) => {
                 cy.request({ url: '/portal/giving/statement', qs: { year }, encoding: 'binary' }).then(({ body, headers }) => {
                     expect(headers['content-type']).to.contain('application/pdf');
                     return pdfText(body);
                 }).then((lines) => {
-                    const title = lines.indexOf('Giving Statement');
-                    expect(lines[title + 2]).to.eq('Hernandez');
+                    // The recipient name prints in the #10 envelope window block, which sits
+                    // above the title on the page, so its line no longer follows the title at
+                    // a fixed offset in the extracted text. Assert it is present as its own line.
+                    expect(lines).to.include('Hernandez');
                     expect(lines).to.include('Total contributions');
                     expect(lines).to.include('Building Fund');
                 });
@@ -822,8 +842,9 @@ describe('02 - Demo Data Import', () => {
                 url: '/admin/api/demo/load',
                 body: { force: true },
                 timeout: 300000,
-            }).its('body').should(({ success, imported }) => {
+            }).its('body').should(({ success, givingFailed, imported }) => {
                 expect(success).to.eq(true);
+                expect(givingFailed).to.eq(false);
                 expect(imported.occurrences, 'new volunteer shifts').to.eq(0);
                 expect(imported.assignments, 'new volunteer assignments').to.eq(0);
                 expect(imported.families).to.eq(0);
