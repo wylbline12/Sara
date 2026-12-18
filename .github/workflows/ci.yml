@@ -46,6 +46,18 @@ jobs:
       - name: Pacote para a Hostinger
         run: node scripts/build/package-release.js
 
+      # Pacote de cada push na main, para baixar e instalar à mão. Fica pouco tempo guardado
+      # e não derruba o build quando a cota de artefatos do Actions está cheia.
+      - name: Guardar o pacote (sara-pacote)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: sara-pacote
+          path: temp/Emauz-*.zip
+          if-no-files-found: error
+          retention-days: 3
+
   instalacao-limpa:
     name: Instalação limpa (Cypress)
     runs-on: ubuntu-latest
