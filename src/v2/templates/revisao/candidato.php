@@ -1,6 +1,8 @@
 <?php
 
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Sara\Revisao\ConversaDaRevisao;
+use ChurchCRM\Sara\Revisao\PagamentoDaRevisaoService;
 use ChurchCRM\Sara\Revisao\RevisaoDeVidasService;
 use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\InputUtils;
@@ -90,6 +92,9 @@ $hoje = (new DateTimeImmutable())->format('Y-m-d');
                 'reabriu' => gettext('Voltou para o funil'),
                 'lider' => gettext('Passou para') . ' ' . InputUtils::escapeHTML((string) $h->getNota()),
                 'tarefa' => gettext('Concluiu') . ': ' . InputUtils::escapeHTML((string) $h->getNota()),
+                'ficha' => InputUtils::escapeHTML((string) $h->getNota()),
+                'pagamento' => gettext('Pagamento') . ': ' . InputUtils::escapeHTML((string) $h->getNota()),
+                'celula', 'trilha', 'checkin', 'app' => InputUtils::escapeHTML((string) $h->getNota()),
                 default => InputUtils::escapeHTML((string) $h->getNota()),
             } ?></div>
           </div>
@@ -105,7 +110,133 @@ $hoje = (new DateTimeImmutable())->format('Y-m-d');
         <div class="fw-medium"><?= InputUtils::escapeHTML($pessoa ? $pessoa->getFullName() : '') ?></div>
         <div class="small text-body-secondary"><?= InputUtils::escapeHTML(trim(((string) ($pessoa?->getCellPhone())) . ' ' . ((string) ($pessoa?->getEmail())))) ?></div>
         <div class="small text-body-secondary mt-2"><?= gettext('Revisão') ?>: <?= InputUtils::escapeHTML((string) $evento->getNome()) ?></div>
+        <?php if (!$desistiu) :
+            $conversa = ConversaDaRevisao::mensagemDaEtapa($etapa, $pessoa ? (string) $pessoa->getFirstName() : '', $meuNome, (string) $evento->getNome(), sprintf(gettext('de %s a %s'), $evento->getInicio('d/m'), $evento->getFim('d/m')), in_array($etapa, ['decidiu', 'ficha'], true) ? $linkDaFicha : '');
+        ?>
+          <a class="btn btn-success btn-sm w-100 mt-2" id="chamarNoWhatsApp" href="<?= InputUtils::escapeAttribute(ConversaDaRevisao::linkDoWhatsApp((string) $pessoa?->getCellPhone(), $conversa)) ?>" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp me-1"></i><?= gettext('Chamar no WhatsApp') ?></a>
+          <div class="form-text"><?= gettext('Abre o WhatsApp com a mensagem desta etapa. Ajuste antes de enviar.') ?></div>
+        <?php endif; ?>
         <a class="small" href="<?= $raiz ?>/v2/revisao/<?= (int) $evento->getId() ?>"><?= gettext('Voltar ao funil') ?></a>
+      </div>
+    </div>
+
+    <?php if ($posEncontro !== null) : ?>
+    <div class="card mt-3" id="posEncontro">
+      <div class="card-header"><h3 class="card-title"><?= gettext('Depois do encontro') ?></h3></div>
+      <div class="card-body">
+        <div class="mb-3">
+          <div class="subheader mb-1"><?= gettext('Célula') ?></div>
+          <?php if ($posEncontro['celulas'] !== []) : ?>
+            <div><i class="fa-solid fa-check text-success me-1"></i><?= InputUtils::escapeHTML(implode(', ', array_map(static fn ($c): string => (string) $c->getNome(), $posEncontro['celulas']))) ?></div>
+          <?php elseif ($posEncontro['opcoesDeCelula'] === []) : ?>
+            <div class="small text-body-secondary"><?= gettext('Nenhuma célula ativa cadastrada.') ?></div>
+          <?php else : ?>
+            <form method="post" action="<?= $acoes ?>/celula" class="d-flex gap-2">
+              <?= CSRFUtils::getTokenInputField() ?>
+              <select class="form-select form-select-sm" name="celula" aria-label="<?= gettext('Célula') ?>" required>
+                <option value=""><?= gettext('Escolha a célula') ?></option>
+                <?php foreach ($posEncontro['opcoesDeCelula'] as $cid => $nomeDaCelula) : ?><option value="<?= (int) $cid ?>"><?= InputUtils::escapeHTML($nomeDaCelula) ?></option><?php endforeach; ?>
+              </select>
+              <button class="btn btn-sm btn-primary" type="submit"><?= gettext('Colocar') ?></button>
+            </form>
+          <?php endif; ?>
+        </div>
+        <div>
+          <div class="subheader mb-1"><?= gettext('Trilha de discipulado') ?></div>
+          <?php if ($posEncontro['trilhas'] !== []) : ?>
+            <div><i class="fa-solid fa-check text-success me-1"></i><?= InputUtils::escapeHTML(implode(', ', array_map(static fn ($tr): string => (string) $tr->getNome(), $posEncontro['trilhas']))) ?></div>
+          <?php elseif ($posEncontro['opcoesDeTrilha'] === []) : ?>
+            <div class="small text-body-secondary"><?= gettext('Nenhuma trilha ativa cadastrada.') ?></div>
+          <?php else : ?>
+            <form method="post" action="<?= $acoes ?>/trilha" class="d-flex gap-2">
+              <?= CSRFUtils::getTokenInputField() ?>
+              <select class="form-select form-select-sm" name="trilha" aria-label="<?= gettext('Trilha de discipulado') ?>" required>
+                <option value=""><?= gettext('Escolha a trilha') ?></option>
+                <?php foreach ($posEncontro['opcoesDeTrilha'] as $tid => $nomeDaTrilha) : ?><option value="<?= (int) $tid ?>"><?= InputUtils::escapeHTML($nomeDaTrilha) ?></option><?php endforeach; ?>
+              </select>
+              <button class="btn btn-sm btn-primary" type="submit"><?= gettext('Começar') ?></button>
+            </form>
+            <div class="form-text"><?= gettext('Quem acompanha a pessoa na Revisão vira o mentor na trilha.') ?></div>
+          <?php endif; ?>
+        </div>
+      </div>
+    </div>
+    <?php endif; ?>
+    <?php if ($pagamento['valor'] > 0) : ?>
+    <div class="card mt-3" id="pagamentoDaRevisao">
+      <div class="card-header">
+        <h3 class="card-title"><?= gettext('Pagamento') ?></h3>
+        <div class="card-actions"><span class="badge <?= $pagamento['quitado'] ? 'bg-success-lt' : 'bg-warning-lt' ?>"><?= $pagamento['quitado'] ? gettext('Pago') : InputUtils::escapeHTML(sprintf(gettext('Falta R$ %s'), PagamentoDaRevisaoService::reais($pagamento['falta']))) ?></span></div>
+      </div>
+      <div class="card-body">
+        <div class="small text-body-secondary mb-2"><?= InputUtils::escapeHTML(sprintf(gettext('R$ %s pagos de R$ %s'), PagamentoDaRevisaoService::reais($pagamento['pago']), PagamentoDaRevisaoService::reais($pagamento['valor']))) ?></div>
+        <?php if ($pagamentos !== []) : ?>
+          <ul class="list-unstyled small mb-3">
+            <?php foreach ($pagamentos as $pg) : ?>
+              <li><?= InputUtils::escapeHTML($pg->getPagoEm('d/m/Y') . ' · R$ ' . PagamentoDaRevisaoService::reais((float) $pg->getValor()) . ' · ' . PagamentoDaRevisaoService::nomeDaForma((string) $pg->getForma())) ?></li>
+            <?php endforeach; ?>
+          </ul>
+        <?php endif; ?>
+        <?php if (!$pagamento['quitado'] && !$desistiu) : ?>
+          <?php if ($pagamentoOnline) : ?><p class="small text-body-secondary"><?= gettext('A pessoa pode pagar por PIX no link da ficha, inteiro ou em partes.') ?></p><?php endif; ?>
+          <form method="post" action="<?= $acoes ?>/pagamento" class="row g-2 align-items-end">
+            <?= CSRFUtils::getTokenInputField() ?>
+            <div class="col-6"><label class="form-label small" for="pagamentoValor"><?= gettext('Valor (R$)') ?></label><input class="form-control form-control-sm" id="pagamentoValor" name="valor" inputmode="decimal" placeholder="<?= InputUtils::escapeAttribute(PagamentoDaRevisaoService::reais($pagamento['falta'])) ?>"></div>
+            <div class="col-6"><label class="form-label small" for="pagamentoForma"><?= gettext('Como pagou') ?></label>
+              <select class="form-select form-select-sm" id="pagamentoForma" name="forma">
+                <?php foreach (PagamentoDaRevisaoService::FORMAS as $forma) : ?><option value="<?= $forma ?>"<?= $forma === 'dinheiro' ? ' selected' : '' ?>><?= InputUtils::escapeHTML(PagamentoDaRevisaoService::nomeDaForma($forma)) ?></option><?php endforeach; ?>
+              </select>
+            </div>
+            <div class="col-12"><button class="btn btn-sm btn-outline-primary w-100" type="submit"><?= gettext('Registrar o que recebi') ?></button></div>
+          </form>
+        <?php endif; ?>
+      </div>
+    </div>
+    <?php endif; ?>
+    <div class="card mt-3" id="fichaDaRevisao">
+      <div class="card-header"><h3 class="card-title"><?= gettext('Ficha de inscrição') ?></h3></div>
+      <div class="card-body">
+        <?php if ($ficha === null) : ?>
+          <p class="text-body-secondary small"><?= gettext('A pessoa preenche a ficha pelo celular, num link só dela: contato de emergência, saúde e a autorização do uso dos dados.') ?></p>
+          <?php if (!$desistiu) : ?>
+            <form method="post" action="<?= $acoes ?>/ficha"><?= CSRFUtils::getTokenInputField() ?><button class="btn btn-outline-primary w-100" type="submit"><i class="fa-solid fa-file-signature me-1"></i><?= gettext('Gerar link da ficha') ?></button></form>
+          <?php endif; ?>
+        <?php else :
+            $mensagem = sprintf(gettext('Olá, %s! Esta é a sua ficha de inscrição para a %s. É rapidinho: %s'), $pessoa ? $pessoa->getFirstName() : '', (string) $evento->getNome(), $linkDaFicha);
+            $whatsapp = ConversaDaRevisao::linkDoWhatsApp((string) $pessoa?->getCellPhone(), $mensagem);
+        ?>
+          <?php if ($ficha->getPreenchidaEm() === null) : ?>
+            <p class="small mb-2"><span class="badge bg-warning-lt"><?= gettext('Aguardando a pessoa') ?></span></p>
+          <?php else : ?>
+            <p class="small mb-2"><span class="badge bg-success-lt"><?= InputUtils::escapeHTML(sprintf(gettext('Preenchida em %s'), $ficha->getPreenchidaEm('d/m/Y H:i'))) ?></span></p>
+            <dl class="row small mb-2">
+              <?php foreach ([
+                  gettext('Nascimento') => $ficha->getNascimento('d/m/Y'),
+                  gettext('Telefone') => $ficha->getTelefone(),
+                  gettext('E-mail') => $ficha->getEmail(),
+                  gettext('Emergência') => trim($ficha->getEmergenciaNome() . ($ficha->getEmergenciaParentesco() ? ' (' . $ficha->getEmergenciaParentesco() . ')' : '') . ' · ' . $ficha->getEmergenciaTelefone(), ' ·'),
+                  gettext('Saúde') => $ficha->getSaude(),
+                  gettext('Alergias') => $ficha->getAlergias(),
+                  gettext('Remédios') => $ficha->getMedicamentos(),
+                  gettext('Alimentação') => $ficha->getAlimentacao(),
+                  gettext('Camiseta') => $ficha->getCamiseta(),
+                  gettext('Observações') => $ficha->getObservacoes(),
+              ] as $rotulo => $valor) :
+                  if ((string) $valor === '') {
+                      continue;
+                  } ?>
+                <dt class="col-5 text-body-secondary fw-normal"><?= InputUtils::escapeHTML($rotulo) ?></dt>
+                <dd class="col-7"><?= nl2br(InputUtils::escapeHTML((string) $valor)) ?></dd>
+              <?php endforeach; ?>
+            </dl>
+          <?php endif; ?>
+          <label class="form-label small" for="linkDaFicha"><?= gettext('Link da ficha') ?></label>
+          <input class="form-control form-control-sm mb-2" id="linkDaFicha" type="url" value="<?= InputUtils::escapeAttribute($linkDaFicha) ?>" readonly>
+          <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-sm btn-success" href="<?= InputUtils::escapeAttribute($whatsapp) ?>" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp me-1"></i><?= gettext('Enviar pelo WhatsApp') ?></a>
+            <a class="btn btn-sm btn-outline-secondary" href="<?= InputUtils::escapeAttribute($linkDaFicha) ?>" target="_blank" rel="noopener"><?= gettext('Abrir a ficha') ?></a>
+          </div>
+        <?php endif; ?>
       </div>
     </div>
 

@@ -7,6 +7,7 @@ namespace ChurchCRM\Sara\Revisao;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\CandidatoDaRevisao;
 use ChurchCRM\model\ChurchCRM\CandidatoDaRevisaoQuery;
+use ChurchCRM\model\ChurchCRM\DonationFundQuery;
 use ChurchCRM\model\ChurchCRM\HistoricoDaRevisao;
 use ChurchCRM\model\ChurchCRM\HistoricoDaRevisaoQuery;
 use ChurchCRM\model\ChurchCRM\Person;
@@ -140,6 +141,48 @@ final class RevisaoDeVidasService
         return $vagas === null ? null : max(0, $vagas - $inscritos);
     }
 
+    /**
+     * Como anda o funil de cada líder: quantos candidatos em cada etapa, quantos desistiram e
+     * quantas tarefas atrasadas. Quem está sem líder fica na chave 0.
+     *
+     * @param list<array{lider: ?int, etapa: string, desistiu: bool, atrasadas: int}> $linhas
+     *
+     * @return array<int, array{etapas: array<string, int>, total: int, desistiram: int, atrasadas: int}>
+     */
+    public static function resumirPorLider(array $linhas): array
+    {
+        $resumo = [];
+        foreach ($linhas as $linha) {
+            $lider = (int) ($linha['lider'] ?? 0);
+            $resumo[$lider] ??= ['etapas' => array_fill_keys(self::ETAPAS, 0), 'total' => 0, 'desistiram' => 0, 'atrasadas' => 0];
+            $resumo[$lider]['atrasadas'] += $linha['atrasadas'];
+            if ($linha['desistiu']) {
+                ++$resumo[$lider]['desistiram'];
+            } elseif (isset($resumo[$lider]['etapas'][$linha['etapa']])) {
+                ++$resumo[$lider]['etapas'][$linha['etapa']];
+                ++$resumo[$lider]['total'];
+            }
+        }
+
+        return $resumo;
+    }
+
+    /**
+     * O resumo por líder de um quadro montado por quadro().
+     *
+     * @return array<int, array{etapas: array<string, int>, total: int, desistiram: int, atrasadas: int}>
+     */
+    public static function resumoDoQuadro(array $quadro): array
+    {
+        $linhas = [];
+        foreach (array_merge(array_merge(...array_values($quadro['etapas'])), $quadro['desistiram']) as $cartao) {
+            $c = $cartao['candidato'];
+            $linhas[] = ['lider' => $c->getLiderId() === null ? null : (int) $c->getLiderId(), 'etapa' => (string) $c->getEtapa(), 'desistiu' => (bool) $c->getDesistiu(), 'atrasadas' => (int) $cartao['atrasadas']];
+        }
+
+        return self::resumirPorLider($linhas);
+    }
+
     /** Quem acompanha pessoas no funil: líderes com equipe, quem cuida de cadastros e a liderança. */
     public static function podeAcompanhar(User $usuario): bool
     {
@@ -201,6 +244,10 @@ final class RevisaoDeVidasService
         if ($valor !== '' && (!is_numeric($valor) || (float) $valor < 0)) {
             throw new \InvalidArgumentException(gettext('Confira o valor da inscrição.'));
         }
+        $fundo = (int) ($dados['fundo'] ?? 0);
+        if ($fundo !== 0 && DonationFundQuery::create()->filterByActive('true')->findPk($fundo) === null) {
+            throw new \InvalidArgumentException(gettext('Escolha um fundo ativo para lançar os pagamentos.'));
+        }
         $evento ??= (new RevisaoDeVidas())->setCriadoEm(new \DateTimeImmutable());
         $evento->setNome($nome)
             ->setInicio($inicio)
@@ -208,6 +255,7 @@ final class RevisaoDeVidasService
             ->setLocal(mb_substr(trim((string) ($dados['local'] ?? '')), 0, 150) ?: null)
             ->setVagas($vagas === '' ? null : (int) $vagas)
             ->setValor($valor === '' ? null : number_format((float) $valor, 2, '.', ''))
+            ->setFundoId($fundo === 0 ? null : $fundo)
             ->setInscricoesAte($ate === '' ? null : $ate)
             ->save();
 
@@ -445,8 +493,32 @@ final class RevisaoDeVidasService
      */
     public function tarefasAbertasDe(int $pessoaId): array
     {
+        return $this->listaDeTarefas(TarefaDaRevisaoQuery::create()->filterByResponsavelId($pessoaId));
+    }
+
+    /**
+     * Tarefas abertas das pessoas da equipe, sem as do próprio líder. Com $ramo null (quem vê a
+     * igreja toda), as de todos os outros responsáveis.
+     *
+     * @param list<int>|null $ramo
+     *
+     * @return list<array{tarefa: TarefaDaRevisao, candidato: CandidatoDaRevisao, pessoa: ?Person, evento: ?RevisaoDeVidas}>
+     */
+    public function tarefasAbertasDaEquipe(int $liderId, ?array $ramo): array
+    {
+        if ($ramo === null) {
+            return $this->listaDeTarefas(TarefaDaRevisaoQuery::create()->filterByResponsavelId($liderId, Criteria::NOT_EQUAL));
+        }
+        $equipe = array_values(array_diff($ramo, [$liderId]));
+
+        return $equipe === [] ? [] : $this->listaDeTarefas(TarefaDaRevisaoQuery::create()->filterByResponsavelId($equipe));
+    }
+
+    /** @return list<array{tarefa: TarefaDaRevisao, candidato: CandidatoDaRevisao, pessoa: ?Person, evento: ?RevisaoDeVidas}> */
+    private function listaDeTarefas(TarefaDaRevisaoQuery $consulta): array
+    {
         $lista = [];
-        foreach (TarefaDaRevisaoQuery::create()->filterByResponsavelId($pessoaId)->filterByConcluidaEm(null, Criteria::ISNULL)->orderByVenceEm()->limit(200)->find() as $t) {
+        foreach ($consulta->filterByConcluidaEm(null, Criteria::ISNULL)->orderByVenceEm()->limit(200)->find() as $t) {
             $c = $this->candidato((int) $t->getCandidatoId());
             if ($c === null) {
                 continue;
@@ -556,7 +628,7 @@ final class RevisaoDeVidasService
             ->save();
     }
 
-    private function registrar(CandidatoDaRevisao $candidato, string $tipo, string $nota, int $autorId): void
+    public function registrar(CandidatoDaRevisao $candidato, string $tipo, string $nota, int $autorId): void
     {
         (new HistoricoDaRevisao())
             ->setCandidatoId((int) $candidato->getId())

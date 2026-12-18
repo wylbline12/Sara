@@ -1,7 +1,6 @@
 <?php
 
 use ChurchCRM\dto\SystemURLs;
-use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\InputUtils;
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
@@ -22,7 +21,10 @@ $raiz = SystemURLs::getRootPath();
     <div class="card" id="revisoes">
       <div class="card-header">
         <h3 class="card-title"><?= gettext('Edições') ?></h3>
-        <div class="card-actions"><a class="btn btn-outline-secondary btn-sm" href="<?= $raiz ?>/v2/revisao/tarefas"><i class="fa-solid fa-list-check me-1"></i><?= gettext('Minhas tarefas') ?></a></div>
+        <div class="card-actions d-flex flex-wrap gap-2">
+          <a class="btn btn-outline-secondary btn-sm" href="<?= $raiz ?>/v2/revisao/indicadores"><i class="fa-solid fa-chart-column me-1"></i><?= gettext('Indicadores') ?></a>
+          <a class="btn btn-outline-secondary btn-sm" href="<?= $raiz ?>/v2/revisao/tarefas"><i class="fa-solid fa-list-check me-1"></i><?= gettext('Minhas tarefas') ?></a>
+        </div>
       </div>
       <?php if ($eventos === []) : ?>
         <div class="card-body text-body-secondary"><?= gettext('Nenhuma Revisão de Vidas cadastrada ainda.') ?></div>
@@ -50,18 +52,7 @@ $raiz = SystemURLs::getRootPath();
     <div class="card" id="novaRevisao">
       <div class="card-header"><h3 class="card-title"><?= gettext('Nova Revisão de Vidas') ?></h3></div>
       <form method="post" action="<?= $raiz ?>/v2/revisao" class="card-body">
-        <?= CSRFUtils::getTokenInputField() ?>
-        <div class="mb-3"><label class="form-label required" for="rNome"><?= gettext('Nome') ?></label><input class="form-control" id="rNome" name="nome" maxlength="100" placeholder="<?= InputUtils::escapeAttribute(gettext('Revisão de Vidas de março')) ?>" required></div>
-        <div class="row">
-          <div class="col-6 mb-3"><label class="form-label required" for="rInicio"><?= gettext('Primeiro dia') ?></label><input class="form-control" type="date" id="rInicio" name="inicio" required></div>
-          <div class="col-6 mb-3"><label class="form-label required" for="rFim"><?= gettext('Último dia') ?></label><input class="form-control" type="date" id="rFim" name="fim" required></div>
-        </div>
-        <div class="mb-3"><label class="form-label" for="rLocal"><?= gettext('Local') ?></label><input class="form-control" id="rLocal" name="local" maxlength="150"></div>
-        <div class="row">
-          <div class="col-6 mb-3"><label class="form-label" for="rVagas"><?= gettext('Vagas') ?></label><input class="form-control" id="rVagas" name="vagas" inputmode="numeric" placeholder="<?= InputUtils::escapeAttribute(gettext('sem limite')) ?>"></div>
-          <div class="col-6 mb-3"><label class="form-label" for="rValor"><?= gettext('Inscrição (R$)') ?></label><input class="form-control" id="rValor" name="valor" inputmode="decimal" placeholder="<?= InputUtils::escapeAttribute(gettext('grátis')) ?>"></div>
-        </div>
-        <div class="mb-3"><label class="form-label" for="rAte"><?= gettext('Inscrições até') ?></label><input class="form-control" type="date" id="rAte" name="inscricoesAte"></div>
+        <?php $editando = null; require __DIR__ . '/_formulario-evento.php'; ?>
         <button class="btn btn-primary" type="submit"><?= gettext('Criar Revisão') ?></button>
       </form>
     </div>

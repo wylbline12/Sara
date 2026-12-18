@@ -329,6 +329,22 @@ final class SiteRenderer
         ]);
     }
 
+    /**
+     * A ficha de inscrição da Revisão de Vidas no link do líder.
+     *
+     * @param array<string, mixed> $tela
+     */
+    public function fichaDaRevisao(Site $site, Igreja $igreja, array $tela): string
+    {
+        $dados = $this->comum($site, $igreja, false);
+
+        return $this->render('ficha-revisao.html.twig', $dados + [
+            'pagina' => ['titulo' => sprintf(gettext('Ficha de inscrição: %s'), (string) ($tela['revisao'] ?? '')), 'slug' => 'revisao', 'inicial' => false, 'seoTitulo' => '', 'seoDescricao' => '', 'semIndice' => true],
+            'blocos' => [],
+            'tela' => $tela,
+        ]);
+    }
+
     private function comum(Site $site, Igreja $igreja, bool $previa): array
     {
         $redes = [];

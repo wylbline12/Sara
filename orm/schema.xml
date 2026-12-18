@@ -2912,7 +2912,7 @@
         <column name="ctb_fun_ID" phpName="FundoId" type="TINYINT" size="3" required="true"/>
         <column name="ctb_Valor" phpName="Valor" type="DECIMAL" size="10" scale="2" required="true"/>
         <column name="ctb_Provedor" phpName="Provedor" type="VARCHAR" size="20" required="true"/>
-        <column name="ctb_Origem" phpName="Origem" type="VARCHAR" size="10" required="true" defaultValue="site" description="site, portal ou evento"/>
+        <column name="ctb_Origem" phpName="Origem" type="VARCHAR" size="10" required="true" defaultValue="site" description="site, portal, evento ou revisao"/>
         <column name="ctb_Status" phpName="Status" type="VARCHAR" size="12" required="true" defaultValue="pendente" description="pendente, paga, cancelada ou expirada"/>
         <column name="ctb_Forma" phpName="Forma" type="VARCHAR" size="10" description="pix ou cartao, quando o provedor informa"/>
         <column name="ctb_ExternoId" phpName="ExternoId" type="VARCHAR" size="64" description="Id do pagamento no Mercado Pago ou slug da fatura na InfinitePay"/>
@@ -3638,6 +3638,7 @@
         <column name="rve_Local" phpName="Local" type="VARCHAR" size="150"/>
         <column name="rve_Vagas" phpName="Vagas" type="INTEGER" description="Quantas pessoas cabem; vazio é sem limite"/>
         <column name="rve_Valor" phpName="Valor" type="DECIMAL" size="10" scale="2" description="Valor da inscrição; vazio é gratuito"/>
+        <column name="rve_Fundo" phpName="FundoId" type="TINYINT" size="3" description="Fundo em que os pagamentos online da inscrição são lançados; vazio desliga o pagamento online"/>
         <column name="rve_InscricoesAte" phpName="InscricoesAte" type="DATE" description="Último dia para efetivar a inscrição"/>
         <column name="rve_Encerrado" phpName="Encerrado" type="BOOLEAN" size="1" required="true" defaultValue="false"/>
         <column name="rve_CriadoEm" phpName="CriadoEm" type="TIMESTAMP" required="true"/>
@@ -3655,6 +3656,9 @@
         <column name="rvc_Desistiu" phpName="Desistiu" type="BOOLEAN" size="1" required="true" defaultValue="false"/>
         <column name="rvc_Motivo" phpName="Motivo" type="VARCHAR" size="200" description="Por que a pessoa não vai desta vez"/>
         <column name="rvc_InscritoEm" phpName="InscritoEm" type="TIMESTAMP"/>
+        <column name="rvc_rvq_ID" phpName="QuartoId" type="INTEGER" description="Quarto no sítio"/>
+        <column name="rvc_Transporte" phpName="Transporte" type="VARCHAR" size="20" description="onibus, carona ou proprio"/>
+        <column name="rvc_CheckinEm" phpName="CheckinEm" type="TIMESTAMP" description="Quando chegou ao encontro"/>
         <column name="rvc_CriadoEm" phpName="CriadoEm" type="TIMESTAMP" required="true"/>
         <column name="rvc_AtualizadoEm" phpName="AtualizadoEm" type="TIMESTAMP" required="true"/>
         <foreign-key foreignTable="revisao_evento_rve" onDelete="CASCADE" phpName="Revisao">
@@ -3663,7 +3667,11 @@
         <foreign-key foreignTable="person_per" onDelete="CASCADE" phpName="Pessoa">
             <reference local="rvc_per_ID" foreign="per_ID"/>
         </foreign-key>
+        <foreign-key foreignTable="revisao_quarto_rvq" onDelete="setnull" phpName="Quarto">
+            <reference local="rvc_rvq_ID" foreign="rvq_ID"/>
+        </foreign-key>
         <unique name="rvc_pessoa_uq"><unique-column name="rvc_rve_ID"/><unique-column name="rvc_per_ID"/></unique>
+        <index name="rvc_quarto_idx"><index-column name="rvc_rvq_ID"/></index>
         <index name="rvc_lider_idx"><index-column name="rvc_Lider"/></index>
         <vendor type="mysql">
             <parameter name="Engine" value="InnoDB"/>
@@ -3787,6 +3795,87 @@
         </foreign-key>
         <unique name="rvt_chave_uq"><unique-column name="rvt_rvc_ID"/><unique-column name="rvt_Chave"/></unique>
         <index name="rvt_responsavel_idx"><index-column name="rvt_Responsavel"/><index-column name="rvt_ConcluidaEm"/></index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+    <table name="revisao_ficha_rvf" idMethod="native" phpName="FichaDaRevisao" description="Ficha de inscrição de um candidato da Revisão de Vidas, preenchida pela pessoa no link do código">
+        <column name="rvf_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="rvf_rvc_ID" phpName="CandidatoId" type="INTEGER" required="true"/>
+        <column name="rvf_Codigo" phpName="Codigo" type="CHAR" size="25" required="true" description="Identificador público: endereço da ficha"/>
+        <column name="rvf_Nascimento" phpName="Nascimento" type="DATE"/>
+        <column name="rvf_Telefone" phpName="Telefone" type="VARCHAR" size="30"/>
+        <column name="rvf_Email" phpName="Email" type="VARCHAR" size="100"/>
+        <column name="rvf_EmergenciaNome" phpName="EmergenciaNome" type="VARCHAR" size="100"/>
+        <column name="rvf_EmergenciaTelefone" phpName="EmergenciaTelefone" type="VARCHAR" size="30"/>
+        <column name="rvf_EmergenciaParentesco" phpName="EmergenciaParentesco" type="VARCHAR" size="40"/>
+        <column name="rvf_Saude" phpName="Saude" type="LONGVARCHAR" description="Condições de saúde que a equipe precisa saber"/>
+        <column name="rvf_Alergias" phpName="Alergias" type="LONGVARCHAR"/>
+        <column name="rvf_Medicamentos" phpName="Medicamentos" type="LONGVARCHAR"/>
+        <column name="rvf_Alimentacao" phpName="Alimentacao" type="LONGVARCHAR" description="Restrições alimentares"/>
+        <column name="rvf_Camiseta" phpName="Camiseta" type="VARCHAR" size="5"/>
+        <column name="rvf_Observacoes" phpName="Observacoes" type="LONGVARCHAR"/>
+        <column name="rvf_AceiteEm" phpName="AceiteEm" type="TIMESTAMP" description="Quando a pessoa autorizou o uso dos dados (LGPD)"/>
+        <column name="rvf_PreenchidaEm" phpName="PreenchidaEm" type="TIMESTAMP"/>
+        <column name="rvf_CriadaEm" phpName="CriadaEm" type="TIMESTAMP" required="true"/>
+        <foreign-key foreignTable="revisao_candidato_rvc" onDelete="CASCADE" phpName="Candidato">
+            <reference local="rvf_rvc_ID" foreign="rvc_ID"/>
+        </foreign-key>
+        <unique name="rvf_candidato_uq"><unique-column name="rvf_rvc_ID"/></unique>
+        <unique name="rvf_codigo_uq"><unique-column name="rvf_Codigo"/></unique>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+    <table name="revisao_pagamento_rvp" idMethod="native" phpName="PagamentoDaRevisao" description="Um pagamento, ou parte dele, da inscrição de um candidato da Revisão de Vidas">
+        <column name="rvp_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="rvp_rvc_ID" phpName="CandidatoId" type="INTEGER" required="true"/>
+        <column name="rvp_ctb_ID" phpName="ContribuicaoId" type="INTEGER" description="A cobrança online; vazio quando o líder registrou à mão"/>
+        <column name="rvp_Valor" phpName="Valor" type="DECIMAL" size="10" scale="2" required="true"/>
+        <column name="rvp_Forma" phpName="Forma" type="VARCHAR" size="20" required="true" defaultValue="pix" description="pix, dinheiro, transferencia ou cortesia"/>
+        <column name="rvp_PagoEm" phpName="PagoEm" type="TIMESTAMP" description="Vazio enquanto a cobrança online não foi paga"/>
+        <column name="rvp_Autor" phpName="AutorId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <column name="rvp_CriadoEm" phpName="CriadoEm" type="TIMESTAMP" required="true"/>
+        <foreign-key foreignTable="revisao_candidato_rvc" onDelete="CASCADE" phpName="Candidato">
+            <reference local="rvp_rvc_ID" foreign="rvc_ID"/>
+        </foreign-key>
+        <unique name="rvp_contribuicao_uq"><unique-column name="rvp_ctb_ID"/></unique>
+        <index name="rvp_candidato_idx"><index-column name="rvp_rvc_ID"/></index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+    <table name="revisao_quarto_rvq" idMethod="native" phpName="QuartoDaRevisao" description="Um quarto ou alojamento do sítio numa edição da Revisão de Vidas">
+        <column name="rvq_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="rvq_rve_ID" phpName="RevisaoId" type="INTEGER" required="true"/>
+        <column name="rvq_Nome" phpName="Nome" type="VARCHAR" size="60" required="true"/>
+        <column name="rvq_Capacidade" phpName="Capacidade" type="INTEGER" required="true"/>
+        <column name="rvq_Publico" phpName="Publico" type="VARCHAR" size="10" required="true" defaultValue="misto" description="masculino, feminino ou misto"/>
+        <foreign-key foreignTable="revisao_evento_rve" onDelete="CASCADE" phpName="Revisao">
+            <reference local="rvq_rve_ID" foreign="rve_ID"/>
+        </foreign-key>
+        <index name="rvq_revisao_idx"><index-column name="rvq_rve_ID"/></index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+    <table name="revisao_servo_rvs" idMethod="native" phpName="ServoDaRevisao" description="Quem serve numa edição da Revisão de Vidas e em quê">
+        <column name="rvs_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="rvs_rve_ID" phpName="RevisaoId" type="INTEGER" required="true"/>
+        <column name="rvs_per_ID" phpName="PessoaId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="rvs_Funcao" phpName="Funcao" type="VARCHAR" size="60" required="true"/>
+        <column name="rvs_rvq_ID" phpName="QuartoId" type="INTEGER"/>
+        <foreign-key foreignTable="revisao_evento_rve" onDelete="CASCADE" phpName="Revisao">
+            <reference local="rvs_rve_ID" foreign="rve_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="person_per" onDelete="CASCADE" phpName="Pessoa">
+            <reference local="rvs_per_ID" foreign="per_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="revisao_quarto_rvq" onDelete="setnull" phpName="Quarto">
+            <reference local="rvs_rvq_ID" foreign="rvq_ID"/>
+        </foreign-key>
+        <unique name="rvs_pessoa_uq"><unique-column name="rvs_rve_ID"/><unique-column name="rvs_per_ID"/></unique>
+        <index name="rvs_quarto_idx"><index-column name="rvs_rvq_ID"/></index>
         <vendor type="mysql">
             <parameter name="Engine" value="InnoDB"/>
         </vendor>

@@ -1,0 +1,71 @@
+{% extends "layout.html.twig" %}
+
+{#
+  SARA — o membro indica um amigo para a Revisão de Vidas e acompanha as suas indicações.
+  Variáveis: `pageTitle`, `abertas`, `minhas`, `temLider`, `dados`, `erros`, `feito`.
+#}
+
+{% block content %}
+<div class="portal-revisao">
+    <h1 class="portal-page-title">{{ gettext('Indicar para a Revisão') }}</h1>
+
+    {% if feito == 'indicado' %}
+    <div class="alert alert-success" role="status">{{ gettext('Obrigado! Seu amigo foi indicado e o líder vai entrar em contato.') }}</div>
+    {% endif %}
+
+    <section class="portal-card" id="revisaoIndicar">
+        <h2 class="portal-card-title"><i class="fa-solid fa-user-plus" aria-hidden="true"></i><span>{{ gettext('Indicar um amigo') }}</span></h2>
+        {% if abertas is empty %}
+        <p class="portal-card-text mb-0">{{ gettext('Nenhuma Revisão de Vidas está recebendo indicações agora. Volte quando a próxima for marcada.') }}</p>
+        {% else %}
+        <p class="portal-card-text">{{ temLider ? gettext('Seu líder recebe a indicação e cuida do convite.') : gettext('A equipe da Revisão recebe a indicação e cuida do convite.') }}</p>
+        <form method="post" action="{{ url('/portal/revisao') }}">
+            {{ csrf_field() }}
+            <div class="mb-3">
+                <label class="form-label" for="revisaoEvento">{{ gettext('Revisão') }}</label>
+                <select class="form-select{% if erros.revisao is defined %} is-invalid{% endif %}" id="revisaoEvento" name="revisao" required>
+                    {% for r in abertas %}
+                    <option value="{{ r.id }}" {% if (dados.revisao ?? '') == r.id %}selected{% endif %}>{{ r.nome }} · {{ r.quando }}{% if r.local %} · {{ r.local }}{% endif %}</option>
+                    {% endfor %}
+                </select>
+                {% if erros.revisao is defined %}<div class="invalid-feedback">{{ erros.revisao }}</div>{% endif %}
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="revisaoNome">{{ gettext('Nome do seu amigo') }}</label>
+                <input type="text" class="form-control{% if erros.nome is defined %} is-invalid{% endif %}" id="revisaoNome" name="nome" maxlength="100" autocomplete="off" required value="{{ dados.nome ?? '' }}">
+                {% if erros.nome is defined %}<div class="invalid-feedback">{{ erros.nome }}</div>{% endif %}
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="revisaoTelefone">{{ gettext('Celular (WhatsApp)') }}</label>
+                <input type="tel" class="form-control{% if erros.telefone is defined %} is-invalid{% endif %}" id="revisaoTelefone" name="telefone" maxlength="30" inputmode="tel" autocomplete="off" required value="{{ dados.telefone ?? '' }}">
+                {% if erros.telefone is defined %}<div class="invalid-feedback">{{ erros.telefone }}</div>{% endif %}
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="revisaoNota">{{ gettext('Algo que o líder deve saber (opcional)') }}</label>
+                <textarea class="form-control" id="revisaoNota" name="nota" rows="3" maxlength="500">{{ dados.nota ?? '' }}</textarea>
+                <div class="form-text">{{ gettext('Por exemplo: de onde vocês se conhecem ou o melhor horário para ligar.') }}</div>
+            </div>
+            <button type="submit" class="btn btn-primary">{{ gettext('Indicar') }}</button>
+        </form>
+        {% endif %}
+    </section>
+
+    {% if minhas is not empty %}
+    <section class="portal-card" id="revisaoMinhas">
+        <h2 class="portal-card-title"><i class="fa-solid fa-list-check" aria-hidden="true"></i><span>{{ gettext('Minhas indicações') }}</span></h2>
+        <ul class="list-group list-group-flush">
+            {% for i in minhas %}
+            <li class="list-group-item d-flex flex-wrap justify-content-between gap-2">
+                <span><strong>{{ i.nome }}</strong> <small class="text-body-secondary">{{ i.revisao }}</small></span>
+                {% if i.desistiu %}
+                <span class="badge bg-secondary-lt">{{ gettext('Não vai desta vez') }}</span>
+                {% else %}
+                <span class="badge bg-primary-lt">{{ i.etapa }}</span>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

@@ -44,3 +44,20 @@ Assert::same('concluida', RevisaoDeVidasService::situacaoDaTarefa('2026-12-01', 
 Assert::null(RevisaoDeVidasService::vagasRestantes(null, 40), 'sem limite de vagas');
 Assert::same(3, RevisaoDeVidasService::vagasRestantes(10, 7));
 Assert::same(0, RevisaoDeVidasService::vagasRestantes(5, 9), 'nunca negativo');
+
+$resumo = RevisaoDeVidasService::resumirPorLider([
+    ['lider' => 7, 'etapa' => 'contato', 'desistiu' => false, 'atrasadas' => 1],
+    ['lider' => 7, 'etapa' => 'inscrito', 'desistiu' => false, 'atrasadas' => 0],
+    ['lider' => 7, 'etapa' => 'convidado', 'desistiu' => true, 'atrasadas' => 2],
+    ['lider' => 9, 'etapa' => 'contato', 'desistiu' => false, 'atrasadas' => 0],
+    ['lider' => null, 'etapa' => 'indicado', 'desistiu' => false, 'atrasadas' => 0],
+]);
+Assert::same([7, 9, 0], array_keys($resumo), 'um resumo por líder, sem líder na chave 0');
+Assert::same(1, $resumo[7]['etapas']['contato']);
+Assert::same(1, $resumo[7]['etapas']['inscrito']);
+Assert::same(0, $resumo[7]['etapas']['convidado'], 'quem desistiu não conta na etapa');
+Assert::same(2, $resumo[7]['total']);
+Assert::same(1, $resumo[7]['desistiram']);
+Assert::same(3, $resumo[7]['atrasadas'], 'tarefas atrasadas somam também as de quem desistiu');
+Assert::same(1, $resumo[0]['etapas']['indicado']);
+Assert::same([], RevisaoDeVidasService::resumirPorLider([]));

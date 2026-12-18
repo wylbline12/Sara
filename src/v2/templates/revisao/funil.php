@@ -20,14 +20,29 @@ $encerrado = (bool) $evento->getEncerrado();
           <?php if ($evento->getValor() !== null) : ?><div><div class="subheader"><?= gettext('Inscrição') ?></div><div class="h2 mb-0">R$ <?= InputUtils::escapeHTML(number_format((float) $evento->getValor(), 2, ',', '.')) ?></div></div><?php endif; ?>
         </div>
         <?php if ($podeGerir) : ?>
-          <form method="post" action="<?= $raiz ?>/v2/revisao/<?= $id ?>/<?= $encerrado ? 'reabrir' : 'encerrar' ?>">
-            <?= CSRFUtils::getTokenInputField() ?>
-            <button class="btn btn-outline-secondary" type="submit"><?= $encerrado ? gettext('Reabrir a Revisão') : gettext('Encerrar a Revisão') ?></button>
-          </form>
+          <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-outline-primary" href="<?= $raiz ?>/v2/revisao/<?= $id ?>/logistica"><i class="fa-solid fa-bed me-1"></i><?= gettext('Logística') ?></a>
+            <form method="post" action="<?= $raiz ?>/v2/revisao/<?= $id ?>/<?= $encerrado ? 'reabrir' : 'encerrar' ?>">
+              <?= CSRFUtils::getTokenInputField() ?>
+              <button class="btn btn-outline-secondary" type="submit"><?= $encerrado ? gettext('Reabrir a Revisão') : gettext('Encerrar a Revisão') ?></button>
+            </form>
+          </div>
         <?php endif; ?>
       </div>
     </div>
   </div>
+
+  <?php if ($podeGerir) : ?>
+  <div class="col-12">
+    <details class="card" id="editarRevisao">
+      <summary class="card-header"><h3 class="card-title"><?= gettext('Editar a Revisão') ?></h3></summary>
+      <form method="post" action="<?= $raiz ?>/v2/revisao/<?= $id ?>" class="card-body">
+        <?php $editando = $evento; require __DIR__ . '/_formulario-evento.php'; ?>
+        <button class="btn btn-primary" type="submit"><?= gettext('Salvar') ?></button>
+      </form>
+    </details>
+  </div>
+  <?php endif; ?>
 
   <?php if (!$encerrado) : ?>
   <div class="col-12">
@@ -35,7 +50,7 @@ $encerrado = (bool) $evento->getEncerrado();
       <div class="card-header"><h3 class="card-title"><?= gettext('Indicar alguém para a Revisão') ?></h3></div>
       <div class="card-body">
         <form method="get" action="<?= $raiz ?>/v2/revisao/<?= $id ?>" class="row g-2 align-items-end mb-3" role="search">
-          <?php if ($meus) : ?><input type="hidden" name="meus" value="1"><?php endif; ?>
+          <?php if ($lider !== 0) : ?><input type="hidden" name="lider" value="<?= (int) $lider ?>"><?php endif; ?>
           <div class="col-12 col-md-7"><label class="form-label" for="indicarBuscar"><?= gettext('Procure pelo nome') ?></label><input class="form-control" type="search" id="indicarBuscar" name="buscar" value="<?= InputUtils::escapeAttribute($busca) ?>" autocomplete="off"></div>
           <div class="col-auto"><button class="btn btn-outline-primary" type="submit"><?= gettext('Buscar') ?></button></div>
         </form>
@@ -65,12 +80,16 @@ $encerrado = (bool) $evento->getEncerrado();
   <?php endif; ?>
 
   <div class="col-12">
-    <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
-      <div class="btn-group" role="group" aria-label="<?= gettext('Quem aparece') ?>">
-        <a class="btn <?= $meus ? 'btn-outline-secondary' : 'btn-secondary' ?>" href="<?= $raiz ?>/v2/revisao/<?= $id ?>"><?= gettext('Todos') ?></a>
-        <a class="btn <?= $meus ? 'btn-secondary' : 'btn-outline-secondary' ?>" href="<?= $raiz ?>/v2/revisao/<?= $id ?>?meus=1"><?= gettext('Só os meus') ?></a>
-      </div>
-    </div>
+    <form method="get" action="<?= $raiz ?>/v2/revisao/<?= $id ?>" class="d-flex flex-wrap gap-2 align-items-center mb-2" id="filtroDoLider">
+      <label class="form-label mb-0" for="funilLider"><?= gettext('Quem acompanha') ?></label>
+      <select class="form-select w-auto" id="funilLider" name="lider">
+        <option value="0"><?= gettext('Toda a minha equipe') ?></option>
+        <?php foreach ($lideres as $lid => $nomeDoLider) : ?>
+          <option value="<?= (int) $lid ?>"<?= (int) $lid === (int) $lider ? ' selected' : '' ?>><?= InputUtils::escapeHTML((int) $lid === (int) $eu ? gettext('Só os meus') : $nomeDoLider) ?></option>
+        <?php endforeach; ?>
+      </select>
+      <button class="btn btn-outline-secondary" type="submit"><?= gettext('Filtrar') ?></button>
+    </form>
     <div class="row row-cards" id="funilDaRevisao">
       <?php foreach (RevisaoDeVidasService::ETAPAS as $etapa) : $cartoes = $quadro['etapas'][$etapa]; ?>
         <div class="col-12 col-md-6 col-xl">
@@ -86,6 +105,9 @@ $encerrado = (bool) $evento->getEncerrado();
                 <?php foreach ($cartoes as $cartao) : $c = $cartao['candidato']; ?>
                   <a class="list-group-item list-group-item-action" href="<?= $raiz ?>/v2/revisao/candidato/<?= (int) $c->getId() ?>">
                     <div class="fw-medium text-truncate"><?= InputUtils::escapeHTML($cartao['pessoa'] ? $cartao['pessoa']->getFullName() : '') ?></div>
+                    <?php if ($lider === 0) : ?>
+                      <div class="small text-body-secondary text-truncate"><i class="fa-solid fa-user-group me-1"></i><?= InputUtils::escapeHTML($c->getLiderId() === null ? gettext('Sem líder') : ($nomes[(int) $c->getLiderId()] ?? '')) ?></div>
+                    <?php endif; ?>
                     <div class="small text-body-secondary">
                       <?= $cartao['atrasadas'] > 0 ? '<span class="text-danger">' . InputUtils::escapeHTML(sprintf(ngettext('%d tarefa atrasada', '%d tarefas atrasadas', $cartao['atrasadas']), $cartao['atrasadas'])) . '</span>' : InputUtils::escapeHTML(sprintf(ngettext('%d tarefa aberta', '%d tarefas abertas', $cartao['abertas']), $cartao['abertas'])) ?>
                     </div>
@@ -98,6 +120,65 @@ $encerrado = (bool) $evento->getEncerrado();
       <?php endforeach; ?>
     </div>
   </div>
+
+  <?php if ($posEncontro !== null && $posEncontro !== []) :
+      $faltam = array_values(array_filter($posEncontro, static fn (array $p): bool => !$p['celula'] || !$p['trilha']));
+  ?>
+  <div class="col-12">
+    <div class="card" id="posEncontroDoFunil">
+      <div class="card-header">
+        <h3 class="card-title"><?= gettext('Depois do encontro') ?></h3>
+        <span class="badge <?= $faltam === [] ? 'bg-success-lt' : 'bg-warning-lt' ?> ms-auto"><?= InputUtils::escapeHTML(sprintf(gettext('%d de %d encaminhados'), count($posEncontro) - count($faltam), count($posEncontro))) ?></span>
+      </div>
+      <?php if ($faltam === []) : ?>
+        <div class="card-body text-body-secondary"><?= gettext('Todos que foram já estão numa célula e numa trilha.') ?></div>
+      <?php else : ?>
+        <div class="list-group list-group-flush">
+          <?php foreach ($faltam as $p) : ?>
+            <a class="list-group-item list-group-item-action d-flex flex-wrap gap-2 align-items-center" href="<?= $raiz ?>/v2/revisao/candidato/<?= (int) $p['candidato']->getId() ?>">
+              <span class="flex-fill"><?= InputUtils::escapeHTML($p['pessoa'] ? $p['pessoa']->getFullName() : '') ?></span>
+              <?php if (!$p['celula']) : ?><span class="badge bg-warning-lt"><?= gettext('sem célula') ?></span><?php endif; ?>
+              <?php if (!$p['trilha']) : ?><span class="badge bg-warning-lt"><?= gettext('sem trilha') ?></span><?php endif; ?>
+            </a>
+          <?php endforeach; ?>
+        </div>
+      <?php endif; ?>
+    </div>
+  </div>
+  <?php endif; ?>
+  <?php if (count($porLider) > 1) : ?>
+  <div class="col-12">
+    <div class="card" id="funilPorLider">
+      <div class="card-header"><h3 class="card-title"><?= gettext('Por líder') ?></h3></div>
+      <div class="table-responsive">
+        <table class="table table-vcenter card-table">
+          <thead>
+            <tr>
+              <th><?= gettext('Líder') ?></th>
+              <?php foreach (RevisaoDeVidasService::ETAPAS as $etapa) : ?><th class="text-end"><?= InputUtils::escapeHTML(RevisaoDeVidasService::nomeDaEtapa($etapa)) ?></th><?php endforeach; ?>
+              <th class="text-end"><?= gettext('Atrasadas') ?></th>
+            </tr>
+          </thead>
+          <tbody>
+            <?php foreach ($porLider as $lid => $linha) : ?>
+              <tr>
+                <td>
+                  <?php if ($lid === 0 || !isset($lideres[$lid])) : ?>
+                    <?= InputUtils::escapeHTML($lid === 0 ? gettext('Sem líder') : ($nomes[$lid] ?? '')) ?>
+                  <?php else : ?>
+                    <a href="<?= $raiz ?>/v2/revisao/<?= $id ?>?lider=<?= (int) $lid ?>"><?= InputUtils::escapeHTML($nomes[$lid] ?? '') ?></a>
+                  <?php endif; ?>
+                </td>
+                <?php foreach (RevisaoDeVidasService::ETAPAS as $etapa) : ?><td class="text-end"><?= (int) $linha['etapas'][$etapa] ?: '<span class="text-body-secondary">0</span>' ?></td><?php endforeach; ?>
+                <td class="text-end<?= $linha['atrasadas'] > 0 ? ' text-danger fw-medium' : '' ?>"><?= (int) $linha['atrasadas'] ?></td>
+              </tr>
+            <?php endforeach; ?>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <?php endif; ?>
 
   <?php if ($quadro['desistiram'] !== []) : ?>
   <div class="col-12">

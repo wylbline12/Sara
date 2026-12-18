@@ -1,0 +1,145 @@
+{% extends 'base.html.twig' %}
+{% block conteudo %}
+<section class="site-bloco site-contribuir site-inscricao site-ficha-revisao">
+    <div class="site-largura site-coluna">
+        <header class="site-questionario-topo">
+            <p class="site-questionario-rotulo">{{ gettext('Ficha de inscrição') }}</p>
+            <h1>{{ tela.revisao }}</h1>
+            <p class="site-inscricao-quando">{{ tela.quando }}{% if tela.local %} · {{ tela.local }}{% endif %}</p>
+        </header>
+
+        {% if tela.qr %}
+            <div class="site-contribuir-pagar site-ingresso">
+                <p>{{ gettext('Você está inscrito, %s! Mostre este QR Code na chegada ao sítio.')|format(tela.nome) }}</p>
+                <img class="site-contribuir-qr" src="{{ tela.qr }}" width="280" height="280" alt="{{ gettext('QR Code do check-in de %s')|format(tela.nome) }}">
+            </div>
+        {% endif %}
+        {% if tela.pagar %}
+            {% set pg = tela.pagar %}
+            <div class="site-contribuir-pagar site-ficha-pagamento">
+                <dl class="site-contribuir-resumo">
+                    <div><dt>{{ gettext('Inscrição') }}</dt><dd>R$ {{ pg.valor }}</dd></div>
+                    <div><dt>{{ gettext('Já pago') }}</dt><dd>R$ {{ pg.pago }}</dd></div>
+                    <div><dt>{{ gettext('Falta') }}</dt><dd>R$ {{ pg.falta }}</dd></div>
+                </dl>
+                <form class="site-form" method="post" action="{{ pg.acao }}">
+                    <input type="hidden" name="token" value="{{ tela.token }}">
+                    <div class="site-form-isca" aria-hidden="true">
+                        <label>{{ gettext('Não preencha este campo') }} <input type="text" name="site" tabindex="-1" autocomplete="off"></label>
+                    </div>
+                    {% if pg.erro %}<p class="site-questionario-erro" role="alert">{{ pg.erro }}</p>{% endif %}
+                    <div class="site-campo">
+                        <label for="p-valor">{{ gettext('Quanto quer pagar agora (R$)') }}</label>
+                        <input id="p-valor" name="valor" type="text" inputmode="decimal" maxlength="12" placeholder="{{ pg.falta }}">
+                        <p class="site-form-dica">{{ gettext('Deixe em branco para pagar tudo, ou pague uma parte agora e o resto depois, pelo mesmo link.') }}</p>
+                    </div>
+                    <div class="site-form-fim">
+                        <button type="submit" class="site-botao">{{ gettext('Pagar com PIX') }}</button>
+                    </div>
+                </form>
+            </div>
+        {% elseif tela.pagamento.valor > 0 and tela.pagamento.quitado and tela.jaPreenchida %}
+            <p class="site-contribuir-aviso" role="status">{{ gettext('Inscrição paga. Nos vemos na Revisão!') }}</p>
+        {% endif %}
+        {% if tela.enviada %}
+            <div class="site-questionario-fim" role="status">
+                <p>{{ gettext('Ficha recebida, %s! Seu líder já foi avisado e vai combinar com você os próximos passos.')|format(tela.nome) }}</p>
+            </div>
+        {% elseif tela.fechada %}
+            <div class="site-questionario-fim">
+                <p>{{ gettext('Esta ficha não está mais aberta. Fale com o seu líder.') }}</p>
+            </div>
+        {% else %}
+            {% set v = tela.valores %}
+            <p class="site-form-dica">
+                {{ gettext('Ficha de %s.')|format(tela.nome) }}
+                {% if tela.jaPreenchida %}{{ gettext('Já recebemos esta ficha. Se precisar corrigir algo, preencha de novo e envie: a nova substitui a anterior.') }}{% endif %}
+            </p>
+            <form class="site-form site-questionario-form" method="post" action="{{ tela.acao }}">
+                <input type="hidden" name="token" value="{{ tela.token }}">
+                <div class="site-form-isca" aria-hidden="true">
+                    <label>{{ gettext('Não preencha este campo') }} <input type="text" name="site" tabindex="-1" autocomplete="off"></label>
+                </div>
+                {% if tela.erro %}<p class="site-questionario-erro" role="alert">{{ tela.erro }}</p>{% endif %}
+
+                <fieldset class="site-pergunta">
+                    <legend>{{ gettext('Seus dados') }}</legend>
+                    <div class="site-campo-par">
+                        <div class="site-campo">
+                            <label for="f-nascimento">{{ gettext('Data de nascimento') }} <span class="site-opcional">{{ gettext('opcional') }}</span></label>
+                            <input id="f-nascimento" name="nascimento" type="date" autocomplete="bday" value="{{ v.nascimento }}">
+                        </div>
+                        <div class="site-campo">
+                            <label for="f-camiseta">{{ gettext('Tamanho da camiseta') }} <span class="site-opcional">{{ gettext('opcional') }}</span></label>
+                            <select id="f-camiseta" name="camiseta">
+                                <option value=""></option>
+                                {% for c in tela.camisetas %}<option value="{{ c }}"{% if v.camiseta == c %} selected{% endif %}>{{ c }}</option>{% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="site-campo-par">
+                        <div class="site-campo">
+                            <label for="f-telefone">{{ gettext('Telefone ou WhatsApp') }} <span class="site-opcional">{{ gettext('opcional') }}</span></label>
+                            <input id="f-telefone" name="telefone" type="tel" maxlength="30" autocomplete="tel" inputmode="tel" value="{{ v.telefone }}">
+                        </div>
+                        <div class="site-campo">
+                            <label for="f-email">{{ gettext('E-mail') }} <span class="site-opcional">{{ gettext('opcional') }}</span></label>
+                            <input id="f-email" name="email" type="email" maxlength="100" autocomplete="email" value="{{ v.email }}">
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset class="site-pergunta">
+                    <legend>{{ gettext('Em caso de emergência, avisar') }}</legend>
+                    <div class="site-campo">
+                        <label for="f-emergencia-nome">{{ gettext('Nome') }}</label>
+                        <input id="f-emergencia-nome" name="emergenciaNome" type="text" maxlength="100" value="{{ v.emergenciaNome }}" required>
+                    </div>
+                    <div class="site-campo-par">
+                        <div class="site-campo">
+                            <label for="f-emergencia-telefone">{{ gettext('Telefone com DDD') }}</label>
+                            <input id="f-emergencia-telefone" name="emergenciaTelefone" type="tel" maxlength="30" inputmode="tel" value="{{ v.emergenciaTelefone }}" required>
+                        </div>
+                        <div class="site-campo">
+                            <label for="f-emergencia-parentesco">{{ gettext('Parentesco') }} <span class="site-opcional">{{ gettext('opcional') }}</span></label>
+                            <input id="f-emergencia-parentesco" name="emergenciaParentesco" type="text" maxlength="40" value="{{ v.emergenciaParentesco }}">
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset class="site-pergunta">
+                    <legend>{{ gettext('Saúde') }}</legend>
+                    <p class="site-form-dica">{{ gettext('Só a equipe da Revisão vê estas respostas, para cuidar de você durante o encontro.') }}</p>
+                    <div class="site-campo">
+                        <label for="f-saude">{{ gettext('Alguma condição de saúde que a equipe precisa saber?') }} <span class="site-opcional">{{ gettext('opcional') }}</span></label>
+                        <textarea id="f-saude" name="saude" rows="2" maxlength="2000">{{ v.saude }}</textarea>
+                    </div>
+                    <div class="site-campo">
+                        <label for="f-alergias">{{ gettext('Alergias') }} <span class="site-opcional">{{ gettext('opcional') }}</span></label>
+                        <textarea id="f-alergias" name="alergias" rows="2" maxlength="2000">{{ v.alergias }}</textarea>
+                    </div>
+                    <div class="site-campo">
+                        <label for="f-medicamentos">{{ gettext('Remédios que toma, com horário') }} <span class="site-opcional">{{ gettext('opcional') }}</span></label>
+                        <textarea id="f-medicamentos" name="medicamentos" rows="2" maxlength="2000">{{ v.medicamentos }}</textarea>
+                    </div>
+                    <div class="site-campo">
+                        <label for="f-alimentacao">{{ gettext('Restrição alimentar') }} <span class="site-opcional">{{ gettext('opcional') }}</span></label>
+                        <textarea id="f-alimentacao" name="alimentacao" rows="2" maxlength="2000">{{ v.alimentacao }}</textarea>
+                    </div>
+                </fieldset>
+
+                <fieldset class="site-pergunta">
+                    <div class="site-campo">
+                        <label for="f-observacoes">{{ gettext('Quer contar mais alguma coisa?') }} <span class="site-opcional">{{ gettext('opcional') }}</span></label>
+                        <textarea id="f-observacoes" name="observacoes" rows="3" maxlength="2000">{{ v.observacoes }}</textarea>
+                    </div>
+                    <label class="site-marcar"><input type="checkbox" name="aceite" value="1" required> <span>{{ gettext('Autorizo a igreja a guardar estes dados, inclusive os de saúde, para organizar a Revisão de Vidas e cuidar de mim durante o encontro.') }} <a href="{{ tela.privacidade }}" target="_blank" rel="noopener">{{ gettext('Política de privacidade') }}</a></span></label>
+                </fieldset>
+                <div class="site-form-fim">
+                    <button type="submit" class="site-botao">{{ gettext('Enviar a ficha') }}</button>
+                </div>
+            </form>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
