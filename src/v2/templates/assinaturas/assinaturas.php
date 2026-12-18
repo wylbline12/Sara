@@ -1,6 +1,7 @@
 <?php
 
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Sara\Brasil\Telefone;
 use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\InputUtils;
 
@@ -15,6 +16,15 @@ $prazos = [
     'bloqueada' => [gettext('Bloqueadas'), 'dark'],
 ];
 $formas = ['mercadopago' => gettext('Mercado Pago'), 'manual' => gettext('Manual')];
+$filtros = [
+    '' => [gettext('Todas'), $total],
+    'ativa' => [gettext('Ativas'), $contagem['ativa']],
+    'vencendo' => [gettext('Vencendo'), $contagem['vencendo']],
+    'expirada' => [gettext('Expiradas'), $contagem['expirada']],
+    'suspensa' => [gettext('Suspensas'), $contagem['suspensa']],
+    'pendente' => [gettext('Pendentes'), $contagem['pendente']],
+];
+$dataBr = static fn (?string $iso): string => $iso ? (new \DateTimeImmutable($iso))->format('d/m/Y') : '';
 ?>
 <div class="row row-cards mb-3" id="resumoDasLicencas">
   <?php foreach ($prazos as $chave => [$rotulo, $cor]) : ?>
@@ -32,9 +42,25 @@ $formas = ['mercadopago' => gettext('Mercado Pago'), 'manual' => gettext('Manual
 <div class="row row-cards">
   <div class="col-lg-8">
     <div class="card" id="assinaturas">
-      <div class="card-header"><h3 class="card-title"><?= gettext('Clientes') ?></h3></div>
+      <div class="card-header flex-wrap gap-2">
+        <h3 class="card-title me-auto"><?= gettext('Clientes') ?></h3>
+        <form method="get" action="<?= $raiz ?>/v2/assinaturas" class="d-flex gap-2" role="search">
+          <?php if ($filtro !== '') : ?><input type="hidden" name="ver" value="<?= InputUtils::escapeAttribute($filtro) ?>"><?php endif; ?>
+          <input class="form-control form-control-sm" type="search" name="busca" id="buscaCliente" value="<?= InputUtils::escapeAttribute($busca) ?>" placeholder="<?= InputUtils::escapeAttribute(gettext('Igreja, responsável, e-mail ou endereço')) ?>" aria-label="<?= InputUtils::escapeAttribute(gettext('Buscar cliente')) ?>">
+          <button class="btn btn-sm btn-outline-secondary" type="submit"><?= gettext('Buscar') ?></button>
+        </form>
+      </div>
+      <div class="card-body border-bottom py-2">
+        <ul class="nav nav-pills flex-wrap gap-1" id="filtroDasLicencas">
+          <?php foreach ($filtros as $chave => [$rotulo, $qtd]) : $params = array_filter(['ver' => $chave, 'busca' => $busca], static fn ($v): bool => $v !== ''); ?>
+            <li class="nav-item">
+              <a class="nav-link py-1 px-2<?= $filtro === $chave ? ' active' : '' ?>" href="<?= $raiz ?>/v2/assinaturas<?= $params !== [] ? '?' . InputUtils::escapeAttribute(http_build_query($params)) : '' ?>"<?= $filtro === $chave ? ' aria-current="page"' : '' ?>><?= InputUtils::escapeHTML($rotulo) ?> <span class="badge bg-secondary-lt ms-1"><?= (int) $qtd ?></span></a>
+            </li>
+          <?php endforeach; ?>
+        </ul>
+      </div>
       <?php if ($linhas === []) : ?>
-        <div class="card-body text-secondary"><?= gettext('Nenhuma licença ainda.') ?></div>
+        <div class="card-body text-secondary"><?= $total === 0 ? gettext('Nenhuma licença ainda.') : gettext('Nenhum cliente neste filtro.') ?></div>
       <?php endif; ?>
       <?php foreach ($linhas as $l) : $a = $l['assinatura']; $id = (int) $a->getId(); [$rotulo, $cor] = $situacoes[$a->getSituacao()] ?? [$a->getSituacao(), 'secondary']; [$rotuloPrazo, $corPrazo] = $prazos[$l['prazo']] ?? ['', 'secondary']; ?>
         <div class="card-body border-top">
@@ -42,6 +68,14 @@ $formas = ['mercadopago' => gettext('Mercado Pago'), 'manual' => gettext('Manual
             <div>
               <strong><?= InputUtils::escapeHTML((string) $a->getCliente()) ?></strong>
               <span class="text-secondary"> · <?= InputUtils::escapeHTML(ucfirst((string) $a->getPlano())) ?> · R$ <?= InputUtils::escapeHTML(number_format((float) $a->getValor(), 2, ',', '.')) ?> · <?= InputUtils::escapeHTML($formas[$a->getForma()] ?? (string) $a->getForma()) ?></span>
+              <?php if ($a->getResponsavel() || $a->getTelefone()) : ?>
+                <div>
+                  <?= InputUtils::escapeHTML((string) $a->getResponsavel()) ?>
+                  <?php if ($a->getTelefone()) : ?>
+                    <?= $a->getResponsavel() ? ' · ' : '' ?><a href="https://wa.me/<?= InputUtils::escapeAttribute((string) $a->getTelefone()) ?>" target="_blank" rel="noopener"><?= InputUtils::escapeHTML(Telefone::formatar((string) $a->getTelefone())) ?></a>
+                  <?php endif; ?>
+                </div>
+              <?php endif; ?>
               <div class="text-secondary"><?= InputUtils::escapeHTML((string) $a->getEmail()) ?><?= $a->getDominio() ? ' · ' . InputUtils::escapeHTML((string) $a->getDominio()) : '' ?></div>
               <?php if ($a->getObservacao()) : ?><div class="text-secondary small"><?= InputUtils::escapeHTML((string) $a->getObservacao()) ?></div><?php endif; ?>
             </div>
@@ -49,6 +83,8 @@ $formas = ['mercadopago' => gettext('Mercado Pago'), 'manual' => gettext('Manual
               <span class="badge bg-<?= $cor ?>-lt"><?= InputUtils::escapeHTML($rotulo) ?></span>
               <?php if ($l['prazo'] !== 'bloqueada') : ?><span class="badge bg-<?= $corPrazo ?>-lt"><?= InputUtils::escapeHTML($rotuloPrazo) ?></span><?php endif; ?>
               <div class="text-secondary"><?= $a->getPagaAte('Y-m-d') ? gettext('Pago até') . ' ' . InputUtils::escapeHTML($a->getPagaAte('d/m/Y')) : gettext('Nada pago ainda') ?></div>
+              <?php if ($a->getAtivadaEm('Y-m-d')) : ?><div class="text-secondary small"><?= gettext('Ativada em') ?> <?= InputUtils::escapeHTML($a->getAtivadaEm('d/m/Y')) ?></div><?php endif; ?>
+              <?php if ($l['expira'] !== null && $l['prazo'] !== 'bloqueada') : ?><div class="text-secondary small"><?= gettext('Licença vale até') ?> <?= InputUtils::escapeHTML($dataBr($l['expira'])) ?></div><?php endif; ?>
             </div>
           </div>
           <?php if ($a->getLink() && $a->getSituacao() === 'pendente') : ?>
@@ -86,7 +122,27 @@ $formas = ['mercadopago' => gettext('Mercado Pago'), 'manual' => gettext('Manual
                 <button class="btn btn-sm btn-outline-secondary" type="submit"><?= gettext('Conferir no Mercado Pago') ?></button>
               </form>
             <?php endif; ?>
+            <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#editar<?= $id ?>" aria-expanded="false" aria-controls="editar<?= $id ?>"><?= gettext('Editar dados') ?></button>
           </div>
+          <form method="post" action="<?= $raiz ?>/v2/assinaturas/<?= $id ?>/editar" class="collapse mt-3" id="editar<?= $id ?>">
+            <?= CSRFUtils::getTokenInputField() ?>
+            <div class="row g-2">
+              <div class="col-md-6"><label class="form-label required" for="eCliente<?= $id ?>"><?= gettext('Cliente (igreja)') ?></label><input class="form-control" id="eCliente<?= $id ?>" name="cliente" maxlength="150" required value="<?= InputUtils::escapeAttribute((string) $a->getCliente()) ?>"></div>
+              <div class="col-md-6"><label class="form-label" for="eResponsavel<?= $id ?>"><?= gettext('Responsável') ?></label><input class="form-control" id="eResponsavel<?= $id ?>" name="responsavel" maxlength="100" value="<?= InputUtils::escapeAttribute((string) $a->getResponsavel()) ?>"></div>
+              <div class="col-md-6"><label class="form-label required" for="eEmail<?= $id ?>"><?= gettext('E-mail do responsável') ?></label><input class="form-control" type="email" id="eEmail<?= $id ?>" name="email" maxlength="100" required value="<?= InputUtils::escapeAttribute((string) $a->getEmail()) ?>"></div>
+              <div class="col-md-6"><label class="form-label" for="eTelefone<?= $id ?>"><?= gettext('Telefone ou WhatsApp') ?></label><input class="form-control" id="eTelefone<?= $id ?>" name="telefone" maxlength="20" inputmode="tel" value="<?= InputUtils::escapeAttribute($a->getTelefone() ? Telefone::formatar((string) $a->getTelefone()) : '') ?>"></div>
+              <div class="col-md-4">
+                <label class="form-label required" for="ePlano<?= $id ?>"><?= gettext('Plano') ?></label>
+                <select class="form-select" id="ePlano<?= $id ?>" name="plano">
+                  <?php foreach ($planos as $p) : ?><option value="<?= InputUtils::escapeAttribute($p) ?>"<?= $p === $a->getPlano() ? ' selected' : '' ?>><?= InputUtils::escapeHTML(ucfirst($p)) ?></option><?php endforeach; ?>
+                </select>
+              </div>
+              <div class="col-md-4"><label class="form-label required" for="eValor<?= $id ?>"><?= gettext('Valor mensal (R$)') ?></label><input class="form-control" id="eValor<?= $id ?>" name="valor" inputmode="decimal" required value="<?= InputUtils::escapeAttribute(number_format((float) $a->getValor(), 2, ',', '')) ?>"<?= $a->getForma() !== 'manual' ? ' readonly aria-describedby="eValorAjuda' . $id . '"' : '' ?>><?php if ($a->getForma() !== 'manual') : ?><div class="form-text" id="eValorAjuda<?= $id ?>"><?= gettext('O valor da assinatura muda no Mercado Pago.') ?></div><?php endif; ?></div>
+              <div class="col-md-4"><label class="form-label" for="eDominio<?= $id ?>"><?= gettext('Endereço do sistema do cliente') ?></label><input class="form-control" id="eDominio<?= $id ?>" name="dominio" maxlength="190" value="<?= InputUtils::escapeAttribute((string) $a->getDominio()) ?>"></div>
+              <div class="col-12"><label class="form-label" for="eObservacao<?= $id ?>"><?= gettext('Observação') ?></label><input class="form-control" id="eObservacao<?= $id ?>" name="observacao" maxlength="255" value="<?= InputUtils::escapeAttribute((string) $a->getObservacao()) ?>"></div>
+            </div>
+            <button class="btn btn-sm btn-primary mt-2" type="submit"><?= gettext('Salvar dados') ?></button>
+          </form>
         </div>
       <?php endforeach; ?>
     </div>
@@ -127,7 +183,9 @@ $formas = ['mercadopago' => gettext('Mercado Pago'), 'manual' => gettext('Manual
       <form method="post" action="<?= $raiz ?>/v2/assinaturas/manual" class="card-body">
         <?= CSRFUtils::getTokenInputField() ?>
         <div class="mb-3"><label class="form-label required" for="mCliente"><?= gettext('Cliente (igreja)') ?></label><input class="form-control" id="mCliente" name="cliente" maxlength="150" required></div>
+        <div class="mb-3"><label class="form-label" for="mResponsavel"><?= gettext('Responsável') ?></label><input class="form-control" id="mResponsavel" name="responsavel" maxlength="100"></div>
         <div class="mb-3"><label class="form-label required" for="mEmail"><?= gettext('E-mail do responsável') ?></label><input class="form-control" type="email" id="mEmail" name="email" maxlength="100" required></div>
+        <div class="mb-3"><label class="form-label" for="mTelefone"><?= gettext('Telefone ou WhatsApp') ?></label><input class="form-control" id="mTelefone" name="telefone" maxlength="20" inputmode="tel" placeholder="(11) 98765-4321"></div>
         <div class="mb-3">
           <label class="form-label required" for="mPlano"><?= gettext('Plano') ?></label>
           <select class="form-select" id="mPlano" name="plano">
@@ -148,7 +206,9 @@ $formas = ['mercadopago' => gettext('Mercado Pago'), 'manual' => gettext('Manual
       <form method="post" action="<?= $raiz ?>/v2/assinaturas" class="card-body">
         <?= CSRFUtils::getTokenInputField() ?>
         <div class="mb-3"><label class="form-label required" for="cliente"><?= gettext('Cliente (igreja)') ?></label><input class="form-control" id="cliente" name="cliente" maxlength="150" required></div>
+        <div class="mb-3"><label class="form-label" for="responsavel"><?= gettext('Responsável') ?></label><input class="form-control" id="responsavel" name="responsavel" maxlength="100"></div>
         <div class="mb-3"><label class="form-label required" for="email"><?= gettext('E-mail de quem paga') ?></label><input class="form-control" type="email" id="email" name="email" maxlength="100" required></div>
+        <div class="mb-3"><label class="form-label" for="telefone"><?= gettext('Telefone ou WhatsApp') ?></label><input class="form-control" id="telefone" name="telefone" maxlength="20" inputmode="tel" placeholder="(11) 98765-4321"></div>
         <div class="mb-3">
           <label class="form-label required" for="plano"><?= gettext('Plano') ?></label>
           <select class="form-select" id="plano" name="plano">

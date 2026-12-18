@@ -2859,7 +2859,9 @@
         <column name="asn_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
         <column name="asn_Codigo" phpName="Codigo" type="CHAR" size="32" required="true" description="Referência enviada ao Mercado Pago"/>
         <column name="asn_Cliente" phpName="Cliente" type="VARCHAR" size="150" required="true"/>
+        <column name="asn_Responsavel" phpName="Responsavel" type="VARCHAR" size="100" description="Nome de quem cuida da conta na igreja cliente"/>
         <column name="asn_Email" phpName="Email" type="VARCHAR" size="100" required="true" description="E-mail de quem paga"/>
+        <column name="asn_Telefone" phpName="Telefone" type="VARCHAR" size="30" description="Telefone ou WhatsApp do responsável"/>
         <column name="asn_Plano" phpName="Plano" type="VARCHAR" size="20" required="true" description="essencial, completo ou rede"/>
         <column name="asn_Valor" phpName="Valor" type="DECIMAL" size="10" scale="2" required="true"/>
         <column name="asn_Dominio" phpName="Dominio" type="VARCHAR" size="190"/>
@@ -2867,6 +2869,7 @@
         <column name="asn_Link" phpName="Link" type="VARCHAR" size="500" description="Endereço onde o cliente autoriza a cobrança"/>
         <column name="asn_Situacao" phpName="Situacao" type="VARCHAR" size="20" required="true" defaultValue="pendente" description="pendente, ativa, suspensa, cancelada ou bloqueada"/>
         <column name="asn_PagaAte" phpName="PagaAte" type="DATE" description="Até quando a mensalidade está paga"/>
+        <column name="asn_AtivadaEm" phpName="AtivadaEm" type="DATE" description="Dia do primeiro pagamento confirmado"/>
         <column name="asn_Forma" phpName="Forma" type="VARCHAR" size="20" required="true" defaultValue="mercadopago" description="mercadopago ou manual (PIX, boleto, combinado)"/>
         <column name="asn_Observacao" phpName="Observacao" type="VARCHAR" size="255"/>
         <column name="asn_CriadaEm" phpName="CriadaEm" type="TIMESTAMP" required="true"/>

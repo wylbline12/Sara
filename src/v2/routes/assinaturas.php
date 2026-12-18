@@ -27,6 +27,7 @@ $app->group('/assinaturas', function (RouteCollectorProxy $group): void {
     $group->post('', 'criarAssinatura')->add(new CSRFMiddleware());
     $group->post('/ajustes', 'ajustarVenda')->add(new CSRFMiddleware());
     $group->post('/manual', 'registrarLicencaManual')->add(new CSRFMiddleware());
+    $group->post('/{id:[0-9]+}/editar', 'editarCliente')->add(new CSRFMiddleware());
     $group->post('/{id:[0-9]+}/conferir', 'conferirAssinatura')->add(new CSRFMiddleware());
     $group->post('/{id:[0-9]+}/renovar', 'renovarLicenca')->add(new CSRFMiddleware());
     $group->post('/{id:[0-9]+}/bloquear', 'bloquearLicenca')->add(new CSRFMiddleware());
@@ -50,7 +51,22 @@ function verAssinaturas(Request $request, Response $response): Response
     $chave = (string) SystemConfig::getValue('sVendaChavePrivada');
     $linhas = [];
     $hoje = (new \DateTimeImmutable('today'))->format('Y-m-d');
+    $filtro = (string) ($request->getQueryParams()['ver'] ?? '');
+    $filtro = in_array($filtro, AssinaturaService::GRUPOS, true) ? $filtro : '';
+    $busca = mb_substr(trim((string) ($request->getQueryParams()['busca'] ?? '')), 0, 100);
+    $contagem = array_fill_keys(AssinaturaService::GRUPOS, 0);
+    $prazos = [];
     foreach (AssinaturaQuery::create()->orderByCliente()->find() as $a) {
+        $prazo = AssinaturaService::prazo((string) $a->getSituacao(), $a->getPagaAte('Y-m-d'), $hoje);
+        $grupo = AssinaturaService::grupo((string) $a->getSituacao(), $prazo);
+        $prazos[] = $prazo;
+        foreach (AssinaturaService::GRUPOS as $g) {
+            $contagem[$g] += AssinaturaService::noFiltro($g, $grupo) ? 1 : 0;
+        }
+        $naBusca = $busca === '' || mb_stripos(implode(' ', [$a->getCliente(), $a->getResponsavel(), $a->getEmail(), $a->getDominio()]), $busca) !== false;
+        if (!$naBusca || !AssinaturaService::noFiltro($filtro, $grupo)) {
+            continue;
+        }
         $licenca = null;
         $erro = '';
         try {
@@ -58,7 +74,7 @@ function verAssinaturas(Request $request, Response $response): Response
         } catch (\InvalidArgumentException $e) {
             $erro = $e->getMessage();
         }
-        $linhas[] = ['assinatura' => $a, 'licenca' => $licenca, 'erro' => $erro, 'prazo' => AssinaturaService::prazo((string) $a->getSituacao(), $a->getPagaAte('Y-m-d'), $hoje)];
+        $linhas[] = ['assinatura' => $a, 'licenca' => $licenca, 'erro' => $erro, 'prazo' => $prazo, 'expira' => AssinaturaService::expiraEm($a->getPagaAte('Y-m-d'))];
     }
 
     return (new PhpRenderer('templates/assinaturas/'))->render($response, 'assinaturas.php', [
@@ -68,7 +84,11 @@ function verAssinaturas(Request $request, Response $response): Response
         'sGlobalMessage'      => $flash['message'] ?? '',
         'sGlobalMessageClass' => $flash['class'] ?? 'success',
         'linhas'              => $linhas,
-        'resumo'              => AssinaturaService::resumo(array_column($linhas, 'prazo')),
+        'resumo'              => AssinaturaService::resumo($prazos),
+        'contagem'            => $contagem,
+        'total'               => count($prazos),
+        'filtro'              => $filtro,
+        'busca'               => $busca,
         'interessados'        => InteressadoQuery::create()->orderByAtendido()->orderByCriadoEm(Criteria::DESC)->limit(50)->find(),
         'planos'              => Licenca::PLANOS_A_VENDA,
         'dominioDoProduto'    => (string) SystemConfig::getValue('sVendaDominioDoProduto'),
@@ -90,9 +110,11 @@ function criarAssinatura(Request $request, Response $response): Response
     try {
         (new AssinaturaService())->criar(
             (string) ($d['cliente'] ?? ''),
+            (string) ($d['responsavel'] ?? ''),
             (string) ($d['email'] ?? ''),
+            (string) ($d['telefone'] ?? ''),
             (string) ($d['plano'] ?? ''),
-            (float) str_replace(',', '.', (string) ($d['valor'] ?? '0')),
+            valorEmReais($d),
             (string) ($d['dominio'] ?? ''),
             $base . '/v2/assinaturas',
             str_starts_with($base, 'https://') ? $base . '/assinaturas/aviso' : ''
@@ -159,14 +181,48 @@ function registrarLicencaManual(Request $request, Response $response): Response
     try {
         (new AssinaturaService())->registrarManual(
             (string) ($d['cliente'] ?? ''),
+            (string) ($d['responsavel'] ?? ''),
             (string) ($d['email'] ?? ''),
+            (string) ($d['telefone'] ?? ''),
             (string) ($d['plano'] ?? ''),
-            (float) str_replace(',', '.', (string) ($d['valor'] ?? '0')),
+            valorEmReais($d),
             (string) ($d['dominio'] ?? ''),
             (string) ($d['pagaAte'] ?? ''),
             (string) ($d['observacao'] ?? '')
         );
         FlashService::set(gettext('Licença registrada. Copie o texto da licença e cole na tela Licença e plano do cliente.'));
+    } catch (\InvalidArgumentException $e) {
+        FlashService::set($e->getMessage(), 'danger');
+    }
+
+    return voltarParaLicencas($response);
+}
+
+function valorEmReais(array $d): float
+{
+    $valor = trim((string) ($d['valor'] ?? '0'));
+
+    return (float) (str_contains($valor, ',') ? str_replace(',', '.', str_replace('.', '', $valor)) : $valor);
+}
+
+function editarCliente(Request $request, Response $response, array $args): Response
+{
+    exigirMaster($request);
+    $a = AssinaturaQuery::create()->findPk((int) $args['id']) ?? throw new HttpNotFoundException($request);
+    $d = (array) $request->getParsedBody();
+    try {
+        (new AssinaturaService())->editar(
+            $a,
+            (string) ($d['cliente'] ?? ''),
+            (string) ($d['responsavel'] ?? ''),
+            (string) ($d['email'] ?? ''),
+            (string) ($d['telefone'] ?? ''),
+            (string) ($d['plano'] ?? ''),
+            valorEmReais($d),
+            (string) ($d['dominio'] ?? ''),
+            (string) ($d['observacao'] ?? '')
+        );
+        FlashService::set(gettext('Dados do cliente salvos. Se trocou o nome ou o plano, envie o novo texto da licença ao cliente.'));
     } catch (\InvalidArgumentException $e) {
         FlashService::set($e->getMessage(), 'danger');
     }
