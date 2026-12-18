@@ -3072,7 +3072,7 @@ CREATE TABLE IF NOT EXISTS `assinatura_asn` (
   KEY `idx_asn_MpId` (`asn_MpId`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Emauz 7.9.0.47: interessados no produto e Revisão de Vidas.
+-- Emauz 7.9.1.1: interessados no produto e Revisão de Vidas.
 
 CREATE TABLE IF NOT EXISTS `interessado_itr` (
   `itr_ID`       int(11)      NOT NULL AUTO_INCREMENT,

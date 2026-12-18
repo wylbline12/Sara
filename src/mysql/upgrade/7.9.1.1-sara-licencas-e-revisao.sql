@@ -1,4 +1,4 @@
--- Emauz 7.9.0.47: uma igreja por instalação (licenças), gerenciador de licenças do fornecedor,
+-- Emauz 7.9.1.1: uma igreja por instalação (licenças), gerenciador de licenças do fornecedor,
 -- site de divulgação do produto e o módulo Revisão de Vidas.
 
 DROP TABLE IF EXISTS `usuario_igreja_uig`;
