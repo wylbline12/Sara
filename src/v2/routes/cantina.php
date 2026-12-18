@@ -48,12 +48,7 @@ function igrejaDaCantina(Request $request): int
     if (!AcessoService::podeUsarCantina(AuthenticationManager::getCurrentUser())) {
         throw new HttpForbiddenException($request, gettext('Você não tem acesso à cantina.'));
     }
-    $ativa = IgrejaContexto::ativaId();
-    if ($ativa === null || $ativa === IgrejaContexto::TODAS) {
-        throw new \RuntimeException(gettext('Escolha uma igreja no seletor do topo.'));
-    }
-
-    return $ativa;
+    return IgrejaContexto::id();
 }
 
 function igrejaDaGestaoDaCantina(Request $request): int

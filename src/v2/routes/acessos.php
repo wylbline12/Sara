@@ -27,8 +27,7 @@ function verAcessos(Request $request, Response $response): Response
     $erro = '';
     $usuarios = $pessoas = [];
     try {
-        $igrejaId = AcessosDaIgreja::igrejaDoOperador($operador);
-        $usuarios = AcessosDaIgreja::usuarios($operador, $igrejaId);
+        $usuarios = AcessosDaIgreja::usuarios($operador);
         $pessoas = AcessosDaIgreja::pessoasSemUsuario();
     } catch (\RuntimeException $e) {
         $erro = $e->getMessage();
@@ -39,7 +38,7 @@ function verAcessos(Request $request, Response $response): Response
     return (new PhpRenderer('templates/acessos/'))->render($response, 'acessos.php', [
         'sRootPath'     => SystemURLs::getRootPath(),
         'sPageTitle'    => gettext('Acessos da igreja'),
-        'sPageSubtitle' => gettext('Quem usa o sistema nesta igreja e o que cada pessoa pode fazer'),
+        'sPageSubtitle' => gettext('Quem usa o sistema e o que cada pessoa pode fazer'),
         'sGlobalMessage'      => $flash['message'] ?? '',
         'sGlobalMessageClass' => $flash['class'] ?? 'success',
         'erro'          => $erro,
@@ -83,7 +82,7 @@ function revogarAcesso(Request $request, Response $response, array $args): Respo
 {
     try {
         AcessosDaIgreja::revogar(AuthenticationManager::getCurrentUser(), (int) $args['id']);
-        FlashService::set(gettext('Acesso retirado desta igreja.'));
+        FlashService::set(gettext('Acesso ao sistema removido.'));
     } catch (\RuntimeException $e) {
         FlashService::set($e->getMessage(), 'danger');
     }

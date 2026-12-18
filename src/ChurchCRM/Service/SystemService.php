@@ -178,6 +178,11 @@ class SystemService
             (new InscricaoService())->rotina();
         });
 
+        // SARA: lembretes do funil da Revisão de Vidas e aviso por e-mail das tarefas vencidas.
+        self::runTimerJob('RevisaoDeVidas', static function (): void {
+            (new \ChurchCRM\Sara\Revisao\RevisaoDeVidasService())->rotina();
+        });
+
         // SARA: backup diário do banco, guardado fora do site, com rodízio.
         self::runTimerJob('BackupsGuardados', static function (): void {
             \ChurchCRM\Sara\Backup\BackupsGuardados::rotinaDiaria();

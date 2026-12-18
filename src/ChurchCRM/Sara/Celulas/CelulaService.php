@@ -118,7 +118,7 @@ class CelulaService
     {
         $ativa = IgrejaContexto::ativaId();
 
-        return $ativa !== IgrejaContexto::TODAS && self::lideraAlguma($ativa ?? IgrejaContexto::SEDE, $pessoaId);
+        return self::lideraAlguma(IgrejaContexto::id(), $pessoaId);
     }
 
     public static function lideraAlguma(int $igrejaId, int $pessoaId): bool

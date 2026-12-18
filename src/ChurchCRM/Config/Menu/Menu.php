@@ -43,14 +43,14 @@ class Menu
     public static function secaoDe(string $chave): ?string
     {
         return match ($chave) {
-            'People', 'Consolidacao', 'Celulas', 'Groups', 'SundaySchool' => gettext('Pessoas'),
+            'People', 'Consolidacao', 'Revisao', 'Celulas', 'Groups', 'SundaySchool' => gettext('Pessoas'),
             'Rede', 'Ministries', 'Events', 'Calendar' => gettext('Ministérios e escalas'),
             'Site' => gettext('Site'),
             'Questionarios' => gettext('Pesquisas'),
             'Communication' => gettext('Comunicação'),
             'Deposits', 'Fundraiser', 'Cantina' => gettext('Finanças'),
             'Indicadores', 'Reports' => gettext('Relatórios'),
-            'Acessos', 'Privacidade', 'Admin' => gettext('Administração'),
+            'Acessos', 'Licenca', 'Assinaturas', 'Privacidade', 'Admin' => gettext('Administração'),
             default => null,
         };
     }
@@ -99,8 +99,12 @@ class Menu
             $menus['Acessos'] = new MenuItem(gettext('Acessos da igreja'), 'v2/acessos', true, 'fa-user-lock');
         }
 
-        if (\ChurchCRM\Sara\Rede\RedeDeDiscipulado::veTudo($currentUser) || \ChurchCRM\Sara\Rede\RedeDeDiscipulado::temDiscipulos((int) $currentUser->getPersonId())) {
-            $menus['Rede'] = new MenuItem(gettext('Rede de discipulado'), 'v2/rede', true, 'fa-sitemap');
+        $lideraEquipe = \ChurchCRM\Sara\Rede\RedeDeDiscipulado::veTudo($currentUser) || \ChurchCRM\Sara\Rede\RedeDeDiscipulado::temDiscipulos((int) $currentUser->getPersonId());
+        if ($lideraEquipe) {
+            $menus['Rede'] = new MenuItem(gettext('Rede de equipes'), 'v2/rede', true, 'fa-sitemap');
+        }
+        if ($lideraEquipe || $currentUser->isEditRecordsEnabled()) {
+            $menus['Revisao'] = new MenuItem(gettext('Revisão de Vidas'), 'v2/revisao', true, 'fa-mountain-sun');
         }
 
         if (\ChurchCRM\Sara\Acesso\AcessoService::podeUsarCantina($currentUser)) {
@@ -109,7 +113,7 @@ class Menu
 
         // Emauz: módulos fora do plano da licença não aparecem no menu.
         $licenca = \ChurchCRM\Sara\Venda\Licenca::estado();
-        foreach (['Cantina' => 'cantina', 'Consolidacao' => 'celulas', 'Celulas' => 'celulas', 'Discipulado' => 'discipulado', 'Oracao' => 'oracao', 'Gabinete' => 'gabinete', 'Site' => 'site', 'Questionarios' => 'questionarios', 'Indicadores' => 'rede', 'Rede' => 'rede'] as $item => $modulo) {
+        foreach (['Cantina' => 'cantina', 'Consolidacao' => 'celulas', 'Celulas' => 'celulas', 'Discipulado' => 'discipulado', 'Oracao' => 'oracao', 'Gabinete' => 'gabinete', 'Site' => 'site', 'Questionarios' => 'questionarios', 'Revisao' => 'revisao'] as $item => $modulo) {
             if (!\ChurchCRM\Sara\Venda\Licenca::tem($modulo, $licenca)) {
                 unset($menus[$item]);
             }
@@ -117,7 +121,9 @@ class Menu
 
         if ($isAdmin) {
             $menus['Licenca'] = new MenuItem(gettext('Licença e plano'), 'v2/licenca', true, 'fa-id-card');
-            $menus['Assinaturas'] = new MenuItem(gettext('Assinaturas dos clientes'), 'v2/assinaturas', true, 'fa-credit-card');
+        }
+        if ($isAdmin && \ChurchCRM\Sara\Venda\Fornecedor::ativo()) {
+            $menus['Assinaturas'] = new MenuItem(gettext('Licenças dos clientes'), 'v2/assinaturas', true, 'fa-key');
         }
 
         // Admin menu is always last (at bottom of nav)
@@ -612,6 +618,7 @@ class Menu
         $menu = new MenuItem(gettext('Admin'), '', true, 'fa-screwdriver-wrench');
         $menu->addSubMenu(new MenuItem(gettext('Admin Dashboard'), 'admin/', $isAdmin, 'fa-gauge'));
         $menu->addSubMenu(new MenuItem(gettext('Primeiros passos'), 'admin/primeiros-passos', $isAdmin, 'fa-list-check'));
+        $menu->addSubMenu(new MenuItem(gettext('Dados da igreja'), 'admin/igreja', $isAdmin, 'fa-church'));
         $menu->addSubMenu(new MenuItem(gettext('Settings'), 'admin/settings', $isAdmin, 'fa-sliders'));
         $menu->addSubMenu(new MenuItem(gettext('Church Information'), 'admin/system/church-info', $isAdmin, 'fa-church'));
         $menu->addSubMenu(new MenuItem(gettext('Localization & Formats'), 'admin/system/localization', $isAdmin, 'fa-globe'));

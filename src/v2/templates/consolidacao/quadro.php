@@ -6,7 +6,6 @@ use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
 
-/** @var bool $semIgreja */
 /** @var array<string, list<array{acompanhamento: \ChurchCRM\model\ChurchCRM\Acompanhamento, pessoa: \ChurchCRM\model\ChurchCRM\Person, situacao: string}>> $quadro */
 /** @var array<int, string> $responsaveis */
 /** @var bool $meus */
@@ -32,9 +31,6 @@ $iniciais = static function (string $nome): string {
 };
 ?>
 
-<?php if ($semIgreja) : ?>
-    <div class="alert alert-info"><?= gettext('Escolha uma igreja no seletor do topo para ver o acompanhamento dos visitantes dela.') ?></div>
-<?php else : ?>
 <div id="consolidacao">
     <?php include __DIR__ . "/../rede/_filtro-equipe.php"; ?>
     <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
@@ -129,7 +125,6 @@ $iniciais = static function (string $nome): string {
         <?php endforeach; ?>
     </div>
 </div>
-<?php endif; ?>
 
 <?php
 require SystemURLs::getDocumentRoot() . '/Include/Footer.php';

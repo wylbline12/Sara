@@ -49,7 +49,7 @@ $caixas = static function (array $papeis, array $atribuiveis, array $marcados, s
           </form>
           <form method="post" action="<?= $csrf ?>/v2/acessos/<?= (int) $u['id'] ?>/revogar" class="mt-2">
             <?= \ChurchCRM\Utils\CSRFUtils::getTokenInputField() ?>
-            <button class="btn btn-sm btn-outline-danger" type="submit"><?= gettext('Retirar acesso a esta igreja') ?></button>
+            <button class="btn btn-sm btn-outline-danger" type="submit"><?= gettext('Remover o acesso ao sistema') ?></button>
           </form>
         <?php else : ?>
           <div class="text-body-secondary small mt-1">

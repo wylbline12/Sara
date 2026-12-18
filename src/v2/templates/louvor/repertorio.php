@@ -3,7 +3,6 @@
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\InputUtils;
 
-/** @var bool $semIgreja */
 /** @var bool $podeEditar */
 /** @var string $busca */
 /** @var bool $arquivadas */
@@ -16,9 +15,6 @@ $raiz = SystemURLs::getRootPath();
 <link rel="stylesheet" href="<?= SystemURLs::assetVersioned('/skin/v2/sara-louvor.min.css') ?>">
 
 <div id="louvorRepertorio">
-    <?php if ($semIgreja) : ?>
-        <div class="alert alert-info"><?= gettext('Escolha uma igreja no seletor do topo para ver o repertório.') ?></div>
-    <?php else : ?>
         <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
             <form class="d-flex gap-2 flex-fill" method="get" role="search">
                 <?php if ($arquivadas) : ?><input type="hidden" name="ver" value="arquivadas"><?php endif; ?>
@@ -91,7 +87,6 @@ $raiz = SystemURLs::getRootPath();
                 </div>
             <?php endif; ?>
         </div>
-    <?php endif; ?>
 </div>
 
 <?php

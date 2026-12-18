@@ -7,10 +7,6 @@ use Tester\Assert;
 
 require dirname(__DIR__, 2) . '/bootstrap.php';
 
-// Usuário que acessa só a igreja do Pastor pode ser alterado
-Assert::true(AcessosDaIgreja::podeAlterar([2], [2, 3], false, false));
-// Quem também acessa outra igreja que o Pastor não acessa fica fora do alcance dele
-Assert::false(AcessosDaIgreja::podeAlterar([2, 9], [2, 3], false, false));
-// Nunca um administrador do sistema, nunca a si mesmo
-Assert::false(AcessosDaIgreja::podeAlterar([2], [2], true, false));
-Assert::false(AcessosDaIgreja::podeAlterar([2], [2], false, true));
+Assert::true(AcessosDaIgreja::podeAlterar(false, false), 'o Pastor altera os demais usuários');
+Assert::false(AcessosDaIgreja::podeAlterar(true, false), 'nunca o Master');
+Assert::false(AcessosDaIgreja::podeAlterar(false, true), 'nunca a si mesmo');

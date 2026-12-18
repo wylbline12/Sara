@@ -6,9 +6,6 @@ use ChurchCRM\Utils\InputUtils;
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 ?>
 
-<?php if ($semIgreja) : ?>
-    <div class="alert alert-info"><?= gettext('Escolha uma igreja no seletor do topo para editar as pregações dela.') ?></div>
-<?php else : ?>
 <div class="row g-3" id="sermaoEditor">
     <div class="col-12 col-xl-5">
         <form class="card" id="sermaoDados" novalidate>
@@ -102,7 +99,6 @@ window.CRM = window.CRM || {};
 window.CRM.siteSermao = <?= InputUtils::jsonEncodeForScript(['id' => $sermaoId]) ?>;
 </script>
 <script nonce="<?= SystemURLs::getCSPNonce() ?>" src="<?= SystemURLs::assetVersioned('/skin/v2/sara-site-editor.min.js') ?>"></script>
-<?php endif; ?>
 
 <?php
 require SystemURLs::getDocumentRoot() . '/Include/Footer.php';

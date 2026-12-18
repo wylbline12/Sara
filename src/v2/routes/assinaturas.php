@@ -4,15 +4,21 @@ use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\AssinaturaQuery;
+use ChurchCRM\model\ChurchCRM\InteressadoQuery;
 use ChurchCRM\Sara\Contribuicao\FalhaNoPagamento;
+use ChurchCRM\Sara\Igreja\IgrejaContexto;
 use ChurchCRM\Sara\Venda\AssinaturaService;
 use ChurchCRM\Sara\Venda\EmissorDeLicenca;
+use ChurchCRM\Sara\Venda\Fornecedor;
+use ChurchCRM\Sara\Venda\Licenca;
 use ChurchCRM\Service\FlashService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\SlimUtils;
+use Propel\Runtime\ActiveQuery\Criteria;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Exception\HttpForbiddenException;
+use Slim\Exception\HttpNotFoundException;
 use Slim\Routing\RouteCollectorProxy;
 use Slim\Views\PhpRenderer;
 
@@ -20,11 +26,18 @@ $app->group('/assinaturas', function (RouteCollectorProxy $group): void {
     $group->get('', 'verAssinaturas');
     $group->post('', 'criarAssinatura')->add(new CSRFMiddleware());
     $group->post('/ajustes', 'ajustarVenda')->add(new CSRFMiddleware());
+    $group->post('/manual', 'registrarLicencaManual')->add(new CSRFMiddleware());
     $group->post('/{id:[0-9]+}/conferir', 'conferirAssinatura')->add(new CSRFMiddleware());
+    $group->post('/{id:[0-9]+}/renovar', 'renovarLicenca')->add(new CSRFMiddleware());
+    $group->post('/{id:[0-9]+}/bloquear', 'bloquearLicenca')->add(new CSRFMiddleware());
+    $group->post('/interessados/{id:[0-9]+}/atendido', 'marcarInteressadoAtendido')->add(new CSRFMiddleware());
 });
 
 function exigirMaster(Request $request): void
 {
+    if (!Fornecedor::ativo()) {
+        throw new HttpNotFoundException($request);
+    }
     if (!AuthenticationManager::getCurrentUser()->isAdmin()) {
         throw new HttpForbiddenException($request);
     }
@@ -36,6 +49,7 @@ function verAssinaturas(Request $request, Response $response): Response
     $flash = FlashService::take();
     $chave = (string) SystemConfig::getValue('sVendaChavePrivada');
     $linhas = [];
+    $hoje = (new \DateTimeImmutable('today'))->format('Y-m-d');
     foreach (AssinaturaQuery::create()->orderByCliente()->find() as $a) {
         $licenca = null;
         $erro = '';
@@ -44,17 +58,23 @@ function verAssinaturas(Request $request, Response $response): Response
         } catch (\InvalidArgumentException $e) {
             $erro = $e->getMessage();
         }
-        $linhas[] = ['assinatura' => $a, 'licenca' => $licenca, 'erro' => $erro];
+        $linhas[] = ['assinatura' => $a, 'licenca' => $licenca, 'erro' => $erro, 'prazo' => AssinaturaService::prazo((string) $a->getSituacao(), $a->getPagaAte('Y-m-d'), $hoje)];
     }
 
     return (new PhpRenderer('templates/assinaturas/'))->render($response, 'assinaturas.php', [
         'sRootPath'           => SystemURLs::getRootPath(),
-        'sPageTitle'          => gettext('Assinaturas dos clientes'),
-        'sPageSubtitle'       => gettext('Mensalidades cobradas pelo Mercado Pago e as licenças de cada cliente'),
+        'sPageTitle'          => gettext('Licenças dos clientes'),
+        'sPageSubtitle'       => gettext('Cada venda é uma instalação independente. Aqui ficam a mensalidade, o vencimento e a licença de cada cliente'),
         'sGlobalMessage'      => $flash['message'] ?? '',
         'sGlobalMessageClass' => $flash['class'] ?? 'success',
         'linhas'              => $linhas,
-        'planos'              => array_keys(\ChurchCRM\Sara\Venda\Licenca::MODULOS_DO_PLANO),
+        'resumo'              => AssinaturaService::resumo(array_column($linhas, 'prazo')),
+        'interessados'        => InteressadoQuery::create()->orderByAtendido()->orderByCriadoEm(Criteria::DESC)->limit(50)->find(),
+        'planos'              => Licenca::PLANOS_A_VENDA,
+        'dominioDoProduto'    => (string) SystemConfig::getValue('sVendaDominioDoProduto'),
+        'precoEssencial'      => (string) SystemConfig::getValue('sVendaPrecoEssencial'),
+        'precoCompleto'       => (string) SystemConfig::getValue('sVendaPrecoCompleto'),
+        'whatsapp'            => (string) SystemConfig::getValue('sVendaWhatsApp'),
         'temToken'            => trim((string) SystemConfig::getValue('sVendaMpToken')) !== '',
         'temSegredo'          => trim((string) SystemConfig::getValue('sVendaMpSegredo')) !== '',
         'temChave'            => EmissorDeLicenca::semente($chave) !== null,
@@ -100,6 +120,12 @@ function ajustarVenda(Request $request, Response $response): Response
             SystemConfig::setValue($config, $valor);
         }
     }
+    foreach (['dominio' => 'sVendaDominioDoProduto', 'precoEssencial' => 'sVendaPrecoEssencial', 'precoCompleto' => 'sVendaPrecoCompleto', 'whatsapp' => 'sVendaWhatsApp'] as $campo => $config) {
+        if (array_key_exists($campo, $d)) {
+            $valor = mb_substr(trim((string) $d[$campo]), 0, 190);
+            SystemConfig::setValue($config, $config === 'sVendaDominioDoProduto' ? IgrejaContexto::normalizarEndereco($valor) : $valor);
+        }
+    }
     FlashService::set(gettext('Ajustes salvos.'));
 
     return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/v2/assinaturas');
@@ -119,4 +145,68 @@ function conferirAssinatura(Request $request, Response $response, array $args): 
     }
 
     return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/v2/assinaturas');
+}
+
+function voltarParaLicencas(Response $response): Response
+{
+    return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/v2/assinaturas');
+}
+
+function registrarLicencaManual(Request $request, Response $response): Response
+{
+    exigirMaster($request);
+    $d = (array) $request->getParsedBody();
+    try {
+        (new AssinaturaService())->registrarManual(
+            (string) ($d['cliente'] ?? ''),
+            (string) ($d['email'] ?? ''),
+            (string) ($d['plano'] ?? ''),
+            (float) str_replace(',', '.', (string) ($d['valor'] ?? '0')),
+            (string) ($d['dominio'] ?? ''),
+            (string) ($d['pagaAte'] ?? ''),
+            (string) ($d['observacao'] ?? '')
+        );
+        FlashService::set(gettext('Licença registrada. Copie o texto da licença e cole na tela Licença e plano do cliente.'));
+    } catch (\InvalidArgumentException $e) {
+        FlashService::set($e->getMessage(), 'danger');
+    }
+
+    return voltarParaLicencas($response);
+}
+
+function renovarLicenca(Request $request, Response $response, array $args): Response
+{
+    exigirMaster($request);
+    $a = AssinaturaQuery::create()->findPk((int) $args['id']) ?? throw new HttpNotFoundException($request);
+    try {
+        (new AssinaturaService())->renovar($a, (string) (((array) $request->getParsedBody())['pagaAte'] ?? ''));
+        FlashService::set(gettext('Licença renovada. Envie o novo texto da licença ao cliente.'));
+    } catch (\InvalidArgumentException $e) {
+        FlashService::set($e->getMessage(), 'danger');
+    }
+
+    return voltarParaLicencas($response);
+}
+
+function bloquearLicenca(Request $request, Response $response, array $args): Response
+{
+    exigirMaster($request);
+    $a = AssinaturaQuery::create()->findPk((int) $args['id']) ?? throw new HttpNotFoundException($request);
+    $bloquear = (((array) $request->getParsedBody())['bloquear'] ?? '') === '1';
+    (new AssinaturaService())->bloquear($a, $bloquear);
+    FlashService::set($bloquear
+        ? gettext('Licença bloqueada. A licença que o cliente já tem vale até o vencimento dela; nenhuma nova será emitida.')
+        : gettext('Licença desbloqueada.'));
+
+    return voltarParaLicencas($response);
+}
+
+function marcarInteressadoAtendido(Request $request, Response $response, array $args): Response
+{
+    exigirMaster($request);
+    $interessado = InteressadoQuery::create()->findPk((int) $args['id']) ?? throw new HttpNotFoundException($request);
+    $interessado->setAtendido(true)->save();
+    FlashService::set(gettext('Contato marcado como atendido.'));
+
+    return voltarParaLicencas($response);
 }

@@ -6,9 +6,6 @@ use ChurchCRM\Utils\InputUtils;
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 ?>
 
-<?php if ($semIgreja) : ?>
-    <div class="alert alert-info"><?= gettext('Escolha uma igreja no seletor do topo para usar os filtros dela.') ?></div>
-<?php else : ?>
 <div class="row g-3" id="filtrosPessoas">
     <div class="col-lg-4">
         <div class="card">
@@ -111,7 +108,6 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
     </div>
 </div>
 <script nonce="<?= SystemURLs::getCSPNonce() ?>" src="<?= SystemURLs::assetVersioned('/skin/v2/sara-filtros-pessoas.min.js') ?>"></script>
-<?php endif; ?>
 
 <?php
 require SystemURLs::getDocumentRoot() . '/Include/Footer.php';

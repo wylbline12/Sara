@@ -3,7 +3,6 @@
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\InputUtils;
 
-/** @var bool $semIgreja */
 /** @var string $situacao */
 /** @var string $categoria */
 /** @var string $privacidade */
@@ -22,9 +21,6 @@ $hoje = new \DateTimeImmutable('today');
 <link rel="stylesheet" href="<?= SystemURLs::assetVersioned('/skin/v2/sara-oracao.min.css') ?>">
 
 <div id="oracaoLista">
-    <?php if ($semIgreja) : ?>
-        <div class="alert alert-info"><?= gettext('Escolha uma igreja no seletor do topo para ver os pedidos de oração.') ?></div>
-    <?php else : ?>
         <div class="row row-cards mb-3">
             <?php foreach ([
                 [gettext('Abertos'), $resumo['abertos'], 'fa-hands-praying', 'text-primary'],
@@ -113,7 +109,6 @@ $hoje = new \DateTimeImmutable('today');
                 </div>
             <?php endif; ?>
         </div>
-    <?php endif; ?>
 </div>
 
 <?php

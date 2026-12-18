@@ -2203,19 +2203,6 @@
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
     </table>
-    <table name="usuario_igreja_uig" idMethod="native" phpName="UsuarioIgreja" isCrossRef="true" description="Igrejas que um usuário da equipe pode acessar">
-        <column name="uig_usr_ID" phpName="UsuarioId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" primaryKey="true" required="true"/>
-        <column name="uig_igr_ID" phpName="IgrejaId" type="INTEGER" primaryKey="true" required="true"/>
-        <foreign-key foreignTable="user_usr" onDelete="CASCADE">
-            <reference local="uig_usr_ID" foreign="usr_per_ID"/>
-        </foreign-key>
-        <foreign-key foreignTable="igreja_igr" onDelete="CASCADE">
-            <reference local="uig_igr_ID" foreign="igr_ID"/>
-        </foreign-key>
-        <vendor type="mysql">
-            <parameter name="Engine" value="InnoDB"/>
-        </vendor>
-    </table>
     <table name="usuario_papel_upa" idMethod="native" phpName="UsuarioPapel" isCrossRef="true" description="Papéis prontos de um usuário da equipe; as permissões somam">
         <column name="upa_usr_ID" phpName="UsuarioId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" primaryKey="true" required="true"/>
         <column name="upa_Papel" phpName="Papel" type="VARCHAR" size="30" primaryKey="true" required="true"/>
@@ -2841,8 +2828,10 @@
         <column name="asn_Dominio" phpName="Dominio" type="VARCHAR" size="190"/>
         <column name="asn_MpId" phpName="MpId" type="VARCHAR" size="80" description="Id da assinatura (preapproval) no Mercado Pago"/>
         <column name="asn_Link" phpName="Link" type="VARCHAR" size="500" description="Endereço onde o cliente autoriza a cobrança"/>
-        <column name="asn_Situacao" phpName="Situacao" type="VARCHAR" size="20" required="true" defaultValue="pendente" description="pendente, ativa, suspensa ou cancelada"/>
+        <column name="asn_Situacao" phpName="Situacao" type="VARCHAR" size="20" required="true" defaultValue="pendente" description="pendente, ativa, suspensa, cancelada ou bloqueada"/>
         <column name="asn_PagaAte" phpName="PagaAte" type="DATE" description="Até quando a mensalidade está paga"/>
+        <column name="asn_Forma" phpName="Forma" type="VARCHAR" size="20" required="true" defaultValue="mercadopago" description="mercadopago ou manual (PIX, boleto, combinado)"/>
+        <column name="asn_Observacao" phpName="Observacao" type="VARCHAR" size="255"/>
         <column name="asn_CriadaEm" phpName="CriadaEm" type="TIMESTAMP" required="true"/>
         <unique name="asn_codigo">
             <unique-column name="asn_Codigo"/>
@@ -3586,6 +3575,92 @@
         <column name="tdd_Sensivel" phpName="Sensivel" type="BOOLEAN" size="1" required="true" defaultValue="false"/>
         <column name="tdd_Retencao" phpName="Retencao" type="VARCHAR" size="150" required="true" defaultValue=""/>
         <column name="tdd_Ordem" phpName="Ordem" type="INTEGER" required="true" defaultValue="0"/>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+    <table name="interessado_itr" idMethod="native" phpName="Interessado" description="Venda: quem pediu contato pelo site de divulgação do Emauz. Registro do fornecedor">
+        <column name="itr_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="itr_Nome" phpName="Nome" type="VARCHAR" size="100" required="true"/>
+        <column name="itr_Igreja" phpName="Igreja" type="VARCHAR" size="150" required="true"/>
+        <column name="itr_Telefone" phpName="Telefone" type="VARCHAR" size="30"/>
+        <column name="itr_Email" phpName="Email" type="VARCHAR" size="100"/>
+        <column name="itr_Cidade" phpName="Cidade" type="VARCHAR" size="100"/>
+        <column name="itr_Mensagem" phpName="Mensagem" type="LONGVARCHAR"/>
+        <column name="itr_Atendido" phpName="Atendido" type="BOOLEAN" size="1" required="true" defaultValue="false"/>
+        <column name="itr_CriadoEm" phpName="CriadoEm" type="TIMESTAMP" required="true"/>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+    <table name="revisao_evento_rve" idMethod="native" phpName="RevisaoDeVidas" description="Uma edição da Revisão de Vidas: o encontro de três dias num sítio">
+        <column name="rve_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="rve_Nome" phpName="Nome" type="VARCHAR" size="100" required="true"/>
+        <column name="rve_Inicio" phpName="Inicio" type="DATE" required="true"/>
+        <column name="rve_Fim" phpName="Fim" type="DATE" required="true"/>
+        <column name="rve_Local" phpName="Local" type="VARCHAR" size="150"/>
+        <column name="rve_Vagas" phpName="Vagas" type="INTEGER" description="Quantas pessoas cabem; vazio é sem limite"/>
+        <column name="rve_Valor" phpName="Valor" type="DECIMAL" size="10" scale="2" description="Valor da inscrição; vazio é gratuito"/>
+        <column name="rve_InscricoesAte" phpName="InscricoesAte" type="DATE" description="Último dia para efetivar a inscrição"/>
+        <column name="rve_Encerrado" phpName="Encerrado" type="BOOLEAN" size="1" required="true" defaultValue="false"/>
+        <column name="rve_CriadoEm" phpName="CriadoEm" type="TIMESTAMP" required="true"/>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+    <table name="revisao_candidato_rvc" idMethod="native" phpName="CandidatoDaRevisao" description="Uma pessoa no funil de consolidação da Revisão de Vidas, acompanhada por um líder até a inscrição">
+        <column name="rvc_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="rvc_rve_ID" phpName="RevisaoId" type="INTEGER" required="true"/>
+        <column name="rvc_per_ID" phpName="PessoaId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="rvc_Lider" phpName="LiderId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" description="O líder que acompanha a pessoa"/>
+        <column name="rvc_Etapa" phpName="Etapa" type="VARCHAR" size="20" required="true" defaultValue="indicado" description="indicado, contato, convidado, decidiu, ficha ou inscrito"/>
+        <column name="rvc_ProximoContato" phpName="ProximoContato" type="DATE"/>
+        <column name="rvc_Desistiu" phpName="Desistiu" type="BOOLEAN" size="1" required="true" defaultValue="false"/>
+        <column name="rvc_Motivo" phpName="Motivo" type="VARCHAR" size="200" description="Por que a pessoa não vai desta vez"/>
+        <column name="rvc_InscritoEm" phpName="InscritoEm" type="TIMESTAMP"/>
+        <column name="rvc_CriadoEm" phpName="CriadoEm" type="TIMESTAMP" required="true"/>
+        <column name="rvc_AtualizadoEm" phpName="AtualizadoEm" type="TIMESTAMP" required="true"/>
+        <foreign-key foreignTable="revisao_evento_rve" onDelete="CASCADE" phpName="Revisao">
+            <reference local="rvc_rve_ID" foreign="rve_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="person_per" onDelete="CASCADE" phpName="Pessoa">
+            <reference local="rvc_per_ID" foreign="per_ID"/>
+        </foreign-key>
+        <unique name="rvc_pessoa_uq"><unique-column name="rvc_rve_ID"/><unique-column name="rvc_per_ID"/></unique>
+        <index name="rvc_lider_idx"><index-column name="rvc_Lider"/></index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+    <table name="revisao_historico_rvh" idMethod="native" phpName="HistoricoDaRevisao" description="Conversas e mudanças de etapa de um candidato da Revisão de Vidas">
+        <column name="rvh_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="rvh_rvc_ID" phpName="CandidatoId" type="INTEGER" required="true"/>
+        <column name="rvh_Tipo" phpName="Tipo" type="VARCHAR" size="20" required="true"/>
+        <column name="rvh_Nota" phpName="Nota" type="LONGVARCHAR"/>
+        <column name="rvh_Autor" phpName="AutorId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <column name="rvh_Em" phpName="Em" type="TIMESTAMP" required="true"/>
+        <foreign-key foreignTable="revisao_candidato_rvc" onDelete="CASCADE" phpName="Candidato">
+            <reference local="rvh_rvc_ID" foreign="rvc_ID"/>
+        </foreign-key>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+    <table name="revisao_tarefa_rvt" idMethod="native" phpName="TarefaDaRevisao" description="Tarefa de consolidação de um candidato da Revisão de Vidas, criada pelo funil ou à mão">
+        <column name="rvt_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="rvt_rvc_ID" phpName="CandidatoId" type="INTEGER" required="true"/>
+        <column name="rvt_Responsavel" phpName="ResponsavelId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <column name="rvt_Titulo" phpName="Titulo" type="VARCHAR" size="200" required="true"/>
+        <column name="rvt_Chave" phpName="Chave" type="VARCHAR" size="40" description="Tarefa automática: evita criar a mesma duas vezes"/>
+        <column name="rvt_VenceEm" phpName="VenceEm" type="DATE" required="true"/>
+        <column name="rvt_ConcluidaEm" phpName="ConcluidaEm" type="TIMESTAMP"/>
+        <column name="rvt_AvisadaEm" phpName="AvisadaEm" type="TIMESTAMP" description="Quando o lembrete por e-mail saiu"/>
+        <column name="rvt_CriadaEm" phpName="CriadaEm" type="TIMESTAMP" required="true"/>
+        <foreign-key foreignTable="revisao_candidato_rvc" onDelete="CASCADE" phpName="Candidato">
+            <reference local="rvt_rvc_ID" foreign="rvc_ID"/>
+        </foreign-key>
+        <unique name="rvt_chave_uq"><unique-column name="rvt_rvc_ID"/><unique-column name="rvt_Chave"/></unique>
+        <index name="rvt_responsavel_idx"><index-column name="rvt_Responsavel"/><index-column name="rvt_ConcluidaEm"/></index>
         <vendor type="mysql">
             <parameter name="Engine" value="InnoDB"/>
         </vendor>

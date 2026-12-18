@@ -31,7 +31,6 @@ function verSiteDaIgreja(Request $request, Response $response): Response
         'sPageTitle' => gettext('Site da igreja'),
         'sPageSubtitle' => gettext('Páginas, endereço e publicação do site público'),
         'aBreadcrumbs' => PageHeader::breadcrumbs([[gettext('Site da igreja')]]),
-        'semIgreja'  => IgrejaContexto::ativaId() === IgrejaContexto::TODAS,
     ]);
 }
 
@@ -44,7 +43,6 @@ function editarPaginaDoSite(Request $request, Response $response, array $args): 
         'sPageTitle' => $id === null ? gettext('Nova página') : gettext('Editar página'),
         'aBreadcrumbs' => PageHeader::breadcrumbs([[gettext('Site da igreja'), '/v2/site'], [$id === null ? gettext('Nova página') : gettext('Editar página')]]),
         'paginaId'   => $id,
-        'semIgreja'  => IgrejaContexto::ativaId() === IgrejaContexto::TODAS,
     ]);
 }
 
@@ -55,7 +53,6 @@ function verMidiaDoSite(Request $request, Response $response): Response
         'sPageTitle' => gettext('Biblioteca de mídia'),
         'sPageSubtitle' => gettext('Fotos para usar nas páginas do site'),
         'aBreadcrumbs' => PageHeader::breadcrumbs([[gettext('Site da igreja'), '/v2/site'], [gettext('Biblioteca de mídia')]]),
-        'semIgreja'  => IgrejaContexto::ativaId() === IgrejaContexto::TODAS,
     ]);
 }
 
@@ -66,7 +63,6 @@ function verAparenciaDoSite(Request $request, Response $response): Response
         'sPageTitle' => gettext('Aparência do site'),
         'sPageSubtitle' => gettext('Estilo, cor e logo do site público'),
         'aBreadcrumbs' => PageHeader::breadcrumbs([[gettext('Site da igreja'), '/v2/site'], [gettext('Aparência')]]),
-        'semIgreja'  => IgrejaContexto::ativaId() === IgrejaContexto::TODAS,
     ]);
 }
 
@@ -77,7 +73,6 @@ function verBlogDoSite(Request $request, Response $response): Response
         'sPageTitle' => gettext('Blog'),
         'sPageSubtitle' => gettext('Notícias e reflexões publicadas em /blog'),
         'aBreadcrumbs' => PageHeader::breadcrumbs([[gettext('Site da igreja'), '/v2/site'], [gettext('Blog')]]),
-        'semIgreja'  => IgrejaContexto::ativaId() === IgrejaContexto::TODAS,
     ]);
 }
 
@@ -92,7 +87,6 @@ function editarPostDoSite(Request $request, Response $response, array $args): Re
         'aBreadcrumbs' => PageHeader::breadcrumbs([[gettext('Site da igreja'), '/v2/site'], [gettext('Blog'), '/v2/site/blog'], [$titulo]]),
         'paginaId'   => $id,
         'tipo'       => 'post',
-        'semIgreja'  => IgrejaContexto::ativaId() === IgrejaContexto::TODAS,
     ]);
 }
 
@@ -103,7 +97,6 @@ function verPregacoesDoSite(Request $request, Response $response): Response
         'sPageTitle' => gettext('Pregações'),
         'sPageSubtitle' => gettext('Vídeos e áudios publicados em /pregacoes'),
         'aBreadcrumbs' => PageHeader::breadcrumbs([[gettext('Site da igreja'), '/v2/site'], [gettext('Pregações')]]),
-        'semIgreja'  => IgrejaContexto::ativaId() === IgrejaContexto::TODAS,
     ]);
 }
 
@@ -117,7 +110,6 @@ function editarPregacaoDoSite(Request $request, Response $response, array $args)
         'sPageTitle' => $titulo,
         'aBreadcrumbs' => PageHeader::breadcrumbs([[gettext('Site da igreja'), '/v2/site'], [gettext('Pregações'), '/v2/site/pregacoes'], [$titulo]]),
         'sermaoId'   => $id,
-        'semIgreja'  => IgrejaContexto::ativaId() === IgrejaContexto::TODAS,
     ]);
 }
 
@@ -128,6 +120,5 @@ function verMensagensDoSite(Request $request, Response $response): Response
         'sPageTitle' => gettext('Mensagens do site'),
         'sPageSubtitle' => gettext('O que chegou pelos formulários: visitantes, pedidos de oração, contato e quem quer servir'),
         'aBreadcrumbs' => PageHeader::breadcrumbs([[gettext('Site da igreja'), '/v2/site'], [gettext('Mensagens')]]),
-        'semIgreja'  => IgrejaContexto::ativaId() === IgrejaContexto::TODAS,
     ]);
 }

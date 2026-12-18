@@ -4,6 +4,7 @@ namespace ChurchCRM\Sara\PrimeirosPassos;
 
 use ChurchCRM\model\ChurchCRM\IgrejaQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\model\ChurchCRM\RedeDiscipuladoQuery;
 use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerMinistryQuery;
 use ChurchCRM\Sara\Igreja\IgrejaContexto;
@@ -16,7 +17,7 @@ use ChurchCRM\Service\ChurchLogoService;
 class PrimeirosPassosService
 {
     /**
-     * @param array{igrejaId: int, cidade: string, logo: bool, igrejas: int, usuarios: int, ministerios: int, pessoas: int} $dados
+     * @param array{cidade: string, logo: bool, rede: int, usuarios: int, ministerios: int, pessoas: int} $dados
      *
      * @return list<array{chave: string, titulo: string, descricao: string, url: string, botao: string, feito: bool, opcional: bool}>
      */
@@ -27,7 +28,7 @@ class PrimeirosPassosService
                 'chave'     => 'igreja',
                 'titulo'    => gettext('Dados da igreja'),
                 'descricao' => gettext('Nome, endereço, cidade e telefone da igreja.'),
-                'url'       => '/admin/igrejas/' . $dados['igrejaId'],
+                'url'       => '/admin/igreja',
                 'botao'     => gettext('Preencher dados'),
                 'feito'     => trim($dados['cidade']) !== '',
                 'opcional'  => false,
@@ -42,18 +43,18 @@ class PrimeirosPassosService
                 'opcional'  => false,
             ],
             [
-                'chave'     => 'congregacoes',
-                'titulo'    => gettext('Congregações e filiais'),
-                'descricao' => gettext('Só se a sua igreja tem outras unidades. Cada uma vê apenas os próprios dados.'),
-                'url'       => '/admin/igrejas',
-                'botao'     => gettext('Cadastrar igreja'),
-                'feito'     => $dados['igrejas'] > 1,
-                'opcional'  => true,
+                'chave'     => 'equipes',
+                'titulo'    => gettext('Rede de equipes'),
+                'descricao' => gettext('Ligue o pastor aos seus 12 e cada líder aos dele. Cada líder passa a ver só a própria equipe.'),
+                'url'       => '/v2/rede',
+                'botao'     => gettext('Montar a rede'),
+                'feito'     => $dados['rede'] > 0,
+                'opcional'  => false,
             ],
             [
                 'chave'     => 'usuarios',
                 'titulo'    => gettext('Usuários e acessos'),
-                'descricao' => gettext('Crie os usuários da equipe e escolha a igreja e as permissões de cada um.'),
+                'descricao' => gettext('Crie os usuários da equipe e escolha os papéis de cada um.'),
                 'url'       => '/admin/system/users',
                 'botao'     => gettext('Criar usuários'),
                 'feito'     => $dados['usuarios'] > 1,
@@ -95,16 +96,12 @@ class PrimeirosPassosService
     /** @return list<array{chave: string, titulo: string, descricao: string, url: string, botao: string, feito: bool, opcional: bool}> */
     public static function passosDaIgrejaAtiva(): array
     {
-        $ativa = IgrejaContexto::ativaId();
-        $igreja = $ativa === null || $ativa === IgrejaContexto::TODAS
-            ? IgrejaContexto::semFiltro(fn () => IgrejaQuery::create()->orderById()->findOne())
-            : IgrejaContexto::semFiltro(fn () => IgrejaQuery::create()->findPk($ativa));
+        $igreja = IgrejaContexto::semFiltro(fn () => IgrejaQuery::create()->findPk(IgrejaContexto::id()));
 
         return self::montar([
-            'igrejaId'    => (int) $igreja?->getId(),
             'cidade'      => (string) $igreja?->getCidade(),
             'logo'        => ChurchLogoService::hasCustomLogo(),
-            'igrejas'     => IgrejaContexto::semFiltro(fn () => IgrejaQuery::create()->count()),
+            'rede'        => RedeDiscipuladoQuery::create()->count(),
             'usuarios'    => UserQuery::create()->count(),
             'ministerios' => VolunteerMinistryQuery::create()->count(),
             'pessoas'     => PersonQuery::create()->count(),

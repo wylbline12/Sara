@@ -4,7 +4,6 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\InputUtils;
 
-/** @var bool $semIgreja */
 /** @var list<array{intercessor: \ChurchCRM\model\ChurchCRM\Intercessor, nome: string, oracoes: int}> $intercessores */
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
@@ -14,9 +13,6 @@ $raiz = SystemURLs::getRootPath();
 <link rel="stylesheet" href="<?= SystemURLs::assetVersioned('/skin/v2/sara-oracao.min.css') ?>">
 
 <div id="oracaoEquipe">
-    <?php if ($semIgreja) : ?>
-        <div class="alert alert-info"><?= gettext('Escolha uma igreja no seletor do topo para montar a equipe.') ?></div>
-    <?php else : ?>
         <div class="row row-cards">
             <div class="col-lg-8">
                 <div class="card">
@@ -55,7 +51,6 @@ $raiz = SystemURLs::getRootPath();
                 </div>
             </div>
         </div>
-    <?php endif; ?>
 </div>
 
 <script src="<?= SystemURLs::assetVersioned('/skin/v2/sara-oracao.min.js') ?>"></script>

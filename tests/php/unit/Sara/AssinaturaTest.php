@@ -46,3 +46,18 @@ $lic = Licenca::verificar((string) AssinaturaService::licencaDe($a, $pem), $publ
 Assert::same('2026-07-15', $lic['expira'], 'margem de 5 dias');
 Assert::same('rede', $lic['plano']);
 Assert::null(AssinaturaService::licencaDe((new Assinatura())->setCliente('Y')->setPlano('rede'), $pem), 'nada pago, sem licença');
+
+Assert::same('bloqueada', AssinaturaService::prazo('bloqueada', '2027-12-31', '2026-12-18'), 'bloqueio vale mesmo com mensalidade paga');
+Assert::same('sem-pagamento', AssinaturaService::prazo('pendente', null, '2026-12-18'));
+Assert::same('vencida', AssinaturaService::prazo('ativa', '2026-12-17', '2026-12-18'));
+Assert::same('vencendo', AssinaturaService::prazo('ativa', '2026-12-18', '2026-12-18'), 'vence hoje ainda está vencendo');
+Assert::same('vencendo', AssinaturaService::prazo('ativa', '2027-01-02', '2026-12-18'));
+Assert::same('em-dia', AssinaturaService::prazo('ativa', '2027-01-03', '2026-12-18'));
+Assert::same(
+    ['em-dia' => 2, 'vencendo' => 1, 'vencida' => 0, 'sem-pagamento' => 0, 'bloqueada' => 1],
+    AssinaturaService::resumo(['em-dia', 'vencendo', 'bloqueada', 'em-dia'])
+);
+
+$bloqueada = (new Assinatura())->setCliente('Igreja Teste')->setPlano('completo')->setPagaAte('2027-01-31')->setSituacao('bloqueada');
+Assert::null(AssinaturaService::licencaDe($bloqueada, $pem), 'licença bloqueada não é emitida');
+Assert::type('string', AssinaturaService::licencaDe($bloqueada->setSituacao('ativa'), $pem));

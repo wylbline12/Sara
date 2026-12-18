@@ -5,7 +5,6 @@ use ChurchCRM\Sara\Celulas\CelulaService;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
 
-/** @var bool $semIgreja */
 /** @var bool $equipe */
 /** @var bool $inativas */
 /** @var list<array{celula: \ChurchCRM\model\ChurchCRM\Celula, lider: ?\ChurchCRM\model\ChurchCRM\Person, participantes: int, ultimo: ?\ChurchCRM\model\ChurchCRM\RelatorioDaCelula, situacao: string, presenca: ?int}> $lista */
@@ -21,9 +20,6 @@ $selo = [
 ];
 ?>
 
-<?php if ($semIgreja) : ?>
-    <div class="alert alert-info"><?= gettext('Escolha uma igreja no seletor do topo para ver as células dela.') ?></div>
-<?php else : ?>
 <div id="celulas">
     <?php include __DIR__ . "/../rede/_filtro-equipe.php"; ?>
     <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
@@ -135,7 +131,6 @@ $selo = [
         </div>
     <?php endif; ?>
 </div>
-<?php endif; ?>
 
 <?php
 require SystemURLs::getDocumentRoot() . '/Include/Footer.php';

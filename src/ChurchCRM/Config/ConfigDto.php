@@ -19,6 +19,7 @@ final class ConfigDto
         public readonly array  $urls,
         public readonly bool $installedByWizard = false,
         public readonly ?string $setupLocale = null,
+        public readonly bool $emauzFornecedor = false,
     ) {}
 
     public function getDbServerName(): string

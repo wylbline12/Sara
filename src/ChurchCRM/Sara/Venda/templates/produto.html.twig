@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="{{ tema }}" style="--site-cor: {{ paleta.cor }}; --site-cor-forte: {{ paleta.forte }}; --site-cor-clara: {{ paleta.clara }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ gettext('Emauz: sistema para igrejas em células e no modelo dos 12') }}</title>
+    <meta name="description" content="{{ gettext('Equipes no modelo dos 12, consolidação, Revisão de Vidas, células, escalas, finanças e site da igreja num só sistema.') }}">
+    <meta name="theme-color" content="{{ paleta.forte }}">
+    <meta property="og:title" content="Emauz">
+    <meta property="og:locale" content="pt_BR">
+    <link rel="stylesheet" href="{{ css }}">
+    <script src="{{ js }}" defer></script>
+</head>
+<body class="site produto">
+<a class="site-pular" href="#conteudo">{{ gettext('Pular para o conteúdo') }}</a>
+<header class="site-topo">
+    <div class="site-largura site-topo-linha">
+        <a class="site-marca" href="{{ raiz }}/">Emauz</a>
+        <div class="site-topo-acoes">
+            <a class="site-botao" href="#contato">{{ gettext('Quero conhecer') }}</a>
+        </div>
+    </div>
+</header>
+<main id="conteudo" tabindex="-1">
+    <section class="site-bloco site-destaque">
+        <div class="site-largura">
+            <div class="site-destaque-texto">
+                <h1>{{ gettext('A sua rede de equipes, do primeiro contato à Revisão de Vidas') }}</h1>
+                <div class="site-destaque-sub"><p>{{ gettext('O Emauz organiza a igreja no modelo dos 12: cada líder acompanha quem está abaixo dele, e quem está acima vê tudo o que acontece na sua rede.') }}</p></div>
+                <a class="site-botao" href="#contato">{{ gettext('Agendar uma apresentação') }}</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="site-bloco" id="recursos">
+        <div class="site-largura">
+            <div class="site-secao-topo">
+                <h2>{{ gettext('Tudo o que a igreja precisa, separado por equipe') }}</h2>
+            </div>
+            <ul class="site-ministerios-grade">
+                <li class="site-ministerio"><h3>{{ gettext('Equipes no modelo dos 12') }}</h3><p>{{ gettext('Pastor, líderes e discípulos em árvore. Cada nível vê o que é seu e tudo o que está abaixo.') }}</p></li>
+                <li class="site-ministerio"><h3>{{ gettext('Revisão de Vidas') }}</h3><p>{{ gettext('Funil do convite à inscrição, com tarefas e lembretes automáticos para o líder que acompanha cada pessoa.') }}</p></li>
+                <li class="site-ministerio"><h3>{{ gettext('Consolidação e células') }}</h3><p>{{ gettext('Visitantes viram fichas de acompanhamento; células com presença, relatórios e multiplicação.') }}</p></li>
+                <li class="site-ministerio"><h3>{{ gettext('Escalas de ministérios') }}</h3><p>{{ gettext('Escalas do louvor, recepção e infantil, com aviso de conflito e confirmação pelo celular.') }}</p></li>
+                <li class="site-ministerio"><h3>{{ gettext('Finanças') }}</h3><p>{{ gettext('Dízimos, ofertas, contas a pagar e contribuição online por PIX ou cartão.') }}</p></li>
+                <li class="site-ministerio"><h3>{{ gettext('Site da igreja') }}</h3><p>{{ gettext('Páginas, blog, pregações e formulários de contato, no endereço da própria igreja.') }}</p></li>
+            </ul>
+        </div>
+    </section>
+
+    <section class="site-bloco" id="planos">
+        <div class="site-largura">
+            <div class="site-secao-topo">
+                <h2>{{ gettext('Planos') }}</h2>
+                <p>{{ gettext('Cada igreja tem a sua própria instalação, com banco de dados só dela.') }}</p>
+            </div>
+            <ul class="site-ministerios-grade">
+                {% for p in planos %}
+                <li class="site-ministerio">
+                    <h3>{{ p.nome }}</h3>
+                    {% if p.preco %}<p class="produto-preco">{{ p.preco }}<span>{{ gettext('/mês') }}</span></p>{% endif %}
+                    <p>{{ p.texto }}</p>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </section>
+
+    <section class="site-bloco site-formulario" id="contato">
+        <div class="site-largura site-formulario-grade">
+            <div class="site-secao-topo">
+                <h2>{{ gettext('Quer ver o Emauz funcionando?') }}</h2>
+                <p>{{ gettext('Deixe o seu contato e mostramos o sistema com os dados de uma igreja de exemplo.') }}</p>
+                {% if whatsapp %}<p><a href="{{ whatsapp }}" rel="noopener">{{ gettext('Ou chame no WhatsApp') }}</a></p>{% endif %}
+            </div>
+            <form class="site-form" method="post" action="{{ acao }}" data-site-form data-enviando="{{ gettext('Enviando…') }}" data-falha="{{ gettext('Não foi possível enviar agora. Confira a internet e tente de novo.') }}">
+                <input type="hidden" name="token" value="{{ token }}">
+                <div class="site-form-isca" aria-hidden="true">
+                    <label>{{ gettext('Não preencha este campo') }} <input type="text" name="site" tabindex="-1" autocomplete="off"></label>
+                </div>
+                <div class="site-campo-par">
+                    <div class="site-campo">
+                        <label for="produto-nome">{{ gettext('Seu nome') }}</label>
+                        <input id="produto-nome" name="nome" type="text" maxlength="100" autocomplete="name" required>
+                    </div>
+                    <div class="site-campo">
+                        <label for="produto-igreja">{{ gettext('Igreja') }}</label>
+                        <input id="produto-igreja" name="igreja" type="text" maxlength="150" autocomplete="organization" required>
+                    </div>
+                </div>
+                <div class="site-campo-par">
+                    <div class="site-campo">
+                        <label for="produto-telefone">{{ gettext('Telefone ou WhatsApp') }}</label>
+                        <input id="produto-telefone" name="telefone" type="tel" maxlength="30" autocomplete="tel" inputmode="tel">
+                    </div>
+                    <div class="site-campo">
+                        <label for="produto-email">{{ gettext('E-mail') }}</label>
+                        <input id="produto-email" name="email" type="email" maxlength="100" autocomplete="email">
+                    </div>
+                </div>
+                <p class="site-form-dica">{{ gettext('Basta um dos dois para a gente responder.') }}</p>
+                <div class="site-campo">
+                    <label for="produto-cidade">{{ gettext('Cidade') }} <span class="site-opcional">{{ gettext('opcional') }}</span></label>
+                    <input id="produto-cidade" name="cidade" type="text" maxlength="100" autocomplete="address-level2">
+                </div>
+                <div class="site-campo">
+                    <label for="produto-mensagem">{{ gettext('Quer contar algo sobre a igreja?') }} <span class="site-opcional">{{ gettext('opcional') }}</span></label>
+                    <textarea id="produto-mensagem" name="mensagem" rows="4" maxlength="3000"></textarea>
+                </div>
+                <label class="site-marcar"><input type="checkbox" name="consentimento" value="1" required> <span>{{ gettext('Concordo que a equipe do Emauz use estes dados para falar comigo sobre o sistema.') }}</span></label>
+                <div class="site-form-fim">
+                    <button type="submit" class="site-botao">{{ gettext('Enviar') }}</button>
+                    <p class="site-form-aviso" role="status" aria-live="polite" tabindex="-1"></p>
+                </div>
+            </form>
+        </div>
+    </section>
+</main>
+<footer class="site-rodape">
+    <div class="site-largura site-rodape-grade">
+        <div class="site-rodape-fim">
+            <span>© {{ ano }} Emauz</span>
+            <span class="site-rodape-links"><a href="{{ raiz }}/session/">{{ gettext('Entrar') }}</a></span>
+        </div>
+    </div>
+</footer>
+</body>
+</html>

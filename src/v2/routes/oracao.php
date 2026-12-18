@@ -35,11 +35,9 @@ $app->group('/oracao', function (RouteCollectorProxy $group): void {
     return $handler->handle($request);
 });
 
-function oracaoIgreja(): ?int
+function oracaoIgreja(): int
 {
-    $ativa = IgrejaContexto::ativaId();
-
-    return $ativa === IgrejaContexto::TODAS ? null : ($ativa ?? IgrejaContexto::SEDE);
+    return IgrejaContexto::id();
 }
 
 function oracaoIgrejaOu404(Request $request): int
@@ -93,23 +91,17 @@ function oracaoLista(Request $request, Response $response): Response
         gettext('Pedidos da igreja, a equipe de intercessão e os testemunhos'),
         []
     ) + [
-        'semIgreja' => $igreja === null,
         'situacao' => $situacao,
         'categoria' => $categoria,
         'privacidade' => $privacidade,
         'busca' => $busca,
-        'pedidos' => $igreja === null ? [] : $servico->pedidos($igreja, $situacao, $categoria, $privacidade, $busca),
-        'resumo' => $igreja === null ? null : $servico->resumo($igreja),
+        'pedidos' => $servico->pedidos($igreja, $situacao, $categoria, $privacidade, $busca),
+        'resumo' => $servico->resumo($igreja),
     ]);
 }
 
 function oracaoNovo(Request $request, Response $response, array $args = [], array $dados = [], array $erros = []): Response
 {
-    if (oracaoIgreja() === null) {
-        FlashService::set(gettext('Escolha uma igreja no seletor do topo para registrar o pedido.'), 'warning');
-
-        return oracaoRedirecionar($response, '/v2/oracao');
-    }
     $pessoa = (int) ($dados['pessoa'] ?? 0);
 
     return oracaoRender($response, 'novo.php', oracaoPagina(gettext('Novo pedido de oração'), gettext('Recebido por telefone, na saída do culto ou numa visita'), [[gettext('Novo pedido')]]) + [
@@ -187,8 +179,7 @@ function oracaoEquipe(Request $request, Response $response): Response
         gettext('Quem recebe os pedidos no portal e ora por eles'),
         [[gettext('Equipe de intercessão')]]
     ) + [
-        'semIgreja' => $igreja === null,
-        'intercessores' => $igreja === null ? [] : (new OracaoService())->intercessores($igreja),
+        'intercessores' => (new OracaoService())->intercessores($igreja),
     ]);
 }
 

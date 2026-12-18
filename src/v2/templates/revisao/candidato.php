@@ -1,0 +1,144 @@
+<?php
+
+use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Sara\Revisao\RevisaoDeVidasService;
+use ChurchCRM\Utils\CSRFUtils;
+use ChurchCRM\Utils\InputUtils;
+
+require SystemURLs::getDocumentRoot() . '/Include/Header.php';
+$raiz = SystemURLs::getRootPath();
+$id = (int) $candidato->getId();
+$etapa = (string) $candidato->getEtapa();
+$proxima = RevisaoDeVidasService::proximaEtapa($etapa);
+$anterior = RevisaoDeVidasService::etapaAnterior($etapa);
+$desistiu = (bool) $candidato->getDesistiu();
+$acoes = $raiz . '/v2/revisao/candidato/' . $id;
+$hoje = (new DateTimeImmutable())->format('Y-m-d');
+?>
+<div class="row row-cards">
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title"><?= InputUtils::escapeHTML(RevisaoDeVidasService::nomeDaEtapa($etapa)) ?><?= $desistiu ? ' · ' . gettext('não vai desta vez') : '' ?></h3>
+        <div class="card-actions text-body-secondary small"><?= gettext('Acompanha') ?>: <?= InputUtils::escapeHTML($lideres[(int) $candidato->getLiderId()] ?? gettext('ninguém')) ?></div>
+      </div>
+      <div class="card-body">
+        <?php if (!$desistiu) : ?>
+          <div class="d-flex flex-wrap gap-2 mb-3">
+            <?php if ($anterior !== null) : ?>
+              <form method="post" action="<?= $acoes ?>/etapa"><?= CSRFUtils::getTokenInputField() ?><input type="hidden" name="etapa" value="<?= $anterior ?>"><button class="btn btn-outline-secondary btn-sm" type="submit"><i class="fa-solid fa-arrow-left me-1"></i><?= InputUtils::escapeHTML(RevisaoDeVidasService::nomeDaEtapa($anterior)) ?></button></form>
+            <?php endif; ?>
+            <?php if ($proxima !== null) : ?>
+              <form method="post" action="<?= $acoes ?>/etapa"><?= CSRFUtils::getTokenInputField() ?><input type="hidden" name="etapa" value="<?= $proxima ?>"><button class="btn btn-primary btn-sm" type="submit"><?= InputUtils::escapeHTML(sprintf(gettext('Avançar para %s'), RevisaoDeVidasService::nomeDaEtapa($proxima))) ?><i class="fa-solid fa-arrow-right ms-1"></i></button></form>
+            <?php endif; ?>
+          </div>
+        <?php endif; ?>
+
+        <form method="post" action="<?= $acoes ?>/nota" class="mb-3">
+          <?= CSRFUtils::getTokenInputField() ?>
+          <label class="form-label" for="nota"><?= gettext('O que foi conversado') ?></label>
+          <textarea class="form-control mb-2" id="nota" name="nota" rows="3" maxlength="5000"></textarea>
+          <div class="row g-2 align-items-end">
+            <div class="col-sm-6"><label class="form-label" for="proximoContato"><?= gettext('Falar de novo em') ?></label><input class="form-control" type="date" id="proximoContato" name="proximoContato" min="<?= $hoje ?>"></div>
+            <div class="col-sm-6"><button class="btn btn-outline-primary" type="submit"><?= gettext('Registrar') ?></button></div>
+          </div>
+        </form>
+
+        <h4 class="mt-4"><?= gettext('Tarefas') ?></h4>
+        <?php if ($tarefas === []) : ?>
+          <p class="text-body-secondary"><?= gettext('Nenhuma tarefa ainda.') ?></p>
+        <?php endif; ?>
+        <div class="list-group list-group-flush mb-3">
+          <?php foreach ($tarefas as $t) :
+              $situacao = RevisaoDeVidasService::situacaoDaTarefa((string) $t->getVenceEm('Y-m-d'), $t->getConcluidaEm() !== null, $hoje);
+              $cor = ['atrasada' => 'text-danger', 'hoje' => 'text-warning', 'concluida' => 'text-body-secondary text-decoration-line-through'][$situacao] ?? '';
+          ?>
+            <div class="list-group-item d-flex flex-wrap gap-2 align-items-center">
+              <div class="flex-fill <?= $cor ?>"><?= InputUtils::escapeHTML((string) $t->getTitulo()) ?> <span class="small">· <?= InputUtils::escapeHTML($t->getVenceEm('d/m/Y')) ?></span></div>
+              <?php if ($t->getConcluidaEm() === null && !$desistiu) : ?>
+                <form method="post" action="<?= $raiz ?>/v2/revisao/tarefas/<?= (int) $t->getId() ?>/concluir">
+                  <?= CSRFUtils::getTokenInputField() ?>
+                  <input type="hidden" name="voltar" value="candidato">
+                  <button class="btn btn-sm btn-outline-success" type="submit"><?= gettext('Feito') ?></button>
+                </form>
+              <?php endif; ?>
+            </div>
+          <?php endforeach; ?>
+        </div>
+        <?php if (!$desistiu) : ?>
+          <form method="post" action="<?= $acoes ?>/tarefa" class="row g-2 align-items-end">
+            <?= CSRFUtils::getTokenInputField() ?>
+            <div class="col-md-6"><label class="form-label" for="tarefaTitulo"><?= gettext('Nova tarefa') ?></label><input class="form-control" id="tarefaTitulo" name="titulo" maxlength="200" required></div>
+            <div class="col-md-3"><label class="form-label" for="tarefaVence"><?= gettext('Até') ?></label><input class="form-control" type="date" id="tarefaVence" name="vence" required></div>
+            <div class="col-md-3"><button class="btn btn-outline-primary w-100" type="submit"><?= gettext('Criar') ?></button></div>
+          </form>
+        <?php endif; ?>
+      </div>
+    </div>
+
+    <div class="card mt-3">
+      <div class="card-header"><h3 class="card-title"><?= gettext('Histórico') ?></h3></div>
+      <div class="list-group list-group-flush">
+        <?php if ($historico === []) : ?><div class="list-group-item text-body-secondary"><?= gettext('Sem registros.') ?></div><?php endif; ?>
+        <?php foreach ($historico as $h) : ?>
+          <div class="list-group-item">
+            <div class="small text-body-secondary"><?= InputUtils::escapeHTML($h->getEm('d/m/Y H:i')) ?><?= isset($autores[(int) $h->getAutorId()]) ? ' · ' . InputUtils::escapeHTML($autores[(int) $h->getAutorId()]) : '' ?></div>
+            <div><?= match ($h->getTipo()) {
+                'etapa' => gettext('Mudou para') . ' <strong>' . InputUtils::escapeHTML((string) $h->getNota()) . '</strong>',
+                'nota' => nl2br(InputUtils::escapeHTML((string) $h->getNota())),
+                'desistiu' => gettext('Não vai desta vez') . ($h->getNota() ? ': ' . InputUtils::escapeHTML((string) $h->getNota()) : ''),
+                'reabriu' => gettext('Voltou para o funil'),
+                'lider' => gettext('Passou para') . ' ' . InputUtils::escapeHTML((string) $h->getNota()),
+                'tarefa' => gettext('Concluiu') . ': ' . InputUtils::escapeHTML((string) $h->getNota()),
+                default => InputUtils::escapeHTML((string) $h->getNota()),
+            } ?></div>
+          </div>
+        <?php endforeach; ?>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header"><h3 class="card-title"><?= gettext('Pessoa') ?></h3></div>
+      <div class="card-body">
+        <div class="fw-medium"><?= InputUtils::escapeHTML($pessoa ? $pessoa->getFullName() : '') ?></div>
+        <div class="small text-body-secondary"><?= InputUtils::escapeHTML(trim(((string) ($pessoa?->getCellPhone())) . ' ' . ((string) ($pessoa?->getEmail())))) ?></div>
+        <div class="small text-body-secondary mt-2"><?= gettext('Revisão') ?>: <?= InputUtils::escapeHTML((string) $evento->getNome()) ?></div>
+        <a class="small" href="<?= $raiz ?>/v2/revisao/<?= (int) $evento->getId() ?>"><?= gettext('Voltar ao funil') ?></a>
+      </div>
+    </div>
+
+    <div class="card mt-3">
+      <div class="card-header"><h3 class="card-title"><?= gettext('Quem acompanha') ?></h3></div>
+      <div class="card-body">
+        <form method="post" action="<?= $acoes ?>/lider">
+          <?= CSRFUtils::getTokenInputField() ?>
+          <select class="form-select mb-2" name="lider" aria-label="<?= gettext('Quem acompanha') ?>">
+            <option value="0"><?= gettext('Ninguém') ?></option>
+            <?php foreach ($lideres as $lid => $nome) : ?>
+              <option value="<?= (int) $lid ?>"<?= (int) $lid === (int) $candidato->getLiderId() ? ' selected' : '' ?>><?= InputUtils::escapeHTML($nome) ?></option>
+            <?php endforeach; ?>
+          </select>
+          <button class="btn btn-outline-primary btn-sm" type="submit"><?= gettext('Trocar') ?></button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card mt-3">
+      <div class="card-body">
+        <?php if ($desistiu) : ?>
+          <form method="post" action="<?= $acoes ?>/reabrir"><?= CSRFUtils::getTokenInputField() ?><button class="btn btn-primary w-100" type="submit"><?= gettext('Voltar para o funil') ?></button></form>
+        <?php else : ?>
+          <form method="post" action="<?= $acoes ?>/desistir">
+            <?= CSRFUtils::getTokenInputField() ?>
+            <label class="form-label" for="motivo"><?= gettext('Não vai desta vez: por quê?') ?></label>
+            <input class="form-control mb-2" id="motivo" name="motivo" maxlength="200">
+            <button class="btn btn-outline-danger w-100" type="submit"><?= gettext('Marcar como não vai desta vez') ?></button>
+          </form>
+        <?php endif; ?>
+      </div>
+    </div>
+  </div>
+</div>
+<?php require SystemURLs::getDocumentRoot() . '/Include/Footer.php'; ?>

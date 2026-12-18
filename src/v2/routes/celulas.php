@@ -35,11 +35,9 @@ $app->group('/celulas', function (RouteCollectorProxy $group): void {
     $group->post('/{id:[0-9]+}/relatorio', 'enviarRelatorioDaCelula')->add(new CSRFMiddleware());
 });
 
-function igrejaDasCelulas(): ?int
+function igrejaDasCelulas(): int
 {
-    $ativa = IgrejaContexto::ativaId();
-
-    return $ativa === IgrejaContexto::TODAS ? null : ($ativa ?? IgrejaContexto::SEDE);
+    return IgrejaContexto::id();
 }
 
 function equipeDeCelulas(): bool
@@ -63,7 +61,7 @@ function voltarParaCelulas(Response $response, string $caminho, ?string $erro, s
 function celulaDaRota(Request $request, array $args): Celula
 {
     $igreja = igrejaDasCelulas();
-    $celula = $igreja === null ? null : (new CelulaService())->celula($igreja, (int) $args['id']);
+    $celula = (new CelulaService())->celula($igreja, (int) $args['id']);
     if ($celula === null) {
         throw new HttpNotFoundException($request);
     }
@@ -101,13 +99,13 @@ function verCelulas(Request $request, Response $response): Response
 {
     $igreja = igrejaDasCelulas();
     $equipe = equipeDeCelulas();
-    if (!$equipe && ($igreja === null || !CelulaService::lideraAlguma($igreja, pessoaLogada()))) {
+    if (!$equipe && (!CelulaService::lideraAlguma($igreja, pessoaLogada()))) {
         throw new HttpForbiddenException($request);
     }
     $inativas = $equipe && ($request->getQueryParams()['inativas'] ?? '') === '1';
     $servico = new CelulaService();
-    $lista = $igreja === null ? [] : $servico->lista($igreja, $equipe ? null : pessoaLogada(), $inativas);
-    $equipes = $igreja === null ? [] : \ChurchCRM\Sara\Rede\EquipeDaRede::visiveis($igreja, \ChurchCRM\Authentication\AuthenticationManager::getCurrentUser());
+    $lista = $servico->lista($igreja, $equipe ? null : pessoaLogada(), $inativas);
+    $equipes = \ChurchCRM\Sara\Rede\EquipeDaRede::visiveis($igreja, \ChurchCRM\Authentication\AuthenticationManager::getCurrentUser());
     $equipePedida = \ChurchCRM\Sara\Rede\EquipeDaRede::pedida($equipes, $request->getQueryParams()['equipe'] ?? null);
     if ($igreja !== null && $equipePedida !== null) {
         $doTime = \ChurchCRM\Sara\Rede\EquipeDaRede::idsDaEquipe($igreja, $equipePedida);
@@ -119,7 +117,6 @@ function verCelulas(Request $request, Response $response): Response
         gettext('Os pequenos grupos da igreja: onde e quando se encontram, quem participa e como foi cada semana'),
         [[gettext('Células')]]
     ) + [
-        'semIgreja' => $igreja === null,
         'lista'     => $lista,
         'resumo'    => $servico->resumo($lista),
         'inativas'  => $inativas,
@@ -132,11 +129,11 @@ function verMapaDasCelulas(Request $request, Response $response): Response
 {
     $igreja = igrejaDasCelulas();
     $equipe = equipeDeCelulas();
-    if (!$equipe && ($igreja === null || !CelulaService::lideraAlguma($igreja, pessoaLogada()))) {
+    if (!$equipe && (!CelulaService::lideraAlguma($igreja, pessoaLogada()))) {
         throw new HttpForbiddenException($request);
     }
     $servico = new CelulaService();
-    $lista = $igreja === null ? [] : $servico->lista($igreja, $equipe ? null : pessoaLogada());
+    $lista = $servico->lista($igreja, $equipe ? null : pessoaLogada());
 
     return (new PhpRenderer('templates/celulas/'))->render($response, 'mapa.php', paginaDeCelulas(
         gettext('Mapa das células'),
@@ -159,9 +156,6 @@ function verFormularioDeCelula(Request $request, Response $response, array $args
 {
     exigirEquipeDeCelulas($request);
     $igreja = igrejaDasCelulas();
-    if ($igreja === null) {
-        return voltarParaCelulas($response, '', gettext('Escolha uma igreja no topo da página para cadastrar células.'), '');
-    }
     $celula = isset($args['id']) ? celulaDaRota($request, $args) : null;
     $servico = new CelulaService();
     $pessoas = $celula === null ? [] : $servico->pessoas([(int) $celula->getLiderId(), (int) $celula->getAnfitriaoId()]);
@@ -185,9 +179,6 @@ function salvarCelula(Request $request, Response $response, array $args): Respon
 {
     exigirEquipeDeCelulas($request);
     $igreja = igrejaDasCelulas();
-    if ($igreja === null) {
-        return voltarParaCelulas($response, '', gettext('Escolha uma igreja no topo da página para cadastrar células.'), '');
-    }
     $celula = isset($args['id']) ? celulaDaRota($request, $args) : null;
     $dados = (array) $request->getParsedBody();
     if ($celula !== null) {

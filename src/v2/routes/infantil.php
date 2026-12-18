@@ -34,17 +34,15 @@ $app->group('/infantil', function (RouteCollectorProxy $group): void {
     $group->post('/{evento:[0-9]+}/saida', 'infantilSair')->add(new CSRFMiddleware());
 })->add(ViewEventsRoleAuthMiddleware::class);
 
-function infantilIgreja(): ?int
+function infantilIgreja(): int
 {
-    $ativa = IgrejaContexto::ativaId();
-
-    return $ativa === IgrejaContexto::TODAS ? null : ($ativa ?? IgrejaContexto::SEDE);
+    return IgrejaContexto::id();
 }
 
 function infantilEvento(Request $request, array $args): Event
 {
     $igreja = infantilIgreja();
-    $evento = $igreja === null ? null : (new CheckinInfantilService())->evento($igreja, (int) $args['evento']);
+    $evento = (new CheckinInfantilService())->evento($igreja, (int) $args['evento']);
 
     return $evento ?? throw new HttpNotFoundException($request);
 }
@@ -82,7 +80,7 @@ function infantilRedirecionar(Response $response, string $caminho): Response
 function infantilEventos(Request $request, Response $response): Response
 {
     $igreja = infantilIgreja();
-    $eventos = $igreja === null ? [] : (new CheckinInfantilService())->eventosDeHoje($igreja);
+    $eventos = (new CheckinInfantilService())->eventosDeHoje($igreja);
     if (count($eventos) === 1 && !isset($request->getQueryParams()['todos'])) {
         return infantilRedirecionar($response, '/v2/infantil/' . (int) $eventos[0]->getId());
     }
@@ -91,7 +89,7 @@ function infantilEventos(Request $request, Response $response): Response
         gettext('Check-in infantil'),
         gettext('Entrada com etiqueta e código de retirada, alergias à vista e saída conferida'),
         []
-    ) + ['semIgreja' => $igreja === null, 'eventos' => $eventos]);
+    ) + ['eventos' => $eventos]);
 }
 
 function infantilEstacao(Request $request, Response $response, array $args): Response
@@ -290,7 +288,7 @@ function infantilSair(Request $request, Response $response, array $args): Respon
 function infantilPessoa(Request $request, array $args): Person
 {
     $igreja = infantilIgreja();
-    $pessoa = $igreja === null ? null : IgrejaContexto::semFiltro(fn () => PersonQuery::create()->filterByIgrejaId($igreja)->findPk((int) $args['pessoa']));
+    $pessoa = IgrejaContexto::semFiltro(fn () => PersonQuery::create()->filterByIgrejaId($igreja)->findPk((int) $args['pessoa']));
 
     return $pessoa ?? throw new HttpNotFoundException($request);
 }

@@ -4,7 +4,6 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Sara\Gabinete\Agenda;
 use ChurchCRM\Utils\InputUtils;
 
-/** @var bool $semIgreja */
 /** @var \DateTimeImmutable $segunda */
 /** @var array<int, string> $pastores */
 /** @var ?int $pastor */
@@ -27,9 +26,6 @@ $cores = ['agendado' => 'bg-primary-lt', 'realizado' => 'bg-success-lt', 'faltou
 <link rel="stylesheet" href="<?= SystemURLs::assetVersioned('/skin/v2/sara-gabinete.min.css') ?>">
 
 <div id="gabineteAgenda">
-    <?php if ($semIgreja) : ?>
-        <div class="alert alert-info"><?= gettext('Escolha uma igreja no seletor do topo para ver a agenda do gabinete.') ?></div>
-    <?php else : ?>
         <div class="row row-cards mb-3">
             <?php foreach ([
                 [gettext('Pedidos esperando horário'), $resumo['solicitados'], 'fa-inbox', 'text-warning'],
@@ -130,7 +126,6 @@ $cores = ['agendado' => 'bg-primary-lt', 'realizado' => 'bg-success-lt', 'faltou
                 </div>
             </div>
         </div>
-    <?php endif; ?>
 </div>
 
 <script src="<?= SystemURLs::assetVersioned('/skin/v2/sara-gabinete.min.js') ?>"></script>

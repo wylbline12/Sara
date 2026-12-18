@@ -24,7 +24,6 @@ function verQuestionarios(Request $request, Response $response): Response
         'sPageTitle'    => gettext('Questionários'),
         'sPageSubtitle' => gettext('Censo, avaliação de evento, pesquisa de dons: monte as perguntas e divulgue o link'),
         'aBreadcrumbs'  => PageHeader::breadcrumbs([[gettext('Questionários')]]),
-        'semIgreja'     => IgrejaContexto::ativaId() === IgrejaContexto::TODAS,
     ]);
 }
 
@@ -37,23 +36,21 @@ function editarQuestionario(Request $request, Response $response, array $args): 
         'sRootPath'     => SystemURLs::getRootPath(),
         'sPageTitle'    => $id === null ? gettext('Novo questionário') : gettext('Editar questionário'),
         'aBreadcrumbs'  => PageHeader::breadcrumbs([[gettext('Questionários'), '/v2/questionarios'], [$id === null ? gettext('Novo') : gettext('Editar')]]),
-        'semIgreja'     => $ativa === IgrejaContexto::TODAS,
         'questionarioId' => $id,
-        'ministerios'   => $ativa === null || $ativa === IgrejaContexto::TODAS ? [] : (new QuestionarioService())->ministeriosDaIgreja($ativa),
+        'ministerios'   => $ativa === null ? [] : (new QuestionarioService())->ministeriosDaIgreja($ativa),
     ]);
 }
 
 function verResultadosDoQuestionario(Request $request, Response $response, array $args): Response
 {
     $ativa = IgrejaContexto::ativaId();
-    $questionario = $ativa === null || $ativa === IgrejaContexto::TODAS ? null : (new QuestionarioService())->questionario($ativa, (int) $args['id']);
+    $questionario = $ativa === null ? null : (new QuestionarioService())->questionario($ativa, (int) $args['id']);
 
     return (new PhpRenderer('templates/questionarios/'))->render($response, 'resultados.php', [
         'sRootPath'     => SystemURLs::getRootPath(),
         'sPageTitle'    => $questionario === null ? gettext('Resultados') : (string) $questionario->getTitulo(),
         'sPageSubtitle' => gettext('Resultados do questionário'),
         'aBreadcrumbs'  => PageHeader::breadcrumbs([[gettext('Questionários'), '/v2/questionarios'], [gettext('Resultados')]]),
-        'semIgreja'     => $ativa === IgrejaContexto::TODAS,
         'questionarioId' => $questionario === null ? null : (int) $questionario->getId(),
     ]);
 }

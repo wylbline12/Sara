@@ -6,9 +6,6 @@ use ChurchCRM\Sara\Site\Aparencia;
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 ?>
 
-<?php if ($semIgreja) : ?>
-    <div class="alert alert-info"><?= gettext('Escolha uma igreja no seletor do topo para editar o site dela.') ?></div>
-<?php else : ?>
 <div class="row g-3" id="siteEditor">
     <div class="col-12 col-lg-5 order-lg-2">
         <form class="card" id="siteConfig" novalidate>
@@ -117,7 +114,6 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
     </div>
 </div>
 <script nonce="<?= SystemURLs::getCSPNonce() ?>" src="<?= SystemURLs::assetVersioned('/skin/v2/sara-site-editor.min.js') ?>"></script>
-<?php endif; ?>
 
 <?php
 require SystemURLs::getDocumentRoot() . '/Include/Footer.php';

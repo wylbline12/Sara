@@ -7,7 +7,7 @@
 
 | # | Decisão | Consequência no projeto |
 |---|---|---|
-| 1 | **Várias igrejas, uso próprio (não será vendido)** | Uma única instalação com **multi‑igreja** (sede, congregações, filiais). Sem cobrança, planos ou cadastro self‑service de igrejas. Ver seção 2.1 |
+| 1 | **Licenças, uma igreja por instalação** (revisado em 18/12/2026) | Cada venda é uma instalação nova, com banco próprio. Multi‑igreja foi descartado: a instalação tem uma igreja só. Dados de outras igrejas que existam no banco ficam ocultos, não são unidos. Ver seção 2.1 |
 | 2 | **Pesquisa = busca + questionários** | Os dois entram na Fase 4 |
 | 3 | **Marca ainda não definida** | Nome provisório “SARA”; nome, logo e cores ficam em configuração (troca sem mexer no código) |
 | 4 | **Hostinger, hospedagem compartilhada** | Ver seção 2.2 — sem Docker/Node/filas no servidor; tarefas por cron; deploy de pacote pronto |
@@ -47,14 +47,12 @@
 ### Alternativa descartada — Reescrita total (ex.: Laravel/Next.js)
 Ganha liberdade técnica, mas joga fora 75 tabelas, finanças, quiosque, portal, permissões e traduções prontas; multiplica o prazo várias vezes. Como o sistema não será vendido como SaaS, não compensa.
 
-### 2.1 Multi‑igreja (decisão 1)
-- **Uma instalação, um banco de dados.** Cada registro principal (pessoas, famílias, grupos, eventos, ministérios, escalas, páginas do site, finanças) ganha a coluna `igreja_id`.
-- Entidade **Igreja**: nome, tipo (sede/congregação/filial), endereço, horários de culto, logo/cores próprias, domínio ou subpasta do site.
-- **Pessoa pertence a uma igreja**, mas pode servir em outra. Como tudo está no mesmo banco, o **motor de conflitos enxerga escalas em todas as igrejas** (ex.: músico que toca na sede de manhã e na congregação à noite).
-- **Usuários e permissões por igreja:** secretário da congregação vê só a sua igreja; administrador da rede vê todas e tem relatórios consolidados.
-- **Seletor de igreja** no topo do painel para quem tem acesso a mais de uma.
-- Implementação: filtro automático por `igreja_id` na camada de consultas (ORM) + verificação nas rotas da API; testes garantindo que dados de uma igreja não vazem para outra.
-- Feito **na Fase 0**, antes dos módulos novos, porque mexe em tudo; os módulos novos já nascem com `igreja_id`.
+### 2.1 Licenças e uma igreja por instalação (decisão 1, revisada)
+- **Uma instalação, uma igreja, um banco de dados.** Cada venda é uma instalação independente. A coluna `igr_ID` que o ChurchCRM já tinha fica, mas a igreja ativa é sempre a primeira igreja da instalação (`IgrejaContexto::id()`). Não há seletor de igreja.
+- **Equipes no lugar de congregações.** A rede de discipulado (modelo dos 12) define o que cada um vê: o líder vê o seu ramo; pastor, secretaria, tesouraria e Master veem a igreja toda (`EscopoDeRede`).
+- **Gerenciador de licenças (só na instalação do vendedor):** `$bEmauzFornecedor = true` em `Config.php` liga a tela "Licenças dos clientes" (mensalidade pelo Mercado Pago, licença manual para PIX/boleto, renovação, bloqueio, resumo de vencimentos) e o site de divulgação do produto. A igreja que compra nunca vê essas telas.
+- **Site de divulgação do produto:** responde no endereço configurado em `sVendaDominioDoProduto` (só na instalação do vendedor). Os pedidos de contato aparecem na mesma tela de licenças.
+- Testes: `IgrejaContextoTest`, `RedeTest`, `LicencaTest`, `AssinaturaTest`, `SiteDoProdutoTest`, `RevisaoDeVidasTest`, `TabelasPorIgrejaTest` (trava para que `igr_ID` continue filtrado).
 
 ### 2.2 Restrições da Hostinger compartilhada (decisão 4)
 | Restrição | Solução |
@@ -241,11 +239,11 @@ Ordem de entrega:
 ## 8. Roadmap por fases (ordem definida)
 
 Estimativas em **sprints de 2 semanas** (1 desenvolvedor full‑stack + IA), aproximadas.
-Critério da ordem: primeiro o que **mexe em tudo** (multi‑igreja, design), depois o que **mais pesa no dia a dia** (escalas), depois o que **depende dos anteriores** (site lê eventos e ministérios; WhatsApp e app servem às escalas).
+Critério da ordem: primeiro o que **mexe em tudo** (fundação, design), depois o que **mais pesa no dia a dia** (escalas), depois o que **depende dos anteriores** (site lê eventos e ministérios; WhatsApp e app servem às escalas).
 
 | Fase | Entregas | Sprints |
 |---|---|---|
-| **0. Fundação** | Nova base, CI próprio, pacote de deploy para Hostinger, cron de tarefas, pt‑BR padrão, máscaras BR (CPF/CEP/telefone), **multi‑igreja (`igreja_id`, seletor, permissões por igreja)**, LGPD básico (consentimento, política) | 2 |
+| **0. Fundação** | Nova base, CI próprio, pacote de deploy para Hostinger, cron de tarefas, pt‑BR padrão, máscaras BR (CPF/CEP/telefone), **uma igreja por instalação e modelo de equipes (G12)**, LGPD básico (consentimento, política) | 2 |
 | **1. Design System** | Protótipo navegável → tokens, layout novo, dashboard por papel, tema escuro; migração das 10 telas mais usadas | 3 |
 | **2. Escalas + Conflitos** | Motor de conflitos (entre ministérios **e entre igrejas**), indisponibilidade, matriz, gerador automático, confirmações, painel do líder | 4 |
 | **3. Site/CMS** | Um site por igreja (domínio próprio), páginas por blocos, temas, menus, mídia, blog, sermões, ao vivo, formulários públicos, SEO | 4 |

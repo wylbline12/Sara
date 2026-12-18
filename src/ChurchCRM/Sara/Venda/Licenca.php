@@ -19,14 +19,21 @@ class Licenca
 
     public const ESSENCIAL = 'essencial';
     public const COMPLETO = 'completo';
+    /** Plano antigo (multi-igreja), aceito nas licenças já emitidas: vale como o Completo. */
     public const REDE = 'rede';
     public const INTERNO = 'interno';
 
-    /** Módulos ligados em cada plano; o que não está aqui fica fora do plano. */
+    /** Planos oferecidos na venda. */
+    public const PLANOS_A_VENDA = [self::ESSENCIAL, self::COMPLETO];
+
+    /**
+     * Módulos ligados em cada plano; o que não está aqui fica fora do plano. A rede de equipes
+     * (modelo dos 12) é a base do sistema e vale em todos os planos.
+     */
     public const MODULOS_DO_PLANO = [
         self::ESSENCIAL => [],
-        self::COMPLETO => ['cantina', 'questionarios', 'celulas', 'site', 'louvor', 'recursos', 'infantil', 'discipulado', 'oracao', 'gabinete'],
-        self::REDE => ['cantina', 'questionarios', 'celulas', 'site', 'louvor', 'recursos', 'infantil', 'discipulado', 'oracao', 'gabinete', 'rede'],
+        self::COMPLETO => ['cantina', 'questionarios', 'celulas', 'site', 'louvor', 'recursos', 'infantil', 'discipulado', 'oracao', 'gabinete', 'revisao'],
+        self::REDE => ['cantina', 'questionarios', 'celulas', 'site', 'louvor', 'recursos', 'infantil', 'discipulado', 'oracao', 'gabinete', 'revisao'],
     ];
 
     /** Começo do endereço (depois de /v2) de cada módulo controlado por plano. */
@@ -41,7 +48,7 @@ class Licenca
         'discipulado' => ['/discipulado'],
         'oracao' => ['/oracao'],
         'gabinete' => ['/gabinete'],
-        'rede' => ['/rede', '/indicadores'],
+        'revisao' => ['/revisao'],
     ];
 
     /**

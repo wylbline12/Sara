@@ -4,7 +4,6 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Sara\Site\ConteudoDoSite;
 use ChurchCRM\Utils\InputUtils;
 
-/** @var bool $semIgreja */
 /** @var list<\ChurchCRM\model\ChurchCRM\Event> $eventos */
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
@@ -13,9 +12,7 @@ $raiz = SystemURLs::getRootPath();
 ?>
 
 <div id="infantilEventos">
-    <?php if ($semIgreja) : ?>
-        <div class="alert alert-info"><?= gettext('Escolha uma igreja no seletor do topo para fazer o check-in infantil.') ?></div>
-    <?php elseif ($eventos === []) : ?>
+    <?php if ($eventos === []) : ?>
         <div class="card">
             <div class="card-body text-center py-5">
                 <i class="fa-solid fa-children fa-2x text-body-secondary mb-3"></i>

@@ -268,7 +268,7 @@ function listPeople(Request $request, Response $response, array $args): Response
     $equipes = [];
     $filterByEquipe = 0;
     $igrejaAtiva = \ChurchCRM\Sara\Igreja\IgrejaContexto::ativaId();
-    if ($igrejaAtiva !== null && $igrejaAtiva !== \ChurchCRM\Sara\Igreja\IgrejaContexto::TODAS) {
+    if ($igrejaAtiva !== null) {
         $equipes = \ChurchCRM\Sara\Rede\EquipeDaRede::visiveis($igrejaAtiva, AuthenticationManager::getCurrentUser());
         $pedida = InputUtils::filterInt($_GET['Equipe'] ?? 0);
         if ($pedida > 0 && in_array($pedida, array_column($equipes, 'lider'), true)) {

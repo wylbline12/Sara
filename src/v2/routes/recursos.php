@@ -37,11 +37,9 @@ $app->group('/recursos', function (RouteCollectorProxy $group): void {
     $group->post('/manutencao/{manutencao:[0-9]+}/concluir', 'recursosConcluirManutencao')->add(new CSRFMiddleware());
 })->add(ViewEventsRoleAuthMiddleware::class);
 
-function recursosIgreja(): ?int
+function recursosIgreja(): int
 {
-    $ativa = IgrejaContexto::ativaId();
-
-    return $ativa === IgrejaContexto::TODAS ? null : ($ativa ?? IgrejaContexto::SEDE);
+    return IgrejaContexto::id();
 }
 
 function recursosIgrejaOu404(Request $request): int
@@ -117,13 +115,12 @@ function recursosInventario(Request $request, Response $response): Response
         gettext('Inventário, reservas sem choque de horário, empréstimos e manutenções'),
         []
     ) + [
-        'semIgreja' => $igreja === null,
         'tipo' => $tipo,
         'busca' => $busca,
         'baixados' => $baixados,
-        'itens' => $igreja === null ? [] : $servico->recursos($igreja, $tipo, $busca, $baixados),
-        'resumo' => $igreja === null ? null : $servico->resumo($igreja),
-        'emprestimos' => $igreja === null ? [] : $servico->emprestimosAbertos($igreja),
+        'itens' => $servico->recursos($igreja, $tipo, $busca, $baixados),
+        'resumo' => $servico->resumo($igreja),
+        'emprestimos' => $servico->emprestimosAbertos($igreja),
     ]);
 }
 
@@ -136,18 +133,17 @@ function recursosAgenda(Request $request, Response $response): Response
     $fim = $inicio->modify('+7 days');
     $recursoId = (int) ($parametros['recurso'] ?? 0) > 0 ? (int) $parametros['recurso'] : null;
     $servico = new RecursosService();
-    $reservas = $igreja === null ? [] : $servico->agenda($igreja, $inicio, $fim, $recursoId);
+    $reservas = $servico->agenda($igreja, $inicio, $fim, $recursoId);
 
     return recursosRender($response, 'agenda.php', recursosPagina(
         gettext('Agenda das salas'),
         gettext('Reservas da semana'),
         [[gettext('Agenda')]]
     ) + [
-        'semIgreja' => $igreja === null,
         'inicio' => $inicio,
         'reservas' => $reservas,
-        'responsaveis' => $igreja === null ? [] : $servico->nomes($igreja, array_map(fn (array $l) => (int) $l['reserva']->getResponsavelId(), $reservas)),
-        'recursos' => $igreja === null ? [] : $servico->reservaveis($igreja),
+        'responsaveis' => $servico->nomes($igreja, array_map(fn (array $l) => (int) $l['reserva']->getResponsavelId(), $reservas)),
+        'recursos' => $servico->reservaveis($igreja),
         'recursoId' => $recursoId,
     ]);
 }
@@ -158,11 +154,6 @@ function recursosVerReserva(Request $request, Response $response, array $args = 
         throw new HttpForbiddenException($request, gettext('Você não tem permissão para reservar.'));
     }
     $igreja = recursosIgreja();
-    if ($igreja === null) {
-        FlashService::set(gettext('Escolha uma igreja no seletor do topo para reservar.'), 'warning');
-
-        return recursosRedirecionar($response, '/v2/recursos');
-    }
     $servico = new RecursosService();
     $parametros = $request->getQueryParams();
     if ($dados === []) {
@@ -251,11 +242,6 @@ function recursosEditar(Request $request, Response $response, array $args, array
 {
     recursosExigirGestao($request);
     $recurso = isset($args['recurso']) ? recursosRecurso($request, $args) : null;
-    if ($recurso === null && recursosIgreja() === null) {
-        FlashService::set(gettext('Escolha uma igreja no seletor do topo para cadastrar.'), 'warning');
-
-        return recursosRedirecionar($response, '/v2/recursos');
-    }
     $tipo = $recurso?->getTipo() ?? (($request->getQueryParams()['tipo'] ?? $dados['tipo'] ?? '') === RecursosService::EQUIPAMENTO ? RecursosService::EQUIPAMENTO : RecursosService::SALA);
     $titulo = $recurso !== null ? sprintf(gettext('Editar %s'), $recurso->getNome()) : ($tipo === RecursosService::SALA ? gettext('Nova sala') : gettext('Novo equipamento'));
     $trilha = $recurso === null ? [[$titulo]] : [[(string) $recurso->getNome(), '/v2/recursos/' . (int) $recurso->getId()], [gettext('Editar')]];

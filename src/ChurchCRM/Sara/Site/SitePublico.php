@@ -8,6 +8,8 @@ use ChurchCRM\model\ChurchCRM\Igreja;
 use ChurchCRM\model\ChurchCRM\Site;
 use ChurchCRM\Sara\Igreja\IgrejaContexto;
 use ChurchCRM\Sara\Pesquisa\QuestionarioService;
+use ChurchCRM\Sara\Venda\Fornecedor;
+use ChurchCRM\Sara\Venda\SiteDoProduto;
 use ChurchCRM\Utils\LoggerUtils;
 
 /**
@@ -52,10 +54,15 @@ final class SitePublico
     {
         $slug = rtrim($caminho, '/');
         $metodo = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+        if ($arquivoDoSistema === null && SiteDoProduto::atende((string) ($_SERVER['HTTP_HOST'] ?? ''))
+            && !($raiz && AuthenticationManager::validateUserSessionIsActive(false))
+            && SiteDoProduto::atender($slug, $raiz, $metodo)) {
+            return true;
+        }
         if ($arquivoDoSistema === null && ($slug === 'contribuir' || str_starts_with($slug, 'contribuir/'))) {
             return ContribuicaoNoSite::atender($slug, $metodo);
         }
-        if ($arquivoDoSistema === null && $slug === 'assinaturas/aviso') {
+        if ($arquivoDoSistema === null && $slug === 'assinaturas/aviso' && Fornecedor::ativo()) {
             return $metodo === 'POST' && self::avisoDeAssinatura();
         }
         if ($arquivoDoSistema === null && (str_starts_with($slug, 'inscricao/') || str_starts_with($slug, 'ingresso/'))) {
@@ -84,7 +91,7 @@ final class SitePublico
 
         try {
             $servico = new SiteService();
-            $igrejaId = $servico->igrejaDoDominio((string) ($_SERVER['HTTP_HOST'] ?? ''));
+            $igrejaId = IgrejaContexto::id();
             $site = $servico->site($igrejaId);
             $igreja = $servico->igreja($igrejaId);
             if ($igreja !== null && $slug === 'privacidade' && ($site === null || !$site->getPublicado())) {
@@ -185,7 +192,7 @@ final class SitePublico
     {
         try {
             $servico = new SiteService();
-            $igrejaId = $servico->igrejaDoDominio((string) ($_SERVER['HTTP_HOST'] ?? ''));
+            $igrejaId = IgrejaContexto::id();
             $site = $servico->site($igrejaId);
             $igreja = $servico->igreja($igrejaId);
             if ($site === null || !$site->getPublicado() || $igreja === null) {
@@ -240,7 +247,7 @@ final class SitePublico
     {
         try {
             $servico = new SiteService();
-            $igrejaId = $servico->igrejaDoDominio((string) ($_SERVER['HTTP_HOST'] ?? ''));
+            $igrejaId = IgrejaContexto::id();
             $pedida = (int) ($_GET['igreja'] ?? 0);
             if ($igrejaId === IgrejaContexto::SEDE && $pedida > 0) {
                 $igrejaId = $pedida;

@@ -269,9 +269,6 @@ class User extends BaseUser
      */
     private static function alcancaPorId(string $consulta, int $id): bool
     {
-        if (IgrejaContexto::idsAcessiveis() === null) {
-            return true;
-        }
         $registro = IgrejaContexto::semFiltro(fn () => $consulta::create()->findPk($id));
 
         return $registro === null || IgrejaContexto::alcanca($registro);

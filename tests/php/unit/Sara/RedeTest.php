@@ -40,7 +40,8 @@ use ChurchCRM\Sara\Rede\EscopoDeRede;
 
 Assert::true(EscopoDeRede::papeisRestringem(['lider_celula']));
 Assert::true(EscopoDeRede::papeisRestringem(['lider_equipe', 'lider_ministerio']));
-Assert::false(EscopoDeRede::papeisRestringem([]));
+Assert::true(EscopoDeRede::papeisRestringem([]), 'sem papel, a pessoa vê só a própria equipe');
+Assert::true(EscopoDeRede::papeisRestringem(['cantina']));
 Assert::false(EscopoDeRede::papeisRestringem(['pastor']));
 Assert::false(EscopoDeRede::papeisRestringem(['lider_celula', 'secretaria']));
 Assert::false(EscopoDeRede::papeisRestringem(['tesouraria']));

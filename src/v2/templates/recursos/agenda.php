@@ -5,7 +5,6 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\InputUtils;
 
-/** @var bool $semIgreja */
 /** @var bool $podeGerenciar */
 /** @var bool $podeReservar */
 /** @var \DateTimeImmutable $inicio */
@@ -29,9 +28,6 @@ foreach ($reservas as $linha) {
 ?>
 
 <div id="recursosAgenda">
-    <?php if ($semIgreja) : ?>
-        <div class="alert alert-info"><?= gettext('Escolha uma igreja no seletor do topo para ver a agenda.') ?></div>
-    <?php else : ?>
         <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
             <div class="btn-group" role="group" aria-label="<?= gettext('Semana') ?>">
                 <a class="btn btn-outline-secondary" href="<?= $link($inicio->modify('-7 days')) ?>" title="<?= gettext('Semana anterior') ?>"><i class="fa-solid fa-chevron-left"></i><span class="visually-hidden"><?= gettext('Semana anterior') ?></span></a>
@@ -95,7 +91,6 @@ foreach ($reservas as $linha) {
                 <?php endfor; ?>
             </div>
         </div>
-    <?php endif; ?>
 </div>
 
 <script src="<?= SystemURLs::assetVersioned('/skin/v2/sara-recursos.min.js') ?>"></script>

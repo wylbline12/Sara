@@ -253,17 +253,10 @@ class ConsolidacaoService
         $this->anotar($acompanhamento, 'etapa', gettext('Acompanhamento reaberto.'), $autorId);
     }
 
-    /** @return list<array{id: int, nome: string}> a equipe que acessa a igreja */
+    /** @return list<array{id: int, nome: string}> a equipe que usa o sistema */
     public function responsaveis(int $igrejaId): array
     {
-        $lista = [];
-        foreach (IgrejaService::usuariosComAcesso($igrejaId) as $usuario) {
-            if ($usuario['acessa'] || $usuario['admin']) {
-                $lista[] = ['id' => $usuario['id'], 'nome' => $usuario['nome']];
-            }
-        }
-
-        return $lista;
+        return array_map(static fn (array $u): array => ['id' => $u['id'], 'nome' => $u['nome']], IgrejaService::usuarios());
     }
 
     /**

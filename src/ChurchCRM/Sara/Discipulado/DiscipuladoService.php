@@ -61,7 +61,7 @@ class DiscipuladoService
     {
         $ativa = IgrejaContexto::ativaId();
 
-        return $ativa !== IgrejaContexto::TODAS && self::eMentor($ativa ?? IgrejaContexto::SEDE, $pessoaId);
+        return self::eMentor(IgrejaContexto::id(), $pessoaId);
     }
 
     public static function dia(string $data): ?\DateTimeImmutable

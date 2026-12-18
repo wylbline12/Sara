@@ -197,11 +197,7 @@ class LocalAuthentication implements IAuthenticationProvider
                 LoggerUtils::getAuthLogger()->warning('Login refused: account cannot sign in', $logCtx + ['reason' => $blockedReason]);
                 $authenticationResult->isAuthenticated = false;
                 $authenticationResult->message = gettext('Invalid login or password');
-            } elseif (!\ChurchCRM\Sara\Igreja\IgrejaContexto::podeEntrarPeloEndereco($user)) {
-                LoggerUtils::getAuthLogger()->warning('Login refused: user has no access to the church of this address', $logCtx);
-                $authenticationResult->isAuthenticated = false;
-                $authenticationResult->message = gettext('Este usuário não tem acesso à igreja deste endereço.');
-            } elseif ($user->is2FactorAuthEnabled()) {
+                        } elseif ($user->is2FactorAuthEnabled()) {
                 // User has enrolled in 2FA — redirect to verification step
                 $authenticationResult->isAuthenticated = false;
                 $authenticationResult->nextStepURL = SystemURLs::getRootPath() . '/session/two-factor';

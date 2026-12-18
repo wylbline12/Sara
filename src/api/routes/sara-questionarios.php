@@ -31,16 +31,9 @@ $app->group('/questionarios', function (RouteCollectorProxy $group): void {
     $group->delete('/{id:[0-9]+}/respostas/{resposta:[0-9]+}', 'questionariosExcluirResposta');
 })->add(PesquisasRoleAuthMiddleware::class);
 
-function questionariosIgreja(): ?int
+function questionariosIgreja(): int
 {
-    $ativa = IgrejaContexto::ativaId();
-
-    return $ativa === null || $ativa === IgrejaContexto::TODAS ? null : $ativa;
-}
-
-function questionariosSemIgreja(Response $response): Response
-{
-    return SlimUtils::renderErrorJSON($response, gettext('Escolha uma igreja no seletor do topo para ver os questionários dela.'), [], 409);
+    return IgrejaContexto::id();
 }
 
 /** @return array<string, mixed> */
@@ -73,9 +66,6 @@ function questionarioParaJson(QuestionarioService $servico, Questionario $questi
 function questionariosLista(Request $request, Response $response): Response
 {
     $igrejaId = questionariosIgreja();
-    if ($igrejaId === null) {
-        return questionariosSemIgreja($response);
-    }
     $servico = new QuestionarioService();
     $lista = [];
     foreach ($servico->lista($igrejaId) as $item) {
@@ -88,9 +78,6 @@ function questionariosLista(Request $request, Response $response): Response
 function questionariosVer(Request $request, Response $response, array $args): Response
 {
     $igrejaId = questionariosIgreja();
-    if ($igrejaId === null) {
-        return questionariosSemIgreja($response);
-    }
     $servico = new QuestionarioService();
     $questionario = $servico->questionario($igrejaId, (int) $args['id']);
     if ($questionario === null) {
@@ -108,9 +95,6 @@ function questionariosVer(Request $request, Response $response, array $args): Re
 function questionariosSalvar(Request $request, Response $response, array $args): Response
 {
     $igrejaId = questionariosIgreja();
-    if ($igrejaId === null) {
-        return questionariosSemIgreja($response);
-    }
     $servico = new QuestionarioService();
     $id = isset($args['id']) ? (int) $args['id'] : null;
     if ($id !== null && $servico->questionario($igrejaId, $id) === null) {
@@ -133,9 +117,6 @@ function questionariosSalvar(Request $request, Response $response, array $args):
 function questionariosDuplicar(Request $request, Response $response, array $args): Response
 {
     $igrejaId = questionariosIgreja();
-    if ($igrejaId === null) {
-        return questionariosSemIgreja($response);
-    }
     $servico = new QuestionarioService();
     if ($servico->questionario($igrejaId, (int) $args['id']) === null) {
         return SlimUtils::renderErrorJSON($response, gettext('Questionário não encontrado.'), [], 404);
@@ -148,9 +129,6 @@ function questionariosDuplicar(Request $request, Response $response, array $args
 function questionariosExcluir(Request $request, Response $response, array $args): Response
 {
     $igrejaId = questionariosIgreja();
-    if ($igrejaId === null) {
-        return questionariosSemIgreja($response);
-    }
     if (!(new QuestionarioService())->excluir($igrejaId, (int) $args['id'])) {
         return SlimUtils::renderErrorJSON($response, gettext('Questionário não encontrado.'), [], 404);
     }
@@ -162,9 +140,6 @@ function questionariosExcluir(Request $request, Response $response, array $args)
 function questionarioDaRota(Response $response, array $args): Questionario|Response
 {
     $igrejaId = questionariosIgreja();
-    if ($igrejaId === null) {
-        return questionariosSemIgreja($response);
-    }
 
     return (new QuestionarioService())->questionario($igrejaId, (int) $args['id'])
         ?? SlimUtils::renderErrorJSON($response, gettext('Questionário não encontrado.'), [], 404);

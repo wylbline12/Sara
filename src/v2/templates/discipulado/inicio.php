@@ -3,7 +3,6 @@
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\InputUtils;
 
-/** @var bool $semIgreja */
 /** @var bool $podeGerenciar */
 /** @var bool $arquivadas */
 /** @var list<array{trilha: \ChurchCRM\model\ChurchCRM\Trilha, etapas: int, andamento: int, pausada: int, concluida: int}> $trilhas */
@@ -16,9 +15,6 @@ $raiz = SystemURLs::getRootPath();
 <link rel="stylesheet" href="<?= SystemURLs::assetVersioned('/skin/v2/sara-discipulado.min.css') ?>">
 
 <div id="discipuladoInicio">
-    <?php if ($semIgreja) : ?>
-        <div class="alert alert-info"><?= gettext('Escolha uma igreja no seletor do topo para ver as trilhas de discipulado.') ?></div>
-    <?php else : ?>
         <?php if ($discipulos !== []) : ?>
             <div class="card mb-3" id="discipuladoMeus">
                 <div class="card-header"><h3 class="card-title"><i class="fa-solid fa-hands-holding-child me-2 text-primary"></i><?= gettext('Quem eu acompanho') ?></h3></div>
@@ -93,7 +89,6 @@ $raiz = SystemURLs::getRootPath();
                 </div>
             <?php endif; ?>
         <?php endif; ?>
-    <?php endif; ?>
 </div>
 
 <?php require SystemURLs::getDocumentRoot() . '/Include/Footer.php'; ?>

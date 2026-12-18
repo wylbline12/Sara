@@ -4,7 +4,6 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\InputUtils;
 
-/** @var bool $semIgreja */
 /** @var int $ano */
 /** @var ?array{linhas: list<array{centro: ?\ChurchCRM\model\ChurchCRM\CentroDeCusto, nome: string, ministerio: string, orcado: float, realizado: float, aPagar: float}>, orcado: float, realizado: float} $orcamento */
 /** @var list<array{centro: \ChurchCRM\model\ChurchCRM\CentroDeCusto, ministerio: string}> $centros */
@@ -20,9 +19,6 @@ $cor = static fn (?int $p): string => $p === null ? 'bg-secondary' : ($p > 100 ?
 <link rel="stylesheet" href="<?= SystemURLs::assetVersioned('/skin/v2/sara-financeiro.min.css') ?>">
 
 <div id="financeiroCentros">
-    <?php if ($semIgreja) : ?>
-        <div class="alert alert-info"><?= gettext('Escolha uma igreja no seletor do topo para ver os centros de custo.') ?></div>
-    <?php else : ?>
         <div class="row row-cards">
             <div class="col-lg-8">
                 <form method="post" action="<?= $raiz ?>/v2/financeiro/orcamento" class="card" id="financeiroOrcamento">
@@ -153,7 +149,6 @@ $cor = static fn (?int $p): string => $p === null ? 'bg-secondary' : ($p > 100 ?
                 <?php endif; ?>
             </div>
         </div>
-    <?php endif; ?>
 </div>
 
 <script src="<?= SystemURLs::assetVersioned('/skin/v2/sara-financeiro.min.js') ?>"></script>
