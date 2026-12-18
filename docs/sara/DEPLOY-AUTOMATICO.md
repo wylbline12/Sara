@@ -49,7 +49,7 @@ Ainda no seu computador, troque o IP:
 ssh-keyscan -p 65002 123.45.67.89
 ```
 
-Guarde as linhas que aparecerem. Elas garantem que o deploy só fala com o seu servidor.
+Guarde as linhas que aparecerem (as que começam com `[123.45.67.89]:65002`). Elas garantem que o deploy só fala com o seu servidor. Use o mesmo IP do secret `HOSTINGER_HOST`. Se o deploy falhar com "não tem nenhuma chave do servidor", o log mostra as linhas que o servidor apresenta: confira a impressão digital no hPanel e salve-as no secret.
 
 ### 4. Cadastrar no GitHub
 

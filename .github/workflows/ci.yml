@@ -198,7 +198,16 @@ jobs:
           install -m 700 -d ~/.ssh
           printf '%s\n' "$CHAVE" > ~/.ssh/id_deploy
           chmod 600 ~/.ssh/id_deploy
-          printf '%s\n' "$HOSTS_CONHECIDOS" > ~/.ssh/known_hosts
+          # ssh-keyscan sem -p grava o host sem a porta; o ssh procura "[host]:porta".
+          printf '%s\n' "$HOSTS_CONHECIDOS" | tr -d '\r' | awk -v h="$HOST" -v p="$PORTA" '
+            /^[[:space:]]*(#|$)/ { next }
+            { n = split($1, nomes, ","); for (i = 1; i <= n; i++) { nome = nomes[i]; gsub(/^\[|\]:[0-9]+$/, "", nome); if (nome == h) { $1 = "[" h "]:" p; break } } print }
+          ' > ~/.ssh/known_hosts
+          if ! ssh-keygen -F "[$HOST]:$PORTA" -f ~/.ssh/known_hosts > /dev/null; then
+            echo "::error::HOSTINGER_KNOWN_HOSTS não tem nenhuma chave do servidor HOSTINGER_HOST. O servidor apresenta as linhas abaixo; confira a impressão digital no hPanel e salve-as no secret:"
+            ssh-keyscan -p "$PORTA" "$HOST" 2> /dev/null | sed "s/^[^ ]*/[SEU_HOST]:$PORTA/" || true
+            exit 1
+          fi
           printf 'Host sara\n  HostName %s\n  Port %s\n  User %s\n  IdentityFile %s\n  UserKnownHostsFile %s\n  IdentitiesOnly yes\n  BatchMode yes\n  StrictHostKeyChecking yes\n' \
             "$HOST" "$PORTA" "$USUARIO" "$HOME/.ssh/id_deploy" "$HOME/.ssh/known_hosts" > ~/.ssh/config
 
