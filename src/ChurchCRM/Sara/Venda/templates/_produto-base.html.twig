@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="{{ tema }}" style="--site-cor: {{ paleta.cor }}; --site-cor-forte: {{ paleta.forte }}; --site-cor-clara: {{ paleta.clara }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block titulo %}{% endblock %}</title>
+    <meta name="description" content="{{ gettext('Equipes no modelo dos 12, consolidação, Revisão de Vidas, células, escalas, finanças e site da igreja num só sistema.') }}">
+    <meta name="theme-color" content="{{ paleta.forte }}">
+    <meta property="og:title" content="Emauz">
+    <meta property="og:description" content="{{ gettext('Sistema para igrejas em células e no modelo dos 12.') }}">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="pt_BR">
+    {% if previa %}<meta name="robots" content="noindex">{% endif %}
+    <link rel="stylesheet" href="{{ css }}">
+    <script src="{{ js }}" defer></script>
+</head>
+<body class="site produto">
+<a class="site-pular" href="#conteudo">{{ gettext('Pular para o conteúdo') }}</a>
+{% if previa %}
+    <div class="site-previa" role="status">{{ gettext('Prévia do site de divulgação. O formulário de contato não envia nada aqui.') }}</div>
+{% endif %}
+<header class="site-topo">
+    <div class="site-largura site-topo-linha">
+        <a class="site-marca" href="{{ inicio }}#conteudo">Emauz</a>
+        <div class="site-topo-acoes">
+            <div class="site-menu">
+                <button type="button" class="site-menu-botao" aria-expanded="false" aria-controls="site-menu-lista">{{ gettext('Menu') }}</button>
+                <nav aria-label="{{ gettext('Menu principal') }}" id="site-menu-lista">
+                    <ul>
+                        <li><a href="{{ inicio }}#recursos">{{ gettext('Recursos') }}</a></li>
+                        <li><a href="{{ inicio }}#como-funciona">{{ gettext('Como funciona') }}</a></li>
+                        <li><a href="{{ inicio }}#planos">{{ gettext('Planos') }}</a></li>
+                        <li><a href="{{ inicio }}#perguntas">{{ gettext('Perguntas') }}</a></li>
+                    </ul>
+                </nav>
+            </div>
+            <a class="site-botao produto-topo-botao" href="{{ inicio }}#contato">{{ gettext('Quero conhecer') }}</a>
+        </div>
+    </div>
+</header>
+<main id="conteudo" tabindex="-1">
+{% block conteudo %}{% endblock %}
+</main>
+<footer class="site-rodape">
+    <div class="site-largura site-rodape-grade">
+        <div class="site-rodape-igreja">
+            <p class="site-rodape-nome">Emauz</p>
+            <p>{{ gettext('Sistema para igrejas em células e no modelo dos 12.') }}</p>
+        </div>
+        {% if whatsapp %}
+        <ul class="site-rodape-contato">
+            <li><a href="{{ whatsapp }}" rel="noopener">{{ gettext('WhatsApp') }}</a></li>
+        </ul>
+        {% endif %}
+        <div class="site-rodape-fim">
+            <span>© {{ ano }} Emauz</span>
+            <span class="site-rodape-links">
+                <a href="{{ privacidade }}">{{ gettext('Privacidade') }}</a>
+                <a href="{{ raiz }}/session/">{{ gettext('Entrar') }}</a>
+            </span>
+        </div>
+    </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{% extends '_produto-base.html.twig' %}
+{% block titulo %}{{ gettext('Política de Privacidade') }} · Emauz{% endblock %}
+{% block conteudo %}
+<article class="site-post site-privacidade">
+    <header class="site-bloco site-post-topo">
+        <div class="site-largura site-coluna">
+            <h1>{{ gettext('Política de Privacidade') }}</h1>
+            <p class="site-post-resumo">{{ gettext('Como a equipe do Emauz trata os dados de quem pede contato por este site.') }}</p>
+        </div>
+    </header>
+    <section class="site-bloco site-texto">
+        <div class="site-largura site-coluna site-prosa">
+            <h2>{{ gettext('Que dados coletamos') }}</h2>
+            <p>{{ gettext('Só o que você escreve no formulário de contato: nome, igreja, telefone, e-mail, cidade e a mensagem. Este site não usa cookies de rastreamento nem ferramentas de anúncio.') }}</p>
+            <h2>{{ gettext('Para que usamos') }}</h2>
+            <p>{{ gettext('Para responder ao seu pedido e apresentar o sistema. Não vendemos nem repassamos os seus dados a terceiros.') }}</p>
+            <h2>{{ gettext('Por quanto tempo guardamos') }}</h2>
+            <p>{{ gettext('Enquanto houver conversa sobre o Emauz com a sua igreja. Depois, apagamos os dados a pedido ou quando o contato deixar de ser necessário.') }}</p>
+            <h2>{{ gettext('Os dados da sua igreja no sistema') }}</h2>
+            <p>{{ gettext('Cada igreja cliente tem uma instalação própria, com banco de dados separado. A igreja é a controladora dos dados dos seus membros e tem a própria política de privacidade no site dela.') }}</p>
+            <h2>{{ gettext('Os seus direitos') }}</h2>
+            <p>{{ gettext('Pela LGPD, você pode pedir acesso, correção ou exclusão dos seus dados a qualquer momento, pelo mesmo canal em que falamos com você.') }}{% if whatsapp %} <a href="{{ whatsapp }}" rel="noopener">{{ gettext('Falar pelo WhatsApp') }}</a>{% endif %}</p>
+        </div>
+    </section>
+</article>
+{% endblock %}

@@ -2,14 +2,51 @@
 
 declare(strict_types=1);
 
+use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Sara\Venda\Fornecedor;
 use ChurchCRM\Sara\Venda\SiteDoProduto;
 use Tester\Assert;
 
 require dirname(__DIR__, 2) . '/bootstrap.php';
 
+final class LinhaDeAjuste
+{
+    public function __construct(private readonly string $name, private readonly string $value)
+    {
+    }
+
+    public function getName(): string
+    {
+        return $this->name;
+    }
+
+    public function getValue(): string
+    {
+        return $this->value;
+    }
+
+    public function delete(): void
+    {
+    }
+}
+
+$ajustar = static fn (string $noAr) => SystemConfig::init([
+    new LinhaDeAjuste('sVendaDominioDoProduto', 'emauz.com.br'),
+    new LinhaDeAjuste('bVendaSiteNoAr', $noAr),
+], false);
+
+$ajustar('1');
 Fornecedor::definir(false);
 Assert::false(SiteDoProduto::atende('emauz.com.br'), 'instalação de cliente nunca mostra o site do produto');
+
+Fornecedor::definir(true);
+Assert::true(SiteDoProduto::atende('emauz.com.br'));
+Assert::true(SiteDoProduto::atende('EMAUZ.com.br:443'));
+Assert::false(SiteDoProduto::atende('igrejax.emauz.com.br'), 'o site da igreja continua no endereço dela');
+
+$ajustar('0');
+Assert::false(SiteDoProduto::atende('emauz.com.br'), 'o vendedor pode tirar o site do ar');
+Fornecedor::definir(false);
 
 $valido = ['nome' => ' Ana ', 'igreja' => 'Igreja Viva', 'telefone' => '11 99999-0000', 'email' => '', 'consentimento' => '1'];
 $contato = SiteDoProduto::validarContato($valido);
