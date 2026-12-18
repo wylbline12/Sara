@@ -1,6 +1,7 @@
 <?php
 
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Sara\Revisao\ConversaDaRevisao;
 use ChurchCRM\Sara\Revisao\RevisaoDeVidasService;
 use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\InputUtils;
@@ -39,6 +40,11 @@ $hoje = (new DateTimeImmutable())->format('Y-m-d');
                 <?php if ($equipe) : ?>· <i class="fa-solid fa-user-group"></i> <?= InputUtils::escapeHTML($responsaveis[(int) $t->getResponsavelId()] ?? '') ?><?php endif; ?>
               </div>
             </div>
+            <?php if (!$equipe && $item['pessoa'] !== null && $item['evento'] !== null) :
+                $conversa = ConversaDaRevisao::mensagemDaEtapa((string) $item['candidato']->getEtapa(), (string) $item['pessoa']->getFirstName(), $meuNome, (string) $item['evento']->getNome(), sprintf(gettext('de %s a %s'), $item['evento']->getInicio('d/m'), $item['evento']->getFim('d/m')), '');
+            ?>
+              <a class="btn btn-sm btn-outline-success" href="<?= InputUtils::escapeAttribute(ConversaDaRevisao::linkDoWhatsApp((string) $item['pessoa']->getCellPhone(), $conversa)) ?>" target="_blank" rel="noopener" aria-label="<?= InputUtils::escapeAttribute(sprintf(gettext('Chamar %s no WhatsApp'), $item['pessoa']->getFullName())) ?>"><i class="fa-brands fa-whatsapp"></i></a>
+            <?php endif; ?>
             <form method="post" action="<?= $raiz ?>/v2/revisao/tarefas/<?= (int) $t->getId() ?>/concluir">
               <?= CSRFUtils::getTokenInputField() ?>
               <input type="hidden" name="voltar" value="<?= $equipe ? 'equipe' : 'tarefas' ?>">

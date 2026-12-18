@@ -135,23 +135,6 @@ final class FichaDaRevisaoService
         }
     }
 
-    /**
-     * Link do WhatsApp com a mensagem pronta. Telefone brasileiro sem o 55 ganha o código do país;
-     * sem telefone, o WhatsApp pergunta para quem enviar.
-     */
-    public static function linkDoWhatsApp(string $telefone, string $texto): string
-    {
-        $numero = preg_replace('/\D/', '', $telefone) ?? '';
-        if (strlen($numero) === 10 || strlen($numero) === 11) {
-            $numero = '55' . $numero;
-        }
-        if (strlen($numero) < 12) {
-            $numero = '';
-        }
-
-        return 'https://wa.me/' . $numero . '?text=' . rawurlencode($texto);
-    }
-
     /** A pessoa ainda não chegou na etapa "ficha". */
     public static function antesDaFicha(string $etapa): bool
     {

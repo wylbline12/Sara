@@ -254,6 +254,7 @@ function verCandidatoDaRevisao(Request $request, Response $response, array $args
         'pagamento' => $pagamentos->situacaoDo($candidato, $evento),
         'pagamentos' => $pagamentos->pagos($candidato),
         'pagamentoOnline' => $pagamentos->podePagarOnline($evento),
+        'meuNome' => (string) PersonQuery::create()->findPk(eu())?->getFirstName(),
         'linkDaFicha' => $ficha === null ? '' : rtrim(SystemURLs::getURL(), '/') . '/revisao/ficha/' . $ficha->getCodigo(),
         'historico' => $historico,
         'autores' => $autores,
@@ -343,6 +344,7 @@ function verTarefasDaRevisao(Request $request, Response $response): Response
         'equipe' => $equipe,
         'temEquipe' => $temEquipe,
         'responsaveis' => $responsaveis,
+        'meuNome' => (string) PersonQuery::create()->findPk(eu())?->getFirstName(),
     ]);
 }
 

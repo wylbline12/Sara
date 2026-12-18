@@ -1,7 +1,7 @@
 <?php
 
 use ChurchCRM\dto\SystemURLs;
-use ChurchCRM\Sara\Revisao\FichaDaRevisaoService;
+use ChurchCRM\Sara\Revisao\ConversaDaRevisao;
 use ChurchCRM\Sara\Revisao\PagamentoDaRevisaoService;
 use ChurchCRM\Sara\Revisao\RevisaoDeVidasService;
 use ChurchCRM\Utils\CSRFUtils;
@@ -109,6 +109,12 @@ $hoje = (new DateTimeImmutable())->format('Y-m-d');
         <div class="fw-medium"><?= InputUtils::escapeHTML($pessoa ? $pessoa->getFullName() : '') ?></div>
         <div class="small text-body-secondary"><?= InputUtils::escapeHTML(trim(((string) ($pessoa?->getCellPhone())) . ' ' . ((string) ($pessoa?->getEmail())))) ?></div>
         <div class="small text-body-secondary mt-2"><?= gettext('Revisão') ?>: <?= InputUtils::escapeHTML((string) $evento->getNome()) ?></div>
+        <?php if (!$desistiu) :
+            $conversa = ConversaDaRevisao::mensagemDaEtapa($etapa, $pessoa ? (string) $pessoa->getFirstName() : '', $meuNome, (string) $evento->getNome(), sprintf(gettext('de %s a %s'), $evento->getInicio('d/m'), $evento->getFim('d/m')), in_array($etapa, ['decidiu', 'ficha'], true) ? $linkDaFicha : '');
+        ?>
+          <a class="btn btn-success btn-sm w-100 mt-2" id="chamarNoWhatsApp" href="<?= InputUtils::escapeAttribute(ConversaDaRevisao::linkDoWhatsApp((string) $pessoa?->getCellPhone(), $conversa)) ?>" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp me-1"></i><?= gettext('Chamar no WhatsApp') ?></a>
+          <div class="form-text"><?= gettext('Abre o WhatsApp com a mensagem desta etapa. Ajuste antes de enviar.') ?></div>
+        <?php endif; ?>
         <a class="small" href="<?= $raiz ?>/v2/revisao/<?= (int) $evento->getId() ?>"><?= gettext('Voltar ao funil') ?></a>
       </div>
     </div>
@@ -154,7 +160,7 @@ $hoje = (new DateTimeImmutable())->format('Y-m-d');
           <?php endif; ?>
         <?php else :
             $mensagem = sprintf(gettext('Olá, %s! Esta é a sua ficha de inscrição para a %s. É rapidinho: %s'), $pessoa ? $pessoa->getFirstName() : '', (string) $evento->getNome(), $linkDaFicha);
-            $whatsapp = FichaDaRevisaoService::linkDoWhatsApp((string) $pessoa?->getCellPhone(), $mensagem);
+            $whatsapp = ConversaDaRevisao::linkDoWhatsApp((string) $pessoa?->getCellPhone(), $mensagem);
         ?>
           <?php if ($ficha->getPreenchidaEm() === null) : ?>
             <p class="small mb-2"><span class="badge bg-warning-lt"><?= gettext('Aguardando a pessoa') ?></span></p>

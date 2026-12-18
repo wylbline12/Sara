@@ -35,8 +35,3 @@ Assert::true(FichaDaRevisaoService::antesDaFicha('decidiu'));
 Assert::false(FichaDaRevisaoService::antesDaFicha('ficha'));
 Assert::false(FichaDaRevisaoService::antesDaFicha('inscrito'), 'quem já está inscrito não volta para ficha');
 Assert::false(FichaDaRevisaoService::antesDaFicha('desconhecida'));
-
-Assert::same('https://wa.me/5511987654321?text=Ol%C3%A1%20Jo%C3%A3o', FichaDaRevisaoService::linkDoWhatsApp('(11) 98765-4321', 'Olá João'), 'ganha o 55');
-Assert::same('https://wa.me/5511987654321?text=oi', FichaDaRevisaoService::linkDoWhatsApp('+55 11 98765-4321', 'oi'), 'já com 55');
-Assert::same('https://wa.me/?text=oi', FichaDaRevisaoService::linkDoWhatsApp('', 'oi'), 'sem telefone, o WhatsApp pergunta');
-Assert::same('https://wa.me/?text=oi', FichaDaRevisaoService::linkDoWhatsApp('1234', 'oi'));
