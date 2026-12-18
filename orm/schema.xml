@@ -3656,6 +3656,9 @@
         <column name="rvc_Desistiu" phpName="Desistiu" type="BOOLEAN" size="1" required="true" defaultValue="false"/>
         <column name="rvc_Motivo" phpName="Motivo" type="VARCHAR" size="200" description="Por que a pessoa não vai desta vez"/>
         <column name="rvc_InscritoEm" phpName="InscritoEm" type="TIMESTAMP"/>
+        <column name="rvc_rvq_ID" phpName="QuartoId" type="INTEGER" description="Quarto no sítio"/>
+        <column name="rvc_Transporte" phpName="Transporte" type="VARCHAR" size="20" description="onibus, carona ou proprio"/>
+        <column name="rvc_CheckinEm" phpName="CheckinEm" type="TIMESTAMP" description="Quando chegou ao encontro"/>
         <column name="rvc_CriadoEm" phpName="CriadoEm" type="TIMESTAMP" required="true"/>
         <column name="rvc_AtualizadoEm" phpName="AtualizadoEm" type="TIMESTAMP" required="true"/>
         <foreign-key foreignTable="revisao_evento_rve" onDelete="CASCADE" phpName="Revisao">
@@ -3664,7 +3667,11 @@
         <foreign-key foreignTable="person_per" onDelete="CASCADE" phpName="Pessoa">
             <reference local="rvc_per_ID" foreign="per_ID"/>
         </foreign-key>
+        <foreign-key foreignTable="revisao_quarto_rvq" onDelete="setnull" phpName="Quarto">
+            <reference local="rvc_rvq_ID" foreign="rvq_ID"/>
+        </foreign-key>
         <unique name="rvc_pessoa_uq"><unique-column name="rvc_rve_ID"/><unique-column name="rvc_per_ID"/></unique>
+        <index name="rvc_quarto_idx"><index-column name="rvc_rvq_ID"/></index>
         <index name="rvc_lider_idx"><index-column name="rvc_Lider"/></index>
         <vendor type="mysql">
             <parameter name="Engine" value="InnoDB"/>
@@ -3834,6 +3841,41 @@
         </foreign-key>
         <unique name="rvp_contribuicao_uq"><unique-column name="rvp_ctb_ID"/></unique>
         <index name="rvp_candidato_idx"><index-column name="rvp_rvc_ID"/></index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+    <table name="revisao_quarto_rvq" idMethod="native" phpName="QuartoDaRevisao" description="Um quarto ou alojamento do sítio numa edição da Revisão de Vidas">
+        <column name="rvq_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="rvq_rve_ID" phpName="RevisaoId" type="INTEGER" required="true"/>
+        <column name="rvq_Nome" phpName="Nome" type="VARCHAR" size="60" required="true"/>
+        <column name="rvq_Capacidade" phpName="Capacidade" type="INTEGER" required="true"/>
+        <column name="rvq_Publico" phpName="Publico" type="VARCHAR" size="10" required="true" defaultValue="misto" description="masculino, feminino ou misto"/>
+        <foreign-key foreignTable="revisao_evento_rve" onDelete="CASCADE" phpName="Revisao">
+            <reference local="rvq_rve_ID" foreign="rve_ID"/>
+        </foreign-key>
+        <index name="rvq_revisao_idx"><index-column name="rvq_rve_ID"/></index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+    <table name="revisao_servo_rvs" idMethod="native" phpName="ServoDaRevisao" description="Quem serve numa edição da Revisão de Vidas e em quê">
+        <column name="rvs_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="rvs_rve_ID" phpName="RevisaoId" type="INTEGER" required="true"/>
+        <column name="rvs_per_ID" phpName="PessoaId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="rvs_Funcao" phpName="Funcao" type="VARCHAR" size="60" required="true"/>
+        <column name="rvs_rvq_ID" phpName="QuartoId" type="INTEGER"/>
+        <foreign-key foreignTable="revisao_evento_rve" onDelete="CASCADE" phpName="Revisao">
+            <reference local="rvs_rve_ID" foreign="rve_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="person_per" onDelete="CASCADE" phpName="Pessoa">
+            <reference local="rvs_per_ID" foreign="per_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="revisao_quarto_rvq" onDelete="setnull" phpName="Quarto">
+            <reference local="rvs_rvq_ID" foreign="rvq_ID"/>
+        </foreign-key>
+        <unique name="rvs_pessoa_uq"><unique-column name="rvs_rve_ID"/><unique-column name="rvs_per_ID"/></unique>
+        <index name="rvs_quarto_idx"><index-column name="rvs_rvq_ID"/></index>
         <vendor type="mysql">
             <parameter name="Engine" value="InnoDB"/>
         </vendor>

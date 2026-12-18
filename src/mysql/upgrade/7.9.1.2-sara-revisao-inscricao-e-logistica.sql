@@ -1,4 +1,4 @@
--- Emauz 7.9.1.2: ficha de inscrição e pagamento da Revisão de Vidas.
+-- Emauz 7.9.1.2: ficha de inscrição, pagamento e logística da Revisão de Vidas.
 
 CREATE TABLE IF NOT EXISTS `revisao_ficha_rvf` (
   `rvf_ID`                   int(11)      NOT NULL AUTO_INCREMENT,
@@ -41,3 +41,35 @@ CREATE TABLE IF NOT EXISTS `revisao_pagamento_rvp` (
   KEY `rvp_candidato_idx` (`rvp_rvc_ID`),
   CONSTRAINT `fk_rvp_candidato` FOREIGN KEY (`rvp_rvc_ID`) REFERENCES `revisao_candidato_rvc` (`rvc_ID`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `revisao_quarto_rvq` (
+  `rvq_ID`         int(11)      NOT NULL AUTO_INCREMENT,
+  `rvq_rve_ID`     int(11)      NOT NULL,
+  `rvq_Nome`       varchar(60)  NOT NULL,
+  `rvq_Capacidade` int(11)      NOT NULL,
+  `rvq_Publico`    varchar(10)  NOT NULL DEFAULT 'misto',
+  PRIMARY KEY (`rvq_ID`),
+  KEY `rvq_revisao_idx` (`rvq_rve_ID`),
+  CONSTRAINT `fk_rvq_revisao` FOREIGN KEY (`rvq_rve_ID`) REFERENCES `revisao_evento_rve` (`rve_ID`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `revisao_servo_rvs` (
+  `rvs_ID`     int(11)               NOT NULL AUTO_INCREMENT,
+  `rvs_rve_ID` int(11)               NOT NULL,
+  `rvs_per_ID` mediumint(9) unsigned NOT NULL,
+  `rvs_Funcao` varchar(60)           NOT NULL,
+  `rvs_rvq_ID` int(11)                        DEFAULT NULL,
+  PRIMARY KEY (`rvs_ID`),
+  UNIQUE KEY `rvs_pessoa_uq` (`rvs_rve_ID`, `rvs_per_ID`),
+  KEY `rvs_quarto_idx` (`rvs_rvq_ID`),
+  CONSTRAINT `fk_rvs_revisao` FOREIGN KEY (`rvs_rve_ID`) REFERENCES `revisao_evento_rve` (`rve_ID`) ON DELETE CASCADE,
+  CONSTRAINT `fk_rvs_pessoa` FOREIGN KEY (`rvs_per_ID`) REFERENCES `person_per` (`per_ID`) ON DELETE CASCADE,
+  CONSTRAINT `fk_rvs_quarto` FOREIGN KEY (`rvs_rvq_ID`) REFERENCES `revisao_quarto_rvq` (`rvq_ID`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+ALTER TABLE `revisao_candidato_rvc`
+  ADD COLUMN `rvc_rvq_ID` int(11) DEFAULT NULL AFTER `rvc_InscritoEm`,
+  ADD COLUMN `rvc_Transporte` varchar(20) DEFAULT NULL AFTER `rvc_rvq_ID`,
+  ADD COLUMN `rvc_CheckinEm` datetime DEFAULT NULL AFTER `rvc_Transporte`,
+  ADD KEY `rvc_quarto_idx` (`rvc_rvq_ID`),
+  ADD CONSTRAINT `fk_rvc_quarto` FOREIGN KEY (`rvc_rvq_ID`) REFERENCES `revisao_quarto_rvq` (`rvq_ID`) ON DELETE SET NULL;

@@ -8,6 +8,12 @@
             <p class="site-inscricao-quando">{{ tela.quando }}{% if tela.local %} · {{ tela.local }}{% endif %}</p>
         </header>
 
+        {% if tela.qr %}
+            <div class="site-contribuir-pagar site-ingresso">
+                <p>{{ gettext('Você está inscrito, %s! Mostre este QR Code na chegada ao sítio.')|format(tela.nome) }}</p>
+                <img class="site-contribuir-qr" src="{{ tela.qr }}" width="280" height="280" alt="{{ gettext('QR Code do check-in de %s')|format(tela.nome) }}">
+            </div>
+        {% endif %}
         {% if tela.pagar %}
             {% set pg = tela.pagar %}
             <div class="site-contribuir-pagar site-ficha-pagamento">

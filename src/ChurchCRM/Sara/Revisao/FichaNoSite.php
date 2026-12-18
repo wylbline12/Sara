@@ -6,6 +6,7 @@ use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Sara\Contribuicao\FalhaNoPagamento;
+use ChurchCRM\Sara\Contribuicao\PixCopiaECola;
 use ChurchCRM\Sara\Igreja\IgrejaContexto;
 use ChurchCRM\Sara\Site\FormularioService;
 use ChurchCRM\Sara\Site\SitePublico;
@@ -139,6 +140,7 @@ final class FichaNoSite
             'enviada' => $enviada,
             'jaPreenchida' => $ficha->getPreenchidaEm() !== null,
             'pagamento' => $situacao,
+            'qr' => $candidato->getEtapa() === RevisaoDeVidasService::INSCRITO && !$candidato->getDesistiu() ? PixCopiaECola::qrCode(rtrim(SystemURLs::getURL(), '/') . '/v2/revisao/checkin/' . $codigo) : '',
             'pagar' => !$fechada && !$situacao['quitado'] && $ficha->getPreenchidaEm() !== null && $pagamentos->podePagarOnline($evento) ? [
                 'acao' => SystemURLs::getRootPath() . '/revisao/ficha/' . $codigo . '/pagar',
                 'valor' => PagamentoDaRevisaoService::reais($situacao['valor']),

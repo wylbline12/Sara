@@ -630,7 +630,7 @@
   },
   "sara-7.9.1.2": {
     "versions": ["7.9.1.1"],
-    "scripts": ["/mysql/upgrade/7.9.1.2-sara-revisao-ficha-e-pagamento.sql"],
+    "scripts": ["/mysql/upgrade/7.9.1.2-sara-revisao-inscricao-e-logistica.sql"],
     "dbVersion": "7.9.1.2"
   },
   "current": {

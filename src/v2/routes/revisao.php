@@ -3,13 +3,17 @@
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\CandidatoDaRevisao;
+use ChurchCRM\model\ChurchCRM\FichaDaRevisao;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\model\ChurchCRM\QuartoDaRevisaoQuery;
 use ChurchCRM\model\ChurchCRM\RedeDiscipuladoQuery;
+use ChurchCRM\model\ChurchCRM\RevisaoDeVidas;
 use ChurchCRM\Sara\Contribuicao\ContribuicaoService;
 use ChurchCRM\Sara\Igreja\IgrejaContexto;
 use ChurchCRM\Sara\Rede\EscopoDeRede;
 use ChurchCRM\Sara\Rede\RedeDeDiscipulado;
 use ChurchCRM\Sara\Revisao\FichaDaRevisaoService;
+use ChurchCRM\Sara\Revisao\LogisticaDaRevisaoService;
 use ChurchCRM\Sara\Revisao\PagamentoDaRevisaoService;
 use ChurchCRM\Sara\Revisao\RevisaoDeVidasService;
 use ChurchCRM\Service\FlashService;
@@ -35,6 +39,10 @@ $app->group('/revisao', function (RouteCollectorProxy $group): void {
     $group->post('/{id:[0-9]+}/{acao:encerrar|reabrir}', 'encerrarRevisao')->add(new CSRFMiddleware());
     $group->post('/{id:[0-9]+}/indicar', 'indicarParaRevisao')->add(new CSRFMiddleware());
     $group->get('/candidato/{id:[0-9]+}', 'verCandidatoDaRevisao');
+    $group->get('/{id:[0-9]+}/logistica', 'verLogisticaDaRevisao');
+    $group->post('/{id:[0-9]+}/logistica/{acao:quarto|remover-quarto|distribuir|inscrito|servo|ajustar-servo|checkin}', 'alterarLogisticaDaRevisao')->add(new CSRFMiddleware());
+    $group->get('/checkin/{codigo:[A-Za-z0-9]{25}}', 'verCheckinDaRevisao');
+    $group->post('/checkin/{codigo:[A-Za-z0-9]{25}}', 'fazerCheckinDaRevisao')->add(new CSRFMiddleware());
     $group->post('/candidato/{id:[0-9]+}/{acao:etapa|nota|tarefa|lider|desistir|reabrir|ficha|pagamento}', 'alterarCandidatoDaRevisao')->add(new CSRFMiddleware());
 });
 
@@ -364,4 +372,120 @@ function concluirTarefaDaRevisao(Request $request, Response $response, array $ar
     };
 
     return voltarParaRevisao($response, $caminho, null, gettext('Tarefa feita.'));
+}
+
+function verLogisticaDaRevisao(Request $request, Response $response, array $args): Response
+{
+    exigirGestaoDaRevisao($request);
+    $servico = new RevisaoDeVidasService();
+    $evento = $servico->evento((int) $args['id']) ?? throw new HttpNotFoundException($request);
+    $logistica = new LogisticaDaRevisaoService($servico);
+    $buscarServo = trim((string) ($request->getQueryParams()['buscarServo'] ?? ''));
+
+    return (new PhpRenderer('templates/revisao/'))->render($response, 'logistica.php', paginaDaRevisao(
+        gettext('Logística'),
+        (string) $evento->getNome(),
+        [[gettext('Revisão de Vidas'), '/v2/revisao'], [(string) $evento->getNome(), '/v2/revisao/' . (int) $evento->getId()], [gettext('Logística')]]
+    ) + [
+        'evento' => $evento,
+        'quartos' => $logistica->quartos($evento),
+        'ocupacao' => $logistica->ocupacao($evento),
+        'inscritos' => $logistica->inscritos($evento),
+        'servos' => $logistica->servos($evento),
+        'buscarServo' => $buscarServo,
+        'pessoasParaServir' => $logistica->pessoasParaServir($evento, $buscarServo),
+    ]);
+}
+
+function alterarLogisticaDaRevisao(Request $request, Response $response, array $args): Response
+{
+    exigirGestaoDaRevisao($request);
+    $servico = new RevisaoDeVidasService();
+    $evento = $servico->evento((int) $args['id']) ?? throw new HttpNotFoundException($request);
+    $logistica = new LogisticaDaRevisaoService($servico);
+    $d = (array) $request->getParsedBody();
+    $caminho = '/' . (int) $evento->getId() . '/logistica';
+    $candidato = static fn (): CandidatoDaRevisao => $servico->candidato((int) ($d['candidato'] ?? 0)) ?? throw new \InvalidArgumentException(gettext('Pessoa não encontrada.'));
+    try {
+        $sucesso = match ($args['acao']) {
+            'quarto' => (function () use ($logistica, $evento, $d): string {
+                $logistica->novoQuarto($evento, $d);
+
+                return gettext('Quarto criado.');
+            })(),
+            'remover-quarto' => (function () use ($logistica, $evento, $d): string {
+                $logistica->removerQuarto($evento, (int) ($d['quarto'] ?? 0));
+
+                return gettext('Quarto removido. Quem estava nele ficou sem quarto.');
+            })(),
+            'distribuir' => (function () use ($logistica, $evento): string {
+                $n = $logistica->distribuirSemQuarto($evento);
+
+                return sprintf(ngettext('%d pessoa ganhou quarto.', '%d pessoas ganharam quarto.', $n), $n);
+            })(),
+            'inscrito' => (function () use ($logistica, $evento, $d, $candidato): string {
+                $logistica->ajustarInscrito($evento, $candidato(), $d);
+
+                return gettext('Salvo.');
+            })(),
+            'servo' => (function () use ($logistica, $evento, $d): string {
+                $logistica->novoServo($evento, (int) ($d['pessoa'] ?? 0), (string) ($d['funcao'] ?? ''));
+
+                return gettext('Pessoa adicionada à equipe.');
+            })(),
+            'ajustar-servo' => (function () use ($logistica, $evento, $d): string {
+                $logistica->ajustarServo($evento, (int) ($d['servo'] ?? 0), $d);
+
+                return ($d['remover'] ?? '') === '1' ? gettext('Removido da equipe.') : gettext('Salvo.');
+            })(),
+            'checkin' => (function () use ($logistica, $candidato): string {
+                return $logistica->checkin($candidato(), eu()) ? gettext('Chegada registrada.') : gettext('Esta pessoa já tinha chegado.');
+            })(),
+        };
+
+        return voltarParaRevisao($response, $caminho, null, $sucesso);
+    } catch (\InvalidArgumentException $e) {
+        return voltarParaRevisao($response, $caminho, $e->getMessage(), '');
+    }
+}
+
+/** @return array{ficha: FichaDaRevisao, candidato: CandidatoDaRevisao, evento: RevisaoDeVidas} */
+function checkinDaRevisaoOu404(Request $request, RevisaoDeVidasService $servico, string $codigo): array
+{
+    $ficha = (new FichaDaRevisaoService($servico))->porCodigo($codigo) ?? throw new HttpNotFoundException($request);
+    $candidato = $servico->candidato((int) $ficha->getCandidatoId()) ?? throw new HttpNotFoundException($request);
+    $evento = $servico->evento((int) $candidato->getRevisaoId()) ?? throw new HttpNotFoundException($request);
+
+    return ['ficha' => $ficha, 'candidato' => $candidato, 'evento' => $evento];
+}
+
+function verCheckinDaRevisao(Request $request, Response $response, array $args): Response
+{
+    exigirGestaoDaRevisao($request);
+    $servico = new RevisaoDeVidasService();
+    $achado = checkinDaRevisaoOu404($request, $servico, (string) $args['codigo']);
+    $pessoa = PersonQuery::create()->findPk((int) $achado['candidato']->getPessoaId());
+
+    return (new PhpRenderer('templates/revisao/'))->render($response, 'checkin.php', paginaDaRevisao(
+        gettext('Check-in'),
+        (string) $achado['evento']->getNome(),
+        [[gettext('Revisão de Vidas'), '/v2/revisao'], [(string) $achado['evento']->getNome(), '/v2/revisao/' . (int) $achado['evento']->getId() . '/logistica'], [gettext('Check-in')]]
+    ) + $achado + [
+        'pessoa' => $pessoa,
+        'codigo' => (string) $args['codigo'],
+        'quarto' => $achado['candidato']->getQuartoId() === null ? null : QuartoDaRevisaoQuery::create()->findPk((int) $achado['candidato']->getQuartoId()),
+    ]);
+}
+
+function fazerCheckinDaRevisao(Request $request, Response $response, array $args): Response
+{
+    exigirGestaoDaRevisao($request);
+    $servico = new RevisaoDeVidasService();
+    $achado = checkinDaRevisaoOu404($request, $servico, (string) $args['codigo']);
+    if ($achado['candidato']->getEtapa() !== RevisaoDeVidasService::INSCRITO || $achado['candidato']->getDesistiu()) {
+        return voltarParaRevisao($response, '/checkin/' . $args['codigo'], gettext('Esta pessoa não está inscrita nesta Revisão.'), '');
+    }
+    $novo = (new LogisticaDaRevisaoService($servico))->checkin($achado['candidato'], eu());
+
+    return voltarParaRevisao($response, '/checkin/' . $args['codigo'], null, $novo ? gettext('Chegada registrada. Bem-vindo!') : gettext('Esta pessoa já tinha chegado.'));
 }

@@ -20,10 +20,13 @@ $encerrado = (bool) $evento->getEncerrado();
           <?php if ($evento->getValor() !== null) : ?><div><div class="subheader"><?= gettext('Inscrição') ?></div><div class="h2 mb-0">R$ <?= InputUtils::escapeHTML(number_format((float) $evento->getValor(), 2, ',', '.')) ?></div></div><?php endif; ?>
         </div>
         <?php if ($podeGerir) : ?>
-          <form method="post" action="<?= $raiz ?>/v2/revisao/<?= $id ?>/<?= $encerrado ? 'reabrir' : 'encerrar' ?>">
-            <?= CSRFUtils::getTokenInputField() ?>
-            <button class="btn btn-outline-secondary" type="submit"><?= $encerrado ? gettext('Reabrir a Revisão') : gettext('Encerrar a Revisão') ?></button>
-          </form>
+          <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-outline-primary" href="<?= $raiz ?>/v2/revisao/<?= $id ?>/logistica"><i class="fa-solid fa-bed me-1"></i><?= gettext('Logística') ?></a>
+            <form method="post" action="<?= $raiz ?>/v2/revisao/<?= $id ?>/<?= $encerrado ? 'reabrir' : 'encerrar' ?>">
+              <?= CSRFUtils::getTokenInputField() ?>
+              <button class="btn btn-outline-secondary" type="submit"><?= $encerrado ? gettext('Reabrir a Revisão') : gettext('Encerrar a Revisão') ?></button>
+            </form>
+          </div>
         <?php endif; ?>
       </div>
     </div>
