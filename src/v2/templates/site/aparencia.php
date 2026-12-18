@@ -6,9 +6,6 @@ use ChurchCRM\Utils\InputUtils;
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 ?>
 
-<?php if ($semIgreja) : ?>
-    <div class="alert alert-info"><?= gettext('Escolha uma igreja no seletor do topo para mudar a aparência do site dela.') ?></div>
-<?php else : ?>
 <div class="row g-3" id="siteAparencia">
     <div class="col-12 col-xl-4">
         <form class="card" id="aparenciaForm" novalidate>
@@ -60,7 +57,6 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 <?php require __DIR__ . '/seletor-midia.php'; ?>
 
 <script nonce="<?= SystemURLs::getCSPNonce() ?>" src="<?= SystemURLs::assetVersioned('/skin/v2/sara-site-editor.min.js') ?>"></script>
-<?php endif; ?>
 
 <?php
 require SystemURLs::getDocumentRoot() . '/Include/Footer.php';

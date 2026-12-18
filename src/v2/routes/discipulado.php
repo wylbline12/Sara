@@ -37,11 +37,9 @@ $app->group('/discipulado', function (RouteCollectorProxy $group): void {
     $group->post('/caminhada/{caminhada:[0-9]+}/ajustar', 'discipuladoAjustar')->add(new CSRFMiddleware());
 });
 
-function discipuladoIgreja(): ?int
+function discipuladoIgreja(): int
 {
-    $ativa = IgrejaContexto::ativaId();
-
-    return $ativa === IgrejaContexto::TODAS ? null : ($ativa ?? IgrejaContexto::SEDE);
+    return IgrejaContexto::id();
 }
 
 function discipuladoIgrejaOu404(Request $request): int
@@ -112,7 +110,7 @@ function discipuladoInicio(Request $request, Response $response): Response
 {
     $igreja = discipuladoIgreja();
     $gestor = discipuladoPodeGerenciar();
-    if (!$gestor && ($igreja === null || !DiscipuladoService::eMentor($igreja, discipuladoEu()))) {
+    if (!$gestor && (!DiscipuladoService::eMentor($igreja, discipuladoEu()))) {
         throw new HttpForbiddenException($request, gettext('O discipulado fica com quem cuida das pessoas e com os mentores.'));
     }
     $arquivadas = ($request->getQueryParams()['ver'] ?? '') === 'arquivadas';
@@ -123,10 +121,9 @@ function discipuladoInicio(Request $request, Response $response): Response
         gettext('Trilhas com etapas, quem caminha em cada uma e quem acompanha'),
         []
     ) + [
-        'semIgreja' => $igreja === null,
         'arquivadas' => $arquivadas,
-        'trilhas' => $igreja === null || !$gestor ? [] : $servico->trilhas($igreja, $arquivadas),
-        'discipulos' => $igreja === null ? [] : $servico->discipulos($igreja, discipuladoEu()),
+        'trilhas' => !$gestor ? [] : $servico->trilhas($igreja, $arquivadas),
+        'discipulos' => $servico->discipulos($igreja, discipuladoEu()),
     ]);
 }
 
@@ -176,11 +173,6 @@ function discipuladoEditar(Request $request, Response $response, array $args, ar
 {
     discipuladoExigirGestao($request);
     $trilha = isset($args['trilha']) ? discipuladoTrilhaDe($request, $args) : null;
-    if ($trilha === null && discipuladoIgreja() === null) {
-        FlashService::set(gettext('Escolha uma igreja no seletor do topo para criar a trilha.'), 'warning');
-
-        return discipuladoRedirecionar($response, '/v2/discipulado');
-    }
     $titulo = $trilha === null ? gettext('Nova trilha') : sprintf(gettext('Editar %s'), $trilha->getNome());
     $caminho = $trilha === null ? [[$titulo]] : [[(string) $trilha->getNome(), '/v2/discipulado/' . (int) $trilha->getId()], [gettext('Editar')]];
     $etapas = $dados !== []

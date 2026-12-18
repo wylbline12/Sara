@@ -1,0 +1,118 @@
+<?php
+
+use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Sara\Revisao\RevisaoDeVidasService;
+use ChurchCRM\Utils\CSRFUtils;
+use ChurchCRM\Utils\InputUtils;
+
+require SystemURLs::getDocumentRoot() . '/Include/Header.php';
+$raiz = SystemURLs::getRootPath();
+$id = (int) $evento->getId();
+$encerrado = (bool) $evento->getEncerrado();
+?>
+<div class="row row-cards">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-body d-flex flex-wrap gap-3 align-items-center justify-content-between">
+        <div class="d-flex flex-wrap gap-3">
+          <div><div class="subheader"><?= gettext('Inscritos') ?></div><div class="h2 mb-0"><?= (int) $inscritos ?></div></div>
+          <?php if ($restantes !== null) : ?><div><div class="subheader"><?= gettext('Vagas restantes') ?></div><div class="h2 mb-0"><?= (int) $restantes ?></div></div><?php endif; ?>
+          <?php if ($evento->getValor() !== null) : ?><div><div class="subheader"><?= gettext('Inscrição') ?></div><div class="h2 mb-0">R$ <?= InputUtils::escapeHTML(number_format((float) $evento->getValor(), 2, ',', '.')) ?></div></div><?php endif; ?>
+        </div>
+        <?php if ($podeGerir) : ?>
+          <form method="post" action="<?= $raiz ?>/v2/revisao/<?= $id ?>/<?= $encerrado ? 'reabrir' : 'encerrar' ?>">
+            <?= CSRFUtils::getTokenInputField() ?>
+            <button class="btn btn-outline-secondary" type="submit"><?= $encerrado ? gettext('Reabrir a Revisão') : gettext('Encerrar a Revisão') ?></button>
+          </form>
+        <?php endif; ?>
+      </div>
+    </div>
+  </div>
+
+  <?php if (!$encerrado) : ?>
+  <div class="col-12">
+    <div class="card" id="indicar">
+      <div class="card-header"><h3 class="card-title"><?= gettext('Indicar alguém para a Revisão') ?></h3></div>
+      <div class="card-body">
+        <form method="get" action="<?= $raiz ?>/v2/revisao/<?= $id ?>" class="row g-2 align-items-end mb-3" role="search">
+          <?php if ($meus) : ?><input type="hidden" name="meus" value="1"><?php endif; ?>
+          <div class="col-12 col-md-7"><label class="form-label" for="indicarBuscar"><?= gettext('Procure pelo nome') ?></label><input class="form-control" type="search" id="indicarBuscar" name="buscar" value="<?= InputUtils::escapeAttribute($busca) ?>" autocomplete="off"></div>
+          <div class="col-auto"><button class="btn btn-outline-primary" type="submit"><?= gettext('Buscar') ?></button></div>
+        </form>
+        <?php if ($busca !== '') : ?>
+          <?php if ($pessoas === []) : ?>
+            <p class="text-body-secondary mb-0"><?= gettext('Ninguém encontrado fora deste funil. Confira o nome ou cadastre a pessoa primeiro.') ?></p>
+          <?php endif; ?>
+          <?php foreach ($pessoas as $pessoa) : ?>
+            <form method="post" action="<?= $raiz ?>/v2/revisao/<?= $id ?>/indicar" class="d-flex flex-wrap gap-2 align-items-center border-top py-2">
+              <?= CSRFUtils::getTokenInputField() ?>
+              <input type="hidden" name="pessoa" value="<?= (int) $pessoa->getId() ?>">
+              <div class="flex-fill"><?= InputUtils::escapeHTML($pessoa->getFullName()) ?></div>
+              <select class="form-select w-auto" name="lider" aria-label="<?= gettext('Quem acompanha') ?>">
+                <?php foreach ($lideres as $lid => $nome) : ?>
+                  <option value="<?= (int) $lid ?>"<?= (int) $lid === (int) $eu ? ' selected' : '' ?>><?= InputUtils::escapeHTML($nome) ?></option>
+                <?php endforeach; ?>
+              </select>
+              <button class="btn btn-primary btn-sm" type="submit"><?= gettext('Indicar') ?></button>
+            </form>
+          <?php endforeach; ?>
+        <?php else : ?>
+          <p class="text-body-secondary mb-0"><?= gettext('Digite pelo menos duas letras do nome.') ?></p>
+        <?php endif; ?>
+      </div>
+    </div>
+  </div>
+  <?php endif; ?>
+
+  <div class="col-12">
+    <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
+      <div class="btn-group" role="group" aria-label="<?= gettext('Quem aparece') ?>">
+        <a class="btn <?= $meus ? 'btn-outline-secondary' : 'btn-secondary' ?>" href="<?= $raiz ?>/v2/revisao/<?= $id ?>"><?= gettext('Todos') ?></a>
+        <a class="btn <?= $meus ? 'btn-secondary' : 'btn-outline-secondary' ?>" href="<?= $raiz ?>/v2/revisao/<?= $id ?>?meus=1"><?= gettext('Só os meus') ?></a>
+      </div>
+    </div>
+    <div class="row row-cards" id="funilDaRevisao">
+      <?php foreach (RevisaoDeVidasService::ETAPAS as $etapa) : $cartoes = $quadro['etapas'][$etapa]; ?>
+        <div class="col-12 col-md-6 col-xl">
+          <div class="card h-100" data-etapa="<?= InputUtils::escapeAttribute($etapa) ?>">
+            <div class="card-header">
+              <h3 class="card-title"><?= InputUtils::escapeHTML(RevisaoDeVidasService::nomeDaEtapa($etapa)) ?></h3>
+              <span class="badge bg-secondary-lt ms-auto"><?= count($cartoes) ?></span>
+            </div>
+            <?php if ($cartoes === []) : ?>
+              <div class="card-body text-body-secondary small"><?= gettext('Ninguém nesta etapa.') ?></div>
+            <?php else : ?>
+              <div class="list-group list-group-flush">
+                <?php foreach ($cartoes as $cartao) : $c = $cartao['candidato']; ?>
+                  <a class="list-group-item list-group-item-action" href="<?= $raiz ?>/v2/revisao/candidato/<?= (int) $c->getId() ?>">
+                    <div class="fw-medium text-truncate"><?= InputUtils::escapeHTML($cartao['pessoa'] ? $cartao['pessoa']->getFullName() : '') ?></div>
+                    <div class="small text-body-secondary">
+                      <?= $cartao['atrasadas'] > 0 ? '<span class="text-danger">' . InputUtils::escapeHTML(sprintf(ngettext('%d tarefa atrasada', '%d tarefas atrasadas', $cartao['atrasadas']), $cartao['atrasadas'])) . '</span>' : InputUtils::escapeHTML(sprintf(ngettext('%d tarefa aberta', '%d tarefas abertas', $cartao['abertas']), $cartao['abertas'])) ?>
+                    </div>
+                  </a>
+                <?php endforeach; ?>
+              </div>
+            <?php endif; ?>
+          </div>
+        </div>
+      <?php endforeach; ?>
+    </div>
+  </div>
+
+  <?php if ($quadro['desistiram'] !== []) : ?>
+  <div class="col-12">
+    <div class="card" id="desistiram">
+      <div class="card-header"><h3 class="card-title"><?= gettext('Não vão desta vez') ?></h3></div>
+      <div class="list-group list-group-flush">
+        <?php foreach ($quadro['desistiram'] as $cartao) : $c = $cartao['candidato']; ?>
+          <a class="list-group-item list-group-item-action" href="<?= $raiz ?>/v2/revisao/candidato/<?= (int) $c->getId() ?>">
+            <?= InputUtils::escapeHTML($cartao['pessoa'] ? $cartao['pessoa']->getFullName() : '') ?>
+            <span class="text-body-secondary small"> · <?= InputUtils::escapeHTML((string) $c->getMotivo()) ?></span>
+          </a>
+        <?php endforeach; ?>
+      </div>
+    </div>
+  </div>
+  <?php endif; ?>
+</div>
+<?php require SystemURLs::getDocumentRoot() . '/Include/Footer.php'; ?>

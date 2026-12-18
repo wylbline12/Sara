@@ -26,16 +26,9 @@ $app->group('/pessoas/filtros', function (RouteCollectorProxy $group): void {
     $group->delete('/{id:[0-9]+}', 'pessoasExcluirFiltro');
 });
 
-function pessoasIgrejaDoFiltro(): ?int
+function pessoasIgrejaDoFiltro(): int
 {
-    $ativa = IgrejaContexto::ativaId();
-
-    return $ativa === null || $ativa === IgrejaContexto::TODAS ? null : $ativa;
-}
-
-function pessoasSemIgreja(Response $response): Response
-{
-    return SlimUtils::renderErrorJSON($response, gettext('Escolha uma igreja no seletor do topo para usar os filtros dela.'), [], 409);
+    return IgrejaContexto::id();
 }
 
 function pessoasPodeEditarFiltros(): bool
@@ -59,9 +52,6 @@ function pessoasFiltroParaJson(FiltroDePessoas $servico, FiltroSalvo $filtro): a
 function pessoasFiltrosSalvos(Request $request, Response $response): Response
 {
     $igrejaId = pessoasIgrejaDoFiltro();
-    if ($igrejaId === null) {
-        return pessoasSemIgreja($response);
-    }
     $servico = new FiltroDePessoas();
 
     return SlimUtils::renderJSON($response, [
@@ -95,9 +85,6 @@ function pessoasFiltrosOpcoes(Request $request, Response $response): Response
 
 function pessoasFiltroPrevia(Request $request, Response $response): Response
 {
-    if (pessoasIgrejaDoFiltro() === null) {
-        return pessoasSemIgreja($response);
-    }
     $criterios = FiltroDePessoas::normalizar(((array) $request->getParsedBody())['criterios'] ?? []);
     $servico = new FiltroDePessoas();
 
@@ -109,9 +96,6 @@ function pessoasFiltroPrevia(Request $request, Response $response): Response
 
 function pessoasFiltroNoCarrinho(Request $request, Response $response): Response
 {
-    if (pessoasIgrejaDoFiltro() === null) {
-        return pessoasSemIgreja($response);
-    }
     $criterios = FiltroDePessoas::normalizar(((array) $request->getParsedBody())['criterios'] ?? []);
     $resultado = Cart::addPersonArray((new FiltroDePessoas())->ids($criterios));
 
@@ -125,9 +109,6 @@ function pessoasFiltroNoCarrinho(Request $request, Response $response): Response
 function pessoasSalvarFiltro(Request $request, Response $response, array $args): Response
 {
     $igrejaId = pessoasIgrejaDoFiltro();
-    if ($igrejaId === null) {
-        return pessoasSemIgreja($response);
-    }
     if (!pessoasPodeEditarFiltros()) {
         return SlimUtils::renderErrorJSON($response, gettext('Só quem edita cadastros pode salvar filtros.'), [], 403);
     }
@@ -154,9 +135,6 @@ function pessoasSalvarFiltro(Request $request, Response $response, array $args):
 function pessoasExcluirFiltro(Request $request, Response $response, array $args): Response
 {
     $igrejaId = pessoasIgrejaDoFiltro();
-    if ($igrejaId === null) {
-        return pessoasSemIgreja($response);
-    }
     if (!pessoasPodeEditarFiltros()) {
         return SlimUtils::renderErrorJSON($response, gettext('Só quem edita cadastros pode apagar filtros.'), [], 403);
     }

@@ -37,11 +37,9 @@ $app->group('/gabinete', function (RouteCollectorProxy $group): void {
     return $handler->handle($request);
 });
 
-function gabineteIgreja(): ?int
+function gabineteIgreja(): int
 {
-    $ativa = IgrejaContexto::ativaId();
-
-    return $ativa === IgrejaContexto::TODAS ? null : ($ativa ?? IgrejaContexto::SEDE);
+    return IgrejaContexto::id();
 }
 
 function gabineteIgrejaOu404(Request $request): int
@@ -94,7 +92,7 @@ function gabineteAgenda(Request $request, Response $response): Response
     $dia = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($p['semana'] ?? '')) ? (\DateTimeImmutable::createFromFormat('!Y-m-d', $p['semana']) ?: new \DateTimeImmutable('today')) : new \DateTimeImmutable('today');
     $segunda = Agenda::inicioDaSemana($dia);
     $servico = new GabineteService();
-    $pastores = $igreja === null ? [] : $servico->pastores($igreja);
+    $pastores = $servico->pastores($igreja);
     $filtro = (string) ($p['pastor'] ?? '');
     if ($filtro === '') {
         $filtro = isset($pastores[gabineteUsuario()]) ? (string) gabineteUsuario() : 'todos';
@@ -106,24 +104,18 @@ function gabineteAgenda(Request $request, Response $response): Response
         gettext('Agenda de atendimentos, pedidos do portal e anotações confidenciais'),
         []
     ) + [
-        'semIgreja' => $igreja === null,
         'segunda' => $segunda,
         'pastores' => $pastores,
         'pastor' => $pastor,
-        'semana' => $igreja === null ? [] : $servico->semana($igreja, $segunda, $pastor),
-        'solicitacoes' => $igreja === null ? [] : $servico->solicitacoes($igreja),
-        'resumo' => $igreja === null ? null : $servico->resumo($igreja, $segunda, $pastor),
+        'semana' => $servico->semana($igreja, $segunda, $pastor),
+        'solicitacoes' => $servico->solicitacoes($igreja),
+        'resumo' => $servico->resumo($igreja, $segunda, $pastor),
     ]);
 }
 
 function gabineteNovo(Request $request, Response $response, array $args = [], array $dados = [], array $erros = [], ?string $conflito = null): Response
 {
     $igreja = gabineteIgreja();
-    if ($igreja === null) {
-        FlashService::set(gettext('Escolha uma igreja no seletor do topo para marcar o atendimento.'), 'warning');
-
-        return gabineteRedirecionar($response, '/v2/gabinete');
-    }
     $servico = new GabineteService();
     $p = $request->getQueryParams();
     $dados += [

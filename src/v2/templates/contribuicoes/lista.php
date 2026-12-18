@@ -7,7 +7,6 @@ use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
 
-/** @var bool $semIgreja */
 /** @var string $status */
 /** @var array{contribuicoes: list<\ChurchCRM\model\ChurchCRM\Contribuicao>, fundos: array<int, string>, pessoas: array<int, string>} $lista */
 /** @var ?array{mes: float, quantidade: int, pendentes: int, semDoador: int} $resumo */
@@ -28,9 +27,6 @@ $filtros = ['' => gettext('Todas'), 'pendente' => gettext('Aguardando'), 'paga' 
 $sufixo = $status !== '' ? '?status=' . rawurlencode($status) : '';
 ?>
 
-<?php if ($semIgreja) : ?>
-    <div class="alert alert-info"><?= gettext('Escolha uma igreja no seletor do topo para ver as contribuições dela.') ?></div>
-<?php else : ?>
 <div id="contribuicoes">
     <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
         <a class="btn btn-primary" href="<?= $raiz ?>/v2/contribuicoes/configurar" id="contribuicoesConfigurar"><i class="fa-solid fa-sliders me-1"></i><?= gettext('Como a igreja recebe') ?></a>
@@ -188,7 +184,6 @@ $sufixo = $status !== '' ? '?status=' . rawurlencode($status) : '';
         </div>
     <?php endif; ?>
 </div>
-<?php endif; ?>
 
 <script src="<?= SystemURLs::assetVersioned('/skin/v2/sara-contribuicoes.min.js') ?>"></script>
 <?php

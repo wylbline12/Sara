@@ -26,7 +26,6 @@ use ChurchCRM\Utils\InputUtils;
 /** @var array<int, array{type: string, person: string, lastAttempt: string, error: string}> $aRecentFailures */
 /** @var string $sLastTimerJobsRun */
 /** @var string $sTimerJobsHint */
-/** @var int|null $iIgrejaRegras */
 /** @var array<string, array{nome: string, descricao: string, unidade: ?string}> $aRotulosRegras */
 /** @var array<string, array{ativa: bool, severidade: string, valor: ?int}> $aRegras */
 /** @var list<array{id: int, a: string, b: string}> $aExclusividades */
@@ -48,11 +47,6 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             <i class="fa-solid fa-triangle-exclamation me-2"></i><?= gettext('Conflitos nas escalas') ?>
           </h3>
         </div>
-        <?php if ($iIgrejaRegras === null) : ?>
-          <div class="card-body text-body-secondary">
-            <?= gettext('As regras valem para cada igreja. Escolha uma igreja no topo da página para ajustá-las.') ?>
-          </div>
-        <?php else : ?>
           <form method="post" action="<?= $sRootPath ?>/admin/ministry-settings/conflitos" id="formRegrasConflito">
             <?= CSRFUtils::getTokenInputField() ?>
             <div class="card-body">
@@ -131,7 +125,6 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
               <p class="text-body-secondary mb-0"><?= gettext('É preciso ter pelo menos dois ministérios ativos nesta igreja.') ?></p>
             <?php endif; ?>
           </div>
-        <?php endif; ?>
       </div>
     </div>
 

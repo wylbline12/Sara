@@ -7,9 +7,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 $raiz = SystemURLs::getRootPath();
 ?>
 
-<?php if ($semIgreja) : ?>
-    <div class="alert alert-info"><?= gettext('Escolha uma igreja no seletor do topo para ver os questionários dela.') ?></div>
-<?php elseif ($questionarioId === null) : ?>
+<?php if ($questionarioId === null) : ?>
     <div class="alert alert-warning"><?= gettext('Questionário não encontrado.') ?> <a href="<?= $raiz ?>/v2/questionarios"><?= gettext('Voltar aos questionários') ?></a></div>
 <?php else : ?>
 <div id="questionarioResultadosPagina" class="d-flex flex-column gap-3">

@@ -5,7 +5,6 @@ use ChurchCRM\Sara\Site\ConteudoDoSite;
 use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\InputUtils;
 
-/** @var bool $semIgreja */
 /** @var bool $podeConfigurar */
 /** @var list<array{evento: \ChurchCRM\model\ChurchCRM\Event, config: \ChurchCRM\model\ChurchCRM\InscricaoDoEvento, resumo: array{confirmadas: int, pendentes: int, presentes: int, arrecadado: float, vagas: ?int}, fechada: ?string}> $linhas */
 /** @var iterable<\ChurchCRM\model\ChurchCRM\Event> $proximos */
@@ -15,9 +14,6 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 $raiz = SystemURLs::getRootPath();
 ?>
 
-<?php if ($semIgreja) : ?>
-    <div class="alert alert-info"><?= gettext('Escolha uma igreja no seletor do topo para ver as inscrições dela.') ?></div>
-<?php else : ?>
 <div id="inscricoes">
     <?php if ($linhas === []) : ?>
         <div class="card mb-3">
@@ -95,7 +91,6 @@ $raiz = SystemURLs::getRootPath();
         </div>
     <?php endif; ?>
 </div>
-<?php endif; ?>
 
 <?php
 require SystemURLs::getDocumentRoot() . '/Include/Footer.php';

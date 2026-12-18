@@ -36,11 +36,9 @@ $app->group('/eventos', function (RouteCollectorProxy $group): void {
     $group->post('/inscritos/{id:[0-9]+}/{acao:checkin|desfazer|confirmar|cancelar|ingresso}', 'agirNaInscricao')->add(new CSRFMiddleware());
 })->add(ViewEventsRoleAuthMiddleware::class);
 
-function igrejaDosEventos(): ?int
+function igrejaDosEventos(): int
 {
-    $ativa = IgrejaContexto::ativaId();
-
-    return $ativa === IgrejaContexto::TODAS ? null : ($ativa ?? IgrejaContexto::SEDE);
+    return IgrejaContexto::id();
 }
 
 function podeConfigurarInscricao(): bool
@@ -51,7 +49,7 @@ function podeConfigurarInscricao(): bool
 function eventoDaRota(Request $request, array $args): Event
 {
     $igreja = igrejaDosEventos();
-    $evento = $igreja === null ? null : (new InscricaoService())->evento($igreja, (int) $args['evento']);
+    $evento = (new InscricaoService())->evento($igreja, (int) $args['evento']);
 
     return $evento ?? throw new HttpNotFoundException($request);
 }
@@ -86,7 +84,7 @@ function verEventosComInscricao(Request $request, Response $response): Response
         }
         usort($linhas, static fn (array $a, array $b): int => $b['evento']->getStart() <=> $a['evento']->getStart());
     }
-    $proximos = $igreja === null ? [] : IgrejaContexto::semFiltro(fn () => EventQuery::create()
+    $proximos = IgrejaContexto::semFiltro(fn () => EventQuery::create()
         ->filterByIgrejaId($igreja)
         ->filterByInActive(0)
         ->filterByEnd(new DateTimeImmutable(), Criteria::GREATER_EQUAL)
@@ -100,7 +98,6 @@ function verEventosComInscricao(Request $request, Response $response): Response
         gettext('Retiros, conferências e encontros com inscrição, lotes, cupons e check-in por QR Code'),
         [[gettext('Inscrições')]]
     ) + [
-        'semIgreja' => $igreja === null,
         'linhas' => $linhas,
         'proximos' => $proximos,
     ]);
@@ -239,7 +236,7 @@ function agirNaInscricao(Request $request, Response $response, array $args): Res
 {
     $igreja = igrejaDosEventos();
     $servico = new InscricaoService();
-    $inscricao = $igreja === null ? null : $servico->daIgreja($igreja, (int) $args['id']);
+    $inscricao = $servico->daIgreja($igreja, (int) $args['id']);
     if (!$inscricao instanceof Inscricao) {
         throw new HttpNotFoundException($request);
     }

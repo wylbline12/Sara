@@ -6,9 +6,6 @@ use ChurchCRM\Utils\InputUtils;
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 ?>
 
-<?php if ($semIgreja) : ?>
-    <div class="alert alert-info"><?= gettext('Escolha uma igreja no seletor do topo para ver os questionários dela.') ?></div>
-<?php else : ?>
 <form class="row g-3" id="questionarioEditor" novalidate>
     <div class="col-12 col-xl-8 d-flex flex-column gap-3">
         <div class="card">
@@ -117,7 +114,6 @@ window.CRM = window.CRM || {};
 window.CRM.questionario = <?= InputUtils::jsonEncodeForScript(['id' => $questionarioId, 'ministerios' => $ministerios]) ?>;
 </script>
 <script nonce="<?= SystemURLs::getCSPNonce() ?>" src="<?= SystemURLs::assetVersioned('/skin/v2/sara-questionarios.min.js') ?>"></script>
-<?php endif; ?>
 
 <?php
 require SystemURLs::getDocumentRoot() . '/Include/Footer.php';

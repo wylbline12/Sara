@@ -5,7 +5,6 @@ use ChurchCRM\Sara\Contribuicao\ContribuicaoService;
 use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\InputUtils;
 
-/** @var bool $semIgreja */
 /** @var ?\ChurchCRM\model\ChurchCRM\MeioDePagamento $meio */
 /** @var array<string, mixed> $dados */
 /** @var ?string $erro */
@@ -27,9 +26,6 @@ $temToken = trim((string) $meio?->getMpToken()) !== '';
 $temSegredo = trim((string) $meio?->getMpSegredo()) !== '';
 ?>
 
-<?php if ($semIgreja) : ?>
-    <div class="alert alert-info"><?= gettext('Escolha uma igreja no seletor do topo para configurar como ela recebe.') ?></div>
-<?php else : ?>
 <form method="post" action="<?= $raiz ?>/v2/contribuicoes/configurar" id="contribuicoesConfig" autocomplete="off">
     <?= CSRFUtils::getTokenInputField() ?>
     <?php if ($erro !== null) : ?>
@@ -159,7 +155,6 @@ $temSegredo = trim((string) $meio?->getMpSegredo()) !== '';
         </div>
     </div>
 </form>
-<?php endif; ?>
 
 <script src="<?= SystemURLs::assetVersioned('/skin/v2/sara-contribuicoes.min.js') ?>"></script>
 <?php

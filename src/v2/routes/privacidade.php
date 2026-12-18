@@ -51,11 +51,9 @@ $app->group('/privacidade', function (RouteCollectorProxy $group): void {
 });
 
 /** @return int[]|null null = todas as igrejas */
-function privacidadeIgrejas(): ?array
+function privacidadeIgrejas(): array
 {
-    $ativa = IgrejaContexto::ativaId();
-
-    return $ativa === IgrejaContexto::TODAS ? null : [$ativa ?? IgrejaContexto::SEDE];
+    return [IgrejaContexto::id()];
 }
 
 /** @return array<string, mixed> */

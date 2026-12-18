@@ -24,10 +24,12 @@ $estado = Licenca::estado($token, $hoje, $publica);
 Assert::same('ativa', $estado['situacao']);
 Assert::same('completo', $estado['plano']);
 Assert::true(Licenca::tem('cantina', $estado));
-Assert::false(Licenca::tem('rede', $estado));
+Assert::true(Licenca::tem('revisao', $estado), 'Revisão de Vidas vem no Completo');
 
-Assert::same('rede', Licenca::estado($emitir(['plano' => 'rede'] + $dados, $privada), $hoje, $publica)['plano']);
-Assert::true(Licenca::tem('rede', Licenca::estado($emitir(['plano' => 'rede'] + $dados, $privada), $hoje, $publica)));
+$antigo = Licenca::estado($emitir(['plano' => 'rede'] + $dados, $privada), $hoje, $publica);
+Assert::same('ativa', $antigo['situacao'], 'licença do antigo plano Rede continua valendo');
+Assert::same(Licenca::MODULOS_DO_PLANO['completo'], $antigo['modulos']);
+Assert::same(['essencial', 'completo'], Licenca::PLANOS_A_VENDA);
 
 $essencial = Licenca::estado($emitir(['plano' => 'essencial'] + $dados, $privada), $hoje, $publica);
 Assert::false(Licenca::tem('cantina', $essencial));
@@ -53,10 +55,12 @@ Assert::null(Licenca::verificar($emitir(['expira' => 'amanhã'] + $dados, $priva
 
 $interno = Licenca::estado('', $hoje, $publica);
 Assert::same('sem-licenca', $interno['situacao']);
-Assert::true(Licenca::tem('rede', $interno));
+Assert::true(Licenca::tem('revisao', $interno));
 
 Assert::same('cantina', Licenca::moduloDoEndereco('/cantina'));
 Assert::same('cantina', Licenca::moduloDoEndereco('/cantina/relatorio'));
-Assert::same('rede', Licenca::moduloDoEndereco('/indicadores'));
+Assert::null(Licenca::moduloDoEndereco('/rede'), 'a rede de equipes vale em todos os planos');
+Assert::null(Licenca::moduloDoEndereco('/indicadores'));
+Assert::same('revisao', Licenca::moduloDoEndereco('/revisao/3'));
 Assert::null(Licenca::moduloDoEndereco('/cantinaextra'));
 Assert::null(Licenca::moduloDoEndereco('/licenca'));

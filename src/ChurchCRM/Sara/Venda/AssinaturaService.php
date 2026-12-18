@@ -9,6 +9,7 @@ use ChurchCRM\model\ChurchCRM\Assinatura;
 use ChurchCRM\model\ChurchCRM\AssinaturaQuery;
 use ChurchCRM\Sara\Contribuicao\FalhaNoPagamento;
 use ChurchCRM\Sara\Contribuicao\MercadoPago;
+use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\LoggerUtils;
 use GuzzleHttp\Client;
 use GuzzleHttp\ClientInterface;
@@ -23,6 +24,10 @@ final class AssinaturaService
     public const API = 'https://api.mercadopago.com';
     /** A licença emitida vale alguns dias além do que está pago, para um atraso do aviso não cortar o cliente. */
     public const MARGEM_EM_DIAS = 5;
+    /** Quantos dias antes do vencimento a licença aparece como "vencendo". */
+    public const AVISO_EM_DIAS = 15;
+    public const BLOQUEADA = 'bloqueada';
+    public const MANUAL = 'manual';
 
     private readonly ClientInterface $http;
 
@@ -53,16 +58,129 @@ final class AssinaturaService
         return ($atual !== null && $atual > $novo ? $atual : $novo)->format('Y-m-d');
     }
 
+    /**
+     * Prazo da licença de um cliente: bloqueada, sem-pagamento, vencida, vencendo ou em-dia.
+     */
+    public static function prazo(string $situacao, ?string $pagaAte, string $hoje): string
+    {
+        if ($situacao === self::BLOQUEADA) {
+            return self::BLOQUEADA;
+        }
+        if ($pagaAte === null || $pagaAte === '') {
+            return 'sem-pagamento';
+        }
+        if ($pagaAte < $hoje) {
+            return 'vencida';
+        }
+        $limite = (new \DateTimeImmutable($hoje))->modify('+' . self::AVISO_EM_DIAS . ' days')->format('Y-m-d');
+
+        return $pagaAte <= $limite ? 'vencendo' : 'em-dia';
+    }
+
+    /**
+     * Quantos clientes há em cada prazo.
+     *
+     * @param list<string> $prazos
+     *
+     * @return array<string, int>
+     */
+    public static function resumo(array $prazos): array
+    {
+        $contagem = ['em-dia' => 0, 'vencendo' => 0, 'vencida' => 0, 'sem-pagamento' => 0, self::BLOQUEADA => 0];
+        foreach ($prazos as $prazo) {
+            $contagem[$prazo] = ($contagem[$prazo] ?? 0) + 1;
+        }
+
+        return $contagem;
+    }
+
     /** Licença do cliente enquanto houver mensalidade paga; o vencimento acompanha o que está pago. */
     public static function licencaDe(Assinatura $assinatura, string $chavePem): ?string
     {
         $pagaAte = $assinatura->getPagaAte('Y-m-d');
-        if ($pagaAte === null) {
+        if ($pagaAte === null || $assinatura->getSituacao() === self::BLOQUEADA) {
             return null;
         }
         $expira = (new \DateTimeImmutable($pagaAte))->modify('+' . self::MARGEM_EM_DIAS . ' days')->format('Y-m-d');
 
         return EmissorDeLicenca::emitir($chavePem, (string) $assinatura->getCliente(), (string) $assinatura->getPlano(), $expira);
+    }
+
+    /**
+     * Licença vendida fora do Mercado Pago (PIX, boleto, combinado): o vendedor informa até quando está paga.
+     *
+     * @throws \InvalidArgumentException dados inválidos
+     */
+    public function registrarManual(string $cliente, string $email, string $plano, float $valor, string $dominio, string $pagaAte, string $observacao): Assinatura
+    {
+        [$cliente, $email] = self::validar($cliente, $email, $plano, $valor);
+        $assinatura = (new Assinatura())
+            ->setCodigo(bin2hex(random_bytes(16)))
+            ->setCliente($cliente)
+            ->setEmail($email)
+            ->setPlano($plano)
+            ->setValor(number_format($valor, 2, '.', ''))
+            ->setDominio(trim($dominio) !== '' ? mb_substr(trim($dominio), 0, 190) : null)
+            ->setForma(self::MANUAL)
+            ->setObservacao(trim($observacao) !== '' ? mb_substr(trim($observacao), 0, 255) : null)
+            ->setPagaAte(self::dataValida($pagaAte))
+            ->setSituacao('ativa')
+            ->setCriadaEm(new \DateTimeImmutable());
+        $assinatura->save();
+
+        return $assinatura;
+    }
+
+    /** @throws \InvalidArgumentException data inválida */
+    public function renovar(Assinatura $assinatura, string $pagaAte): void
+    {
+        $assinatura->setPagaAte(self::dataValida($pagaAte));
+        if ($assinatura->getForma() === self::MANUAL && $assinatura->getSituacao() !== self::BLOQUEADA) {
+            $assinatura->setSituacao('ativa');
+        }
+        $assinatura->save();
+    }
+
+    /** Bloqueada, a tela do vendedor deixa de emitir a licença; ao desbloquear volta a ativa. */
+    public function bloquear(Assinatura $assinatura, bool $bloquear): void
+    {
+        $assinatura->setSituacao($bloquear ? self::BLOQUEADA : 'ativa')->save();
+    }
+
+    /**
+     * @throws \InvalidArgumentException
+     *
+     * @return array{0:string,1:string}
+     */
+    private static function validar(string $cliente, string $email, string $plano, float $valor): array
+    {
+        $cliente = trim($cliente);
+        $email = trim($email);
+        if ($cliente === '' || mb_strlen($cliente) > 150) {
+            throw new \InvalidArgumentException(gettext('Informe o nome do cliente.'));
+        }
+        if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+            throw new \InvalidArgumentException(gettext('Informe um e-mail válido de quem paga.'));
+        }
+        if (!in_array($plano, Licenca::PLANOS_A_VENDA, true)) {
+            throw new \InvalidArgumentException(gettext('Escolha um plano.'));
+        }
+        if ($valor <= 0) {
+            throw new \InvalidArgumentException(gettext('Informe o valor mensal.'));
+        }
+
+        return [$cliente, $email];
+    }
+
+    /** @throws \InvalidArgumentException */
+    private static function dataValida(string $data): string
+    {
+        $data = DateTimeUtils::parseIsoDate(trim($data), 2000);
+        if ($data === '') {
+            throw new \InvalidArgumentException(gettext('Informe até quando a licença está paga.'));
+        }
+
+        return $data;
     }
 
     /**
@@ -73,20 +191,7 @@ final class AssinaturaService
      */
     public function criar(string $cliente, string $email, string $plano, float $valor, string $dominio, string $urlDeRetorno, string $urlDeAviso): Assinatura
     {
-        $cliente = trim($cliente);
-        $email = trim($email);
-        if ($cliente === '' || mb_strlen($cliente) > 150) {
-            throw new \InvalidArgumentException(gettext('Informe o nome do cliente.'));
-        }
-        if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-            throw new \InvalidArgumentException(gettext('Informe um e-mail válido de quem paga.'));
-        }
-        if (!isset(Licenca::MODULOS_DO_PLANO[$plano])) {
-            throw new \InvalidArgumentException(gettext('Escolha um plano.'));
-        }
-        if ($valor <= 0) {
-            throw new \InvalidArgumentException(gettext('Informe o valor mensal.'));
-        }
+        [$cliente, $email] = self::validar($cliente, $email, $plano, $valor);
         $codigo = bin2hex(random_bytes(16));
         $dados = $this->pedir('POST', '/preapproval', [
             'json' => array_filter([
@@ -156,7 +261,9 @@ final class AssinaturaService
         if ($assinatura === null) {
             return null;
         }
-        $assinatura->setSituacao(self::situacaoDoMercadoPago((string) ($dados['status'] ?? '')))->save();
+        if ($assinatura->getSituacao() !== self::BLOQUEADA) {
+            $assinatura->setSituacao(self::situacaoDoMercadoPago((string) ($dados['status'] ?? '')))->save();
+        }
 
         return $assinatura;
     }
@@ -173,7 +280,11 @@ final class AssinaturaService
         if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $quando) !== 1) {
             $quando = date('Y-m-d');
         }
-        $assinatura->setPagaAte(self::novaDataPaga($assinatura->getPagaAte('Y-m-d'), $quando))->setSituacao('ativa')->save();
+        $assinatura->setPagaAte(self::novaDataPaga($assinatura->getPagaAte('Y-m-d'), $quando));
+        if ($assinatura->getSituacao() !== self::BLOQUEADA) {
+            $assinatura->setSituacao('ativa');
+        }
+        $assinatura->save();
 
         return $assinatura;
     }

@@ -68,7 +68,7 @@ final class ContribuicaoNoSite
     private static function formulario(bool $envio): bool
     {
         $servico = new SiteService();
-        $igrejaId = $servico->igrejaDoDominio((string) ($_SERVER['HTTP_HOST'] ?? ''));
+        $igrejaId = IgrejaContexto::id();
         $pedida = (int) ($_GET['igreja'] ?? 0);
         if ($igrejaId === IgrejaContexto::SEDE && $pedida > 0) {
             $igrejaId = $pedida;
@@ -142,7 +142,7 @@ final class ContribuicaoNoSite
         $servico = new SiteService();
         $igreja = $contribuicao === null ? null : $servico->igreja((int) $contribuicao->getIgrejaId());
         if ($contribuicao === null || $igreja === null) {
-            $igreja = $servico->igreja($servico->igrejaDoDominio((string) ($_SERVER['HTTP_HOST'] ?? '')));
+            $igreja = $servico->igreja(IgrejaContexto::id());
             if ($igreja === null) {
                 return false;
             }

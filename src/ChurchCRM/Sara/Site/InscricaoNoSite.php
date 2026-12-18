@@ -11,6 +11,7 @@ use ChurchCRM\Sara\Contribuicao\ContribuicaoService;
 use ChurchCRM\Sara\Contribuicao\FalhaNoPagamento;
 use ChurchCRM\Sara\Contribuicao\PixCopiaECola;
 use ChurchCRM\Sara\Eventos\InscricaoService;
+use ChurchCRM\Sara\Igreja\IgrejaContexto;
 use ChurchCRM\Service\RateLimiter;
 use ChurchCRM\Utils\LoggerUtils;
 
@@ -60,7 +61,7 @@ final class InscricaoNoSite
         $servico = new InscricaoService();
         $config = InscricaoDoEventoQuery::create()->findOneByEventoId($eventoId);
         $evento = $config === null ? null : $servico->evento((int) $config->getIgrejaId(), $eventoId);
-        $igreja = $sites->igreja($evento !== null ? (int) $evento->getIgrejaId() : $sites->igrejaDoDominio((string) ($_SERVER['HTTP_HOST'] ?? '')));
+        $igreja = $sites->igreja($evento !== null ? (int) $evento->getIgrejaId() : IgrejaContexto::id());
         if ($igreja === null) {
             return false;
         }
@@ -145,7 +146,7 @@ final class InscricaoNoSite
         $servico = new InscricaoService();
         $config = $inscricao === null ? null : InscricaoDoEventoQuery::create()->findPk((int) $inscricao->getInscricaoId());
         $evento = $config === null ? null : $servico->evento((int) $config->getIgrejaId(), (int) $config->getEventoId());
-        $igreja = $sites->igreja($evento !== null ? (int) $evento->getIgrejaId() : $sites->igrejaDoDominio((string) ($_SERVER['HTTP_HOST'] ?? '')));
+        $igreja = $sites->igreja($evento !== null ? (int) $evento->getIgrejaId() : IgrejaContexto::id());
         if ($igreja === null) {
             return false;
         }

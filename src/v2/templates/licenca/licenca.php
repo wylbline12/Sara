@@ -8,7 +8,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 $rotulos = [
     'essencial' => gettext('Essencial'),
     'completo'  => gettext('Completo'),
-    'rede'      => gettext('Rede'),
+    'rede'      => gettext('Completo'),
     'interno'   => gettext('Uso próprio (sem licença)'),
 ];
 $modulos = [
@@ -22,7 +22,7 @@ $modulos = [
     'discipulado'   => gettext('Discipulado'),
     'oracao'        => gettext('Pedidos de oração'),
     'gabinete'      => gettext('Gabinete pastoral'),
-    'rede'          => gettext('Rede de discipulado e indicadores'),
+    'revisao'       => gettext('Revisão de Vidas'),
 ];
 $classe = ['ativa' => 'success', 'sem-licenca' => 'info', 'tolerancia' => 'warning', 'vencida' => 'danger', 'invalida' => 'danger'][$estado['situacao']] ?? 'info';
 ?>

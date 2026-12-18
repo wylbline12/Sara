@@ -29,11 +29,9 @@ $app->group('/consolidacao', function (RouteCollectorProxy $group): void {
     $group->post('/{id:[0-9]+}/{acao:contato|ajustar|etapa|encerrar|reabrir}', 'alterarAcompanhamento')->add(new CSRFMiddleware());
 })->add(EditRecordsRoleAuthMiddleware::class);
 
-function igrejaDaConsolidacao(): ?int
+function igrejaDaConsolidacao(): int
 {
-    $ativa = IgrejaContexto::ativaId();
-
-    return $ativa === IgrejaContexto::TODAS ? null : ($ativa ?? IgrejaContexto::SEDE);
+    return IgrejaContexto::id();
 }
 
 function voltarParaConsolidacao(Response $response, string $caminho, ?string $erro, string $sucesso): Response
@@ -52,9 +50,9 @@ function verQuadroDeConsolidacao(Request $request, Response $response): Response
     $busca = trim((string) ($parametros['buscar'] ?? ''));
     $servico = new ConsolidacaoService();
     $flash = FlashService::take();
-    $equipes = $igreja === null ? [] : \ChurchCRM\Sara\Rede\EquipeDaRede::visiveis($igreja, AuthenticationManager::getCurrentUser());
+    $equipes = \ChurchCRM\Sara\Rede\EquipeDaRede::visiveis($igreja, AuthenticationManager::getCurrentUser());
     $equipePedida = \ChurchCRM\Sara\Rede\EquipeDaRede::pedida($equipes, $parametros['equipe'] ?? null);
-    $quadro = $igreja === null ? [] : $servico->quadro($igreja, $meus ? $usuario : null);
+    $quadro = $servico->quadro($igreja, $meus ? $usuario : null);
     if ($igreja !== null && $equipePedida !== null) {
         $doTime = \ChurchCRM\Sara\Rede\EquipeDaRede::idsDaEquipe($igreja, $equipePedida);
         foreach ($quadro as $etapa => $linhas) {
@@ -67,15 +65,14 @@ function verQuadroDeConsolidacao(Request $request, Response $response): Response
         'sPageTitle'    => gettext('Consolidação'),
         'sPageSubtitle' => gettext('Cada visitante acompanhado até se tornar membro: quem cuida, quando falar de novo e o que já foi conversado'),
         'aBreadcrumbs'  => PageHeader::breadcrumbs([[gettext('Pessoas'), '/people/dashboard'], [gettext('Consolidação')]]),
-        'semIgreja'     => $igreja === null,
         'quadro'        => $quadro,
         'equipes'       => $equipes,
         'equipePedida'  => $equipePedida,
-        'responsaveis'  => $igreja === null ? [] : array_column($servico->responsaveis($igreja), 'nome', 'id'),
+        'responsaveis'  => array_column($servico->responsaveis($igreja), 'nome', 'id'),
         'meus'          => $meus,
         'busca'         => $busca,
-        'candidatos'    => $igreja === null ? [] : $servico->candidatos($igreja, $busca),
-        'novosDoSite'   => $igreja === null ? 0 : RespostaDoSiteQuery::create()->filterByIgrejaId($igreja)->filterByTipo('visitante')->filterByPessoaId(null, Criteria::ISNULL)->count(),
+        'candidatos'    => $servico->candidatos($igreja, $busca),
+        'novosDoSite'   => RespostaDoSiteQuery::create()->filterByIgrejaId($igreja)->filterByTipo('visitante')->filterByPessoaId(null, Criteria::ISNULL)->count(),
         'sGlobalMessage' => $flash['message'] ?? '',
         'sGlobalMessageClass' => $flash['class'] ?? 'success',
     ]);
@@ -85,7 +82,7 @@ function iniciarAcompanhamento(Request $request, Response $response): Response
 {
     $igreja = igrejaDaConsolidacao();
     $pessoaId = (int) (((array) $request->getParsedBody())['pessoa'] ?? 0);
-    $pessoa = $igreja === null ? null : IgrejaContexto::semFiltro(fn () => PersonQuery::create()->filterByIgrejaId($igreja)->findOneById($pessoaId));
+    $pessoa = IgrejaContexto::semFiltro(fn () => PersonQuery::create()->filterByIgrejaId($igreja)->findOneById($pessoaId));
     if ($pessoa === null) {
         return voltarParaConsolidacao($response, '', gettext('Pessoa não encontrada nesta igreja.'), '');
     }
@@ -97,7 +94,7 @@ function iniciarAcompanhamento(Request $request, Response $response): Response
 function acompanhamentoDaRota(Request $request, array $args): Acompanhamento
 {
     $igreja = igrejaDaConsolidacao();
-    $acompanhamento = $igreja === null ? null : (new ConsolidacaoService())->acompanhamento($igreja, (int) $args['id']);
+    $acompanhamento = (new ConsolidacaoService())->acompanhamento($igreja, (int) $args['id']);
 
     return $acompanhamento ?? throw new HttpNotFoundException($request);
 }

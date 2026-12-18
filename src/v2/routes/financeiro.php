@@ -39,11 +39,9 @@ $app->group('/financeiro', function (RouteCollectorProxy $group): void {
     return $handler->handle($request);
 });
 
-function financeiroIgreja(): ?int
+function financeiroIgreja(): int
 {
-    $ativa = IgrejaContexto::ativaId();
-
-    return $ativa === IgrejaContexto::TODAS ? null : ($ativa ?? IgrejaContexto::SEDE);
+    return IgrejaContexto::id();
 }
 
 function financeiroIgrejaOu404(Request $request): int
@@ -117,16 +115,15 @@ function financeiroContas(Request $request, Response $response): Response
         gettext('Vencimentos, baixas e conferência com o extrato'),
         []
     ) + [
-        'semIgreja' => $igreja === null,
         'mes' => $mes,
         'aba' => $aba,
         'tipo' => $tipo,
         'centro' => $centro,
         'busca' => $busca,
         'naoConferidas' => $naoConferidas,
-        'centros' => $igreja === null ? [] : $servico->centros($igreja),
-        'contas' => $igreja === null ? [] : $servico->contas($igreja, $aba, $mes, $tipo, $centro, $busca, $naoConferidas),
-        'resumo' => $igreja === null ? null : $servico->resumo($igreja, $mes),
+        'centros' => $servico->centros($igreja),
+        'contas' => $servico->contas($igreja, $aba, $mes, $tipo, $centro, $busca, $naoConferidas),
+        'resumo' => $servico->resumo($igreja, $mes),
         'voltar' => '/v2/financeiro' . ($request->getUri()->getQuery() !== '' ? '?' . $request->getUri()->getQuery() : ''),
     ]);
 }
@@ -134,11 +131,6 @@ function financeiroContas(Request $request, Response $response): Response
 function financeiroNova(Request $request, Response $response, array $args = [], array $dados = [], array $erros = []): Response
 {
     $igreja = financeiroIgreja();
-    if ($igreja === null) {
-        FlashService::set(gettext('Escolha uma igreja no seletor do topo para lançar a conta.'), 'warning');
-
-        return financeiroRedirecionar($response, '/v2/financeiro');
-    }
     $tipo = ($dados['tipo'] ?? $request->getQueryParams()['tipo'] ?? '') === FinanceiroService::RECEBER ? FinanceiroService::RECEBER : FinanceiroService::PAGAR;
     $dados += ['tipo' => $tipo, 'repeticao' => 'unica', 'vencimento' => (new \DateTimeImmutable('today'))->format('Y-m-d')];
 
@@ -253,11 +245,10 @@ function financeiroCentros(Request $request, Response $response): Response
         gettext('Para onde vai o dinheiro e quanto cada área pode gastar no ano'),
         [[gettext('Centros de custo')]]
     ) + [
-        'semIgreja' => $igreja === null,
         'ano' => $ano,
-        'orcamento' => $igreja === null ? null : $servico->orcamento($igreja, $ano),
-        'centros' => $igreja === null ? [] : $servico->centros($igreja),
-        'ministerios' => $igreja === null ? [] : $servico->ministerios($igreja),
+        'orcamento' => $servico->orcamento($igreja, $ano),
+        'centros' => $servico->centros($igreja),
+        'ministerios' => $servico->ministerios($igreja),
     ]);
 }
 
@@ -298,7 +289,7 @@ function financeiroContador(Request $request, Response $response): Response
     if ($ate < $de) {
         [$de, $ate] = [$ate, $de];
     }
-    $relatorio = $igreja === null ? null : (new FinanceiroService())->relatorio($igreja, $de, $ate);
+    $relatorio = (new FinanceiroService())->relatorio($igreja, $de, $ate);
     if ($relatorio !== null && ($p['formato'] ?? '') === 'csv') {
         return financeiroCsv($response, $relatorio['movimentos'], $de, $ate);
     }
@@ -308,7 +299,6 @@ function financeiroContador(Request $request, Response $response): Response
         gettext('Entradas e saídas do período, prontas para a contabilidade'),
         [[gettext('Relatório para o contador')]]
     ) + [
-        'semIgreja' => $igreja === null,
         'de' => $de,
         'ate' => $ate,
         'relatorio' => $relatorio,

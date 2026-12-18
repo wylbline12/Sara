@@ -40,6 +40,7 @@ final class ConfigLoader
         $URL = [];
         $installedByWizard = false;
         $setupLocale = null;
+        $bEmauzFornecedor = false;
 
         // Use require (not require_once) so this method always executes Config.php in its
         // own local scope, regardless of whether the caller already included the file.
@@ -116,6 +117,7 @@ final class ConfigLoader
             urls: array_map('strval', $URL),
             installedByWizard: $installedByWizard === true,
             setupLocale: is_string($setupLocale) ? $setupLocale : null,
+            emauzFornecedor: $bEmauzFornecedor === true,
         );
     }
 

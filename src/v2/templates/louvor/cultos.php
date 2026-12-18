@@ -4,7 +4,6 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Sara\Site\ConteudoDoSite;
 use ChurchCRM\Utils\InputUtils;
 
-/** @var bool $semIgreja */
 /** @var array{proximos: list<array{evento: \ChurchCRM\model\ChurchCRM\Event, musicas: int}>, recentes: list<array{evento: \ChurchCRM\model\ChurchCRM\Event, musicas: int}>} $cultos */
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
@@ -17,9 +16,6 @@ $secoes = [
 ?>
 
 <div id="louvorCultos">
-    <?php if ($semIgreja) : ?>
-        <div class="alert alert-info"><?= gettext('Escolha uma igreja no seletor do topo para ver os cultos.') ?></div>
-    <?php else : ?>
         <?php foreach ($secoes as [$titulo, $linhas, $vazio]) :
             if ($linhas === [] && $vazio === null) {
                 continue;
@@ -53,7 +49,6 @@ $secoes = [
                 <?php endif; ?>
             </div>
         <?php endforeach; ?>
-    <?php endif; ?>
 </div>
 
 <?php

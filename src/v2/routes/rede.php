@@ -24,12 +24,7 @@ $app->group('/rede', function (RouteCollectorProxy $group): void {
 
 function igrejaDaRede(): int
 {
-    $ativa = IgrejaContexto::ativaId();
-    if ($ativa === null || $ativa === IgrejaContexto::TODAS) {
-        throw new \RuntimeException(gettext('Escolha uma igreja no seletor do topo.'));
-    }
-
-    return $ativa;
+    return IgrejaContexto::id();
 }
 
 function voltarParaRede(Response $response): Response

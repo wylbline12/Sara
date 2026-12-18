@@ -33,20 +33,6 @@ final class SiteService
         'portal', 'pregacoes', 'robots', 'sair', 'sermoes', 'session', 'setup', 'site', 'sitemap', 'v2',
     ];
 
-    /** A igreja cujo site responde neste domínio: a do domínio cadastrado, senão a sede. */
-    public function igrejaDoDominio(string $host): int
-    {
-        $dominio = self::normalizarDominio($host);
-        if ($dominio !== '') {
-            $site = IgrejaContexto::semFiltro(fn () => SiteQuery::create()->filterByDominio($dominio)->findOne());
-            if ($site !== null) {
-                return (int) $site->getIgrejaId();
-            }
-        }
-
-        return IgrejaContexto::SEDE;
-    }
-
     public function site(int $igrejaId): ?Site
     {
         return IgrejaContexto::semFiltro(fn () => SiteQuery::create()->filterByIgrejaId($igrejaId)->findOne());

@@ -314,7 +314,7 @@ class PortalExtension extends AbstractExtension implements GlobalsInterface
         $person = PortalContext::person();
         $igreja = $person instanceof Person && (int) $person->getIgrejaId() > 0
             ? (int) $person->getIgrejaId()
-            : $aplicativo->igrejaDoEndereco((string) ($_SERVER['HTTP_HOST'] ?? ''));
+            : \ChurchCRM\Sara\Igreja\IgrejaContexto::id();
 
         return ['igreja' => $igreja, 'cor' => $aplicativo->cor($igreja), 'chavePush' => $person instanceof Person ? NotificacoesPush::chavePublica() : ''];
     }

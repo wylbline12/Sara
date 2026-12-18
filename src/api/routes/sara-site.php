@@ -55,16 +55,14 @@ $app->group('/site', function (RouteCollectorProxy $group): void {
     $group->delete('/midia/{id:[0-9]+}', 'siteExcluirMidia');
 })->add(EditarSiteRoleAuthMiddleware::class);
 
-function siteIgrejaDoEditor(): ?int
+function siteIgrejaDoEditor(): int
 {
-    $ativa = IgrejaContexto::ativaId();
-
-    return $ativa === null || $ativa === IgrejaContexto::TODAS ? null : $ativa;
+    return IgrejaContexto::id();
 }
 
 function siteSemIgreja(Response $response): Response
 {
-    return SlimUtils::renderErrorJSON($response, gettext('Escolha uma igreja no seletor do topo para editar o site dela.'), [], 409);
+    return SlimUtils::renderErrorJSON($response, gettext('Cadastre os dados da igreja em Administração antes de editar o site.'), [], 409);
 }
 
 /** @return array<string, mixed> */
@@ -97,9 +95,6 @@ function sitePaginaParaJson(SiteService $servico, Pagina $pagina, bool $comBloco
 function siteResumo(Request $request, Response $response): Response
 {
     $igrejaId = siteIgrejaDoEditor();
-    if ($igrejaId === null) {
-        return siteSemIgreja($response);
-    }
     $servico = new SiteService();
     $site = $servico->site($igrejaId);
     $igreja = $servico->igreja($igrejaId);
@@ -133,9 +128,6 @@ function siteResumo(Request $request, Response $response): Response
 function siteSalvar(Request $request, Response $response): Response
 {
     $igrejaId = siteIgrejaDoEditor();
-    if ($igrejaId === null) {
-        return siteSemIgreja($response);
-    }
     try {
         (new SiteService())->salvarSite($igrejaId, (array) $request->getParsedBody());
     } catch (\InvalidArgumentException $erro) {
@@ -148,9 +140,6 @@ function siteSalvar(Request $request, Response $response): Response
 function sitePosts(Request $request, Response $response): Response
 {
     $igrejaId = siteIgrejaDoEditor();
-    if ($igrejaId === null) {
-        return siteSemIgreja($response);
-    }
     $servico = new SiteService();
 
     return SlimUtils::renderJSON($response, [
@@ -162,9 +151,6 @@ function sitePosts(Request $request, Response $response): Response
 function sitePagina(Request $request, Response $response, array $args): Response
 {
     $igrejaId = siteIgrejaDoEditor();
-    if ($igrejaId === null) {
-        return siteSemIgreja($response);
-    }
     $servico = new SiteService();
     $pagina = $servico->pagina($igrejaId, (int) $args['id']);
     if ($pagina === null) {
@@ -177,9 +163,6 @@ function sitePagina(Request $request, Response $response, array $args): Response
 function siteSalvarPagina(Request $request, Response $response, array $args): Response
 {
     $igrejaId = siteIgrejaDoEditor();
-    if ($igrejaId === null) {
-        return siteSemIgreja($response);
-    }
     $servico = new SiteService();
     try {
         $pagina = $servico->salvarPagina(
@@ -198,9 +181,6 @@ function siteSalvarPagina(Request $request, Response $response, array $args): Re
 function siteExcluirPagina(Request $request, Response $response, array $args): Response
 {
     $igrejaId = siteIgrejaDoEditor();
-    if ($igrejaId === null) {
-        return siteSemIgreja($response);
-    }
     if (!(new SiteService())->excluirPagina($igrejaId, (int) $args['id'])) {
         return SlimUtils::renderErrorJSON($response, gettext('Página não encontrada.'), [], 404);
     }
@@ -211,9 +191,6 @@ function siteExcluirPagina(Request $request, Response $response, array $args): R
 function siteSalvarMenu(Request $request, Response $response): Response
 {
     $igrejaId = siteIgrejaDoEditor();
-    if ($igrejaId === null) {
-        return siteSemIgreja($response);
-    }
     try {
         (new SiteService())->salvarMenu($igrejaId, ((array) $request->getParsedBody())['itens'] ?? []);
     } catch (\InvalidArgumentException $erro) {
@@ -226,9 +203,6 @@ function siteSalvarMenu(Request $request, Response $response): Response
 function siteSalvarAparencia(Request $request, Response $response): Response
 {
     $igrejaId = siteIgrejaDoEditor();
-    if ($igrejaId === null) {
-        return siteSemIgreja($response);
-    }
     try {
         (new SiteService())->salvarAparencia($igrejaId, (array) $request->getParsedBody());
     } catch (\InvalidArgumentException $erro) {
@@ -242,13 +216,10 @@ function siteSalvarAparencia(Request $request, Response $response): Response
 function sitePreviaAparencia(Request $request, Response $response): Response
 {
     $igrejaId = siteIgrejaDoEditor();
-    if ($igrejaId === null) {
-        return siteSemIgreja($response);
-    }
     $servico = new SiteService();
     $igreja = $servico->igreja($igrejaId);
     $site = $servico->site($igrejaId);
-    if ($igreja === null || $site === null) {
+    if ($site === null) {
         return SlimUtils::renderErrorJSON($response, gettext('Salve a configuração do site antes de mudar a aparência.'), [], 400);
     }
     SiteService::aplicarAparencia($site, (array) $request->getParsedBody());
@@ -276,9 +247,6 @@ function sitePreviaAparencia(Request $request, Response $response): Response
 function sitePrevia(Request $request, Response $response): Response
 {
     $igrejaId = siteIgrejaDoEditor();
-    if ($igrejaId === null) {
-        return siteSemIgreja($response);
-    }
     $servico = new SiteService();
     $igreja = $servico->igreja($igrejaId);
     if ($igreja === null) {
@@ -325,9 +293,6 @@ function siteMidiaParaJson(MidiaService $servico, Midia $midia): array
 function siteMidias(Request $request, Response $response): Response
 {
     $igrejaId = siteIgrejaDoEditor();
-    if ($igrejaId === null) {
-        return siteSemIgreja($response);
-    }
     $servico = new MidiaService();
 
     return SlimUtils::renderJSON($response, [
@@ -339,9 +304,6 @@ function siteMidias(Request $request, Response $response): Response
 function siteEnviarMidia(Request $request, Response $response): Response
 {
     $igrejaId = siteIgrejaDoEditor();
-    if ($igrejaId === null) {
-        return siteSemIgreja($response);
-    }
     $arquivo = $request->getUploadedFiles()['arquivo'] ?? null;
     if (!$arquivo instanceof \Psr\Http\Message\UploadedFileInterface) {
         return SlimUtils::renderErrorJSON($response, gettext('Nenhum arquivo chegou. Se a imagem for grande, reduza o tamanho e envie de novo.'), [], 400);
@@ -369,9 +331,6 @@ function siteEnviarMidia(Request $request, Response $response): Response
 function siteSalvarMidia(Request $request, Response $response, array $args): Response
 {
     $igrejaId = siteIgrejaDoEditor();
-    if ($igrejaId === null) {
-        return siteSemIgreja($response);
-    }
     $servico = new MidiaService();
     $midia = $servico->midia($igrejaId, (int) $args['id']);
     if ($midia === null) {
@@ -385,9 +344,6 @@ function siteSalvarMidia(Request $request, Response $response, array $args): Res
 function siteExcluirMidia(Request $request, Response $response, array $args): Response
 {
     $igrejaId = siteIgrejaDoEditor();
-    if ($igrejaId === null) {
-        return siteSemIgreja($response);
-    }
     $servico = new MidiaService();
     $midia = $servico->midia($igrejaId, (int) $args['id']);
     if ($midia === null) {
@@ -425,9 +381,6 @@ function siteSermaoParaJson(Sermao $sermao): array
 function siteSermoes(Request $request, Response $response): Response
 {
     $igrejaId = siteIgrejaDoEditor();
-    if ($igrejaId === null) {
-        return siteSemIgreja($response);
-    }
     $servico = new SermaoService();
     $series = [];
     $sermoes = $servico->todas($igrejaId);
@@ -446,9 +399,6 @@ function siteSermoes(Request $request, Response $response): Response
 function siteSermao(Request $request, Response $response, array $args): Response
 {
     $igrejaId = siteIgrejaDoEditor();
-    if ($igrejaId === null) {
-        return siteSemIgreja($response);
-    }
     $sermao = (new SermaoService())->sermao($igrejaId, (int) $args['id']);
     if ($sermao === null) {
         return SlimUtils::renderErrorJSON($response, gettext('Pregação não encontrada.'), [], 404);
@@ -460,9 +410,6 @@ function siteSermao(Request $request, Response $response, array $args): Response
 function siteSalvarSermao(Request $request, Response $response, array $args): Response
 {
     $igrejaId = siteIgrejaDoEditor();
-    if ($igrejaId === null) {
-        return siteSemIgreja($response);
-    }
     try {
         $sermao = (new SermaoService())->salvar(
             $igrejaId,
@@ -480,9 +427,6 @@ function siteSalvarSermao(Request $request, Response $response, array $args): Re
 function siteExcluirSermao(Request $request, Response $response, array $args): Response
 {
     $igrejaId = siteIgrejaDoEditor();
-    if ($igrejaId === null) {
-        return siteSemIgreja($response);
-    }
     if (!(new SermaoService())->excluir($igrejaId, (int) $args['id'])) {
         return SlimUtils::renderErrorJSON($response, gettext('Pregação não encontrada.'), [], 404);
     }
@@ -494,9 +438,6 @@ function siteExcluirSermao(Request $request, Response $response, array $args): R
 function sitePreviaSermao(Request $request, Response $response): Response
 {
     $igrejaId = siteIgrejaDoEditor();
-    if ($igrejaId === null) {
-        return siteSemIgreja($response);
-    }
     $servico = new SiteService();
     $igreja = $servico->igreja($igrejaId);
     if ($igreja === null) {
@@ -554,9 +495,6 @@ function siteMensagemParaJson(RespostaDoSite $resposta): array
 function siteMensagens(Request $request, Response $response): Response
 {
     $igrejaId = siteIgrejaDoEditor();
-    if ($igrejaId === null) {
-        return siteSemIgreja($response);
-    }
     $filtro = $request->getQueryParams();
     $servico = new FormularioService();
 
@@ -570,9 +508,6 @@ function siteMensagens(Request $request, Response $response): Response
 function siteMarcarMensagem(Request $request, Response $response, array $args): Response
 {
     $igrejaId = siteIgrejaDoEditor();
-    if ($igrejaId === null) {
-        return siteSemIgreja($response);
-    }
     try {
         $resposta = (new FormularioService())->marcar($igrejaId, (int) $args['id'], (string) (((array) $request->getParsedBody())['status'] ?? ''), (int) AuthenticationManager::getCurrentUser()->getId());
     } catch (\InvalidArgumentException $erro) {
@@ -585,9 +520,6 @@ function siteMarcarMensagem(Request $request, Response $response, array $args): 
 function siteCadastrarDaMensagem(Request $request, Response $response, array $args): Response
 {
     $igrejaId = siteIgrejaDoEditor();
-    if ($igrejaId === null) {
-        return siteSemIgreja($response);
-    }
     $servico = new FormularioService();
     try {
         $servico->cadastrarPessoa($igrejaId, (int) $args['id'], (int) AuthenticationManager::getCurrentUser()->getId());
@@ -601,9 +533,6 @@ function siteCadastrarDaMensagem(Request $request, Response $response, array $ar
 function siteExcluirMensagem(Request $request, Response $response, array $args): Response
 {
     $igrejaId = siteIgrejaDoEditor();
-    if ($igrejaId === null) {
-        return siteSemIgreja($response);
-    }
     if (!(new FormularioService())->excluir($igrejaId, (int) $args['id'])) {
         return SlimUtils::renderErrorJSON($response, gettext('Mensagem não encontrada.'), [], 404);
     }
@@ -614,9 +543,6 @@ function siteExcluirMensagem(Request $request, Response $response, array $args):
 function siteVersoesDaPagina(Request $request, Response $response, array $args): Response
 {
     $igrejaId = siteIgrejaDoEditor();
-    if ($igrejaId === null) {
-        return siteSemIgreja($response);
-    }
 
     return SlimUtils::renderJSON($response, ['versoes' => (new VersoesDaPagina())->lista($igrejaId, (int) $args['id'])]);
 }
@@ -624,9 +550,6 @@ function siteVersoesDaPagina(Request $request, Response $response, array $args):
 function siteVersaoDaPagina(Request $request, Response $response, array $args): Response
 {
     $igrejaId = siteIgrejaDoEditor();
-    if ($igrejaId === null) {
-        return siteSemIgreja($response);
-    }
     $versao = (new VersoesDaPagina())->versao($igrejaId, (int) $args['id'], (int) $args['versao']);
     if ($versao === null) {
         return SlimUtils::renderErrorJSON($response, gettext('Versão não encontrada.'), [], 404);

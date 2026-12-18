@@ -28,11 +28,9 @@ $app->group('/contribuicoes', function (RouteCollectorProxy $group): void {
     $group->post('/{id:[0-9]+}/{acao:confirmar|cancelar|conferir|lancar|recibo}', 'agirNaContribuicao')->add(new CSRFMiddleware());
 })->add(FinanceRoleAuthMiddleware::class);
 
-function igrejaDasContribuicoes(): ?int
+function igrejaDasContribuicoes(): int
 {
-    $ativa = IgrejaContexto::ativaId();
-
-    return $ativa === IgrejaContexto::TODAS ? null : ($ativa ?? IgrejaContexto::SEDE);
+    return IgrejaContexto::id();
 }
 
 /** @return array<string, mixed> */
@@ -66,17 +64,16 @@ function verContribuicoes(Request $request, Response $response): Response
     $igreja = igrejaDasContribuicoes();
     $status = (string) ($request->getQueryParams()['status'] ?? '');
     $servico = new ContribuicaoService();
-    $meio = $igreja === null ? null : $servico->meio($igreja);
+    $meio = $servico->meio($igreja);
 
     return (new PhpRenderer('templates/contribuicoes/'))->render($response, 'lista.php', paginaDeContribuicoes(
         gettext('Contribuições online'),
         gettext('Dízimos e ofertas pelo site e pelo portal, com PIX ou cartão'),
         [[gettext('Contribuições online')]]
     ) + [
-        'semIgreja' => $igreja === null,
         'status' => $status,
-        'lista' => $igreja === null ? ['contribuicoes' => [], 'fundos' => [], 'pessoas' => []] : $servico->lista($igreja, $status),
-        'resumo' => $igreja === null ? null : $servico->resumo($igreja),
+        'lista' => $servico->lista($igreja, $status),
+        'resumo' => $servico->resumo($igreja),
         'meio' => $meio,
         'ativa' => $igreja !== null && $servico->meioAtivo($igreja) !== null,
         'endereco' => $igreja === null ? '' : enderecoDeContribuir($igreja),
@@ -87,14 +84,13 @@ function verConfiguracaoDeContribuicoes(Request $request, Response $response, ar
 {
     $igreja = igrejaDasContribuicoes();
     $servico = new ContribuicaoService();
-    $meio = $igreja === null ? null : $servico->meio($igreja);
+    $meio = $servico->meio($igreja);
 
     return (new PhpRenderer('templates/contribuicoes/'))->render($response, 'configurar.php', paginaDeContribuicoes(
         gettext('Como a igreja recebe'),
         gettext('Escolha entre PIX com conferência manual, Mercado Pago ou InfinitePay'),
         [[gettext('Contribuições online'), '/v2/contribuicoes'], [gettext('Configurar')]]
     ) + [
-        'semIgreja' => $igreja === null,
         'meio' => $meio,
         'dados' => $dados,
         'erro' => $erro,
@@ -126,7 +122,7 @@ function agirNaContribuicao(Request $request, Response $response, array $args): 
 {
     $igreja = igrejaDasContribuicoes();
     $servico = new ContribuicaoService();
-    $contribuicao = $igreja === null ? null : $servico->daIgreja($igreja, (int) $args['id']);
+    $contribuicao = $servico->daIgreja($igreja, (int) $args['id']);
     if (!$contribuicao instanceof Contribuicao) {
         throw new HttpNotFoundException($request);
     }

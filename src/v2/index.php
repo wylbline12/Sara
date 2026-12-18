@@ -10,7 +10,6 @@ $app = MvcAppFactory::create('/v2');
 require __DIR__ . '/routes/common/mvc-helper.php';
 require __DIR__ . '/routes/search.php';
 require __DIR__ . '/routes/root.php';
-require __DIR__ . '/routes/igreja.php';
 require __DIR__ . '/routes/painel.php';
 require __DIR__ . '/routes/acessos.php';
 require __DIR__ . '/routes/rede.php';
@@ -33,6 +32,7 @@ require __DIR__ . '/routes/indicadores.php';
 require __DIR__ . '/routes/privacidade.php';
 require __DIR__ . '/routes/licenca.php';
 require __DIR__ . '/routes/assinaturas.php';
+require __DIR__ . '/routes/revisao.php';
 
 $app->add(new \ChurchCRM\Slim\Middleware\ModuloDoPlanoMiddleware());
 

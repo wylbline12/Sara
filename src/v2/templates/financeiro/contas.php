@@ -5,7 +5,6 @@ use ChurchCRM\Sara\Financeiro\FinanceiroService;
 use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\InputUtils;
 
-/** @var bool $semIgreja */
 /** @var \DateTimeImmutable $mes */
 /** @var string $aba */
 /** @var string $tipo */
@@ -40,9 +39,6 @@ $categoriasReceber = FinanceiroService::categorias('receber');
 <link rel="stylesheet" href="<?= SystemURLs::assetVersioned('/skin/v2/sara-financeiro.min.css') ?>">
 
 <div id="financeiroContas">
-    <?php if ($semIgreja) : ?>
-        <div class="alert alert-info"><?= gettext('Escolha uma igreja no seletor do topo para ver as contas.') ?></div>
-    <?php else : ?>
         <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
             <div class="btn-group" role="group" aria-label="<?= gettext('Mês') ?>">
                 <a class="btn btn-outline-secondary btn-icon" href="<?= $link(['mes' => $mes->modify('-1 month')->format('Y-m')]) ?>" aria-label="<?= gettext('Mês anterior') ?>"><i class="fa-solid fa-chevron-left"></i></a>
@@ -180,7 +176,6 @@ $categoriasReceber = FinanceiroService::categorias('receber');
                 </div>
             <?php endif; ?>
         </div>
-    <?php endif; ?>
 </div>
 
 <script src="<?= SystemURLs::assetVersioned('/skin/v2/sara-financeiro.min.js') ?>"></script>

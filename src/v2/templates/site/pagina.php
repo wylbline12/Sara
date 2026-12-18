@@ -6,9 +6,6 @@ use ChurchCRM\Utils\InputUtils;
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 ?>
 
-<?php if ($semIgreja) : ?>
-    <div class="alert alert-info"><?= gettext('Escolha uma igreja no seletor do topo para editar o site dela.') ?></div>
-<?php else : ?>
 <?php $post = ($tipo ?? 'pagina') === 'post'; ?>
 <div class="row g-3" id="paginaEditor">
     <div class="col-12 col-xl-5">
@@ -130,7 +127,6 @@ window.CRM = window.CRM || {};
 window.CRM.sitePagina = <?= InputUtils::jsonEncodeForScript(['id' => $paginaId, 'tipo' => $post ? 'post' : 'pagina']) ?>;
 </script>
 <script nonce="<?= SystemURLs::getCSPNonce() ?>" src="<?= SystemURLs::assetVersioned('/skin/v2/sara-site-editor.min.js') ?>"></script>
-<?php endif; ?>
 
 <?php
 require SystemURLs::getDocumentRoot() . '/Include/Footer.php';

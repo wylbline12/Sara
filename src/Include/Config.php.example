@@ -45,6 +45,10 @@ $URL[0] = '||URL||';
 // Only fatal PHP errors are reported. See https://www.php.net/manual/en/errorfunc.constants.php
 error_reporting(E_ERROR);
 
+// Emauz: só na instalação do fornecedor (quem vende o sistema). Liga o gerenciador de licenças
+// e o site de divulgação do produto. Nas instalações vendidas às igrejas, deixe como está.
+$bEmauzFornecedor = false;
+
 // ||WIZARD_INSTALL||
 // ||SETUP_LOCALE||
 

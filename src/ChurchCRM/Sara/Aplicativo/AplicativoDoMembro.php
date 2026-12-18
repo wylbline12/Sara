@@ -24,11 +24,6 @@ class AplicativoDoMembro
     {
     }
 
-    public function igrejaDoEndereco(string $host): int
-    {
-        return $this->sites->igrejaDoDominio($host);
-    }
-
     public function existe(int $igrejaId): bool
     {
         return $this->sites->igreja($igrejaId) !== null;

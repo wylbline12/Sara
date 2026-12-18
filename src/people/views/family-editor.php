@@ -143,20 +143,6 @@ $memberBlock = static function (int|string $row, array $member, array $memberErr
                     </div>
                     <?php $fieldError($errors['name'] ?? null); ?>
                 </div>
-                <?php if (count($igrejas) > 1) { ?>
-                <div class="mb-3 col-12 col-md-6">
-                    <label for="Igreja"><?= gettext('Igreja') ?>:</label>
-                    <div class="input-group">
-                        <span class="input-group-text"><i class="fa-solid fa-church"></i></span>
-                        <select name="Igreja" id="Igreja" class="form-select">
-                            <?php foreach ($igrejas as $opcaoId => $opcaoNome) { ?>
-                            <option value="<?= (int) $opcaoId ?>"<?= $opcaoId === $igrejaId ? ' selected' : '' ?>><?= InputUtils::escapeHTML($opcaoNome) ?></option>
-                            <?php } ?>
-                        </select>
-                    </div>
-                    <span class="form-text"><?= gettext('Os membros da família acompanham a igreja escolhida.') ?></span>
-                </div>
-                <?php } ?>
                 <?php if (!SystemConfig::getBooleanValue('bHideWeddingDate')) { ?>
                 <div class="mb-3 col-12 col-sm-6 col-md-4">
                     <label for="WeddingDate"><?= gettext('Wedding Date') ?>:</label>

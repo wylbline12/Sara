@@ -1903,3 +1903,18 @@ main:focus {
     letter-spacing: 0.05em;
     word-break: break-all;
 }
+
+// Site de divulgação do Emauz (só na instalação do vendedor).
+.site .produto-preco {
+    margin: 0.5rem 0 0.75rem;
+    font-family: var(--grotesca);
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--tinta);
+}
+
+.site .produto-preco span {
+    font-size: 1rem;
+    font-weight: 400;
+    color: var(--suave);
+}

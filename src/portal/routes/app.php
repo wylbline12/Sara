@@ -16,7 +16,7 @@ $app->group('/app', function (RouteCollectorProxy $app): void {
 
         return $igreja > 0 && $aplicativo->existe($igreja)
             ? $igreja
-            : $aplicativo->igrejaDoEndereco((string) ($_SERVER['HTTP_HOST'] ?? ''));
+            : \ChurchCRM\Sara\Igreja\IgrejaContexto::id();
     };
 
     $app->get('/manifest.webmanifest', function (Request $request, Response $response) use ($igrejaDoPedido): Response {

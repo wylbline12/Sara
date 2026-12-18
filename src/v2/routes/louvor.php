@@ -37,11 +37,9 @@ $app->group('/louvor', function (RouteCollectorProxy $group): void {
     $group->get('/culto/{evento:[0-9]+}/cifras', 'louvorCifrasDoCulto');
 })->add(ViewEventsRoleAuthMiddleware::class);
 
-function louvorIgreja(): ?int
+function louvorIgreja(): int
 {
-    $ativa = IgrejaContexto::ativaId();
-
-    return $ativa === IgrejaContexto::TODAS ? null : ($ativa ?? IgrejaContexto::SEDE);
+    return IgrejaContexto::id();
 }
 
 function louvorPodeEditar(): bool
@@ -59,7 +57,7 @@ function louvorExigirEdicao(Request $request): void
 function louvorMusica(Request $request, array $args): Musica
 {
     $igreja = louvorIgreja();
-    $musica = $igreja === null ? null : (new RepertorioService())->musica($igreja, (int) $args['musica']);
+    $musica = (new RepertorioService())->musica($igreja, (int) $args['musica']);
 
     return $musica ?? throw new HttpNotFoundException($request);
 }
@@ -67,7 +65,7 @@ function louvorMusica(Request $request, array $args): Musica
 function louvorEvento(Request $request, array $args): Event
 {
     $igreja = louvorIgreja();
-    $evento = $igreja === null ? null : (new RepertorioService())->evento($igreja, (int) $args['evento']);
+    $evento = (new RepertorioService())->evento($igreja, (int) $args['evento']);
 
     return $evento ?? throw new HttpNotFoundException($request);
 }
@@ -105,10 +103,9 @@ function louvorRepertorio(Request $request, Response $response): Response
         gettext('Músicas com cifra, tom de cada ministro e a lista de cada culto'),
         []
     ) + [
-        'semIgreja' => $igreja === null,
         'busca' => $busca,
         'arquivadas' => $arquivadas,
-        'musicas' => $igreja === null ? [] : (new RepertorioService())->musicas($igreja, $busca, $arquivadas),
+        'musicas' => (new RepertorioService())->musicas($igreja, $busca, $arquivadas),
     ]);
 }
 
@@ -137,11 +134,6 @@ function louvorEditarMusica(Request $request, Response $response, array $args, a
 {
     louvorExigirEdicao($request);
     $musica = isset($args['musica']) ? louvorMusica($request, $args) : null;
-    if ($musica === null && louvorIgreja() === null) {
-        FlashService::set(gettext('Escolha uma igreja no seletor do topo para cadastrar músicas.'), 'warning');
-
-        return louvorRedirecionar($response, '/v2/louvor');
-    }
     $titulo = $musica === null ? gettext('Nova música') : sprintf(gettext('Editar %s'), $musica->getTitulo());
     $trilha = $musica === null ? [[$titulo]] : [[(string) $musica->getTitulo(), '/v2/louvor/musica/' . (int) $musica->getId()], [gettext('Editar')]];
 
@@ -207,8 +199,7 @@ function louvorCultos(Request $request, Response $response): Response
         gettext('Escolha o culto para montar a lista com quem está escalado'),
         [[gettext('Cultos')]]
     ) + [
-        'semIgreja' => $igreja === null,
-        'cultos' => $igreja === null ? ['proximos' => [], 'recentes' => []] : (new RepertorioService())->cultos($igreja),
+        'cultos' => (new RepertorioService())->cultos($igreja),
     ]);
 }
 

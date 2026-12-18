@@ -3,7 +3,6 @@
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\InputUtils;
 
-/** @var bool $semIgreja */
 /** @var \DateTimeImmutable $de */
 /** @var \DateTimeImmutable $ate */
 /** @var ?array<string, mixed> $relatorio */
@@ -42,9 +41,6 @@ $bloco = static function (string $titulo, array $linhas, float $total, string $c
 <link rel="stylesheet" href="<?= SystemURLs::assetVersioned('/skin/v2/sara-financeiro.min.css') ?>">
 
 <div id="financeiroContador">
-    <?php if ($semIgreja) : ?>
-        <div class="alert alert-info"><?= gettext('Escolha uma igreja no seletor do topo para gerar o relatório.') ?></div>
-    <?php else : ?>
         <form method="get" class="card mb-3 d-print-none">
             <div class="card-body d-flex flex-wrap align-items-end gap-2">
                 <div>
@@ -122,7 +118,6 @@ $bloco = static function (string $titulo, array $linhas, float $total, string $c
                 </div>
             <?php endif; ?>
         </div>
-    <?php endif; ?>
 </div>
 
 <script src="<?= SystemURLs::assetVersioned('/skin/v2/sara-financeiro.min.js') ?>"></script>

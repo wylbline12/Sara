@@ -6,9 +6,6 @@ use ChurchCRM\Utils\InputUtils;
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 ?>
 
-<?php if ($semIgreja) : ?>
-    <div class="alert alert-info"><?= gettext('Escolha uma igreja no seletor do topo para ver as mensagens dela.') ?></div>
-<?php else : ?>
 <div class="card" id="siteMensagens">
     <div class="card-header flex-wrap gap-2">
         <ul class="nav nav-pills card-header-pills flex-wrap" id="siteMensagensTipos" aria-label="<?= InputUtils::escapeAttribute(gettext('Formulário')) ?>"></ul>
@@ -28,7 +25,6 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
     </div>
 </div>
 <script nonce="<?= SystemURLs::getCSPNonce() ?>" src="<?= SystemURLs::assetVersioned('/skin/v2/sara-site-editor.min.js') ?>"></script>
-<?php endif; ?>
 
 <?php
 require SystemURLs::getDocumentRoot() . '/Include/Footer.php';

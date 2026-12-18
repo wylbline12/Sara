@@ -183,7 +183,6 @@ function familyEditor(Request $request, Response $response, array $args): Respon
 
     $customFieldService = new CustomFieldService();
     $customFields = FamilyCustomMasterQuery::create()->orderByOrder()->find();
-    $igrejas = IgrejaService::opcoesDoUsuario();
     $igrejaId = $family !== null ? (int) $family->getIgrejaId() : IgrejaContexto::igrejaParaNovoRegistro();
     $errors = [];
     $customErrors = [];
@@ -197,9 +196,6 @@ function familyEditor(Request $request, Response $response, array $args): Respon
         }
 
         $form = familyEditorPostedForm($body, $family);
-        if (isset($body['Igreja']) && array_key_exists((int) $body['Igreja'], $igrejas)) {
-            $igrejaId = (int) $body['Igreja'];
-        }
         $members = [];
         for ($row = 1; $row <= $rowCount; $row++) {
             $birthYear = trim((string) ($body['BirthYear' . $row] ?? ''));
@@ -357,7 +353,6 @@ function familyEditor(Request $request, Response $response, array $args): Respon
         'classifications' => $classifications,
         'canAddRecords' => $user->isAddRecordsEnabled(),
         'scriptConfig' => ['memberCount' => count($members)],
-        'igrejas' => $igrejas,
         'igrejaId' => $igrejaId,
     ]);
 }

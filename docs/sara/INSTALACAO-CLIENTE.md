@@ -4,6 +4,7 @@ Um cliente = um sistema próprio: pasta, banco MySQL e domínio só dele.
 
 ## Uma vez no servidor
 - Ubuntu com nginx, PHP 8.4 (fpm, mysql, intl, gd, mbstring, sodium, zip), MySQL, `unzip`, `certbot` e Node 20+.
+- Na `Config.php` do cliente deixe `$bEmauzFornecedor = false` (o padrão). Só a instalação do vendedor liga `true`, para mostrar a tela de licenças e o site de divulgação.
 - Copiar `scripts/venda/provisionar.js` e `scripts/venda/licenca.js` para a mesma pasta do servidor.
 - Baixar o pacote `Emauz-X.Y.Z.N.zip` da última versão publicada.
 - A chave privada de licenças fica **no seu computador**: emita a licença lá (`licenca.js emitir`) e passe o texto em `--licenca`. Só deixe a chave no servidor se for inevitável.

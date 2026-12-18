@@ -4,25 +4,27 @@ namespace ChurchCRM\Sara\Rede;
 
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\model\ChurchCRM\User;
+use ChurchCRM\Portal\Auth\PortalMemberUser;
 use ChurchCRM\Sara\Acesso\AcessoService;
 
 /**
- * Quem é líder de equipe vê só o seu ramo da rede de discipulado (ele e todos abaixo dele).
- * Pastor, Master e quem tem um papel amplo (secretaria, tesouraria) continuam vendo a igreja toda.
+ * Modelo de equipes (G12): cada usuário vê o seu ramo da rede de discipulado, ele e todos abaixo
+ * dele, em qualquer nível. O Master (administrador) e quem tem um papel de escritório (Pastor,
+ * Secretaria, Tesouraria) veem a igreja toda.
  */
 class EscopoDeRede
 {
-    private const PAPEIS_DE_LIDER = ['lider_celula', 'lider_equipe', 'lider_ministerio'];
+    private const PAPEIS_AMPLOS = ['pastor', 'secretaria', 'tesouraria'];
 
     /** @var array<int, list<int>|null> */
     private static array $cache = [];
 
     private static bool $resolvendo = false;
 
-    /** Só quem tem apenas papéis de líder fica restrito ao ramo; sem papel nenhum, nada muda. */
+    /** Fica restrito ao ramo quem não tem nenhum papel de escritório, inclusive quem não tem papel. */
     public static function papeisRestringem(array $papeis): bool
     {
-        return $papeis !== [] && array_diff($papeis, self::PAPEIS_DE_LIDER) === [];
+        return array_intersect($papeis, self::PAPEIS_AMPLOS) === [];
     }
 
     /**
@@ -57,7 +59,7 @@ class EscopoDeRede
             return self::$cache[$eu];
         }
         $resultado = null;
-        if (!$usuario->isAdmin() && self::papeisRestringem(AcessoService::papeisDe((int) $usuario->getId())) && !RedeDeDiscipulado::veTudo($usuario)) {
+        if (!$usuario instanceof PortalMemberUser && !$usuario->isAdmin() && self::papeisRestringem(AcessoService::papeisDe((int) $usuario->getId())) && !RedeDeDiscipulado::veTudo($usuario)) {
             $filhos = [];
             foreach (\ChurchCRM\model\ChurchCRM\RedeDiscipuladoQuery::create()->find() as $linha) {
                 $filhos[(int) $linha->getDiscipuladorId()][] = (int) $linha->getDiscipuloId();

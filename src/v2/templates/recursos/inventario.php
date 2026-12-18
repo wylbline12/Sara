@@ -5,7 +5,6 @@ use ChurchCRM\Sara\Recursos\RecursosService;
 use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\InputUtils;
 
-/** @var bool $semIgreja */
 /** @var bool $podeGerenciar */
 /** @var bool $podeReservar */
 /** @var string $tipo */
@@ -32,9 +31,6 @@ $filtro = static fn (array $mais): string => '?' . http_build_query(array_filter
 ?>
 
 <div id="recursosInventario">
-    <?php if ($semIgreja) : ?>
-        <div class="alert alert-info"><?= gettext('Escolha uma igreja no seletor do topo para ver as salas e o patrimônio.') ?></div>
-    <?php else : ?>
         <div class="row row-cards mb-3">
             <?php foreach ([
                 [gettext('Salas'), $resumo['salas'], 'fa-door-open', 'text-primary'],
@@ -157,7 +153,6 @@ $filtro = static fn (array $mais): string => '?' . http_build_query(array_filter
                 </div>
             <?php endif; ?>
         </div>
-    <?php endif; ?>
 </div>
 
 <?php

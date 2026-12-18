@@ -26,7 +26,7 @@ $presente = $inscricao?->getCheckinEm() !== null;
                 <div class="card-body text-center py-5">
                     <i class="fa-solid fa-circle-xmark fa-3x text-danger mb-3"></i>
                     <h2><?= $outraIgreja ? gettext('Ingresso de outra igreja') : gettext('Ingresso não encontrado') ?></h2>
-                    <p class="text-body-secondary mb-0"><?= $outraIgreja ? gettext('Troque a igreja no seletor do topo para fazer este check-in.') : gettext('Confira se o QR Code é de um ingresso desta igreja.') ?></p>
+                    <p class="text-body-secondary mb-0"><?= $outraIgreja ? gettext('Este ingresso foi emitido por outra igreja.') : gettext('Confira se o QR Code é de um ingresso desta igreja.') ?></p>
                 </div>
             </div>
         <?php else : ?>

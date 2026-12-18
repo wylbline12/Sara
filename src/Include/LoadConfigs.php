@@ -39,6 +39,7 @@ try {
     $sDATABASE = $config->getDbName();
     $sRootPath = $config->getRootPath();
     $URL = $config->getUrls();
+    \ChurchCRM\Sara\Venda\Fornecedor::definir($config->emauzFornecedor);
 } catch (RuntimeException $e) {
     error_log('ChurchCRM configuration error: ' . $e->getMessage());
     require_once __DIR__ . '/../errors/template.php';

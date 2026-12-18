@@ -623,6 +623,11 @@
     "scripts": ["/mysql/upgrade/7.9.0.46-sara-assinaturas.sql"],
     "dbVersion": "7.9.0.46"
   },
+  "sara-7.9.1.1": {
+    "versions": ["7.9.1"],
+    "scripts": ["/mysql/upgrade/7.9.1.1-sara-licencas-e-revisao.sql"],
+    "dbVersion": "7.9.1.1"
+  },
   "current": {
     "versions": ["7.9.0.46"],
     "scripts": [

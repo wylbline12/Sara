@@ -13,6 +13,5 @@ $app->get('/pessoas/filtros', function (Request $request, Response $response): R
         'sPageTitle'    => gettext('Filtros de pessoas'),
         'sPageSubtitle' => gettext('Encontre quem você precisa por idade, ministério, grupo e frequência, e salve o filtro para usar de novo'),
         'aBreadcrumbs'  => PageHeader::breadcrumbs([[gettext('People'), '/people/dashboard'], [gettext('Filtros de pessoas')]]),
-        'semIgreja'     => IgrejaContexto::ativaId() === IgrejaContexto::TODAS,
     ]);
 });
