@@ -7,7 +7,6 @@ use ChurchCRM\Authentication\Exceptions\PasswordChangeException;
 use ChurchCRM\Authentication\SignInThrottle;
 use ChurchCRM\Authorization\AuthorizationService;
 use ChurchCRM\dto\SystemConfig;
-use ChurchCRM\Sara\Igreja\IgrejaContexto;
 use ChurchCRM\Utils\KeyManagerUtils;
 use ChurchCRM\model\ChurchCRM\Base\User as BaseUser;
 use ChurchCRM\Volunteer\Service\VolunteerAuthorizationService;
@@ -242,7 +241,7 @@ class User extends BaseUser
      */
     public function canReadFamily(int $familyId = 0): bool
     {
-        return $this->can('directory.read') && ($familyId === 0 || self::alcancaPorId(FamilyQuery::class, $familyId));
+        return $this->can('directory.read');
     }
 
     /**
@@ -258,20 +257,7 @@ class User extends BaseUser
      */
     public function canReadPerson(int $personId): bool
     {
-        return $this->can('directory.read') && ($personId === 0 || self::alcancaPorId(PersonQuery::class, $personId));
-    }
-
-    /**
-     * Linha de igreja do SARA: um registro de igreja que o usuário não acessa não pode ser lido.
-     * Registro inexistente passa, para a página responder "não encontrado" do jeito de sempre.
-     *
-     * @param class-string<PersonQuery|FamilyQuery> $consulta
-     */
-    private static function alcancaPorId(string $consulta, int $id): bool
-    {
-        $registro = IgrejaContexto::semFiltro(fn () => $consulta::create()->findPk($id));
-
-        return $registro === null || IgrejaContexto::alcanca($registro);
+        return $this->can('directory.read');
     }
 
     /**
