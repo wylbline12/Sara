@@ -26,7 +26,7 @@ $filtrosAtivos = count($filtrosMantidos);
 
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
     <?php if ($canEditRecords): ?>
-    <a href="<?= SystemURLs::getRootPath() ?>/FamilyEditor.php" class="btn btn-primary">
+    <a href="<?= SystemURLs::getRootPath() ?>/people/family/new" class="btn btn-primary">
         <i class="fa-solid fa-people-roof me-1"></i><?= gettext('Add New Family') ?>
     </a>
     <?php endif; ?>
@@ -78,6 +78,14 @@ $filtrosAtivos = count($filtrosMantidos);
                         </button>
                     </div>
                 </div>
+                <?php if (!empty($filterPropertyId)): ?>
+                    <input type="hidden" id="filterProperty" name="Property" value="<?= (int) $filterPropertyId ?>">
+                    <div class="mt-3">
+                        <span class="badge bg-primary-lt text-primary" id="family-property-filter">
+                            <i class="fa-solid fa-tag me-1"></i><?= InputUtils::escapeHTML($filterPropertyName) ?>
+                        </span>
+                    </div>
+                <?php endif; ?>
             </form>
         </div>
     </div>
@@ -158,7 +166,7 @@ $filtrosAtivos = count($filtrosMantidos);
                                     <i class="fa-solid fa-eye me-2"></i><?= gettext('View') ?>
                                 </a>
                                 <?php if (AuthenticationManager::getCurrentUser()->isEditRecordsEnabled()): ?>
-                                <a class="dropdown-item" href="<?= SystemURLs::getRootPath() ?>/FamilyEditor.php?FamilyID=<?= $family->getId() ?>">
+                                <a class="dropdown-item" href="<?= SystemURLs::getRootPath() ?>/people/family/<?= $family->getId() ?>/edit">
                                     <i class="fa-solid fa-pencil me-2"></i><?= gettext('Edit') ?>
                                 </a>
                                 <?php endif; ?>

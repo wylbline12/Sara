@@ -101,7 +101,8 @@ final class GroupImportService
 
     /**
      * Sorts each planned membership into an addition, a duplicate, or a Teacher
-     * row that only Ministries may write.
+     * row that only Ministries may write, and lists the rows whose role the group
+     * does not have, whoever they match, so a new membership gets the default role.
      *
      * @param array<int, array{personId: int, name: string, role: string}> $members keyed by CSV row;
      *        a negative personId stands for a person the file will create
@@ -123,11 +124,15 @@ final class GroupImportService
         }
 
         $plan['additions'] = [];
+        $plan['unknownRoles'] = [];
         foreach ($plan['rows'] as $line => $keys) {
             ['personId' => $personId, 'name' => $name, 'role' => $role] = $members[$line];
             foreach ($keys as $key) {
                 $plannedGroup = $plan['groups'][$key];
                 $seenKey = $plannedGroup['id'] === null ? $key : 'id:' . $plannedGroup['id'];
+                if (!$this->knowsRole($this->existing[$key][0] ?? null, $role)) {
+                    $plan['unknownRoles'][] = ['line' => $line, 'name' => $name, 'group' => $plannedGroup['name'], 'role' => $role];
+                }
                 if (isset($seen[$seenKey][$personId])) {
                     continue;
                 }
@@ -156,24 +161,43 @@ final class GroupImportService
         return $plan;
     }
 
-    public function add(array $plannedGroup, int $personId, string $roleName, array &$summary): bool
+    public function add(array $plannedGroup, int $personId, string $roleName, array &$summary, int $batchId): bool
     {
         $name = $plannedGroup['name'];
         $key = self::key($name);
         $group = $this->existing[$key][0] ?? null;
         if ($group === null) {
             $group = (new Group())->setName($name)->setType($this->groupType);
-            $group->save($this->connection);
+            $group->setImportBatchId($batchId)->save($this->connection);
             $this->existing[$key] = [$group];
             $summary['groupsCreated']++;
         }
 
-        $added = $this->groupService->addMembership($group, $personId, $this->roleId($group, $roleName), $this->connection);
+        $added = $this->groupService->addMembership($group, $personId, $this->roleId($group, $roleName), $this->connection, $batchId);
         $summary[$added ? 'membershipsAdded' : 'membershipsSkipped']++;
         return $added;
     }
 
     private function roleId(Group $group, string $roleName): int
+    {
+        return (int) ($this->roleIds($group)[self::key($roleName)] ?? $group->getDefaultRole());
+    }
+
+    /** A blank role means the default role; a group the import creates has its type's starting roles. */
+    private function knowsRole(?Group $group, string $roleName): bool
+    {
+        if (trim($roleName) === '') {
+            return true;
+        }
+        $keys = $group === null
+            ? array_map(self::key(...), (new Group())->setType($this->groupType)->defaultRoleNames())
+            : array_keys($this->roleIds($group));
+
+        return in_array(self::key($roleName), $keys, true);
+    }
+
+    /** @return array<string, int> the group's role option IDs by role name key */
+    private function roleIds(Group $group): array
     {
         $listId = $group->getRoleListId();
         if (!isset($this->roles[$listId])) {
@@ -183,7 +207,7 @@ final class GroupImportService
             }
         }
 
-        return (int) ($this->roles[$listId][self::key($roleName)] ?? $group->getDefaultRole());
+        return $this->roles[$listId];
     }
 
     public static function summary(array $plan): array
@@ -194,6 +218,15 @@ final class GroupImportService
             'membershipsSkipped' => 0,
             'unresolvedGroupRows' => count($plan['unresolved']),
             'blockedTeachers' => $plan['blockedTeachers'],
+        ];
+    }
+
+    public static function skipReasons(array $summary): array
+    {
+        return [
+            'existingMembership' => $summary['membershipsSkipped'],
+            'unresolvedGroup' => $summary['unresolvedGroupRows'],
+            'teacher' => count($summary['blockedTeachers']),
         ];
     }
 

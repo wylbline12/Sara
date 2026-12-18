@@ -37,6 +37,7 @@ function iniciar() {
     }
     const geocoded = document.getElementById("filterGeocoded");
     if (geocoded) geocoded.value = "all";
+    document.getElementById("filterProperty")?.remove();
     form?.submit();
   });
 }

@@ -44,7 +44,7 @@ class Menu
     {
         return match ($chave) {
             'People', 'Consolidacao', 'Revisao', 'Celulas', 'Groups', 'SundaySchool' => gettext('Pessoas'),
-            'Rede', 'Ministries', 'Events', 'Calendar' => gettext('Ministérios e escalas'),
+            'Rede', 'Ministries', 'Events', 'Calendar', 'Places' => gettext('Ministérios e escalas'),
             'Site' => gettext('Site'),
             'Questionarios' => gettext('Pesquisas'),
             'Communication' => gettext('Comunicação'),
@@ -81,6 +81,7 @@ class Menu
             'Ministries'   => self::getMinistriesMenu($currentUser, $isVolunteerCoordinator),
             'Events'       => self::getEventsMenu($currentUser->isAddEventEnabled(), $canViewEvents, $currentUser->canWriteEvents()),
             'Calendar'     => self::getCalendarMenu($canViewEvents),
+            'Places'       => new MenuItem(gettext('Places'), 'locations/', $currentUser->isManagePlacesEnabled(), 'fa-location-dot'),
             'Site'         => self::getSiteMenu($currentUser->isEditarSiteEnabled()),
             'Questionarios' => new MenuItem(gettext('Questionários'), 'v2/questionarios', $currentUser->isPesquisasEnabled(), 'fa-clipboard-question'),
             'Communication' => self::getCommunicationMenu($currentUser->isEmailEnabled(), $isAdmin),
@@ -183,11 +184,11 @@ class Menu
     {
         $peopleMenu = new MenuItem(gettext('People'), '', true, 'fa-people-group');
         $peopleMenu->addSubMenu(new MenuItem(gettext('Dashboard'), 'people/dashboard', true, 'fa-gauge'));
-        $peopleMenu->addSubMenu(new MenuItem(gettext('Add New Person'), 'PersonEditor.php', $isAddRecordsEnabled, 'fa-user-plus'));
+        $peopleMenu->addSubMenu(new MenuItem(gettext('Add New Person'), 'people/person/new', $isAddRecordsEnabled, 'fa-user-plus'));
         $peopleMenu->addSubMenu(new MenuItem(gettext('Person Listing'), 'people/list', true, 'fa-person-half-dress'));
         $peopleMenu->addSubMenu(new MenuItem(gettext('Filtros de pessoas'), 'v2/pessoas/filtros', true, 'fa-filter'));
         $peopleMenu->addSubMenu(new MenuItem(gettext('Photo Directory'), 'people/photos', true, 'fa-images'));
-        $peopleMenu->addSubMenu(new MenuItem(gettext('Add New Family'), 'FamilyEditor.php', $isAddRecordsEnabled, 'fa-people-roof'));
+        $peopleMenu->addSubMenu(new MenuItem(gettext('Add New Family'), 'people/family/wizard', $isAddRecordsEnabled, 'fa-people-roof'));
         $peopleMenu->addSubMenu(new MenuItem(gettext('Family Listing'), 'people/family', true, 'fa-people-roof'));
         $peopleMenu->addSubMenu(new MenuItem(gettext('Family Map'), 'people/map', true, 'fa-map'));
         $selfRegisterItem = new MenuItem(gettext('Self Registrations'), 'people/self-register', true, 'fa-user-clock');

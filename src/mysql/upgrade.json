@@ -1,116 +1,646 @@
 {
   "consolidated-pre-6.0.0": {
-    "versions": ["1.2.14", "1.3.0", "1.3.1", "1.3.2"],
-    "scripts": ["/mysql/upgrade/pre-6.0.0-consolidated.sql", "/mysql/upgrade/2.9.0-InnoDB.php"],
+    "versions": [
+      "1.2.14",
+      "1.3.0",
+      "1.3.1",
+      "1.3.2"
+    ],
+    "scripts": [
+      "/mysql/upgrade/pre-6.0.0-consolidated.sql",
+      "/mysql/upgrade/2.9.0-InnoDB.php"
+    ],
+    "dbVersion": "6.0.0"
+  },
+  "pre-2.1.0": {
+    "versions": [
+      "2.0.0",
+      "2.0.1"
+    ],
+    "scripts": [
+      "/mysql/upgrade/2.1.0.sql"
+    ],
+    "dbVersion": "2.1.0"
+  },
+  "pre-2.1.3": {
+    "versions": [
+      "2.1.0",
+      "2.1.1",
+      "2.1.2"
+    ],
+    "scripts": [
+      "/mysql/upgrade/2.1.3.sql"
+    ],
+    "dbVersion": "2.1.3"
+  },
+  "pre-2.1.8": {
+    "versions": [
+      "2.1.3",
+      "2.1.4",
+      "2.1.5",
+      "2.1.6",
+      "2.1.7"
+    ],
+    "scripts": [
+      "/mysql/upgrade/2.1.8.sql"
+    ],
+    "dbVersion": "2.1.8"
+  },
+  "pre-2.2.0": {
+    "versions": [
+      "2.1.8",
+      "2.1.9",
+      "2.1.10",
+      "2.1.11"
+    ],
+    "scripts": [
+      "/mysql/upgrade/2.2.0.sql"
+    ],
+    "dbVersion": "2.2.0"
+  },
+  "pre-2.3.0": {
+    "versions": [
+      "2.2.0",
+      "2.2.1",
+      "2.2.2",
+      "2.2.3",
+      "2.2.4"
+    ],
+    "scripts": [
+      "/mysql/upgrade/2.3.0.sql"
+    ],
+    "dbVersion": "2.3.0"
+  },
+  "pre-2.4.0": {
+    "versions": [
+      "2.3.0",
+      "2.3.1",
+      "2.3.2",
+      "2.3.3",
+      "2.3.4",
+      "2.3.5"
+    ],
+    "scripts": [
+      "/mysql/upgrade/2.4.0.sql"
+    ],
+    "dbVersion": "2.4.0"
+  },
+  "pre-2.5.0": {
+    "versions": [
+      "2.4.0",
+      "2.4.1",
+      "2.4.2",
+      "2.4.3",
+      "2.4.4"
+    ],
+    "scripts": [
+      "/mysql/upgrade/2.5.0.sql"
+    ],
+    "dbVersion": "2.5.0"
+  },
+  "pre-2.6.0": {
+    "versions": [
+      "2.5.0",
+      "2.5.1",
+      "2.5.2"
+    ],
+    "scripts": [
+      "/mysql/upgrade/2.6.0.sql"
+    ],
+    "dbVersion": "2.6.0"
+  },
+  "pre-2.7.0": {
+    "versions": [
+      "2.6.0",
+      "2.6.1",
+      "2.6.2",
+      "2.6.3"
+    ],
+    "scripts": [
+      "/mysql/upgrade/2.7.0.sql"
+    ],
+    "dbVersion": "2.7.0"
+  },
+  "pre-2.8.0": {
+    "versions": [
+      "2.7.0",
+      "2.7.1",
+      "2.7.2",
+      "2.7.3",
+      "2.7.4",
+      "2.7.5"
+    ],
+    "scripts": [
+      "/mysql/upgrade/2.8.0.sql"
+    ],
+    "dbVersion": "2.8.0"
+  },
+  "pre-2.9.0": {
+    "versions": [
+      "2.8.0",
+      "2.8.1",
+      "2.8.2",
+      "2.8.3",
+      "2.8.4",
+      "2.8.5",
+      "2.8.6",
+      "2.8.7",
+      "2.8.8",
+      "2.8.9",
+      "2.8.10",
+      "2.8.11",
+      "2.8.12",
+      "2.8.13",
+      "2.8.14",
+      "2.8.15"
+    ],
+    "scripts": [
+      "/mysql/upgrade/2.9.0.sql",
+      "/mysql/upgrade/2.9.0-InnoDB.php"
+    ],
+    "dbVersion": "2.9.0"
+  },
+  "pre-2.10.0": {
+    "versions": [
+      "2.9.0",
+      "2.9.1",
+      "2.9.2",
+      "2.9.3",
+      "2.9.4"
+    ],
+    "scripts": [
+      "/mysql/upgrade/2.10.0.sql"
+    ],
+    "dbVersion": "2.10.0"
+  },
+  "pre-3.0.0": {
+    "versions": [
+      "2.10.0",
+      "2.10.1",
+      "2.10.2",
+      "2.10.3",
+      "2.10.4"
+    ],
+    "scripts": [
+      "/mysql/upgrade/3.0.0.sql",
+      "/mysql/upgrade/3.0.0-calendars.sql"
+    ],
+    "dbVersion": "3.0.0"
+  },
+  "pre-3.4.0": {
+    "versions": [
+      "3.0.0",
+      "3.0.1",
+      "3.0.2",
+      "3.0.3",
+      "3.0.4",
+      "3.0.5",
+      "3.0.6",
+      "3.0.7",
+      "3.0.8",
+      "3.0.9",
+      "3.0.10",
+      "3.0.11",
+      "3.0.12",
+      "3.0.13",
+      "3.1.0",
+      "3.1.1",
+      "3.1.2",
+      "3.2.0",
+      "3.2.1",
+      "3.2.2",
+      "3.2.3",
+      "3.2.4",
+      "3.2.5",
+      "3.3.0",
+      "3.3.1",
+      "3.3.2"
+    ],
+    "scripts": [
+      "/mysql/upgrade/3.4.0.sql"
+    ],
+    "dbVersion": "3.4.0"
+  },
+  "pre-3.5.0": {
+    "versions": [
+      "3.4.0"
+    ],
+    "scripts": [
+      "/mysql/upgrade/3.5.0.sql",
+      "/mysql/upgrade/3.5.0.php"
+    ],
+    "dbVersion": "3.5.0"
+  },
+  "pre-4.0.0": {
+    "versions": [
+      "3.5.0",
+      "3.5.1",
+      "3.5.2",
+      "3.5.3",
+      "3.5.4",
+      "3.5.5"
+    ],
+    "scripts": [
+      "/mysql/upgrade/4.0.0-TwoFactorAuth.sql"
+    ],
+    "dbVersion": "4.0.0"
+  },
+  "pre-4.1.0": {
+    "versions": [
+      "4.0.0",
+      "4.0.1",
+      "4.0.2",
+      "4.0.3",
+      "4.0.4",
+      "4.0.5"
+    ],
+    "scripts": [
+      "/mysql/upgrade/4.1.0-cleanup.sql"
+    ],
+    "dbVersion": "4.1.0"
+  },
+  "pre-4.2.0": {
+    "versions": [
+      "4.1.0",
+      "4.1.1",
+      "4.1.2",
+      "4.1.3",
+      "4.1.4",
+      "4.1.5"
+    ],
+    "scripts": [
+      "/mysql/upgrade/4.2.0-perms.sql"
+    ],
+    "dbVersion": "4.2.0"
+  },
+  "pre-4.3.0": {
+    "versions": [
+      "4.2.0",
+      "4.2.1",
+      "4.2.2",
+      "4.2.3"
+    ],
+    "scripts": [
+      "/mysql/upgrade/4.3.0-usersettings.sql"
+    ],
+    "dbVersion": "4.3.0"
+  },
+  "pre-4.4.0": {
+    "versions": [
+      "4.3.0",
+      "4.3.1",
+      "4.3.2"
+    ],
+    "scripts": [
+      "/mysql/upgrade/4.4.0-FB.sql"
+    ],
+    "dbVersion": "4.4.0"
+  },
+  "pre-4.5.0": {
+    "versions": [
+      "4.4.0",
+      "4.4.1",
+      "4.4.2",
+      "4.4.3",
+      "4.4.4",
+      "4.4.5"
+    ],
+    "scripts": [],
+    "dbVersion": "4.5.0"
+  },
+  "pre-5.0.0": {
+    "versions": [
+      "4.5.0",
+      "4.5.1",
+      "4.5.2",
+      "4.5.3",
+      "4.5.4"
+    ],
+    "scripts": [],
+    "dbVersion": "5.0.0"
+  },
+  "pre-5.1.0": {
+    "versions": [
+      "5.0.0",
+      "5.0.1",
+      "5.0.2",
+      "5.0.3",
+      "5.0.4",
+      "5.0.5"
+    ],
+    "scripts": [
+      "/mysql/upgrade/5.1.0.sql"
+    ],
+    "dbVersion": "5.1.0"
+  },
+  "pre-5.3.0": {
+    "versions": [
+      "5.1.0",
+      "5.1.1",
+      "5.2.0",
+      "5.2.1",
+      "5.2.2",
+      "5.2.3"
+    ],
+    "scripts": [
+      "/mysql/upgrade/5.3.0.sql"
+    ],
+    "dbVersion": "5.3.0"
+  },
+  "pre-5.3.1": {
+    "versions": [
+      "5.3.0"
+    ],
+    "scripts": [
+      "/mysql/upgrade/5.3.1.sql"
+    ],
+    "dbVersion": "5.3.1"
+  },
+  "pre-5.7.0": {
+    "versions": [
+      "5.3.1",
+      "5.4.0",
+      "5.4.1",
+      "5.4.2",
+      "5.4.3",
+      "5.5.0",
+      "5.6.0"
+    ],
+    "scripts": [
+      "/mysql/upgrade/5.7.0.sql"
+    ],
+    "dbVersion": "5.7.0"
+  },
+  "pre-5.8.0": {
+    "versions": [
+      "5.7.0"
+    ],
+    "scripts": [
+      "/mysql/upgrade/5.8.0.sql"
+    ],
+    "dbVersion": "5.8.0"
+  },
+  "pre-5.9.0": {
+    "versions": [
+      "5.8.0"
+    ],
+    "scripts": [
+      "/mysql/upgrade/5.9.0.sql"
+    ],
+    "dbVersion": "5.9.0"
+  },
+  "pre-6.0.0": {
+    "versions": [
+      "5.9.0",
+      "5.9.1",
+      "5.9.2",
+      "5.9.3",
+      "5.10.0",
+      "5.10.1",
+      "5.11.0",
+      "5.12.0",
+      "5.13.0",
+      "5.14.0",
+      "5.15.0",
+      "5.16.0",
+      "5.17.0",
+      "5.18.0",
+      "5.19.0",
+      "5.20.0",
+      "5.21.0",
+      "5.22.0",
+      "5.22.1"
+    ],
+    "scripts": [
+      "/mysql/upgrade/6.0.0.sql"
+    ],
     "dbVersion": "6.0.0"
   },
   "pre-6.2.0": {
-    "versions": ["6.0.0", "6.0.1", "6.0.2", "6.1.0"],
-    "scripts": ["/mysql/upgrade/6.2.0.sql"],
+    "versions": [
+      "6.0.0",
+      "6.0.1",
+      "6.0.2",
+      "6.1.0"
+    ],
+    "scripts": [
+      "/mysql/upgrade/6.2.0.sql"
+    ],
     "dbVersion": "6.2.0"
   },
   "pre-6.3.0": {
-    "versions": ["6.2.0"],
-    "scripts": ["/mysql/upgrade/6.3.0.sql"],
+    "versions": [
+      "6.2.0"
+    ],
+    "scripts": [
+      "/mysql/upgrade/6.3.0.sql"
+    ],
     "dbVersion": "6.3.0"
   },
   "pre-6.5.0": {
-    "versions": ["6.3.0", "6.4.0"],
-    "scripts": ["/mysql/upgrade/6.5.0.sql"],
+    "versions": [
+      "6.3.0",
+      "6.4.0"
+    ],
+    "scripts": [
+      "/mysql/upgrade/6.5.0.sql"
+    ],
     "dbVersion": "6.5.0"
   },
   "pre-6.6.0": {
-    "versions": ["6.5.0", "6.5.1", "6.5.2", "6.5.3", "6.5.4"],
-    "scripts": ["/mysql/upgrade/6.6.0.php", "/mysql/upgrade/6.6.0.sql"],
+    "versions": [
+      "6.5.0",
+      "6.5.1",
+      "6.5.2",
+      "6.5.3",
+      "6.5.4"
+    ],
+    "scripts": [
+      "/mysql/upgrade/6.6.0.php",
+      "/mysql/upgrade/6.6.0.sql"
+    ],
     "dbVersion": "6.6.0"
   },
   "pre-6.7.0": {
-    "versions": ["6.6.0", "6.6.1"],
-    "scripts": ["/mysql/upgrade/6.7.0.sql"],
+    "versions": [
+      "6.6.0",
+      "6.6.1"
+    ],
+    "scripts": [
+      "/mysql/upgrade/6.7.0.sql"
+    ],
     "dbVersion": "6.7.0"
   },
   "pre-7.0.0": {
-    "versions": ["6.7.0", "6.7.1", "6.7.2", "6.7.3", "6.8.0", "6.8.1"],
-    "scripts": ["/mysql/upgrade/7.0.0.sql"],
+    "versions": [
+      "6.7.0",
+      "6.7.1",
+      "6.7.2",
+      "6.7.3",
+      "6.8.0",
+      "6.8.1"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.0.0.sql"
+    ],
     "dbVersion": "7.0.0"
   },
   "pre-7.0.2": {
-    "versions": ["7.0.0", "7.0.1"],
-    "scripts": ["/mysql/upgrade/7.0.2-2fa.sql"],
+    "versions": [
+      "7.0.0",
+      "7.0.1"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.0.2-2fa.sql"
+    ],
     "dbVersion": "7.0.2"
   },
   "pre-7.1.0": {
-    "versions": ["7.0.2", "7.0.3", "7.0.4", "7.0.5"],
-    "scripts": ["/mysql/upgrade/7.1.0-config.sql"],
+    "versions": [
+      "7.0.2",
+      "7.0.3",
+      "7.0.4",
+      "7.0.5"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.1.0-config.sql"
+    ],
     "dbVersion": "7.1.0"
   },
   "pre-7.2.0": {
-    "versions": ["7.1.0", "7.1.1", "7.1.2"],
-    "scripts": ["/mysql/upgrade/7.2.0.sql"],
+    "versions": [
+      "7.1.0",
+      "7.1.1",
+      "7.1.2"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.2.0.sql"
+    ],
     "dbVersion": "7.2.0"
   },
   "pre-7.3.1": {
-    "versions": ["7.2.0", "7.2.1", "7.2.2", "7.2.3", "7.3.0"],
-    "scripts": ["/mysql/upgrade/7.3.1-cleanup.sql"],
+    "versions": [
+      "7.2.0",
+      "7.2.1",
+      "7.2.2",
+      "7.2.3",
+      "7.3.0"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.3.1-cleanup.sql"
+    ],
     "dbVersion": "7.3.1"
   },
   "pre-7.4.1": {
-    "versions": ["7.3.1", "7.3.2", "7.3.3", "7.4.0"],
-    "scripts": ["/mysql/upgrade/7.4.2-editself-exclusive.sql"],
+    "versions": [
+      "7.3.1",
+      "7.3.2",
+      "7.3.3",
+      "7.4.0"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.4.2-editself-exclusive.sql"
+    ],
     "dbVersion": "7.4.1"
   },
   "pre-7.4.3": {
-    "versions": ["7.4.1", "7.4.2"],
-    "scripts": ["/mysql/upgrade/7.4.3.sql"],
+    "versions": [
+      "7.4.1",
+      "7.4.2"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.4.3.sql"
+    ],
     "dbVersion": "7.4.3"
   },
   "pre-7.5.0": {
-    "versions": ["7.4.3"],
-    "scripts": ["/mysql/upgrade/7.5.0-fundraiser-fields.sql"],
+    "versions": [
+      "7.4.3"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.5.0-fundraiser-fields.sql"
+    ],
     "dbVersion": "7.5.0"
   },
   "pre-7.5.1": {
-    "versions": ["7.5.0"],
-    "scripts": ["/mysql/upgrade/7.5.1-remove-sMailtoDelimiter.sql"],
+    "versions": [
+      "7.5.0"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.5.1-remove-sMailtoDelimiter.sql"
+    ],
     "dbVersion": "7.5.1"
   },
   "pre-7.6.0": {
-    "versions": ["7.5.1"],
-    "scripts": ["/mysql/upgrade/7.6.0.sql"],
+    "versions": [
+      "7.5.1"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.6.0.sql"
+    ],
     "dbVersion": "7.6.0"
   },
   "pre-7.6.1": {
-    "versions": ["7.6.0"],
-    "scripts": ["/mysql/upgrade/7.6.1-add-anniversary-queries.sql"],
+    "versions": [
+      "7.6.0"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.6.1-add-anniversary-queries.sql"
+    ],
     "dbVersion": "7.6.1"
   },
   "pre-7.6.2": {
-    "versions": ["7.6.1"],
-    "scripts": ["/mysql/upgrade/7.6.2-add-missing-fk-indexes.sql"],
+    "versions": [
+      "7.6.1"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.6.2-add-missing-fk-indexes.sql"
+    ],
     "dbVersion": "7.6.2"
   },
   "pre-7.6.4": {
-    "versions": ["7.6.2", "7.6.3"],
-    "scripts": ["/mysql/upgrade/7.6.4-pledge-denominations.sql"],
+    "versions": [
+      "7.6.2",
+      "7.6.3"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.6.4-pledge-denominations.sql"
+    ],
     "dbVersion": "7.6.4"
   },
   "pre-7.7.0": {
-    "versions": ["7.6.4"],
-    "scripts": ["/mysql/upgrade/7.7.0.sql"],
+    "versions": [
+      "7.6.4"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.7.0.sql"
+    ],
     "dbVersion": "7.7.0"
   },
   "pre-7.8.0": {
-    "versions": ["7.7.0", "7.7.1"],
-    "scripts": ["/mysql/upgrade/7.8.0.sql"],
+    "versions": [
+      "7.7.0",
+      "7.7.1"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.8.0.sql"
+    ],
     "dbVersion": "7.8.0"
   },
   "pre-7.8.1": {
-    "versions": ["7.8.0"],
-    "scripts": ["/mysql/upgrade/7.8.1.sql", "/mysql/upgrade/7.8.1.php"],
+    "versions": [
+      "7.8.0"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.8.1.sql",
+      "/mysql/upgrade/7.8.1.php"
+    ],
     "dbVersion": "7.8.1"
   },
   "pre-7.8.2": {
-    "versions": ["7.8.1"],
+    "versions": [
+      "7.8.1"
+    ],
     "scripts": [
       "/mysql/upgrade/7.8.2.sql",
       "/mysql/upgrade/7.8.2-pledge-groupkey-index.sql",
@@ -119,12 +649,19 @@
     "dbVersion": "7.8.2"
   },
   "pre-7.8.3": {
-    "versions": ["7.8.2"],
-    "scripts": ["/mysql/upgrade/7.8.3.sql", "/mysql/upgrade/7.8.3-member-sign-in.sql"],
+    "versions": [
+      "7.8.2"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.8.3.sql",
+      "/mysql/upgrade/7.8.3-member-sign-in.sql"
+    ],
     "dbVersion": "7.8.3"
   },
   "pre-7.8.4": {
-    "versions": ["7.8.3"],
+    "versions": [
+      "7.8.3"
+    ],
     "scripts": [
       "/mysql/upgrade/7.8.4-person-coordinates.sql",
       "/mysql/upgrade/7.8.4-verify-tokens.sql",
@@ -133,7 +670,9 @@
     "dbVersion": "7.8.4"
   },
   "pre-7.8.5": {
-    "versions": ["7.8.4"],
+    "versions": [
+      "7.8.4"
+    ],
     "scripts": [
       "/mysql/upgrade/7.8.5-user-settings-cascade.sql",
       "/mysql/upgrade/7.8.5-giving-statement-wording.sql",
@@ -143,7 +682,9 @@
     "dbVersion": "7.8.5"
   },
   "pre-7.8.6": {
-    "versions": ["7.8.5"],
+    "versions": [
+      "7.8.5"
+    ],
     "scripts": [
       "/mysql/upgrade/7.8.6-remove-event-notes.sql",
       "/mysql/upgrade/7.8.6-per-user-2fa.sql",
@@ -153,7 +694,9 @@
     "dbVersion": "7.8.6"
   },
   "pre-7.8.7": {
-    "versions": ["7.8.6"],
+    "versions": [
+      "7.8.6"
+    ],
     "scripts": [
       "/mysql/upgrade/7.8.7-recurring-pledges.sql",
       "/mysql/upgrade/7.8.7-remaining-utf8mb4.sql",
@@ -162,12 +705,19 @@
     "dbVersion": "7.8.7"
   },
   "pre-7.8.8": {
-    "versions": ["7.8.7"],
-    "scripts": ["/mysql/upgrade/7.8.8-role-tables.sql", "/mysql/upgrade/7.8.8-telemetry-tiers.sql"],
+    "versions": [
+      "7.8.7"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.8.8-role-tables.sql",
+      "/mysql/upgrade/7.8.8-telemetry-tiers.sql"
+    ],
     "dbVersion": "7.8.8"
   },
-  "current": {
-    "versions": ["7.8.8"],
+  "pre-7.9.0": {
+    "versions": [
+      "7.8.8"
+    ],
     "scripts": [
       "/mysql/upgrade/7.9.0-drop-fam-email.sql",
       "/mysql/upgrade/7.9.0-person-external-id.sql",
@@ -185,238 +735,442 @@
     "dbVersion": "7.9.0"
   },
   "sara-7.9.0.1": {
-    "versions": ["7.9.0"],
-    "scripts": ["/mysql/upgrade/7.9.0.1-sara-igrejas.sql"],
+    "versions": [
+      "7.9.0"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.9.0.1-sara-igrejas.sql"
+    ],
     "dbVersion": "7.9.0.1"
   },
   "sara-7.9.0.2": {
-    "versions": ["7.9.0.1"],
-    "scripts": ["/mysql/upgrade/7.9.0.2-sara-cpf-lgpd.sql"],
+    "versions": [
+      "7.9.0.1"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.9.0.2-sara-cpf-lgpd.sql"
+    ],
     "dbVersion": "7.9.0.2"
   },
   "sara-7.9.0.3": {
-    "versions": ["7.9.0.2"],
-    "scripts": ["/mysql/upgrade/7.9.0.3-sara-igreja-cor.sql"],
+    "versions": [
+      "7.9.0.2"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.9.0.3-sara-igreja-cor.sql"
+    ],
     "dbVersion": "7.9.0.3"
   },
   "sara-7.9.0.4": {
-    "versions": ["7.9.0.3"],
-    "scripts": ["/mysql/upgrade/7.9.0.4-sara-conflitos-escala.sql"],
+    "versions": [
+      "7.9.0.3"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.9.0.4-sara-conflitos-escala.sql"
+    ],
     "dbVersion": "7.9.0.4"
   },
   "sara-7.9.0.5": {
-    "versions": ["7.9.0.4"],
-    "scripts": ["/mysql/upgrade/7.9.0.5-sara-site.sql"],
+    "versions": [
+      "7.9.0.4"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.9.0.5-sara-site.sql"
+    ],
     "dbVersion": "7.9.0.5"
   },
   "sara-7.9.0.6": {
-    "versions": ["7.9.0.5"],
-    "scripts": ["/mysql/upgrade/7.9.0.6-sara-midia.sql"],
+    "versions": [
+      "7.9.0.5"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.9.0.6-sara-midia.sql"
+    ],
     "dbVersion": "7.9.0.6"
   },
   "sara-7.9.0.7": {
-    "versions": ["7.9.0.6"],
-    "scripts": ["/mysql/upgrade/7.9.0.7-sara-site-aparencia.sql"],
+    "versions": [
+      "7.9.0.6"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.9.0.7-sara-site-aparencia.sql"
+    ],
     "dbVersion": "7.9.0.7"
   },
   "sara-7.9.0.8": {
-    "versions": ["7.9.0.7"],
-    "scripts": ["/mysql/upgrade/7.9.0.8-sara-blog.sql"],
+    "versions": [
+      "7.9.0.7"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.9.0.8-sara-blog.sql"
+    ],
     "dbVersion": "7.9.0.8"
   },
   "sara-7.9.0.9": {
-    "versions": ["7.9.0.8"],
-    "scripts": ["/mysql/upgrade/7.9.0.9-sara-pregacoes.sql"],
+    "versions": [
+      "7.9.0.8"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.9.0.9-sara-pregacoes.sql"
+    ],
     "dbVersion": "7.9.0.9"
   },
   "sara-7.9.0.10": {
-    "versions": ["7.9.0.9"],
-    "scripts": ["/mysql/upgrade/7.9.0.10-sara-formularios.sql"],
+    "versions": [
+      "7.9.0.9"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.9.0.10-sara-formularios.sql"
+    ],
     "dbVersion": "7.9.0.10"
   },
   "sara-7.9.0.11": {
-    "versions": ["7.9.0.10"],
-    "scripts": ["/mysql/upgrade/7.9.0.11-sara-versoes.sql"],
+    "versions": [
+      "7.9.0.10"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.9.0.11-sara-versoes.sql"
+    ],
     "dbVersion": "7.9.0.11"
   },
   "sara-7.9.0.12": {
-    "versions": ["7.9.0.11"],
-    "scripts": ["/mysql/upgrade/7.9.0.12-sara-filtros.sql"],
+    "versions": [
+      "7.9.0.11"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.9.0.12-sara-filtros.sql"
+    ],
     "dbVersion": "7.9.0.12"
   },
   "sara-7.9.0.13": {
-    "versions": ["7.9.0.12"],
-    "scripts": ["/mysql/upgrade/7.9.0.13-sara-questionarios.sql"],
+    "versions": [
+      "7.9.0.12"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.9.0.13-sara-questionarios.sql"
+    ],
     "dbVersion": "7.9.0.13"
   },
   "sara-7.9.0.14": {
-    "versions": ["7.9.0.13"],
-    "scripts": ["/mysql/upgrade/7.9.0.14-sara-push.sql"],
+    "versions": [
+      "7.9.0.13"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.9.0.14-sara-push.sql"
+    ],
     "dbVersion": "7.9.0.14"
   },
   "sara-7.9.0.15": {
-    "versions": ["7.9.0.14"],
-    "scripts": ["/mysql/upgrade/7.9.0.15-sara-whatsapp.sql"],
+    "versions": [
+      "7.9.0.14"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.9.0.15-sara-whatsapp.sql"
+    ],
     "dbVersion": "7.9.0.15"
   },
   "sara-7.9.0.16": {
-    "versions": ["7.9.0.15"],
-    "scripts": ["/mysql/upgrade/7.9.0.16-sara-consolidacao.sql"],
+    "versions": [
+      "7.9.0.15"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.9.0.16-sara-consolidacao.sql"
+    ],
     "dbVersion": "7.9.0.16"
   },
   "sara-7.9.0.17": {
-    "versions": ["7.9.0.16"],
-    "scripts": ["/mysql/upgrade/7.9.0.17-sara-celulas.sql"],
+    "versions": [
+      "7.9.0.16"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.9.0.17-sara-celulas.sql"
+    ],
     "dbVersion": "7.9.0.17"
   },
   "sara-7.9.0.18": {
-    "versions": ["7.9.0.17"],
-    "scripts": ["/mysql/upgrade/7.9.0.18-sara-celulas-no-site.sql"],
+    "versions": [
+      "7.9.0.17"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.9.0.18-sara-celulas-no-site.sql"
+    ],
     "dbVersion": "7.9.0.18"
   },
   "sara-7.9.0.19": {
-    "versions": ["7.9.0.18"],
-    "scripts": ["/mysql/upgrade/7.9.0.19-sara-contribuicoes.sql"],
+    "versions": [
+      "7.9.0.18"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.9.0.19-sara-contribuicoes.sql"
+    ],
     "dbVersion": "7.9.0.19"
   },
   "sara-7.9.0.20": {
-    "versions": ["7.9.0.19"],
-    "scripts": ["/mysql/upgrade/7.9.0.20-sara-inscricoes.sql"],
+    "versions": [
+      "7.9.0.19"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.9.0.20-sara-inscricoes.sql"
+    ],
     "dbVersion": "7.9.0.20"
   },
   "sara-7.9.0.21": {
-    "versions": ["7.9.0.20"],
-    "scripts": ["/mysql/upgrade/7.9.0.21-sara-checkin-infantil.sql"],
+    "versions": [
+      "7.9.0.20"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.9.0.21-sara-checkin-infantil.sql"
+    ],
     "dbVersion": "7.9.0.21"
   },
   "sara-7.9.0.22": {
-    "versions": ["7.9.0.21"],
-    "scripts": ["/mysql/upgrade/7.9.0.22-sara-louvor.sql"],
+    "versions": [
+      "7.9.0.21"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.9.0.22-sara-louvor.sql"
+    ],
     "dbVersion": "7.9.0.22"
   },
   "sara-7.9.0.23": {
-    "versions": ["7.9.0.22"],
-    "scripts": ["/mysql/upgrade/7.9.0.23-sara-recursos.sql"],
+    "versions": [
+      "7.9.0.22"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.9.0.23-sara-recursos.sql"
+    ],
     "dbVersion": "7.9.0.23"
   },
   "sara-7.9.0.24": {
-    "versions": ["7.9.0.23"],
-    "scripts": ["/mysql/upgrade/7.9.0.24-sara-discipulado.sql"],
+    "versions": [
+      "7.9.0.23"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.9.0.24-sara-discipulado.sql"
+    ],
     "dbVersion": "7.9.0.24"
   },
   "sara-7.9.0.25": {
-    "versions": ["7.9.0.24"],
-    "scripts": ["/mysql/upgrade/7.9.0.25-sara-oracao.sql"],
+    "versions": [
+      "7.9.0.24"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.9.0.25-sara-oracao.sql"
+    ],
     "dbVersion": "7.9.0.25"
   },
   "sara-7.9.0.26": {
-    "versions": ["7.9.0.25"],
-    "scripts": ["/mysql/upgrade/7.9.0.26-sara-gabinete.sql"],
+    "versions": [
+      "7.9.0.25"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.9.0.26-sara-gabinete.sql"
+    ],
     "dbVersion": "7.9.0.26"
   },
   "sara-7.9.0.27": {
-    "versions": ["7.9.0.26"],
-    "scripts": ["/mysql/upgrade/7.9.0.27-sara-financeiro.sql"],
+    "versions": [
+      "7.9.0.26"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.9.0.27-sara-financeiro.sql"
+    ],
     "dbVersion": "7.9.0.27"
   },
   "sara-7.9.0.28": {
-    "versions": ["7.9.0.27"],
-    "scripts": ["/mysql/upgrade/7.9.0.28-sara-lgpd.sql"],
+    "versions": [
+      "7.9.0.27"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.9.0.28-sara-lgpd.sql"
+    ],
     "dbVersion": "7.9.0.28"
   },
   "sara-7.9.0.29": {
-    "versions": ["7.9.0.28"],
-    "scripts": ["/mysql/upgrade/7.9.0.29-sara-papeis.sql"],
+    "versions": [
+      "7.9.0.28"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.9.0.29-sara-papeis.sql"
+    ],
     "dbVersion": "7.9.0.29"
   },
   "sara-7.9.0.30": {
-    "versions": ["7.9.0.29"],
-    "scripts": ["/mysql/upgrade/7.9.0.30-sara-cantina.sql"],
+    "versions": [
+      "7.9.0.29"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.9.0.30-sara-cantina.sql"
+    ],
     "dbVersion": "7.9.0.30"
   },
   "sara-7.9.0.31": {
-    "versions": ["7.9.0.30"],
-    "scripts": ["/mysql/upgrade/7.9.0.31-sara-cantina-dia.sql"],
+    "versions": [
+      "7.9.0.30"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.9.0.31-sara-cantina-dia.sql"
+    ],
     "dbVersion": "7.9.0.31"
   },
   "sara-7.9.0.32": {
-    "versions": ["7.9.0.31"],
-    "scripts": ["/mysql/upgrade/7.9.0.32-sara-cantina-venda.sql"],
+    "versions": [
+      "7.9.0.31"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.9.0.32-sara-cantina-venda.sql"
+    ],
     "dbVersion": "7.9.0.32"
   },
   "sara-7.9.0.33": {
-    "versions": ["7.9.0.32"],
-    "scripts": ["/mysql/upgrade/7.9.0.33-sara-cantina-fiado.sql"],
+    "versions": [
+      "7.9.0.32"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.9.0.33-sara-cantina-fiado.sql"
+    ],
     "dbVersion": "7.9.0.33"
   },
   "sara-7.9.0.34": {
-    "versions": ["7.9.0.33"],
-    "scripts": ["/mysql/upgrade/7.9.0.34-sara-cantina-pedidos.sql"],
+    "versions": [
+      "7.9.0.33"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.9.0.34-sara-cantina-pedidos.sql"
+    ],
     "dbVersion": "7.9.0.34"
   },
   "sara-7.9.0.35": {
-    "versions": ["7.9.0.34"],
-    "scripts": ["/mysql/upgrade/7.9.0.35-sara-rede-discipulado.sql"],
+    "versions": [
+      "7.9.0.34"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.9.0.35-sara-rede-discipulado.sql"
+    ],
     "dbVersion": "7.9.0.35"
   },
   "sara-7.9.0.36": {
-    "versions": ["7.9.0.35"],
-    "scripts": ["/mysql/upgrade/7.9.0.36-sara-cantina-lider.sql"],
+    "versions": [
+      "7.9.0.35"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.9.0.36-sara-cantina-lider.sql"
+    ],
     "dbVersion": "7.9.0.36"
   },
   "sara-7.9.0.37": {
-    "versions": ["7.9.0.36"],
-    "scripts": ["/mysql/upgrade/7.9.0.37-sara-sem-mudanca-de-banco.sql"],
+    "versions": [
+      "7.9.0.36"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.9.0.37-sara-sem-mudanca-de-banco.sql"
+    ],
     "dbVersion": "7.9.0.37"
   },
   "sara-7.9.0.38": {
-    "versions": ["7.9.0.37"],
-    "scripts": ["/mysql/upgrade/7.9.0.38-sara-sem-mudanca-de-banco.sql"],
+    "versions": [
+      "7.9.0.37"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.9.0.38-sara-sem-mudanca-de-banco.sql"
+    ],
     "dbVersion": "7.9.0.38"
   },
   "sara-7.9.0.39": {
-    "versions": ["7.9.0.38"],
-    "scripts": ["/mysql/upgrade/7.9.0.39-sara-equipes.sql"],
+    "versions": [
+      "7.9.0.38"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.9.0.39-sara-equipes.sql"
+    ],
     "dbVersion": "7.9.0.39"
   },
   "sara-7.9.0.40": {
-    "versions": ["7.9.0.39"],
-    "scripts": ["/mysql/upgrade/7.9.0.40-sara-sem-mudanca-de-banco.sql"],
+    "versions": [
+      "7.9.0.39"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.9.0.40-sara-sem-mudanca-de-banco.sql"
+    ],
     "dbVersion": "7.9.0.40"
   },
   "sara-7.9.0.41": {
-    "versions": ["7.9.0.40"],
-    "scripts": ["/mysql/upgrade/7.9.0.41-sara-sem-mudanca-de-banco.sql"],
+    "versions": [
+      "7.9.0.40"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.9.0.41-sara-sem-mudanca-de-banco.sql"
+    ],
     "dbVersion": "7.9.0.41"
   },
   "sara-7.9.0.42": {
-    "versions": ["7.9.0.41"],
-    "scripts": ["/mysql/upgrade/7.9.0.42-sara-sem-mudanca-de-banco.sql"],
+    "versions": [
+      "7.9.0.41"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.9.0.42-sara-sem-mudanca-de-banco.sql"
+    ],
     "dbVersion": "7.9.0.42"
   },
   "sara-7.9.0.43": {
-    "versions": ["7.9.0.42"],
-    "scripts": ["/mysql/upgrade/7.9.0.43-sara-sem-mudanca-de-banco.sql"],
+    "versions": [
+      "7.9.0.42"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.9.0.43-sara-sem-mudanca-de-banco.sql"
+    ],
     "dbVersion": "7.9.0.43"
   },
   "sara-7.9.0.44": {
-    "versions": ["7.9.0.43"],
-    "scripts": ["/mysql/upgrade/7.9.0.44-sara-igreja-dominio-e-financeiro.sql"],
+    "versions": [
+      "7.9.0.43"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.9.0.44-sara-igreja-dominio-e-financeiro.sql"
+    ],
     "dbVersion": "7.9.0.44"
   },
   "sara-7.9.0.45": {
-    "versions": ["7.9.0.44"],
-    "scripts": ["/mysql/upgrade/7.9.0.45-sara-sem-mudanca-de-banco.sql"],
+    "versions": [
+      "7.9.0.44"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.9.0.45-sara-sem-mudanca-de-banco.sql"
+    ],
     "dbVersion": "7.9.0.45"
   },
   "sara-7.9.0.46": {
-    "versions": ["7.9.0.45"],
-    "scripts": ["/mysql/upgrade/7.9.0.46-sara-assinaturas.sql"],
+    "versions": [
+      "7.9.0.45"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.9.0.46-sara-assinaturas.sql"
+    ],
     "dbVersion": "7.9.0.46"
   },
-  "sara-7.9.0.47": {
-    "versions": ["7.9.0.46"],
-    "scripts": ["/mysql/upgrade/7.9.0.47-sara-licencas-e-revisao.sql"],
-    "dbVersion": "7.9.0.47"
+  "sara-7.9.1.1": {
+    "versions": [
+      "7.9.1"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.9.1.1-sara-licencas-e-revisao.sql"
+    ],
+    "dbVersion": "7.9.1.1"
+  },
+  "current": {
+    "versions": [
+      "7.9.0.46"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.9.0-import-batches.sql",
+      "/mysql/upgrade/7.9.0-places-role.sql",
+      "/mysql/upgrade/7.9.0-event-places.sql",
+      "/mysql/upgrade/7.9.0-do-not-email.sql",
+      "/mysql/upgrade/7.9.0-canadian-receipt-register.sql",
+      "/mysql/upgrade/7.9.0-import-batch-report.sql",
+      "/mysql/upgrade/7.9.0-family-relationships.sql",
+      "/mysql/upgrade/7.9.1-portal-calendar-token-hash.sql"
+    ],
+    "dbVersion": "7.9.1"
   }
 }

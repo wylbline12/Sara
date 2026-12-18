@@ -22,6 +22,7 @@ class RestoreJob extends JobBase
 {
     private \SplFileInfo $RestoreFile;
     public array $Messages = [];
+    private bool $databaseReplaced = false;
 
     private function isIncomingFileFailed(): bool
     {
@@ -41,10 +42,11 @@ class RestoreJob extends JobBase
         $rawUploadedFile = $_FILES['restoreFile'];
         
         // Security: Validate file extension and MIME type before processing
-        $sanitizedFilename = $this->sanitizeUploadedFilename($rawUploadedFile['name']);
+        $backupExtension = $this->backupExtension($rawUploadedFile['name']);
         $this->validateUploadedFile($rawUploadedFile['tmp_name']);
         
-        $this->RestoreFile = new \SplFileInfo(sys_get_temp_dir() . '/' . $sanitizedFilename);
+        // The uploaded name is only used for its type; the staged copy gets a generated name.
+        $this->RestoreFile = new \SplFileInfo(sys_get_temp_dir() . '/churchcrm_restore_upload_' . bin2hex(random_bytes(8)) . '.' . $backupExtension);
         LoggerUtils::getAppLogger()->debug('Moving ' . $rawUploadedFile['tmp_name'] . ' to ' . $this->RestoreFile);
         move_uploaded_file($rawUploadedFile['tmp_name'], $this->RestoreFile);
         LoggerUtils::getAppLogger()->debug('File move complete');
@@ -55,24 +57,18 @@ class RestoreJob extends JobBase
     }
 
     /**
-     * Sanitize uploaded filename to prevent path traversal and malicious file uploads.
+     * The backup type the uploaded name ends with: sql, sql.gz or tar.gz.
      *
-     * @param string $filename The original filename from the upload
-     * @return string Sanitized filename
-     * @throws \Exception If the filename is invalid or has a disallowed extension
+     * @throws \Exception If the name ends with any other extension
      */
-    private function sanitizeUploadedFilename(string $filename): string
+    private function backupExtension(string $filename): string
     {
-        // Use basename to strip any path components (prevents path traversal)
-        $filename = basename($filename);
-        
-        // Validate against allowed backup file patterns (strict whitelist)
-        if (!preg_match('/^[\w\-\.]+\.(sql|sql\.gz|tar\.gz)(\.enc)?$/i', $filename)) {
+        if (!preg_match('/\.(sql|sql\.gz|tar\.gz)(\.enc)?$/i', $filename, $match)) {
             LoggerUtils::getAppLogger()->warning('Blocked invalid backup filename: ' . $filename);
-            throw new \Exception('Invalid backup file. Only .sql, .sql.gz, .tar.gz files (or the same with .enc) are allowed.', 400);
+            throw new \Exception(gettext('Invalid backup file. Only .sql, .sql.gz, .tar.gz files (or the same with .enc) are allowed.'), 400);
         }
-        
-        return $filename;
+
+        return strtolower($match[1] . ($match[2] ?? ''));
     }
 
     /**
@@ -90,10 +86,13 @@ class RestoreJob extends JobBase
             $mimeType = finfo_file($finfo, $tmpPath);
             
             // Allow common backup file MIME types
+            // Um backup cifrado (.enc) é binário e o libmagic o vê como application/octet-stream.
             $allowedMimeTypes = ['application/gzip', 'application/x-gzip', 'text/plain', 'text/x-sql', 'application/sql', 'application/x-tar', 'application/octet-stream'];
-            if (!in_array($mimeType, $allowedMimeTypes)) {
+            // A short or truncated gzip is still a gzip. libmagic reports that as
+            // application/octet-stream, and decompress is what reports the damage.
+            if (!in_array($mimeType, $allowedMimeTypes, true) && !$this->hasGzipMagic($tmpPath)) {
                 LoggerUtils::getAppLogger()->warning('Blocked file with invalid MIME type: ' . $mimeType);
-                throw new \Exception('Invalid file type. The uploaded file does not appear to be a valid backup file.', 400);
+                throw new \Exception(gettext('Invalid file type. The uploaded file does not appear to be a valid backup file.'), 400);
             }
         }
     }
@@ -111,6 +110,18 @@ class RestoreJob extends JobBase
             unlink($this->RestoreFile->getPathname());
         }
         $this->RestoreFile = $aberto;
+    }
+
+    private function hasGzipMagic(string $tmpPath): bool
+    {
+        $handle = fopen($tmpPath, 'rb');
+        if ($handle === false) {
+            return false;
+        }
+        $magic = fread($handle, 2);
+        fclose($handle);
+
+        return $magic === "\x1f\x8b";
     }
 
     private function discoverBackupType(): void
@@ -134,6 +145,7 @@ class RestoreJob extends JobBase
     private function restoreSQLBackup(string $SQLFileInfo): void
     {
         $connection = Propel::getConnection();
+        $this->databaseReplaced = true;
 
         // A restore REPLACES the database, so clear the existing schema first.
         // Do not rely on the dump carrying its own DROP TABLE statements — ChurchCRM's
@@ -172,11 +184,8 @@ class RestoreJob extends JobBase
                     $this->validateExtractedImages($imagesDir);
                 }
 
-                LoggerUtils::getAppLogger()->debug('Removing images from live instance');
-                FileSystemUtils::recursiveRemoveDirectory(SystemURLs::getDocumentRoot() . '/Images');
-                LoggerUtils::getAppLogger()->debug('Removal complete; Copying restored images to live instance');
-                FileSystemUtils::recursiveCopyDirectory($extractDir . '/Images/', SystemURLs::getImagesRoot());
-                LoggerUtils::getAppLogger()->debug('Finished copying images');
+                $this->replaceImages($imagesDir, SystemURLs::getImagesRoot());
+                LoggerUtils::getAppLogger()->debug('Finished restoring images');
             } else {
                 throw new Exception(gettext('Backup archive does not contain a database') . ': ' . $this->RestoreFile);
             }
@@ -188,6 +197,43 @@ class RestoreJob extends JobBase
         LoggerUtils::getAppLogger()->debug('Finished restoring full archive');
     }
 
+
+    // A symlinked file or folder (the persistent disk) keeps its link: the files behind it are replaced.
+    private function replaceImages(string $restored, string $live): void
+    {
+        $this->removeImageFiles($live);
+        if (is_dir($restored)) {
+            $this->copyImages($restored, $live);
+        }
+    }
+
+    // Only image files go: the restore brings back images, so access guards such as .htaccess stay.
+    private function removeImageFiles(string $dir): void
+    {
+        foreach (new \FilesystemIterator($dir) as $entry) {
+            $path = $entry->getPathname();
+            if (is_dir($path)) {
+                $this->removeImageFiles($path);
+            } elseif (is_file($path) && ImageSupportUtils::isAllowedExtension($entry->getExtension()) && !unlink(realpath($path))) {
+                throw new Exception('Restore aborted: could not remove image ' . $entry->getFilename() . '. Check file permissions.');
+            }
+        }
+    }
+
+    private function copyImages(string $source, string $target): void
+    {
+        if (!is_dir($target) && !mkdir($target, 0755, true)) {
+            throw new Exception('Restore aborted: could not create folder ' . basename($target) . '. Check file permissions.');
+        }
+        foreach (new \FilesystemIterator($source) as $entry) {
+            $to = $target . '/' . $entry->getFilename();
+            if ($entry->isDir()) {
+                $this->copyImages($entry->getPathname(), $to);
+            } elseif (!copy($entry->getPathname(), $to)) {
+                throw new Exception('Restore aborted: could not write image ' . $entry->getFilename() . '. Check file permissions.');
+            }
+        }
+    }
 
     /**
      * Reject symlinks and path traversal (..) entries after extraction.
@@ -321,6 +367,11 @@ class RestoreJob extends JobBase
         }
 
         return gettext('Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.');
+    }
+
+    public function databaseWasReplaced(): bool
+    {
+        return $this->databaseReplaced;
     }
 
     public function execute(): void

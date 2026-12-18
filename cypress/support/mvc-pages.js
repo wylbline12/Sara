@@ -11,6 +11,8 @@ export const MVC_PAGES = {
         "/people/dashboard",
         "/people/list",
         "/people/family",
+        "/people/family/new",
+        "/people/family/wizard",
         "/people/verify",
         "/people/email",
         "/people/text",
@@ -30,11 +32,13 @@ export const MVC_PAGES = {
     event: ["/event/dashboard", "/event/types", "/event/audit", "/event/calendars"],
     fundraiser: ["/fundraiser/", "/fundraiser/editor"],
     ministries: ["/ministries/", "/ministries/dashboard"],
+    locations: ["/locations/", "/locations/new"],
     plugins: ["/plugins/management"],
     admin: [
         "/admin/",
         "/admin/people",
         "/admin/people/merge",
+        "/admin/families/merge",
         "/admin/people/custom-fields",
         "/admin/people/family-custom-fields",
         "/admin/finance",
@@ -54,6 +58,6 @@ export const MVC_PAGES = {
 };
 
 export const LEGACY_PAGES = [
-    "/PersonEditor.php?PersonID=2",
-    "/FamilyEditor.php?FamilyID=1",
+    "/people/person/2/edit",
+    "/people/family/1/edit",
 ];

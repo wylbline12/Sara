@@ -12,6 +12,9 @@ import { applyFcLocale } from "./common/fc-locale";
 import { calendarPrintSettings, strictMonthOptions } from "./common/fc-strict-month";
 import { escapeHtml } from "./utils/escape-html";
 
+// Source toggle handlers live outside initializeCalendar, so keep their print-state callbacks here.
+let calendarPrintSourceState;
+
 window.moveEventModal = {
   getOptions: (confirmLabel) => ({
     tone: "primary",
@@ -652,7 +655,8 @@ function initializeCalendar() {
   })();
 
   const grid = document.getElementById("calendar");
-  const printSettings = calendarPrintSettings(grid, window.CRM.calendarJSArgs);
+  const printSettings = calendarPrintSettings(grid, window.CRM.calendarJSArgs, true);
+  calendarPrintSourceState = printSettings;
   window.CRM.fullcalendar = new Calendar(grid, {
     ...printSettings.callbacks,
     plugins: [formaTheme],
@@ -702,11 +706,14 @@ function initializeCalendar() {
     eventDidMount: (info) => {
       const pins = info.event.extendedProps.pinnedCalendars;
       const names = Array.isArray(pins) ? pins.map((pin) => pin.name).filter(Boolean) : [];
-      if (info.event.title && names.length > 1) {
-        info.el.setAttribute("title", `${info.event.title} (${names.join(", ")})`);
-      } else if (info.event.title) {
-        info.el.setAttribute("title", info.event.title);
+      const location = info.event.extendedProps.location || "";
+      const label = [info.event.title, location].filter(Boolean).join(" · ");
+      if (label && names.length > 1) {
+        info.el.setAttribute("title", `${label} (${names.join(", ")})`);
+      } else if (label) {
+        info.el.setAttribute("title", label);
       }
+      showEventLocation(info, location);
     },
     eventsSet: () => {
       // After this render, so setProp/setExtendedProp are not called mid-render.
@@ -764,6 +771,14 @@ function GetCalendarURL(calendarType, calendarID) {
  */
 function GetCalendarSourceId(calendarType, calendarID) {
   return `${calendarType}-${calendarID}`;
+}
+
+function calendarFeedRange(response) {
+  if (!response?.url) return undefined;
+  const url = new URL(response.url, window.location.href);
+  const start = Date.parse(url.searchParams.get("start") || "");
+  const end = Date.parse(url.searchParams.get("end") || "");
+  return Number.isFinite(start) && Number.isFinite(end) ? { start, end } : undefined;
 }
 
 /**
@@ -933,6 +948,19 @@ function collapsePinnedCalendarEvents() {
   }
 }
 
+// Day and list views have room for the location under the title; month and week do not.
+function showEventLocation(info, location) {
+  if (!location || !/^(timeGridDay|list)/.test(info.view.type)) return;
+  const title = info.el.querySelector(".fc-list-event-title, .fc-event-title");
+  if (!title) return;
+  const line = document.createElement("div");
+  line.className = "crm-cal-event-location small";
+  const icon = document.createElement("i");
+  icon.className = "fa-solid fa-location-dot me-1";
+  line.append(icon, location);
+  title.appendChild(line);
+}
+
 function pinnedEventContent(info) {
   const pins = info.event.extendedProps.pinnedCalendars;
   const named = Array.isArray(pins) ? pins.filter((pin) => pin.name) : [];
@@ -971,6 +999,8 @@ function pinnedEventContent(info) {
 function clearAllEventSources() {
   const sources = window.CRM.fullcalendar.getEventSources();
   for (let i = sources.length - 1; i >= 0; i--) {
+    // Rebuilding the source list must not leave failures from feeds that are no longer selected.
+    calendarPrintSourceState?.sourceRemoved(sources[i].id);
     sources[i].remove();
   }
 }
@@ -985,6 +1015,9 @@ function addCalendarEventSource(calendarType, calendarID) {
     window.CRM.fullcalendar.addEventSource({
       id: sourceId,
       url: GetCalendarURL(calendarType, calendarID),
+      // A narrower success cannot clear a failure for the wider print range.
+      success: (_events, response) => calendarPrintSourceState?.sourceLoaded(sourceId, calendarFeedRange(response)),
+      failure: (error) => calendarPrintSourceState?.sourceFailed(sourceId, calendarFeedRange(error?.response)),
     });
   }
 }
@@ -998,6 +1031,7 @@ function removeCalendarEventSource(calendarType, calendarID) {
   if (existing) {
     existing.remove();
   }
+  calendarPrintSourceState?.sourceRemoved(sourceId);
 }
 
 function registerCalendarSelectionEvents() {

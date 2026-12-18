@@ -56,6 +56,7 @@ $givenByPersonName = $pledge['personName'] ?? '';
 if ($givenByPersonId !== null && $familyId && $familyName) {
     $givenByPersonName .= ' (' . $familyName . ')';
 }
+$giverLocked = !$showGivenBy && $givenByPersonId !== null;
 
 ?>
 
@@ -95,15 +96,19 @@ if ($givenByPersonId !== null && $familyId && $familyName) {
                 <div class="col-lg-6">
                     <label class="form-label" for="FamilyName"><?= $showGivenBy ? gettext('Given by') : gettext('Family') ?><?php if ($isPledge): ?> <span class="text-danger">*</span><?php endif; ?></label>
                     <input type="hidden" id="FamilyID" name="FamilyID" value="<?= (int) $familyId ?>">
-                    <select class="form-select" id="FamilyName" name="FamilyName" placeholder="<?= InputUtils::escapeAttribute($familySearchHint) ?>">
-                        <?php if ($showGivenBy && $givenByPersonId !== null): ?>
+                    <select class="form-select" id="FamilyName" name="FamilyName" placeholder="<?= InputUtils::escapeAttribute($familySearchHint) ?>"<?= $giverLocked ? ' disabled' : '' ?>>
+                        <?php if ($givenByPersonId !== null): ?>
                             <option value="person:<?= (int) $givenByPersonId ?>" selected><?= InputUtils::escapeHTML($givenByPersonName) ?></option>
                         <?php elseif ($familyId && $familyName): ?>
                             <option value="family:<?= (int) $familyId ?>" selected><?= InputUtils::escapeHTML($familyName) ?></option>
                         <?php endif; ?>
                     </select>
-                    <?php if (!$isPledge): ?>
-                    <div class="form-text text-warning<?= ($familyId || ($showGivenBy && $givenByPersonId !== null)) ? ' d-none' : '' ?>" id="anonymousGiverNote">
+                    <?php if ($giverLocked): ?>
+                    <div class="form-text" id="lockedGiverNote">
+                        <i class="fa-solid fa-lock me-1"></i><?= gettext('Credited to one person. Turn on Show Given by in the finance settings to change it.') ?>
+                    </div>
+                    <?php elseif (!$isPledge): ?>
+                    <div class="form-text text-warning<?= ($familyId || $givenByPersonId !== null) ? ' d-none' : '' ?>" id="anonymousGiverNote">
                         <i class="fa-solid fa-user-secret me-1"></i><?= gettext('No giver chosen: this gift will be anonymous.') ?>
                     </div>
                     <?php endif; ?>
@@ -133,7 +138,7 @@ if ($givenByPersonId !== null && $familyId && $familyName) {
                 <div class="col-lg-3">
                     <label class="form-label" for="Method"><?= gettext('Payment Method') ?></label>
                     <select class="form-select" id="Method" name="Method">
-                        <option value="CHECK"      <?= $pledgeMethod === 'CHECK'      ? 'selected' : '' ?>><?= gettext('Check') ?></option>
+                        <option value="CHECK"      <?= $pledgeMethod === 'CHECK'      ? 'selected' : '' ?>><?= gettext('Check Payment') ?></option>
                         <option value="CASH"       <?= $pledgeMethod === 'CASH'       ? 'selected' : '' ?>><?= gettext('Cash') ?></option>
                         <option value="CREDITCARD" <?= $pledgeMethod === 'CREDITCARD' ? 'selected' : '' ?>><?= gettext('Credit Card') ?></option>
                         <option value="BANKDRAFT"  <?= $pledgeMethod === 'BANKDRAFT'  ? 'selected' : '' ?>><?= gettext('Bank Draft') ?></option>
