@@ -9,6 +9,8 @@ use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\ActiveQuery\Join;
 use Propel\Runtime\Connection\ConnectionInterface;
 use ChurchCRM\Sara\Igreja\FiltroPorIgreja;
+use ChurchCRM\Sara\Igreja\IgrejaContexto;
+use ChurchCRM\Sara\Rede\EscopoDeRede;
 
 /**
  * Skeleton subclass for performing query and update operations on the 'group_grp' table.
@@ -25,6 +27,10 @@ class GroupQuery extends BaseGroupQuery
 
     public function preSelect(ConnectionInterface $con): void
     {
+        $grupos = EscopoDeRede::grupos();
+        if ($grupos !== null) {
+            $this->where('Group.Id IN ?', $grupos === [] ? [0] : $grupos);
+        }
         $this->leftJoinPerson2group2roleP2g2r();
         $this->addAsColumn('memberCount', 'COUNT(' . Person2group2roleP2g2rTableMap::COL_P2G2R_PER_ID . ')');
         $this->groupBy('Group.Id');
@@ -36,5 +42,14 @@ class GroupQuery extends BaseGroupQuery
         $this->addJoinObject($groupTypeJoin);
         $this->addAsColumn('groupType', ListOptionTableMap::COL_LST_OPTIONNAME);
         parent::preSelect($con);
+    }
+
+    /** Quem é restrito ao ramo só abre grupos que têm alguém da sua equipe. */
+    public function findPk($key, ?ConnectionInterface $con = null)
+    {
+        $grupo = IgrejaContexto::semFiltro(fn () => parent::findPk($key, $con));
+        $grupos = EscopoDeRede::grupos();
+
+        return $grupo !== null && $grupos !== null && !in_array((int) $grupo->getId(), $grupos, true) ? null : $grupo;
     }
 }

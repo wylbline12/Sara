@@ -53,3 +53,38 @@ Assert::same([1, 2, 3], EquipeDaRede::lideresDe($filhosEq, 4));
 Assert::same([1], EquipeDaRede::lideresDe($filhosEq, 2));
 Assert::same([], EquipeDaRede::lideresDe($filhosEq, 1));
 Assert::same('Equipe de Ana', EquipeDaRede::nomePadrao('Ana Souza'));
+
+// eventos: o da igreja toda é de todos; o voltado a grupos de outra equipe sai, salvo se o contato é do ramo
+$publico = [10 => [1, 2], 11 => [3], 12 => [], 13 => [2, 3]];
+Assert::same([11], EscopoDeRede::eventosForaDosGrupos($publico, [2]));
+Assert::same([10, 11, 13], EscopoDeRede::eventosForaDosGrupos($publico, []));
+Assert::same([], EscopoDeRede::eventosForaDosGrupos($publico, [1, 3]));
+
+Assert::true(EscopoDeRede::eventoVisivel(null, [11], 11, 0, 0), 'sem restrição vê tudo');
+Assert::true(EscopoDeRede::eventoVisivel([4, 5], [11], 10, 0, 0));
+Assert::false(EscopoDeRede::eventoVisivel([4, 5], [11], 11, 7, 0));
+Assert::true(EscopoDeRede::eventoVisivel([4, 5], [11], 11, 7, 5), 'contato secundário do ramo');
+Assert::true(EscopoDeRede::eventoVisivel([4, 5], [11], 11, 4, 0));
+
+Assert::same(5, EscopoDeRede::semEscopo(static fn (): int => 5));
+
+// G12: a meta de 12 por líder é mostrada, não trava
+Assert::same(12, RedeDeDiscipulado::DISCIPULOS_POR_LIDER);
+Assert::same('formando', RedeDeDiscipulado::situacaoDos12(0));
+Assert::same('formando', RedeDeDiscipulado::situacaoDos12(11));
+Assert::same('completa', RedeDeDiscipulado::situacaoDos12(12));
+Assert::same('acima', RedeDeDiscipulado::situacaoDos12(13));
+Assert::same('Topo da rede', RedeDeDiscipulado::rotuloDaGeracao(0));
+Assert::same('Geração dos 12', RedeDeDiscipulado::rotuloDaGeracao(1));
+Assert::same('Geração dos 144', RedeDeDiscipulado::rotuloDaGeracao(2));
+Assert::same('Geração dos 1.728', RedeDeDiscipulado::rotuloDaGeracao(3));
+
+// quem o líder pode trazer para a equipe: o próprio ramo ou quem não está em equipe nenhuma
+// pastor(1) -> 2, 3 ; 2 -> 4, 5 ; 3 -> 5 ; 4 -> 6 ; 7 está fora da rede ; 8 lidera 9 sem ninguém acima
+$filhosG = $filhos + [8 => [9]];
+Assert::true(RedeDeDiscipulado::podeReceber($filhosG, false, 2, 6), 'alguém do próprio ramo');
+Assert::true(RedeDeDiscipulado::podeReceber($filhosG, false, 2, 7), 'quem está fora da rede');
+Assert::false(RedeDeDiscipulado::podeReceber($filhosG, false, 2, 3), 'quem é de outra equipe');
+Assert::false(RedeDeDiscipulado::podeReceber($filhosG, false, 2, 8), 'outro líder com equipe própria');
+Assert::false(RedeDeDiscipulado::podeReceber($filhosG, false, 2, 2), 'a si mesmo');
+Assert::true(RedeDeDiscipulado::podeReceber($filhosG, true, 2, 3), 'quem vê tudo move qualquer um');

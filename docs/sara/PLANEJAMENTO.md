@@ -235,6 +235,7 @@ Ordem de entrega:
 3. Células e relatórios; visitantes e consolidação. **Feita.**
 4. Escalas, trilhas e pedidos de oração. **Feita.**
 5. Cantina: dia ligado ao líder e histórico por ramo. **Feita.**
+6. Grupos e eventos por ramo (o evento da igreja toda continua de todos), árvore com gerações e a meta dos 12, líder traz para a equipe quem ainda está fora da rede. **Feita.**
 
 ## 8. Roadmap por fases (ordem definida)
 
