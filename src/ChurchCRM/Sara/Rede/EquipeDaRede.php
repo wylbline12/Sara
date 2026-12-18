@@ -4,8 +4,13 @@ namespace ChurchCRM\Sara\Rede;
 
 use ChurchCRM\model\ChurchCRM\Equipe;
 use ChurchCRM\model\ChurchCRM\EquipeQuery;
+use ChurchCRM\model\ChurchCRM\EventAudienceQuery;
+use ChurchCRM\model\ChurchCRM\EventQuery;
+use ChurchCRM\model\ChurchCRM\GroupQuery;
+use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2rQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\User;
+use Propel\Runtime\ActiveQuery\Criteria;
 
 /**
  * Equipe = um líder da rede de discipulado e todo o seu ramo. O sistema só guarda o nome da
@@ -153,6 +158,75 @@ class EquipeDaRede
             'cantinaVendas' => $cantina['vendas'],
             'cantinaTotal'  => $cantina['total'],
         ];
+    }
+
+    /**
+     * Grupos em que alguém da equipe participa, com quantos da equipe estão em cada um.
+     *
+     * @param list<int> $ids pessoas da equipe
+     *
+     * @return list<array{id: int, nome: string, daEquipe: int, url: string}>
+     */
+    public static function grupos(array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+        $porGrupo = [];
+        foreach (Person2group2roleP2g2rQuery::create()->filterByPersonId($ids)->select(['GroupId'])->find()->toArray() as $grupoId) {
+            $porGrupo[(int) $grupoId] = ($porGrupo[(int) $grupoId] ?? 0) + 1;
+        }
+        if ($porGrupo === []) {
+            return [];
+        }
+        $grupos = [];
+        foreach (GroupQuery::create()->filterById(array_keys($porGrupo))->orderByName()->find() as $grupo) {
+            $grupos[] = [
+                'id'       => (int) $grupo->getId(),
+                'nome'     => (string) $grupo->getName(),
+                'daEquipe' => $porGrupo[(int) $grupo->getId()] ?? 0,
+                'url'      => $grupo->getViewURI(),
+            ];
+        }
+
+        return $grupos;
+    }
+
+    /**
+     * Próximos eventos da equipe: os voltados a um grupo da equipe ou cujo contato é da equipe.
+     *
+     * @param list<int> $ids       pessoas da equipe
+     * @param list<int> $gruposIds grupos da equipe
+     *
+     * @return list<array{id: int, titulo: string, inicio: ?\DateTimeInterface, url: string}>
+     */
+    public static function proximosEventos(array $ids, array $gruposIds, \DateTimeImmutable $desde, int $limite = 20): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+        $comPublico = $gruposIds === [] ? [] : array_values(array_unique(array_map('intval', EventAudienceQuery::create()->filterByGroupId($gruposIds)->select(['EventId'])->find()->toArray())));
+        $consulta = EventQuery::create()
+            ->filterByStart($desde->format('Y-m-d 00:00:00'), Criteria::GREATER_EQUAL)
+            ->filterByInActive(0)
+            ->condition('eqpContato', 'Event.PrimaryContactPersonId IN ?', $ids)
+            ->condition('eqpContato2', 'Event.SecondaryContactPersonId IN ?', $ids);
+        $condicoes = ['eqpContato', 'eqpContato2'];
+        if ($comPublico !== []) {
+            $consulta->condition('eqpPublico', 'Event.Id IN ?', $comPublico);
+            $condicoes[] = 'eqpPublico';
+        }
+        $eventos = [];
+        foreach ($consulta->where($condicoes, Criteria::LOGICAL_OR)->orderByStart()->limit($limite)->find() as $evento) {
+            $eventos[] = [
+                'id'     => (int) $evento->getId(),
+                'titulo' => (string) $evento->getTitle(),
+                'inicio' => $evento->getStart(),
+                'url'    => $evento->getViewURI(),
+            ];
+        }
+
+        return $eventos;
     }
 
     /** @throws \InvalidArgumentException */

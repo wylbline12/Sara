@@ -38,7 +38,9 @@ function verRedeDeDiscipulado(Request $request, Response $response): Response
     $flash = FlashService::take();
     $erro = '';
     $equipes = [];
-    $arvores = $opcoesDiscipulador = $pessoas = [];
+    $arvores = $opcoesDiscipulador = $pessoas = $diretos = [];
+    $semEquipe = null;
+    $discipuladorPedido = 0;
     $veTudo = RedeDeDiscipulado::veTudo($usuario);
     try {
         $igreja = igrejaDaRede();
@@ -54,11 +56,12 @@ function verRedeDeDiscipulado(Request $request, Response $response): Response
         foreach ($raizes as $raiz) {
             $arvores[] = RedeDeDiscipulado::arvore($filhos, $nomes, $raiz);
         }
-        foreach (PersonQuery::create()->filterByIgrejaId($igreja)->orderByLastName()->limit(500)->find() as $pessoa) {
-            $pessoas[(int) $pessoa->getId()] = $pessoa->getFullName();
-        }
+        $pessoas = RedeDeDiscipulado::candidatos($igreja, $usuario);
         $equipes = EquipeDaRede::visiveis($igreja, $usuario);
-        $opcoesDiscipulador = $veTudo ? $pessoas : array_intersect_key($pessoas, array_flip(array_merge([$eu], RedeDeDiscipulado::descendentes($filhos, $eu))));
+        $opcoesDiscipulador = $veTudo ? $pessoas : array_intersect_key($nomes + $pessoas, array_flip(array_merge([$eu], RedeDeDiscipulado::descendentes($filhos, $eu))));
+        $semEquipe = $veTudo ? count(array_filter(array_keys($pessoas), static fn (int $id): bool => RedeDeDiscipulado::podeReceber($filhos, false, 0, $id))) : null;
+        $diretos = array_map('count', $filhos);
+        $discipuladorPedido = (int) ($request->getQueryParams()['discipulador'] ?? 0);
     } catch (\RuntimeException $e) {
         $erro = $e->getMessage();
     }
@@ -75,6 +78,10 @@ function verRedeDeDiscipulado(Request $request, Response $response): Response
         'pessoas'             => $pessoas,
         'opcoesDiscipulador'  => $opcoesDiscipulador,
         'veTudo'              => $veTudo,
+        'master'              => $usuario->isAdmin(),
+        'diretos'             => $diretos,
+        'semEquipe'           => $semEquipe,
+        'discipuladorPedido'  => $discipuladorPedido,
     ]);
 }
 
@@ -123,7 +130,7 @@ function verEquipeDaRede(Request $request, Response $response, array $args): Res
     $erro = '';
     $equipe = null;
     $indicadores = null;
-    $membros = [];
+    $membros = $grupos = $eventos = [];
     try {
         $igreja = igrejaDaRede();
         $lider = (int) $args['id'];
@@ -146,6 +153,8 @@ function verEquipeDaRede(Request $request, Response $response, array $args): Res
                 'lider'    => (int) $pessoa->getId() === $lider,
             ];
         }
+        $grupos = EquipeDaRede::grupos($ids);
+        $eventos = EquipeDaRede::proximosEventos($ids, array_column($grupos, 'id'), $hoje);
     } catch (\RuntimeException $e) {
         $erro = $e->getMessage();
     }
@@ -157,5 +166,7 @@ function verEquipeDaRede(Request $request, Response $response, array $args): Res
         'erro'          => $erro,
         'indicadores'   => $indicadores,
         'membros'       => $membros,
+        'grupos'        => $grupos,
+        'eventos'       => $eventos,
     ]);
 }

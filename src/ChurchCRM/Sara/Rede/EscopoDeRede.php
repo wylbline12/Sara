@@ -88,6 +88,113 @@ class EscopoDeRede
         return self::$celulas ??= array_map('intval', \ChurchCRM\model\ChurchCRM\CelulaQuery::create()->select(['Id'])->find()->toArray());
     }
 
+    /** @var list<int>|null */
+    private static ?array $grupos = null;
+
+    /**
+     * Grupos que o usuário restrito pode ver (os que têm alguém do seu ramo), ou null quando não há
+     * restrição.
+     *
+     * @return list<int>|null
+     */
+    public static function grupos(): ?array
+    {
+        $ramo = self::ids();
+        if ($ramo === null) {
+            return null;
+        }
+
+        return self::$grupos ??= array_values(array_unique(array_map('intval', \ChurchCRM\model\ChurchCRM\Person2group2roleP2g2rQuery::create()
+            ->filterByPersonId($ramo)
+            ->select(['GroupId'])
+            ->find()
+            ->toArray())));
+    }
+
+    /** @var list<int>|null */
+    private static ?array $eventosDeOutrasEquipes = null;
+
+    /**
+     * Eventos voltados só a grupos que o usuário restrito não vê. Ele ainda vê esses eventos quando
+     * o contato do evento é do seu ramo (ver eventoVisivel). Null quando não há restrição.
+     *
+     * @return list<int>|null
+     */
+    public static function eventosDeOutrasEquipes(): ?array
+    {
+        $grupos = self::grupos();
+        if ($grupos === null) {
+            return null;
+        }
+        if (self::$eventosDeOutrasEquipes === null) {
+            $publico = [];
+            foreach (\ChurchCRM\model\ChurchCRM\EventAudienceQuery::create()->select(['EventId', 'GroupId'])->find()->toArray() as $linha) {
+                $publico[(int) $linha['EventId']][] = (int) $linha['GroupId'];
+            }
+            self::$eventosDeOutrasEquipes = self::eventosForaDosGrupos($publico, $grupos);
+        }
+
+        return self::$eventosDeOutrasEquipes;
+    }
+
+    /**
+     * Eventos cujo público é só de grupos fora da lista. Evento sem público (o culto, um evento da
+     * igreja toda) nunca entra: é de todos.
+     *
+     * @param array<int, list<int>> $publicoPorEvento evento => grupos do público
+     * @param list<int>             $gruposVisiveis
+     *
+     * @return list<int>
+     */
+    public static function eventosForaDosGrupos(array $publicoPorEvento, array $gruposVisiveis): array
+    {
+        $fora = [];
+        foreach ($publicoPorEvento as $evento => $grupos) {
+            if ($grupos !== [] && array_intersect($grupos, $gruposVisiveis) === []) {
+                $fora[] = (int) $evento;
+            }
+        }
+
+        return $fora;
+    }
+
+    /**
+     * Um evento é visível para o ramo quando é da igreja toda, quando o público inclui um grupo do
+     * ramo ou quando o contato principal ou o secundário é do ramo.
+     *
+     * @param list<int>|null $ramo
+     * @param list<int>|null $deOutrasEquipes
+     */
+    public static function eventoVisivel(?array $ramo, ?array $deOutrasEquipes, int $eventoId, int $contato, int $contatoSecundario): bool
+    {
+        if ($ramo === null || $deOutrasEquipes === null || !in_array($eventoId, $deOutrasEquipes, true)) {
+            return true;
+        }
+
+        return in_array($contato, $ramo, true) || in_array($contatoSecundario, $ramo, true);
+    }
+
+    /**
+     * Roda sem o filtro do ramo, para conferências do próprio sistema (por exemplo, achar quem ainda
+     * não está em nenhuma equipe). O filtro da igreja continua valendo.
+     *
+     * @template T
+     *
+     * @param callable(): T $acao
+     *
+     * @return T
+     */
+    public static function semEscopo(callable $acao): mixed
+    {
+        $antes = self::$resolvendo;
+        self::$resolvendo = true;
+        try {
+            return $acao();
+        } finally {
+            self::$resolvendo = $antes;
+        }
+    }
+
     public static function permite(int $pessoaId): bool
     {
         $ids = self::ids();
@@ -99,5 +206,7 @@ class EscopoDeRede
     {
         self::$cache = [];
         self::$celulas = null;
+        self::$grupos = null;
+        self::$eventosDeOutrasEquipes = null;
     }
 }
