@@ -622,7 +622,7 @@ final class RevisaoDeVidasService
             ->save();
     }
 
-    private function registrar(CandidatoDaRevisao $candidato, string $tipo, string $nota, int $autorId): void
+    public function registrar(CandidatoDaRevisao $candidato, string $tipo, string $nota, int $autorId): void
     {
         (new HistoricoDaRevisao())
             ->setCandidatoId((int) $candidato->getId())

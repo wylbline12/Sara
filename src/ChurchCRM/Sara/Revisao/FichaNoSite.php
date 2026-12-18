@@ -1,0 +1,114 @@
+<?php
+
+namespace ChurchCRM\Sara\Revisao;
+
+use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\Sara\Igreja\IgrejaContexto;
+use ChurchCRM\Sara\Site\FormularioService;
+use ChurchCRM\Sara\Site\SitePublico;
+use ChurchCRM\Sara\Site\SiteRenderer;
+use ChurchCRM\Sara\Site\SiteService;
+use ChurchCRM\Service\RateLimiter;
+use ChurchCRM\Utils\LoggerUtils;
+
+/**
+ * A ficha de inscrição da Revisão de Vidas no link que o líder envia: /revisao/ficha/{código}.
+ * Funciona mesmo sem o site publicado, e o código é a única chave: quem tem o link preenche.
+ */
+final class FichaNoSite
+{
+    private const ENVIOS_POR_ENDERECO = 10;
+    private const JANELA_DE_ENVIOS = 600;
+    private const CAMPOS = ['nascimento', 'telefone', 'email', 'emergenciaNome', 'emergenciaTelefone', 'emergenciaParentesco', 'saude', 'alergias', 'medicamentos', 'alimentacao', 'camiseta', 'observacoes'];
+
+    public static function atender(string $slug, string $metodo): bool
+    {
+        if (preg_match('#^revisao/ficha/([A-Za-z0-9]{25})$#', $slug, $partes) !== 1 || !in_array($metodo, ['GET', 'HEAD', 'POST'], true)) {
+            return false;
+        }
+        try {
+            return self::ficha($partes[1], $metodo === 'POST');
+        } catch (\Throwable $erro) {
+            LoggerUtils::getAppLogger()->error('Falha na ficha da Revisão de Vidas: ' . $erro->getMessage());
+
+            return false;
+        }
+    }
+
+    private static function ficha(string $codigo, bool $envio): bool
+    {
+        $sites = new SiteService();
+        $igreja = $sites->igreja(IgrejaContexto::id());
+        if ($igreja === null) {
+            return false;
+        }
+        $site = $sites->site((int) $igreja->getId()) ?? SitePublico::siteProvisorio($igreja);
+        $renderer = new SiteRenderer($sites);
+        $visitante = !AuthenticationManager::validateUserSessionIsActive(false) && !isset($_COOKIE[session_name()]);
+        $fichas = new FichaDaRevisaoService();
+        $revisao = new RevisaoDeVidasService();
+        $ficha = $fichas->porCodigo($codigo);
+        $candidato = $ficha === null ? null : $revisao->candidato((int) $ficha->getCandidatoId());
+        $evento = $candidato === null ? null : $revisao->evento((int) $candidato->getRevisaoId());
+        if ($ficha === null || $candidato === null || $evento === null) {
+            http_response_code(404);
+            SitePublico::enviar($renderer->naoEncontrada($site, $igreja), $visitante);
+
+            return true;
+        }
+        header('Cache-Control: no-store');
+        header('X-Robots-Tag: noindex');
+        $fechada = $evento->getEncerrado() || $candidato->getDesistiu();
+        $erro = null;
+        $enviada = false;
+        // Uma ficha já enviada não volta preenchida: quem abre o link de novo não vê os dados de saúde.
+        $valores = array_fill_keys(self::CAMPOS, '');
+        if ($envio && !$fechada) {
+            if ($visitante) {
+                SitePublico::semSessao();
+            }
+            $dados = $_POST;
+            http_response_code(400);
+            if (FormularioService::pareceRobo($dados)) {
+                $erro = gettext('Não deu para conferir o envio. Espere alguns segundos e tente de novo.');
+            } elseif (!(new RateLimiter('revisao-ficha.ip', self::ENVIOS_POR_ENDERECO, self::JANELA_DE_ENVIOS))->attempt(RateLimiter::clientIpKey())) {
+                $erro = gettext('Muitos envios em pouco tempo. Tente de novo em alguns minutos.');
+                http_response_code(429);
+            } else {
+                try {
+                    $autor = AuthenticationManager::validateUserSessionIsActive(false) ? (int) AuthenticationManager::getCurrentUser()->getPersonId() : 0;
+                    $fichas->preencher($ficha, $candidato, $dados, $autor);
+                    http_response_code(200);
+                    $enviada = true;
+                } catch (\InvalidArgumentException $invalido) {
+                    $erro = $invalido->getMessage();
+                }
+            }
+            if (!$enviada) {
+                foreach ($valores as $campo => $_) {
+                    $valores[$campo] = is_string($dados[$campo] ?? null) ? mb_substr($dados[$campo], 0, 2000) : '';
+                }
+            }
+        }
+        $pessoa = PersonQuery::create()->findPk((int) $candidato->getPessoaId());
+        SitePublico::enviar($renderer->fichaDaRevisao($site, $igreja, [
+            'revisao' => (string) $evento->getNome(),
+            'quando' => sprintf(gettext('De %s a %s'), $evento->getInicio('d/m/Y'), $evento->getFim('d/m/Y')),
+            'local' => (string) ($evento->getLocal() ?? ''),
+            'nome' => $pessoa === null ? '' : $pessoa->getFullName(),
+            'acao' => SystemURLs::getRootPath() . '/revisao/ficha/' . $codigo,
+            'token' => FormularioService::token(),
+            'privacidade' => SystemURLs::getRootPath() . '/privacidade',
+            'camisetas' => FichaDaRevisaoService::CAMISETAS,
+            'fechada' => $fechada,
+            'enviada' => $enviada,
+            'jaPreenchida' => $ficha->getPreenchidaEm() !== null,
+            'erro' => $erro,
+            'valores' => $valores,
+        ]), $envio ? false : $visitante);
+
+        return true;
+    }
+}

@@ -3791,6 +3791,34 @@
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
     </table>
+    <table name="revisao_ficha_rvf" idMethod="native" phpName="FichaDaRevisao" description="Ficha de inscrição de um candidato da Revisão de Vidas, preenchida pela pessoa no link do código">
+        <column name="rvf_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="rvf_rvc_ID" phpName="CandidatoId" type="INTEGER" required="true"/>
+        <column name="rvf_Codigo" phpName="Codigo" type="CHAR" size="25" required="true" description="Identificador público: endereço da ficha"/>
+        <column name="rvf_Nascimento" phpName="Nascimento" type="DATE"/>
+        <column name="rvf_Telefone" phpName="Telefone" type="VARCHAR" size="30"/>
+        <column name="rvf_Email" phpName="Email" type="VARCHAR" size="100"/>
+        <column name="rvf_EmergenciaNome" phpName="EmergenciaNome" type="VARCHAR" size="100"/>
+        <column name="rvf_EmergenciaTelefone" phpName="EmergenciaTelefone" type="VARCHAR" size="30"/>
+        <column name="rvf_EmergenciaParentesco" phpName="EmergenciaParentesco" type="VARCHAR" size="40"/>
+        <column name="rvf_Saude" phpName="Saude" type="LONGVARCHAR" description="Condições de saúde que a equipe precisa saber"/>
+        <column name="rvf_Alergias" phpName="Alergias" type="LONGVARCHAR"/>
+        <column name="rvf_Medicamentos" phpName="Medicamentos" type="LONGVARCHAR"/>
+        <column name="rvf_Alimentacao" phpName="Alimentacao" type="LONGVARCHAR" description="Restrições alimentares"/>
+        <column name="rvf_Camiseta" phpName="Camiseta" type="VARCHAR" size="5"/>
+        <column name="rvf_Observacoes" phpName="Observacoes" type="LONGVARCHAR"/>
+        <column name="rvf_AceiteEm" phpName="AceiteEm" type="TIMESTAMP" description="Quando a pessoa autorizou o uso dos dados (LGPD)"/>
+        <column name="rvf_PreenchidaEm" phpName="PreenchidaEm" type="TIMESTAMP"/>
+        <column name="rvf_CriadaEm" phpName="CriadaEm" type="TIMESTAMP" required="true"/>
+        <foreign-key foreignTable="revisao_candidato_rvc" onDelete="CASCADE" phpName="Candidato">
+            <reference local="rvf_rvc_ID" foreign="rvc_ID"/>
+        </foreign-key>
+        <unique name="rvf_candidato_uq"><unique-column name="rvf_rvc_ID"/></unique>
+        <unique name="rvf_codigo_uq"><unique-column name="rvf_Codigo"/></unique>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
 
     <table name="canadian_receipt_source_cdrs" idMethod="native" phpName="CanadianDonationReceiptSource" description="Payments a Canadian receipt covers, with the cents and date it receipted. The row stays when the receipt is cancelled; only an active receipt fills ActivePlgID, which is unique.">
         <column name="cdrs_ID" phpName="Id" type="INTEGER" sqlType="int(11) unsigned" primaryKey="true" autoIncrement="true" required="true"/>

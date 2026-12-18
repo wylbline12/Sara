@@ -8,6 +8,7 @@ use ChurchCRM\model\ChurchCRM\Igreja;
 use ChurchCRM\model\ChurchCRM\Site;
 use ChurchCRM\Sara\Igreja\IgrejaContexto;
 use ChurchCRM\Sara\Pesquisa\QuestionarioService;
+use ChurchCRM\Sara\Revisao\FichaNoSite;
 use ChurchCRM\Sara\Venda\Fornecedor;
 use ChurchCRM\Sara\Venda\SiteDoProduto;
 use ChurchCRM\Utils\LoggerUtils;
@@ -67,6 +68,9 @@ final class SitePublico
         }
         if ($arquivoDoSistema === null && (str_starts_with($slug, 'inscricao/') || str_starts_with($slug, 'ingresso/'))) {
             return InscricaoNoSite::atender($slug, $metodo);
+        }
+        if ($arquivoDoSistema === null && str_starts_with($slug, 'revisao/ficha/')) {
+            return FichaNoSite::atender($slug, $metodo);
         }
         if ($metodo === 'POST' && $slug === 'formulario' && $arquivoDoSistema === null) {
             return self::receberFormulario();
