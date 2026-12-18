@@ -140,6 +140,48 @@ final class RevisaoDeVidasService
         return $vagas === null ? null : max(0, $vagas - $inscritos);
     }
 
+    /**
+     * Como anda o funil de cada líder: quantos candidatos em cada etapa, quantos desistiram e
+     * quantas tarefas atrasadas. Quem está sem líder fica na chave 0.
+     *
+     * @param list<array{lider: ?int, etapa: string, desistiu: bool, atrasadas: int}> $linhas
+     *
+     * @return array<int, array{etapas: array<string, int>, total: int, desistiram: int, atrasadas: int}>
+     */
+    public static function resumirPorLider(array $linhas): array
+    {
+        $resumo = [];
+        foreach ($linhas as $linha) {
+            $lider = (int) ($linha['lider'] ?? 0);
+            $resumo[$lider] ??= ['etapas' => array_fill_keys(self::ETAPAS, 0), 'total' => 0, 'desistiram' => 0, 'atrasadas' => 0];
+            $resumo[$lider]['atrasadas'] += $linha['atrasadas'];
+            if ($linha['desistiu']) {
+                ++$resumo[$lider]['desistiram'];
+            } elseif (isset($resumo[$lider]['etapas'][$linha['etapa']])) {
+                ++$resumo[$lider]['etapas'][$linha['etapa']];
+                ++$resumo[$lider]['total'];
+            }
+        }
+
+        return $resumo;
+    }
+
+    /**
+     * O resumo por líder de um quadro montado por quadro().
+     *
+     * @return array<int, array{etapas: array<string, int>, total: int, desistiram: int, atrasadas: int}>
+     */
+    public static function resumoDoQuadro(array $quadro): array
+    {
+        $linhas = [];
+        foreach (array_merge(array_merge(...array_values($quadro['etapas'])), $quadro['desistiram']) as $cartao) {
+            $c = $cartao['candidato'];
+            $linhas[] = ['lider' => $c->getLiderId() === null ? null : (int) $c->getLiderId(), 'etapa' => (string) $c->getEtapa(), 'desistiu' => (bool) $c->getDesistiu(), 'atrasadas' => (int) $cartao['atrasadas']];
+        }
+
+        return self::resumirPorLider($linhas);
+    }
+
     /** Quem acompanha pessoas no funil: líderes com equipe, quem cuida de cadastros e a liderança. */
     public static function podeAcompanhar(User $usuario): bool
     {
@@ -445,8 +487,32 @@ final class RevisaoDeVidasService
      */
     public function tarefasAbertasDe(int $pessoaId): array
     {
+        return $this->listaDeTarefas(TarefaDaRevisaoQuery::create()->filterByResponsavelId($pessoaId));
+    }
+
+    /**
+     * Tarefas abertas das pessoas da equipe, sem as do próprio líder. Com $ramo null (quem vê a
+     * igreja toda), as de todos os outros responsáveis.
+     *
+     * @param list<int>|null $ramo
+     *
+     * @return list<array{tarefa: TarefaDaRevisao, candidato: CandidatoDaRevisao, pessoa: ?Person, evento: ?RevisaoDeVidas}>
+     */
+    public function tarefasAbertasDaEquipe(int $liderId, ?array $ramo): array
+    {
+        if ($ramo === null) {
+            return $this->listaDeTarefas(TarefaDaRevisaoQuery::create()->filterByResponsavelId($liderId, Criteria::NOT_EQUAL));
+        }
+        $equipe = array_values(array_diff($ramo, [$liderId]));
+
+        return $equipe === [] ? [] : $this->listaDeTarefas(TarefaDaRevisaoQuery::create()->filterByResponsavelId($equipe));
+    }
+
+    /** @return list<array{tarefa: TarefaDaRevisao, candidato: CandidatoDaRevisao, pessoa: ?Person, evento: ?RevisaoDeVidas}> */
+    private function listaDeTarefas(TarefaDaRevisaoQuery $consulta): array
+    {
         $lista = [];
-        foreach (TarefaDaRevisaoQuery::create()->filterByResponsavelId($pessoaId)->filterByConcluidaEm(null, Criteria::ISNULL)->orderByVenceEm()->limit(200)->find() as $t) {
+        foreach ($consulta->filterByConcluidaEm(null, Criteria::ISNULL)->orderByVenceEm()->limit(200)->find() as $t) {
             $c = $this->candidato((int) $t->getCandidatoId());
             if ($c === null) {
                 continue;

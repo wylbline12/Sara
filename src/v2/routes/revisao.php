@@ -151,9 +151,18 @@ function verFunilDaRevisao(Request $request, Response $response, array $args): R
     $servico = new RevisaoDeVidasService();
     $evento = $servico->evento((int) $args['id']) ?? throw new HttpNotFoundException($request);
     $parametros = $request->getQueryParams();
-    $meus = ($parametros['meus'] ?? '') === '1';
+    $lideres = lideresDaRevisao();
+    $lider = ($parametros['meus'] ?? '') === '1' ? eu() : (int) ($parametros['lider'] ?? 0);
+    if (!array_key_exists($lider, $lideres)) {
+        $lider = 0;
+    }
     $busca = trim((string) ($parametros['buscar'] ?? ''));
     $inscritos = $servico->inscritos($evento);
+    $quadro = $servico->quadro($evento, $lider === 0 ? null : $lider, hojeDaRevisao());
+    $resumo = RevisaoDeVidasService::resumoDoQuadro($quadro);
+    $nomes = $lideres + RedeDeDiscipulado::nomes(array_values(array_filter(array_keys($resumo))));
+    $porLider = $lider === 0 ? $resumo : [];
+    uksort($porLider, static fn (int $a, int $b): int => $a === 0 ? 1 : ($b === 0 ? -1 : strcoll($nomes[$a] ?? '', $nomes[$b] ?? '')));
 
     return (new PhpRenderer('templates/revisao/'))->render($response, 'funil.php', paginaDaRevisao(
         (string) $evento->getNome(),
@@ -161,11 +170,13 @@ function verFunilDaRevisao(Request $request, Response $response, array $args): R
         [[gettext('Revisão de Vidas'), '/v2/revisao'], [(string) $evento->getNome()]]
     ) + [
         'evento' => $evento,
-        'quadro' => $servico->quadro($evento, $meus ? eu() : null, hojeDaRevisao()),
-        'meus' => $meus,
+        'quadro' => $quadro,
+        'lider' => $lider,
+        'porLider' => $porLider,
+        'nomes' => $nomes,
         'busca' => $busca,
         'pessoas' => $evento->getEncerrado() ? [] : $servico->pessoasParaIndicar($evento, $busca),
-        'lideres' => lideresDaRevisao(),
+        'lideres' => $lideres,
         'eu' => eu(),
         'inscritos' => $inscritos,
         'restantes' => RevisaoDeVidasService::vagasRestantes($evento->getVagas() === null ? null : (int) $evento->getVagas(), $inscritos),
@@ -280,13 +291,22 @@ function alterarCandidatoDaRevisao(Request $request, Response $response, array $
 function verTarefasDaRevisao(Request $request, Response $response): Response
 {
     exigirAcompanhamentoDaRevisao($request);
+    $servico = new RevisaoDeVidasService();
+    $ramo = EscopoDeRede::ids();
+    $temEquipe = $ramo === null || count($ramo) > 1;
+    $equipe = $temEquipe && ($request->getQueryParams()['equipe'] ?? '') === '1';
+    $tarefas = $equipe ? $servico->tarefasAbertasDaEquipe(eu(), $ramo) : $servico->tarefasAbertasDe(eu());
+    $responsaveis = $equipe ? RedeDeDiscipulado::nomes(array_values(array_unique(array_map(static fn (array $item): int => (int) $item['tarefa']->getResponsavelId(), $tarefas)))) : [];
 
     return (new PhpRenderer('templates/revisao/'))->render($response, 'tarefas.php', paginaDaRevisao(
-        gettext('Minhas tarefas da Revisão'),
-        gettext('O que fazer por cada pessoa que você acompanha até a Revisão de Vidas'),
-        [[gettext('Revisão de Vidas'), '/v2/revisao'], [gettext('Minhas tarefas')]]
+        $equipe ? gettext('Tarefas da minha equipe') : gettext('Minhas tarefas da Revisão'),
+        $equipe ? gettext('O que os líderes abaixo de você têm para fazer até a Revisão de Vidas') : gettext('O que fazer por cada pessoa que você acompanha até a Revisão de Vidas'),
+        [[gettext('Revisão de Vidas'), '/v2/revisao'], [$equipe ? gettext('Tarefas da equipe') : gettext('Minhas tarefas')]]
     ) + [
-        'tarefas' => (new RevisaoDeVidasService())->tarefasAbertasDe(eu()),
+        'tarefas' => $tarefas,
+        'equipe' => $equipe,
+        'temEquipe' => $temEquipe,
+        'responsaveis' => $responsaveis,
     ]);
 }
 
@@ -299,5 +319,11 @@ function concluirTarefaDaRevisao(Request $request, Response $response, array $ar
     }
     $voltar = (string) (((array) $request->getParsedBody())['voltar'] ?? '');
 
-    return voltarParaRevisao($response, $voltar === 'tarefas' ? '/tarefas' : '/candidato/' . (int) $candidato->getId(), null, gettext('Tarefa feita.'));
+    $caminho = match ($voltar) {
+        'tarefas' => '/tarefas',
+        'equipe' => '/tarefas?equipe=1',
+        default => '/candidato/' . (int) $candidato->getId(),
+    };
+
+    return voltarParaRevisao($response, $caminho, null, gettext('Tarefa feita.'));
 }
