@@ -13,6 +13,8 @@ use ChurchCRM\Sara\Discipulado\DiscipuladoService;
 use ChurchCRM\Sara\Oracao\OracaoService;
 use ChurchCRM\Sara\Contribuicao\ContribuicaoService;
 use ChurchCRM\Sara\Pesquisa\QuestionarioService;
+use ChurchCRM\Sara\Revisao\IndicacaoDoMembroService;
+use ChurchCRM\Sara\Venda\Licenca;
 
 /**
  * The Member Portal navigation model: what this member may see, in order.
@@ -44,6 +46,7 @@ class PortalNav
     public const CELULA = 'celula';
     public const DISCIPULADO = 'discipulado';
     public const ORACAO = 'oracao';
+    public const REVISAO = 'revisao';
     public const GABINETE = 'gabinete';
     public const CONTRIBUIR = 'contribuir';
     public const MEUS_DADOS = 'meus-dados';
@@ -175,6 +178,18 @@ class PortalNav
                 'icon' => 'fa-solid fa-hands-praying',
                 'capability' => null,
                 'badge' => $pendentes > 0 ? (string) $pendentes : '',
+            ]]);
+        }
+
+        // SARA: indicar um amigo para a Revisão de Vidas, enquanto houver uma recebendo indicações.
+        if ($pessoa !== null && Licenca::tem('revisao') && (new IndicacaoDoMembroService())->abertas((new \DateTimeImmutable('today'))->format('Y-m-d')) !== []) {
+            array_splice($entries, (int) array_search(self::PROFILE, array_column($entries, 'id'), true), 0, [[
+                'id' => self::REVISAO,
+                'label' => gettext('Indicar para a Revisão'),
+                'url' => $rootPath . '/portal/revisao',
+                'icon' => 'fa-solid fa-user-plus',
+                'capability' => null,
+                'badge' => '',
             ]]);
         }
 

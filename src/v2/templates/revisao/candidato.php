@@ -94,7 +94,7 @@ $hoje = (new DateTimeImmutable())->format('Y-m-d');
                 'tarefa' => gettext('Concluiu') . ': ' . InputUtils::escapeHTML((string) $h->getNota()),
                 'ficha' => InputUtils::escapeHTML((string) $h->getNota()),
                 'pagamento' => gettext('Pagamento') . ': ' . InputUtils::escapeHTML((string) $h->getNota()),
-                'celula', 'trilha', 'checkin' => InputUtils::escapeHTML((string) $h->getNota()),
+                'celula', 'trilha', 'checkin', 'app' => InputUtils::escapeHTML((string) $h->getNota()),
                 default => InputUtils::escapeHTML((string) $h->getNota()),
             } ?></div>
           </div>
