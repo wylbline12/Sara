@@ -94,6 +94,7 @@ $hoje = (new DateTimeImmutable())->format('Y-m-d');
                 'tarefa' => gettext('Concluiu') . ': ' . InputUtils::escapeHTML((string) $h->getNota()),
                 'ficha' => InputUtils::escapeHTML((string) $h->getNota()),
                 'pagamento' => gettext('Pagamento') . ': ' . InputUtils::escapeHTML((string) $h->getNota()),
+                'celula', 'trilha', 'checkin' => InputUtils::escapeHTML((string) $h->getNota()),
                 default => InputUtils::escapeHTML((string) $h->getNota()),
             } ?></div>
           </div>
@@ -119,6 +120,48 @@ $hoje = (new DateTimeImmutable())->format('Y-m-d');
       </div>
     </div>
 
+    <?php if ($posEncontro !== null) : ?>
+    <div class="card mt-3" id="posEncontro">
+      <div class="card-header"><h3 class="card-title"><?= gettext('Depois do encontro') ?></h3></div>
+      <div class="card-body">
+        <div class="mb-3">
+          <div class="subheader mb-1"><?= gettext('Célula') ?></div>
+          <?php if ($posEncontro['celulas'] !== []) : ?>
+            <div><i class="fa-solid fa-check text-success me-1"></i><?= InputUtils::escapeHTML(implode(', ', array_map(static fn ($c): string => (string) $c->getNome(), $posEncontro['celulas']))) ?></div>
+          <?php elseif ($posEncontro['opcoesDeCelula'] === []) : ?>
+            <div class="small text-body-secondary"><?= gettext('Nenhuma célula ativa cadastrada.') ?></div>
+          <?php else : ?>
+            <form method="post" action="<?= $acoes ?>/celula" class="d-flex gap-2">
+              <?= CSRFUtils::getTokenInputField() ?>
+              <select class="form-select form-select-sm" name="celula" aria-label="<?= gettext('Célula') ?>" required>
+                <option value=""><?= gettext('Escolha a célula') ?></option>
+                <?php foreach ($posEncontro['opcoesDeCelula'] as $cid => $nomeDaCelula) : ?><option value="<?= (int) $cid ?>"><?= InputUtils::escapeHTML($nomeDaCelula) ?></option><?php endforeach; ?>
+              </select>
+              <button class="btn btn-sm btn-primary" type="submit"><?= gettext('Colocar') ?></button>
+            </form>
+          <?php endif; ?>
+        </div>
+        <div>
+          <div class="subheader mb-1"><?= gettext('Trilha de discipulado') ?></div>
+          <?php if ($posEncontro['trilhas'] !== []) : ?>
+            <div><i class="fa-solid fa-check text-success me-1"></i><?= InputUtils::escapeHTML(implode(', ', array_map(static fn ($tr): string => (string) $tr->getNome(), $posEncontro['trilhas']))) ?></div>
+          <?php elseif ($posEncontro['opcoesDeTrilha'] === []) : ?>
+            <div class="small text-body-secondary"><?= gettext('Nenhuma trilha ativa cadastrada.') ?></div>
+          <?php else : ?>
+            <form method="post" action="<?= $acoes ?>/trilha" class="d-flex gap-2">
+              <?= CSRFUtils::getTokenInputField() ?>
+              <select class="form-select form-select-sm" name="trilha" aria-label="<?= gettext('Trilha de discipulado') ?>" required>
+                <option value=""><?= gettext('Escolha a trilha') ?></option>
+                <?php foreach ($posEncontro['opcoesDeTrilha'] as $tid => $nomeDaTrilha) : ?><option value="<?= (int) $tid ?>"><?= InputUtils::escapeHTML($nomeDaTrilha) ?></option><?php endforeach; ?>
+              </select>
+              <button class="btn btn-sm btn-primary" type="submit"><?= gettext('Começar') ?></button>
+            </form>
+            <div class="form-text"><?= gettext('Quem acompanha a pessoa na Revisão vira o mentor na trilha.') ?></div>
+          <?php endif; ?>
+        </div>
+      </div>
+    </div>
+    <?php endif; ?>
     <?php if ($pagamento['valor'] > 0) : ?>
     <div class="card mt-3" id="pagamentoDaRevisao">
       <div class="card-header">

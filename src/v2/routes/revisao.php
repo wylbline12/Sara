@@ -15,6 +15,7 @@ use ChurchCRM\Sara\Rede\RedeDeDiscipulado;
 use ChurchCRM\Sara\Revisao\FichaDaRevisaoService;
 use ChurchCRM\Sara\Revisao\LogisticaDaRevisaoService;
 use ChurchCRM\Sara\Revisao\PagamentoDaRevisaoService;
+use ChurchCRM\Sara\Revisao\PosEncontroDaRevisaoService;
 use ChurchCRM\Sara\Revisao\RevisaoDeVidasService;
 use ChurchCRM\Service\FlashService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
@@ -43,7 +44,7 @@ $app->group('/revisao', function (RouteCollectorProxy $group): void {
     $group->post('/{id:[0-9]+}/logistica/{acao:quarto|remover-quarto|distribuir|inscrito|servo|ajustar-servo|checkin}', 'alterarLogisticaDaRevisao')->add(new CSRFMiddleware());
     $group->get('/checkin/{codigo:[A-Za-z0-9]{25}}', 'verCheckinDaRevisao');
     $group->post('/checkin/{codigo:[A-Za-z0-9]{25}}', 'fazerCheckinDaRevisao')->add(new CSRFMiddleware());
-    $group->post('/candidato/{id:[0-9]+}/{acao:etapa|nota|tarefa|lider|desistir|reabrir|ficha|pagamento}', 'alterarCandidatoDaRevisao')->add(new CSRFMiddleware());
+    $group->post('/candidato/{id:[0-9]+}/{acao:etapa|nota|tarefa|lider|desistir|reabrir|ficha|pagamento|celula|trilha}', 'alterarCandidatoDaRevisao')->add(new CSRFMiddleware());
 });
 
 function exigirAcompanhamentoDaRevisao(Request $request): void
@@ -187,6 +188,9 @@ function verFunilDaRevisao(Request $request, Response $response, array $args): R
     $resumo = RevisaoDeVidasService::resumoDoQuadro($quadro);
     $nomes = $lideres + RedeDeDiscipulado::nomes(array_values(array_filter(array_keys($resumo))));
     $porLider = $lider === 0 ? $resumo : [];
+    $posEncontro = hojeDaRevisao() >= (string) $evento->getInicio('Y-m-d')
+        ? (new PosEncontroDaRevisaoService($servico))->encaminhamentos((new LogisticaDaRevisaoService($servico))->inscritos($evento))
+        : null;
     uksort($porLider, static fn (int $a, int $b): int => $a === 0 ? 1 : ($b === 0 ? -1 : strcoll($nomes[$a] ?? '', $nomes[$b] ?? '')));
 
     return (new PhpRenderer('templates/revisao/'))->render($response, 'funil.php', paginaDaRevisao(
@@ -198,6 +202,7 @@ function verFunilDaRevisao(Request $request, Response $response, array $args): R
         'quadro' => $quadro,
         'lider' => $lider,
         'porLider' => $porLider,
+        'posEncontro' => $posEncontro,
         'nomes' => $nomes,
         'busca' => $busca,
         'pessoas' => $evento->getEncerrado() ? [] : $servico->pessoasParaIndicar($evento, $busca),
@@ -243,6 +248,8 @@ function verCandidatoDaRevisao(Request $request, Response $response, array $args
     $historico = $servico->historicoDo($candidato);
     $ficha = (new FichaDaRevisaoService($servico))->fichaDo($candidato);
     $pagamentos = new PagamentoDaRevisaoService($servico);
+    $posEncontro = new PosEncontroDaRevisaoService($servico);
+    $encaminhar = PosEncontroDaRevisaoService::podeEncaminhar((string) $candidato->getEtapa(), (bool) $candidato->getDesistiu(), $candidato->getCheckinEm() !== null, (string) $evento->getInicio('Y-m-d'), hojeDaRevisao());
     $autores = RedeDeDiscipulado::nomes(array_values(array_filter(array_map(static fn ($h): int => (int) $h->getAutorId(), $historico))));
     $lideres = lideresDaRevisao();
     if ($candidato->getLiderId() !== null && !isset($lideres[(int) $candidato->getLiderId()])) {
@@ -262,6 +269,12 @@ function verCandidatoDaRevisao(Request $request, Response $response, array $args
         'pagamento' => $pagamentos->situacaoDo($candidato, $evento),
         'pagamentos' => $pagamentos->pagos($candidato),
         'pagamentoOnline' => $pagamentos->podePagarOnline($evento),
+        'posEncontro' => $encaminhar ? [
+            'celulas' => $posEncontro->celulasDa((int) $candidato->getPessoaId()),
+            'trilhas' => $posEncontro->trilhasDa((int) $candidato->getPessoaId()),
+            'opcoesDeCelula' => $posEncontro->opcoesDeCelula(),
+            'opcoesDeTrilha' => $posEncontro->opcoesDeTrilha(),
+        ] : null,
         'meuNome' => (string) PersonQuery::create()->findPk(eu())?->getFirstName(),
         'linkDaFicha' => $ficha === null ? '' : rtrim(SystemURLs::getURL(), '/') . '/revisao/ficha/' . $ficha->getCodigo(),
         'historico' => $historico,
@@ -319,6 +332,16 @@ function alterarCandidatoDaRevisao(Request $request, Response $response, array $
                 (new PagamentoDaRevisaoService($servico))->registrarAMao($candidato, $evento, $d['valor'] ?? '', $forma, eu());
 
                 return $candidato->getEtapa() === RevisaoDeVidasService::INSCRITO ? gettext('Pagamento registrado. A inscrição está paga.') : gettext('Pagamento registrado.');
+            })(),
+            'celula' => (function () use ($servico, $candidato, $d): string {
+                (new PosEncontroDaRevisaoService($servico))->colocarNaCelula($candidato, (int) ($d['celula'] ?? 0), eu());
+
+                return gettext('A pessoa entrou na célula.');
+            })(),
+            'trilha' => (function () use ($servico, $candidato, $d): string {
+                (new PosEncontroDaRevisaoService($servico))->comecarTrilha($candidato, (int) ($d['trilha'] ?? 0), eu());
+
+                return gettext('A pessoa começou a trilha, com o líder como mentor.');
             })(),
             'reabrir' => (function () use ($servico, $candidato): string {
                 $servico->reabrir($candidato, eu());

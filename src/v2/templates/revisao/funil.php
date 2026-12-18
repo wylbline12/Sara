@@ -121,6 +121,31 @@ $encerrado = (bool) $evento->getEncerrado();
     </div>
   </div>
 
+  <?php if ($posEncontro !== null && $posEncontro !== []) :
+      $faltam = array_values(array_filter($posEncontro, static fn (array $p): bool => !$p['celula'] || !$p['trilha']));
+  ?>
+  <div class="col-12">
+    <div class="card" id="posEncontroDoFunil">
+      <div class="card-header">
+        <h3 class="card-title"><?= gettext('Depois do encontro') ?></h3>
+        <span class="badge <?= $faltam === [] ? 'bg-success-lt' : 'bg-warning-lt' ?> ms-auto"><?= InputUtils::escapeHTML(sprintf(gettext('%d de %d encaminhados'), count($posEncontro) - count($faltam), count($posEncontro))) ?></span>
+      </div>
+      <?php if ($faltam === []) : ?>
+        <div class="card-body text-body-secondary"><?= gettext('Todos que foram já estão numa célula e numa trilha.') ?></div>
+      <?php else : ?>
+        <div class="list-group list-group-flush">
+          <?php foreach ($faltam as $p) : ?>
+            <a class="list-group-item list-group-item-action d-flex flex-wrap gap-2 align-items-center" href="<?= $raiz ?>/v2/revisao/candidato/<?= (int) $p['candidato']->getId() ?>">
+              <span class="flex-fill"><?= InputUtils::escapeHTML($p['pessoa'] ? $p['pessoa']->getFullName() : '') ?></span>
+              <?php if (!$p['celula']) : ?><span class="badge bg-warning-lt"><?= gettext('sem célula') ?></span><?php endif; ?>
+              <?php if (!$p['trilha']) : ?><span class="badge bg-warning-lt"><?= gettext('sem trilha') ?></span><?php endif; ?>
+            </a>
+          <?php endforeach; ?>
+        </div>
+      <?php endif; ?>
+    </div>
+  </div>
+  <?php endif; ?>
   <?php if (count($porLider) > 1) : ?>
   <div class="col-12">
     <div class="card" id="funilPorLider">
