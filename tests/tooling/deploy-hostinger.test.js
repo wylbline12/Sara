@@ -33,7 +33,21 @@ test('rsync never deletes and never touches what belongs to the install', () => 
 test('ssh trusts only the saved host key', () => {
     const key = runs.find((run) => run.includes('id_deploy'));
     assert.match(key, /StrictHostKeyChecking yes/);
-    assert.doesNotMatch(runs.join('\n'), /ssh-keyscan|StrictHostKeyChecking no/);
+    assert.doesNotMatch(runs.join('\n'), /StrictHostKeyChecking no/);
+    for (const line of runs.join('\n').split('\n').filter((l) => l.includes('ssh-keyscan'))) {
+        assert.doesNotMatch(line, /known_hosts/, 'a scanned key is only printed, never trusted');
+    }
+});
+
+test('a saved host key without the port still matches the server', () => {
+    const key = runs.find((run) => run.includes('id_deploy'));
+    const awk = key.match(/awk -v h="\$HOST" -v p="\$PORTA" '([\s\S]*?)' >/)[1];
+    const out = require('node:child_process').execFileSync('awk', ['-v', 'h=1.2.3.4', '-v', 'p=65002', awk], {
+        input: '# 1.2.3.4:22 SSH-2.0\n1.2.3.4 ssh-ed25519 AAAA\n[1.2.3.4]:65002 ssh-rsa BBBB\nhost.example,1.2.3.4 ecdsa CCCC\n[5.6.7.8]:65002 ssh-rsa DDDD\n',
+        encoding: 'utf8',
+    });
+    assert.strictEqual(out, '[1.2.3.4]:65002 ssh-ed25519 AAAA\n[1.2.3.4]:65002 ssh-rsa BBBB\n[1.2.3.4]:65002 ecdsa CCCC\n[5.6.7.8]:65002 ssh-rsa DDDD\n');
+    assert.match(key, /ssh-keygen -F "\[\$HOST\]:\$PORTA"/);
 });
 
 test('secrets reach run scripts only through env', () => {
