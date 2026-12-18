@@ -21,7 +21,10 @@ $raiz = SystemURLs::getRootPath();
     <div class="card" id="revisoes">
       <div class="card-header">
         <h3 class="card-title"><?= gettext('Edições') ?></h3>
-        <div class="card-actions"><a class="btn btn-outline-secondary btn-sm" href="<?= $raiz ?>/v2/revisao/tarefas"><i class="fa-solid fa-list-check me-1"></i><?= gettext('Minhas tarefas') ?></a></div>
+        <div class="card-actions d-flex flex-wrap gap-2">
+          <a class="btn btn-outline-secondary btn-sm" href="<?= $raiz ?>/v2/revisao/indicadores"><i class="fa-solid fa-chart-column me-1"></i><?= gettext('Indicadores') ?></a>
+          <a class="btn btn-outline-secondary btn-sm" href="<?= $raiz ?>/v2/revisao/tarefas"><i class="fa-solid fa-list-check me-1"></i><?= gettext('Minhas tarefas') ?></a>
+        </div>
       </div>
       <?php if ($eventos === []) : ?>
         <div class="card-body text-body-secondary"><?= gettext('Nenhuma Revisão de Vidas cadastrada ainda.') ?></div>

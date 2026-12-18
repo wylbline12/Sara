@@ -13,6 +13,7 @@ use ChurchCRM\Sara\Igreja\IgrejaContexto;
 use ChurchCRM\Sara\Rede\EscopoDeRede;
 use ChurchCRM\Sara\Rede\RedeDeDiscipulado;
 use ChurchCRM\Sara\Revisao\FichaDaRevisaoService;
+use ChurchCRM\Sara\Revisao\IndicadoresDaRevisaoService;
 use ChurchCRM\Sara\Revisao\LogisticaDaRevisaoService;
 use ChurchCRM\Sara\Revisao\PagamentoDaRevisaoService;
 use ChurchCRM\Sara\Revisao\PosEncontroDaRevisaoService;
@@ -34,6 +35,7 @@ $app->group('/revisao', function (RouteCollectorProxy $group): void {
     $group->get('', 'verRevisoes');
     $group->post('', 'salvarRevisao')->add(new CSRFMiddleware());
     $group->get('/tarefas', 'verTarefasDaRevisao');
+    $group->get('/indicadores', 'verIndicadoresDaRevisao');
     $group->post('/tarefas/{id:[0-9]+}/concluir', 'concluirTarefaDaRevisao')->add(new CSRFMiddleware());
     $group->get('/{id:[0-9]+}', 'verFunilDaRevisao');
     $group->post('/{id:[0-9]+}', 'salvarRevisao')->add(new CSRFMiddleware());
@@ -511,4 +513,27 @@ function fazerCheckinDaRevisao(Request $request, Response $response, array $args
     $novo = (new LogisticaDaRevisaoService($servico))->checkin($achado['candidato'], eu());
 
     return voltarParaRevisao($response, '/checkin/' . $args['codigo'], null, $novo ? gettext('Chegada registrada. Bem-vindo!') : gettext('Esta pessoa já tinha chegado.'));
+}
+
+function verIndicadoresDaRevisao(Request $request, Response $response): Response
+{
+    exigirAcompanhamentoDaRevisao($request);
+    $servico = new RevisaoDeVidasService();
+    $indicadores = new IndicadoresDaRevisaoService($servico);
+    $edicoes = $indicadores->porEdicao();
+    $escolhida = (int) ($request->getQueryParams()['revisao'] ?? 0);
+    $evento = $escolhida > 0 ? $servico->evento($escolhida) : ($edicoes[0]['evento'] ?? null);
+    $redes = $evento === null ? [] : $indicadores->porRede($evento, eu());
+
+    return (new PhpRenderer('templates/revisao/'))->render($response, 'indicadores.php', paginaDaRevisao(
+        gettext('Indicadores da Revisão'),
+        gettext('Até onde as pessoas chegam no funil, edição por edição, e quais redes trazem mais gente'),
+        [[gettext('Revisão de Vidas'), '/v2/revisao'], [gettext('Indicadores')]]
+    ) + [
+        'edicoes' => $edicoes,
+        'evento' => $evento,
+        'alcancados' => $evento === null ? [] : IndicadoresDaRevisaoService::alcancados(array_map(static fn (CandidatoDaRevisao $c): string => (string) $c->getEtapa(), $indicadores->candidatos($evento))),
+        'redes' => $redes,
+        'nomesDasRedes' => RedeDeDiscipulado::nomes(array_values(array_filter(array_keys($redes)))),
+    ]);
 }
