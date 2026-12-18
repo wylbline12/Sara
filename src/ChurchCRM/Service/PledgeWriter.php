@@ -4,6 +4,7 @@ namespace ChurchCRM\Service;
 
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\PledgeGroupInput;
+use ChurchCRM\model\ChurchCRM\DepositQuery;
 use ChurchCRM\model\ChurchCRM\DonationFundQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\FinanceAuditQuery;
@@ -109,6 +110,12 @@ final class PledgeWriter
         $groupKey = $con->transaction(function () use ($input, $con, &$rows): string {
             $this->resolveDonor($input, $con);
             self::requireGiver($input);
+            if ($input->type === Pledge::TYPE_PAYMENT && $input->depositId !== null && !$historical) {
+                $deposit = DepositQuery::create()->findOneById($input->depositId, $con);
+                if ($deposit !== null && $deposit->getClosed()) {
+                    throw new \DomainException(gettext('Cannot add a payment to a closed deposit'));
+                }
+            }
             $groupKey = $this->generateGroupKey($input, $con);
             foreach ($input->funds as $fund) {
                 $rows[] = $this->insertRow($input, $fund, $groupKey, $con);
@@ -146,7 +153,7 @@ final class PledgeWriter
      * takes the next remaining row of its fund, in id order.
      *
      * @throws \InvalidArgumentException when the group does not exist
-     * @throws \DomainException when a row of the group is on a closed deposit
+     * @throws \DomainException when the group's deposit or the deposit it would move to is closed
      * @throws \UnexpectedValueException when a row id is not a row of this fund in the group
      */
     public function replace(string $groupKey, PledgeGroupInput $input): void
@@ -167,6 +174,7 @@ final class PledgeWriter
             if ($existing->count() === 0) {
                 throw new \InvalidArgumentException('Pledge group not found');
             }
+            $input->importBatchId ??= $existing->getFirst()?->getImportBatchId();
             $onClosedDeposit = PledgeQuery::create()
                 ->filterByGroupKey($groupKey)
                 ->useDepositQuery()
@@ -175,6 +183,9 @@ final class PledgeWriter
                 ->exists($con);
             if ($onClosedDeposit) {
                 throw new \DomainException(gettext('Cannot edit a payment in a closed deposit'));
+            }
+            if ($input->depositId !== null && DepositQuery::create()->filterById($input->depositId)->filterByClosed(true)->exists($con)) {
+                throw new \DomainException(gettext('Cannot add a payment to a closed deposit'));
             }
 
             $before = array_map([FinanceAuditService::class, 'snapshotRow'], iterator_to_array($existing));
@@ -258,6 +269,7 @@ final class PledgeWriter
 
     /**
      * @throws \InvalidArgumentException when the group does not exist
+     * @throws \DomainException when a row of the group is on a closed deposit
      */
     public function delete(string $groupKey): void
     {
@@ -267,6 +279,15 @@ final class PledgeWriter
             $before = $this->audit->snapshotGroup($groupKey, $con);
             if ($before === []) {
                 throw new \InvalidArgumentException('Pledge group not found');
+            }
+            $onClosedDeposit = PledgeQuery::create()
+                ->filterByGroupKey($groupKey)
+                ->useDepositQuery()
+                    ->filterByClosed(true)
+                ->endUse()
+                ->exists($con);
+            if ($onClosedDeposit) {
+                throw new \DomainException(gettext('Cannot delete a payment from a closed deposit'));
             }
             PledgeQuery::create()->filterByGroupKey($groupKey)->delete($con);
             $this->audit->record(
@@ -333,6 +354,9 @@ final class PledgeWriter
     {
         if (!$input->personGiven || $input->personId === null) {
             $input->personId = null;
+            // Lock the family before its pledge rows, as a family merge does, so a gift cannot
+            // land on a family the merge is removing; requireGiver() then finds it gone.
+            PersonDeletionService::lockFamily((int) $input->familyId, $con);
 
             return;
         }
@@ -343,12 +367,6 @@ final class PledgeWriter
         $input->familyId = $family;
     }
 
-    /**
-     * An edit that does not say who gave keeps the person, so fixing a check
-     * number never turns a person's gift into a family or anonymous one.
-     *
-     * @throws \UnexpectedValueException when the edit moves a person's gift to another family
-     */
     /**
      * An edit that names the person a group is already credited to keeps the
      * family the gift was recorded in, even after the person moved: only the
@@ -365,6 +383,12 @@ final class PledgeWriter
         }
     }
 
+    /**
+     * An edit that does not say who gave keeps the person, so fixing a check
+     * number never turns a person's gift into a family or anonymous one.
+     *
+     * @throws \UnexpectedValueException when the edit moves a person's gift to another family
+     */
     private function keepDonor(PledgeGroupInput $input, Pledge $current): void
     {
         $input->personId = $current->getPerId() === null ? null : (int) $current->getPerId();
@@ -415,7 +439,8 @@ final class PledgeWriter
             ->setFirstInstallment($input->firstInstallment)
             ->setLastInstallment($input->lastInstallment)
             ->setDateLastEdited(date('Y-m-d'))
-            ->setEditedBy($this->actorPersonId);
+            ->setEditedBy($this->actorPersonId)
+            ->setImportBatchId($input->importBatchId);
     }
 
     /**

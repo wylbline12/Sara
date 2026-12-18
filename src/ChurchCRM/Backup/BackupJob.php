@@ -10,6 +10,7 @@ use ChurchCRM\Utils\ExecutionTime;
 use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Utils\VersionUtils;
 use Exception;
+use FilesystemIterator;
 use Ifsnop\Mysqldump\Mysqldump;
 use PharData;
 use RecursiveDirectoryIterator;
@@ -153,13 +154,38 @@ class BackupJob extends JobBase
         $isExtraneousFile = strpos($ImageFile->getFileName(), '-initials') !== false ||
             strpos($ImageFile->getFileName(), '-remote') !== false;
 
-        return $ImageFile->isFile() && !$isExtraneousFile;
+        // A photo heal publishes {guid}.ext through a {guid}.ext.{pid}.tmp file that vanishes
+        // once renamed; archiving it would fail the backup or capture a half-written copy.
+        $isInFlightCopy = str_ends_with($ImageFile->getFileName(), '.tmp');
+
+        return $ImageFile->isFile() && !$isExtraneousFile && !$isInFlightCopy;
+    }
+
+    // Entries keep their Images/ path, so a linked file or folder restores where the app reads it.
+    private function addImages(PharData $phar): void
+    {
+        $imagesAddedToArchive = [];
+        $directoriesAddedToArchive = [];
+        $imageFiles = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator(SystemURLs::getImagesRoot(), FilesystemIterator::SKIP_DOTS | FilesystemIterator::FOLLOW_SYMLINKS),
+            RecursiveIteratorIterator::SELF_FIRST
+        );
+        foreach ($imageFiles as $imageFile) {
+            $localName = substr(str_replace(SystemURLs::getDocumentRoot(), '', $imageFile->getPathname()), 1);
+            if ($imageFile->isDir()) {
+                $phar->addEmptyDir($localName);
+                $directoriesAddedToArchive[] = $localName;
+            } elseif ($this->shouldBackupImageFile($imageFile)) {
+                $phar->addFile($imageFile->getRealPath(), $localName);
+                $imagesAddedToArchive[] = $localName;
+            }
+        }
+        LoggerUtils::getAppLogger()->debug('Directories added to archive: ' . join(';', $directoriesAddedToArchive));
+        LoggerUtils::getAppLogger()->debug('Images files added to archive: ' . join(';', $imagesAddedToArchive));
     }
 
     private function createFullArchive(): void
     {
-        $imagesAddedToArchive = [];
-        $directoriesAddedToArchive = [];
         $this->BackupFile = new \SplFileInfo($this->BackupFileBaseName . '.tar');
         $phar = new PharData($this->BackupFile->getPathname());
         LoggerUtils::getAppLogger()->debug('Archive opened at: ' . $this->BackupFile->getPathname());
@@ -168,23 +194,7 @@ class BackupJob extends JobBase
         $this->captureSQLFile($SqlFile);
         $phar->addFile($SqlFile, 'ChurchCRM-Database.sql');
         LoggerUtils::getAppLogger()->debug('Database added to archive');
-        $imageFiles = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(SystemURLs::getImagesRoot()), RecursiveIteratorIterator::SELF_FIRST);
-        foreach ($imageFiles as $imageFile) {
-            if ($imageFile->isDir()) {
-                // Add directories to preserve structure, even if empty
-                $localName = substr(str_replace(SystemURLs::getDocumentRoot(), '', $imageFile->getRealPath()), 1);
-                if ($localName != 'Images' && $imageFile->getFilename() != '.' && $imageFile->getFilename() != '..') {
-                    $phar->addEmptyDir($localName);
-                    $directoriesAddedToArchive[] = $localName;
-                }
-            } elseif ($this->shouldBackupImageFile($imageFile)) {
-                $localName = substr(str_replace(SystemURLs::getDocumentRoot(), '', $imageFile->getRealPath()), 1);
-                $phar->addFile($imageFile->getRealPath(), $localName);
-                $imagesAddedToArchive[] = $imageFile->getRealPath();
-            }
-        }
-        LoggerUtils::getAppLogger()->debug('Directories added to archive: ' . join(';', $directoriesAddedToArchive));
-        LoggerUtils::getAppLogger()->debug('Images files added to archive: ' . join(';', $imagesAddedToArchive));
+        $this->addImages($phar);
         LoggerUtils::getAppLogger()->debug('Finished creating archive.  Beginning to compress');
         $phar->compress(\Phar::GZ);
         LoggerUtils::getAppLogger()->debug('Archive compressed; should now be a .gz file');

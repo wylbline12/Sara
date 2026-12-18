@@ -1,4 +1,5 @@
 import { confirmAction } from "../common/confirm-action";
+import { escapeHtml } from "../utils/escape-html";
 import { justificativaDigitada, limparConflitos, mostrarConflitos } from "./components/conflitos-escala";
 /**
  * S4 — the occurrence / staffing view (#9709, design §5.5).
@@ -113,10 +114,6 @@ function byId<T extends HTMLElement>(id: string): T | null {
 
 function show(el: Element | null, visible: boolean): void {
   el?.classList.toggle("d-none", !visible);
-}
-
-function escapeHtml(value: string): string {
-  return window.CRM?.escapeHtml?.(value) ?? value;
 }
 
 /**

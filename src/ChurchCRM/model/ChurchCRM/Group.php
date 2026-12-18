@@ -14,6 +14,7 @@ use Exception;
 use Propel\Runtime\Connection\ConnectionInterface;
 use ChurchCRM\Sara\Igreja\PertenceAIgreja;
 use ChurchCRM\model\ChurchCRM\Map\GroupTableMap;
+use Propel\Runtime\Map\TableMap;
 
 /**
  * Skeleton subclass for representing a row from the 'group_grp' table.
@@ -35,6 +36,12 @@ class Group extends BaseGroup
     public function isSundaySchool(): bool
     {
         return $this->getType() == $this->typeSundaySchool;
+    }
+
+    /** @return string[] the roles a new group of this type starts with */
+    public function defaultRoleNames(): array
+    {
+        return $this->isSundaySchool() ? ['Teacher', 'Student'] : ['Member'];
     }
 
     public function makeSundaySchool(): void
@@ -138,18 +145,15 @@ class Group extends BaseGroup
 
     public function postInsert(?ConnectionInterface $con = null): void
     {
-        $optionList = ['Member'];
-        if ($this->isSundaySchool()) {
-            $optionList = ['Teacher', 'Student'];
-        }
-
         $i = 1;
-        foreach ($optionList as $option) {
+        foreach ($this->defaultRoleNames() as $option) {
             $listOption = new ListOption();
             $listOption->setId($this->getRoleListId());
             $listOption->setOptionId($i);
             $listOption->setOptionSequence($i);
             $listOption->setOptionName($option);
+            // The lazy getter would query a column that does not exist yet during an upgrade.
+            $listOption->setImportBatchId($this->import_batch_id);
             $listOption->save($con);
             $i++;
         }
@@ -177,5 +181,11 @@ class Group extends BaseGroup
     public function getViewURI(): string
     {
         return self::getViewURIForId((int) $this->getId(), $this->isSundaySchool());
+    }
+
+    // Lazy columns would otherwise cost one query per row in list responses.
+    public function toArray(string $keyType = TableMap::TYPE_PHPNAME, bool $includeLazyLoadColumns = true, array $alreadyDumpedObjects = [], bool $includeForeignObjects = false): array
+    {
+        return parent::toArray($keyType, false, $alreadyDumpedObjects, $includeForeignObjects);
     }
 }

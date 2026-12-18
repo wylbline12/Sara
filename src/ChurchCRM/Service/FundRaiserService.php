@@ -14,6 +14,8 @@ use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\FiscalYearUtils;
 use ChurchCRM\Utils\LoggerUtils;
 use Propel\Runtime\ActiveQuery\Criteria;
+use Propel\Runtime\Connection\ConnectionInterface;
+use Propel\Runtime\Propel;
 
 /**
  * Service class for Fundraiser module aggregations.
@@ -29,6 +31,50 @@ class FundRaiserService
     public function __construct()
     {
         $this->logger = LoggerUtils::getAppLogger();
+    }
+
+    /**
+     * Deletes a fundraiser that has no donated items. Returns 0 once it is gone,
+     * otherwise the number of donated items that block the delete.
+     *
+     * The fundraiser row is locked while the items are counted, and every item
+     * write takes a shared lock on the same row (DonatedItem::preSave), so an
+     * item saved at the same moment either lands before the count or is refused.
+     */
+    public function deleteIfEmpty(int $id, ?ConnectionInterface $con = null): int
+    {
+        $con ??= Propel::getServiceContainer()->getWriteConnection(DonatedItemTableMap::DATABASE_NAME);
+
+        return $con->transaction(function () use ($id, $con): int {
+            $stmt = $con->prepare('SELECT fr_ID FROM fundraiser_fr WHERE fr_ID = :id FOR UPDATE');
+            $stmt->execute([':id' => $id]);
+            if ($stmt->fetch() === false) {
+                return 0;
+            }
+
+            $itemCount = DonatedItemQuery::create()->filterByFrId($id)->count($con);
+            if ($itemCount > 0) {
+                return $itemCount;
+            }
+
+            FundRaiserQuery::create()->filterById($id)->delete($con);
+
+            return 0;
+        });
+    }
+
+    /**
+     * Takes a shared lock on the fundraiser row inside the caller's transaction and
+     * refuses the write when the fundraiser is gone. Raw SQL: the ORM has no row lock.
+     */
+    public static function lockForItemWrite(int $fundraiserId, ?ConnectionInterface $con = null): void
+    {
+        $con ??= Propel::getServiceContainer()->getWriteConnection(DonatedItemTableMap::DATABASE_NAME);
+        $stmt = $con->prepare('SELECT fr_ID FROM fundraiser_fr WHERE fr_ID = :id LOCK IN SHARE MODE');
+        $stmt->execute([':id' => $fundraiserId]);
+        if ($stmt->fetch() === false) {
+            throw new \RuntimeException(gettext('Fundraiser not found'));
+        }
     }
 
     /**
@@ -67,15 +113,9 @@ class FundRaiserService
         $itemRows = $itemQuery
             ->addAsColumn('frId', DonatedItemTableMap::COL_DI_FR_ID)
             ->addAsColumn('items', 'COUNT(*)')
-            ->addAsColumn(
-                'raised',
-                'COALESCE(SUM(CASE WHEN ' . DonatedItemTableMap::COL_DI_BUYER_ID . ' > 0 AND '
-                . DonatedItemTableMap::COL_DI_SELLPRICE . ' > 0 THEN '
-                . DonatedItemTableMap::COL_DI_SELLPRICE . ' ELSE 0 END), 0)'
-            )
             ->addAsColumn('est', 'COALESCE(SUM(' . DonatedItemTableMap::COL_DI_ESTPRICE . '), 0)')
             ->groupBy('FrId')
-            ->select(['frId', 'items', 'raised', 'est'])
+            ->select(['frId', 'items', 'est'])
             ->find();
 
         $summaries = [];
@@ -83,10 +123,14 @@ class FundRaiserService
             $id             = (int) $row['frId'];
             $summaries[$id] = [
                 'items'  => (int)   $row['items'],
-                'raised' => (float) $row['raised'],
+                'raised' => 0.0,
                 'est'    => (float) $row['est'],
                 'buyers' => 0,
             ];
+        }
+
+        foreach ($this->getSingleBuyerSales($fundraiserIds) as $id => $sales) {
+            $summaries[$id]['raised'] += array_sum($sales);
         }
 
         foreach ($this->getMultibuySales($fundraiserIds) as $id => $sales) {
@@ -128,6 +172,7 @@ class FundRaiserService
      *   items: int,
      *   itemsSold: int,
      *   multibuyQuantities: array<int, int>,
+     *   unassignedSaleItemIds: int[],  // recorded single-buyer sales whose buyer holds no paddle; not counted until reconciled
      *   sellThroughPct: float,
      *   totalRaised: float,
      *   avgSalePrice: float,
@@ -152,6 +197,7 @@ class FundRaiserService
             ->find();
 
         $itemsTotal    = count($items);
+        $unassignedSaleItemIds = [];
         $itemsSold     = 0;
         $unitsSold     = 0;
         $totalRaised   = 0.0;
@@ -159,6 +205,7 @@ class FundRaiserService
         $totalEstValue = 0.0;
         $totalMatValue = 0.0;
 
+        $singleBuyerSales   = $this->getSingleBuyerSales([$id])[$id] ?? [];
         $multibuySales      = $this->getMultibuySales([$id])[$id] ?? [];
         $multibuyQuantities = array_map(static fn (array $sale): int => $sale['quantity'], $multibuySales);
 
@@ -168,7 +215,10 @@ class FundRaiserService
             $mat  = (float) $item->getMaterialValue();
             $totalEstValue += $est;
             $totalMatValue += $mat;
-            $isSingleSale = $sell > 0 && (int) $item->getBuyerId() > 0;
+            $isSingleSale = isset($singleBuyerSales[$item->getId()]);
+            if (!$isSingleSale && $sell > 0 && (int) $item->getBuyerId() > 0) {
+                $unassignedSaleItemIds[] = $item->getId();
+            }
             $multibuy     = $multibuySales[$item->getId()] ?? null;
             if (!$isSingleSale && $multibuy === null) {
                 continue;
@@ -201,6 +251,7 @@ class FundRaiserService
             'items'                        => $itemsTotal,
             'itemsSold'                    => $itemsSold,
             'multibuyQuantities'           => $multibuyQuantities,
+            'unassignedSaleItemIds'        => $unassignedSaleItemIds,
             'sellThroughPct'               => $sellThroughPct,
             'totalRaised'                  => $totalRaised,
             'avgSalePrice'                 => $avgSalePrice,
@@ -248,22 +299,11 @@ class FundRaiserService
         $buyersThisYear = 0;
 
         if (!empty($yearIds)) {
-            // Item stats for this fiscal year's fundraisers
-            $itemRow = DonatedItemQuery::create()
-                ->filterByFrId($yearIds)
-                ->addAsColumn('items', 'COUNT(*)')
-                ->addAsColumn(
-                    'raised',
-                    'COALESCE(SUM(CASE WHEN ' . DonatedItemTableMap::COL_DI_BUYER_ID . ' > 0 AND '
-                    . DonatedItemTableMap::COL_DI_SELLPRICE . ' > 0 THEN '
-                    . DonatedItemTableMap::COL_DI_SELLPRICE . ' ELSE 0 END), 0)'
-                )
-                ->select(['items', 'raised'])
-                ->findOne();
+            $itemsThisYear = DonatedItemQuery::create()->filterByFrId($yearIds)->count();
 
-            $raisedThisYear = (float) ($itemRow['raised'] ?? 0);
-            $itemsThisYear  = (int)   ($itemRow['items']  ?? 0);
-
+            foreach ($this->getSingleBuyerSales($yearIds) as $sales) {
+                $raisedThisYear += array_sum($sales);
+            }
             foreach ($this->getMultibuySales($yearIds) as $sales) {
                 $raisedThisYear += array_sum(array_column($sales, 'total'));
             }
@@ -280,6 +320,36 @@ class FundRaiserService
             'itemsThisYear'  => $itemsThisYear,
             'buyersThisYear' => $buyersThisYear,
         ];
+    }
+
+    /**
+     * Single-buyer sales per fundraiser and item id => sell price. As on Buyer Statements, a sale
+     * counts only while its buyer holds a paddle number in the item's fundraiser. The recorded
+     * buyer and price stay on the item until staff change them.
+     *
+     * @param  int[] $fundraiserIds
+     * @return array<int, array<int, float>>
+     */
+    private function getSingleBuyerSales(array $fundraiserIds): array
+    {
+        $paddleHolders = [];
+        foreach (PaddleNumQuery::create()->filterByPnFrId($fundraiserIds)->find() as $paddle) {
+            $paddleHolders[$paddle->getPnFrId()][$paddle->getPnPerId()] = true;
+        }
+
+        $sales = [];
+        foreach (DonatedItemQuery::create()->filterByFrId($fundraiserIds)->find() as $item) {
+            $frId    = (int) $item->getFrId();
+            $buyerId = (int) $item->getBuyerId();
+            $price   = (float) $item->getSellprice();
+            // Buyer id 0 is the editor's Unassigned option. A paddle saved the same way
+            // uses person id 0, and matching those two would count an unsold item.
+            if ($price > 0 && $buyerId > 0 && isset($paddleHolders[$frId][$buyerId])) {
+                $sales[$frId][$item->getId()] = $price;
+            }
+        }
+
+        return $sales;
     }
 
     /**
@@ -335,6 +405,31 @@ class FundRaiserService
     {
         $this->logger->debug('FundRaiserService::getActiveFundraiserCount');
         return count($this->getActiveFundraiserCollection());
+    }
+
+    /**
+     * Why a fundraiser cannot be deleted, or null when it can. Donated items and buyer
+     * paddle numbers must be removed first so deletion never destroys auction records.
+     */
+    public function getDeleteBlocker(int $fundraiserId): ?string
+    {
+        $itemCount = DonatedItemQuery::create()->filterByFrId($fundraiserId)->count();
+        if ($itemCount > 0) {
+            return sprintf(
+                gettext('Cannot delete fundraiser: %d donated items are still associated. Remove the items first.'),
+                $itemCount
+            );
+        }
+
+        $buyerCount = PaddleNumQuery::create()->filterByPnFrId($fundraiserId)->count();
+        if ($buyerCount > 0) {
+            return sprintf(
+                gettext('Cannot delete fundraiser: %d buyer numbers are still assigned. Clear the buyer numbers first.'),
+                $buyerCount
+            );
+        }
+
+        return null;
     }
 
     /**
