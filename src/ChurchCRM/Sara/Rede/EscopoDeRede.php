@@ -21,6 +21,8 @@ class EscopoDeRede
 
     private static bool $resolvendo = false;
 
+    private static bool $livre = false;
+
     /** Fica restrito ao ramo quem não tem nenhum papel de escritório, inclusive quem não tem papel. */
     public static function papeisRestringem(array $papeis): bool
     {
@@ -34,7 +36,7 @@ class EscopoDeRede
      */
     public static function ids(): ?array
     {
-        if (self::$resolvendo) {
+        if (self::$resolvendo || self::$livre) {
             return null;
         }
         self::$resolvendo = true;
@@ -93,6 +95,27 @@ class EscopoDeRede
         $ids = self::ids();
 
         return $ids === null || in_array($pessoaId, $ids, true);
+    }
+
+    /**
+     * Roda sem o filtro do ramo: para o que o sistema faz sozinho (aviso de pagamento, rotina) e
+     * não em nome de quem está logado.
+     *
+     * @template T
+     *
+     * @param callable(): T $tarefa
+     *
+     * @return T
+     */
+    public static function semFiltro(callable $tarefa): mixed
+    {
+        $antes = self::$livre;
+        self::$livre = true;
+        try {
+            return $tarefa();
+        } finally {
+            self::$livre = $antes;
+        }
     }
 
     public static function limparCache(): void

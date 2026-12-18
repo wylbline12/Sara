@@ -8,6 +8,33 @@
             <p class="site-inscricao-quando">{{ tela.quando }}{% if tela.local %} · {{ tela.local }}{% endif %}</p>
         </header>
 
+        {% if tela.pagar %}
+            {% set pg = tela.pagar %}
+            <div class="site-contribuir-pagar site-ficha-pagamento">
+                <dl class="site-contribuir-resumo">
+                    <div><dt>{{ gettext('Inscrição') }}</dt><dd>R$ {{ pg.valor }}</dd></div>
+                    <div><dt>{{ gettext('Já pago') }}</dt><dd>R$ {{ pg.pago }}</dd></div>
+                    <div><dt>{{ gettext('Falta') }}</dt><dd>R$ {{ pg.falta }}</dd></div>
+                </dl>
+                <form class="site-form" method="post" action="{{ pg.acao }}">
+                    <input type="hidden" name="token" value="{{ tela.token }}">
+                    <div class="site-form-isca" aria-hidden="true">
+                        <label>{{ gettext('Não preencha este campo') }} <input type="text" name="site" tabindex="-1" autocomplete="off"></label>
+                    </div>
+                    {% if pg.erro %}<p class="site-questionario-erro" role="alert">{{ pg.erro }}</p>{% endif %}
+                    <div class="site-campo">
+                        <label for="p-valor">{{ gettext('Quanto quer pagar agora (R$)') }}</label>
+                        <input id="p-valor" name="valor" type="text" inputmode="decimal" maxlength="12" placeholder="{{ pg.falta }}">
+                        <p class="site-form-dica">{{ gettext('Deixe em branco para pagar tudo, ou pague uma parte agora e o resto depois, pelo mesmo link.') }}</p>
+                    </div>
+                    <div class="site-form-fim">
+                        <button type="submit" class="site-botao">{{ gettext('Pagar com PIX') }}</button>
+                    </div>
+                </form>
+            </div>
+        {% elseif tela.pagamento.valor > 0 and tela.pagamento.quitado and tela.jaPreenchida %}
+            <p class="site-contribuir-aviso" role="status">{{ gettext('Inscrição paga. Nos vemos na Revisão!') }}</p>
+        {% endif %}
         {% if tela.enviada %}
             <div class="site-questionario-fim" role="status">
                 <p>{{ gettext('Ficha recebida, %s! Seu líder já foi avisado e vai combinar com você os próximos passos.')|format(tela.nome) }}</p>

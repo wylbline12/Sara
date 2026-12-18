@@ -29,6 +29,18 @@ $encerrado = (bool) $evento->getEncerrado();
     </div>
   </div>
 
+  <?php if ($podeGerir) : ?>
+  <div class="col-12">
+    <details class="card" id="editarRevisao">
+      <summary class="card-header"><h3 class="card-title"><?= gettext('Editar a Revisão') ?></h3></summary>
+      <form method="post" action="<?= $raiz ?>/v2/revisao/<?= $id ?>" class="card-body">
+        <?php $editando = $evento; require __DIR__ . '/_formulario-evento.php'; ?>
+        <button class="btn btn-primary" type="submit"><?= gettext('Salvar') ?></button>
+      </form>
+    </details>
+  </div>
+  <?php endif; ?>
+
   <?php if (!$encerrado) : ?>
   <div class="col-12">
     <div class="card" id="indicar">

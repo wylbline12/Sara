@@ -7,6 +7,7 @@ namespace ChurchCRM\Sara\Revisao;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\CandidatoDaRevisao;
 use ChurchCRM\model\ChurchCRM\CandidatoDaRevisaoQuery;
+use ChurchCRM\model\ChurchCRM\DonationFundQuery;
 use ChurchCRM\model\ChurchCRM\HistoricoDaRevisao;
 use ChurchCRM\model\ChurchCRM\HistoricoDaRevisaoQuery;
 use ChurchCRM\model\ChurchCRM\Person;
@@ -243,6 +244,10 @@ final class RevisaoDeVidasService
         if ($valor !== '' && (!is_numeric($valor) || (float) $valor < 0)) {
             throw new \InvalidArgumentException(gettext('Confira o valor da inscrição.'));
         }
+        $fundo = (int) ($dados['fundo'] ?? 0);
+        if ($fundo !== 0 && DonationFundQuery::create()->filterByActive('true')->findPk($fundo) === null) {
+            throw new \InvalidArgumentException(gettext('Escolha um fundo ativo para lançar os pagamentos.'));
+        }
         $evento ??= (new RevisaoDeVidas())->setCriadoEm(new \DateTimeImmutable());
         $evento->setNome($nome)
             ->setInicio($inicio)
@@ -250,6 +255,7 @@ final class RevisaoDeVidasService
             ->setLocal(mb_substr(trim((string) ($dados['local'] ?? '')), 0, 150) ?: null)
             ->setVagas($vagas === '' ? null : (int) $vagas)
             ->setValor($valor === '' ? null : number_format((float) $valor, 2, '.', ''))
+            ->setFundoId($fundo === 0 ? null : $fundo)
             ->setInscricoesAte($ate === '' ? null : $ate)
             ->save();
 

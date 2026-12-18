@@ -5,9 +5,12 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\CandidatoDaRevisao;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\RedeDiscipuladoQuery;
+use ChurchCRM\Sara\Contribuicao\ContribuicaoService;
+use ChurchCRM\Sara\Igreja\IgrejaContexto;
 use ChurchCRM\Sara\Rede\EscopoDeRede;
 use ChurchCRM\Sara\Rede\RedeDeDiscipulado;
 use ChurchCRM\Sara\Revisao\FichaDaRevisaoService;
+use ChurchCRM\Sara\Revisao\PagamentoDaRevisaoService;
 use ChurchCRM\Sara\Revisao\RevisaoDeVidasService;
 use ChurchCRM\Service\FlashService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
@@ -32,7 +35,7 @@ $app->group('/revisao', function (RouteCollectorProxy $group): void {
     $group->post('/{id:[0-9]+}/{acao:encerrar|reabrir}', 'encerrarRevisao')->add(new CSRFMiddleware());
     $group->post('/{id:[0-9]+}/indicar', 'indicarParaRevisao')->add(new CSRFMiddleware());
     $group->get('/candidato/{id:[0-9]+}', 'verCandidatoDaRevisao');
-    $group->post('/candidato/{id:[0-9]+}/{acao:etapa|nota|tarefa|lider|desistir|reabrir|ficha}', 'alterarCandidatoDaRevisao')->add(new CSRFMiddleware());
+    $group->post('/candidato/{id:[0-9]+}/{acao:etapa|nota|tarefa|lider|desistir|reabrir|ficha|pagamento}', 'alterarCandidatoDaRevisao')->add(new CSRFMiddleware());
 });
 
 function exigirAcompanhamentoDaRevisao(Request $request): void
@@ -88,6 +91,19 @@ function lideresDaRevisao(): array
     return $nomes;
 }
 
+/**
+ * Os fundos para lançar os pagamentos e se a contribuição online está ligada.
+ *
+ * @return array{fundos: array<int, string>, pagamentoOnline: bool}
+ */
+function fundosDaRevisao(): array
+{
+    $contribuicoes = new ContribuicaoService();
+    $meio = $contribuicoes->meioAtivo(IgrejaContexto::id());
+
+    return ['fundos' => $contribuicoes->fundos($meio), 'pagamentoOnline' => $meio !== null];
+}
+
 /** @return array<string, mixed> */
 function paginaDaRevisao(string $titulo, string $subtitulo, array $trilha): array
 {
@@ -118,7 +134,7 @@ function verRevisoes(Request $request, Response $response): Response
         'contagens' => $servico->contagens(),
         'podeGerir' => RevisaoDeVidasService::podeGerir(AuthenticationManager::getCurrentUser()),
         'vencidas' => $servico->contarTarefasVencidas(eu(), hojeDaRevisao()),
-    ]);
+    ] + fundosDaRevisao());
 }
 
 function salvarRevisao(Request $request, Response $response, array $args = []): Response
@@ -182,7 +198,7 @@ function verFunilDaRevisao(Request $request, Response $response, array $args): R
         'inscritos' => $inscritos,
         'restantes' => RevisaoDeVidasService::vagasRestantes($evento->getVagas() === null ? null : (int) $evento->getVagas(), $inscritos),
         'podeGerir' => RevisaoDeVidasService::podeGerir(AuthenticationManager::getCurrentUser()),
-    ]);
+    ] + fundosDaRevisao());
 }
 
 function indicarParaRevisao(Request $request, Response $response, array $args): Response
@@ -218,6 +234,7 @@ function verCandidatoDaRevisao(Request $request, Response $response, array $args
     $pessoa = PersonQuery::create()->findPk((int) $candidato->getPessoaId());
     $historico = $servico->historicoDo($candidato);
     $ficha = (new FichaDaRevisaoService($servico))->fichaDo($candidato);
+    $pagamentos = new PagamentoDaRevisaoService($servico);
     $autores = RedeDeDiscipulado::nomes(array_values(array_filter(array_map(static fn ($h): int => (int) $h->getAutorId(), $historico))));
     $lideres = lideresDaRevisao();
     if ($candidato->getLiderId() !== null && !isset($lideres[(int) $candidato->getLiderId()])) {
@@ -234,6 +251,9 @@ function verCandidatoDaRevisao(Request $request, Response $response, array $args
         'pessoa' => $pessoa,
         'tarefas' => $servico->tarefasDo($candidato),
         'ficha' => $ficha,
+        'pagamento' => $pagamentos->situacaoDo($candidato, $evento),
+        'pagamentos' => $pagamentos->pagos($candidato),
+        'pagamentoOnline' => $pagamentos->podePagarOnline($evento),
         'linkDaFicha' => $ficha === null ? '' : rtrim(SystemURLs::getURL(), '/') . '/revisao/ficha/' . $ficha->getCodigo(),
         'historico' => $historico,
         'autores' => $autores,
@@ -283,6 +303,13 @@ function alterarCandidatoDaRevisao(Request $request, Response $response, array $
                 (new FichaDaRevisaoService($servico))->linkDa($candidato);
 
                 return gettext('Link da ficha pronto. Envie para a pessoa preencher.');
+            })(),
+            'pagamento' => (function () use ($servico, $candidato, $d): string {
+                $evento = $servico->evento((int) $candidato->getRevisaoId()) ?? throw new \InvalidArgumentException(gettext('Revisão não encontrada.'));
+                $forma = (string) ($d['forma'] ?? '');
+                (new PagamentoDaRevisaoService($servico))->registrarAMao($candidato, $evento, $d['valor'] ?? '', $forma, eu());
+
+                return $candidato->getEtapa() === RevisaoDeVidasService::INSCRITO ? gettext('Pagamento registrado. A inscrição está paga.') : gettext('Pagamento registrado.');
             })(),
             'reabrir' => (function () use ($servico, $candidato): string {
                 $servico->reabrir($candidato, eu());

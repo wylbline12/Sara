@@ -2912,7 +2912,7 @@
         <column name="ctb_fun_ID" phpName="FundoId" type="TINYINT" size="3" required="true"/>
         <column name="ctb_Valor" phpName="Valor" type="DECIMAL" size="10" scale="2" required="true"/>
         <column name="ctb_Provedor" phpName="Provedor" type="VARCHAR" size="20" required="true"/>
-        <column name="ctb_Origem" phpName="Origem" type="VARCHAR" size="10" required="true" defaultValue="site" description="site, portal ou evento"/>
+        <column name="ctb_Origem" phpName="Origem" type="VARCHAR" size="10" required="true" defaultValue="site" description="site, portal, evento ou revisao"/>
         <column name="ctb_Status" phpName="Status" type="VARCHAR" size="12" required="true" defaultValue="pendente" description="pendente, paga, cancelada ou expirada"/>
         <column name="ctb_Forma" phpName="Forma" type="VARCHAR" size="10" description="pix ou cartao, quando o provedor informa"/>
         <column name="ctb_ExternoId" phpName="ExternoId" type="VARCHAR" size="64" description="Id do pagamento no Mercado Pago ou slug da fatura na InfinitePay"/>
@@ -3638,6 +3638,7 @@
         <column name="rve_Local" phpName="Local" type="VARCHAR" size="150"/>
         <column name="rve_Vagas" phpName="Vagas" type="INTEGER" description="Quantas pessoas cabem; vazio é sem limite"/>
         <column name="rve_Valor" phpName="Valor" type="DECIMAL" size="10" scale="2" description="Valor da inscrição; vazio é gratuito"/>
+        <column name="rve_Fundo" phpName="FundoId" type="TINYINT" size="3" description="Fundo em que os pagamentos online da inscrição são lançados; vazio desliga o pagamento online"/>
         <column name="rve_InscricoesAte" phpName="InscricoesAte" type="DATE" description="Último dia para efetivar a inscrição"/>
         <column name="rve_Encerrado" phpName="Encerrado" type="BOOLEAN" size="1" required="true" defaultValue="false"/>
         <column name="rve_CriadoEm" phpName="CriadoEm" type="TIMESTAMP" required="true"/>
@@ -3815,6 +3816,24 @@
         </foreign-key>
         <unique name="rvf_candidato_uq"><unique-column name="rvf_rvc_ID"/></unique>
         <unique name="rvf_codigo_uq"><unique-column name="rvf_Codigo"/></unique>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+    <table name="revisao_pagamento_rvp" idMethod="native" phpName="PagamentoDaRevisao" description="Um pagamento, ou parte dele, da inscrição de um candidato da Revisão de Vidas">
+        <column name="rvp_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="rvp_rvc_ID" phpName="CandidatoId" type="INTEGER" required="true"/>
+        <column name="rvp_ctb_ID" phpName="ContribuicaoId" type="INTEGER" description="A cobrança online; vazio quando o líder registrou à mão"/>
+        <column name="rvp_Valor" phpName="Valor" type="DECIMAL" size="10" scale="2" required="true"/>
+        <column name="rvp_Forma" phpName="Forma" type="VARCHAR" size="20" required="true" defaultValue="pix" description="pix, dinheiro, transferencia ou cortesia"/>
+        <column name="rvp_PagoEm" phpName="PagoEm" type="TIMESTAMP" description="Vazio enquanto a cobrança online não foi paga"/>
+        <column name="rvp_Autor" phpName="AutorId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <column name="rvp_CriadoEm" phpName="CriadoEm" type="TIMESTAMP" required="true"/>
+        <foreign-key foreignTable="revisao_candidato_rvc" onDelete="CASCADE" phpName="Candidato">
+            <reference local="rvp_rvc_ID" foreign="rvc_ID"/>
+        </foreign-key>
+        <unique name="rvp_contribuicao_uq"><unique-column name="rvp_ctb_ID"/></unique>
+        <index name="rvp_candidato_idx"><index-column name="rvp_rvc_ID"/></index>
         <vendor type="mysql">
             <parameter name="Engine" value="InnoDB"/>
         </vendor>

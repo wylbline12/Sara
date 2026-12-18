@@ -19,6 +19,7 @@ use ChurchCRM\model\ChurchCRM\Pledge;
 use ChurchCRM\Sara\Eventos\InscricaoService;
 use ChurchCRM\Sara\Igreja\IgrejaContexto;
 use ChurchCRM\Sara\Pessoa\DadosPessoaisService;
+use ChurchCRM\Sara\Revisao\PagamentoDaRevisaoService;
 use ChurchCRM\Service\PledgeWriter;
 use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\LoggerUtils;
@@ -361,6 +362,8 @@ final class ContribuicaoService
         $this->enviarRecibo($contribuicao);
         if ($contribuicao->getOrigem() === 'evento') {
             (new InscricaoService())->pagamentoConfirmado($contribuicao);
+        } elseif ($contribuicao->getOrigem() === PagamentoDaRevisaoService::ORIGEM) {
+            (new PagamentoDaRevisaoService())->pagamentoConfirmado($contribuicao);
         }
     }
 

@@ -2,6 +2,7 @@
 
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Sara\Revisao\FichaDaRevisaoService;
+use ChurchCRM\Sara\Revisao\PagamentoDaRevisaoService;
 use ChurchCRM\Sara\Revisao\RevisaoDeVidasService;
 use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\InputUtils;
@@ -92,6 +93,7 @@ $hoje = (new DateTimeImmutable())->format('Y-m-d');
                 'lider' => gettext('Passou para') . ' ' . InputUtils::escapeHTML((string) $h->getNota()),
                 'tarefa' => gettext('Concluiu') . ': ' . InputUtils::escapeHTML((string) $h->getNota()),
                 'ficha' => InputUtils::escapeHTML((string) $h->getNota()),
+                'pagamento' => gettext('Pagamento') . ': ' . InputUtils::escapeHTML((string) $h->getNota()),
                 default => InputUtils::escapeHTML((string) $h->getNota()),
             } ?></div>
           </div>
@@ -111,6 +113,37 @@ $hoje = (new DateTimeImmutable())->format('Y-m-d');
       </div>
     </div>
 
+    <?php if ($pagamento['valor'] > 0) : ?>
+    <div class="card mt-3" id="pagamentoDaRevisao">
+      <div class="card-header">
+        <h3 class="card-title"><?= gettext('Pagamento') ?></h3>
+        <div class="card-actions"><span class="badge <?= $pagamento['quitado'] ? 'bg-success-lt' : 'bg-warning-lt' ?>"><?= $pagamento['quitado'] ? gettext('Pago') : InputUtils::escapeHTML(sprintf(gettext('Falta R$ %s'), PagamentoDaRevisaoService::reais($pagamento['falta']))) ?></span></div>
+      </div>
+      <div class="card-body">
+        <div class="small text-body-secondary mb-2"><?= InputUtils::escapeHTML(sprintf(gettext('R$ %s pagos de R$ %s'), PagamentoDaRevisaoService::reais($pagamento['pago']), PagamentoDaRevisaoService::reais($pagamento['valor']))) ?></div>
+        <?php if ($pagamentos !== []) : ?>
+          <ul class="list-unstyled small mb-3">
+            <?php foreach ($pagamentos as $pg) : ?>
+              <li><?= InputUtils::escapeHTML($pg->getPagoEm('d/m/Y') . ' · R$ ' . PagamentoDaRevisaoService::reais((float) $pg->getValor()) . ' · ' . PagamentoDaRevisaoService::nomeDaForma((string) $pg->getForma())) ?></li>
+            <?php endforeach; ?>
+          </ul>
+        <?php endif; ?>
+        <?php if (!$pagamento['quitado'] && !$desistiu) : ?>
+          <?php if ($pagamentoOnline) : ?><p class="small text-body-secondary"><?= gettext('A pessoa pode pagar por PIX no link da ficha, inteiro ou em partes.') ?></p><?php endif; ?>
+          <form method="post" action="<?= $acoes ?>/pagamento" class="row g-2 align-items-end">
+            <?= CSRFUtils::getTokenInputField() ?>
+            <div class="col-6"><label class="form-label small" for="pagamentoValor"><?= gettext('Valor (R$)') ?></label><input class="form-control form-control-sm" id="pagamentoValor" name="valor" inputmode="decimal" placeholder="<?= InputUtils::escapeAttribute(PagamentoDaRevisaoService::reais($pagamento['falta'])) ?>"></div>
+            <div class="col-6"><label class="form-label small" for="pagamentoForma"><?= gettext('Como pagou') ?></label>
+              <select class="form-select form-select-sm" id="pagamentoForma" name="forma">
+                <?php foreach (PagamentoDaRevisaoService::FORMAS as $forma) : ?><option value="<?= $forma ?>"<?= $forma === 'dinheiro' ? ' selected' : '' ?>><?= InputUtils::escapeHTML(PagamentoDaRevisaoService::nomeDaForma($forma)) ?></option><?php endforeach; ?>
+              </select>
+            </div>
+            <div class="col-12"><button class="btn btn-sm btn-outline-primary w-100" type="submit"><?= gettext('Registrar o que recebi') ?></button></div>
+          </form>
+        <?php endif; ?>
+      </div>
+    </div>
+    <?php endif; ?>
     <div class="card mt-3" id="fichaDaRevisao">
       <div class="card-header"><h3 class="card-title"><?= gettext('Ficha de inscrição') ?></h3></div>
       <div class="card-body">

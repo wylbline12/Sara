@@ -5,6 +5,7 @@ namespace ChurchCRM\Sara\Revisao;
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\Sara\Contribuicao\FalhaNoPagamento;
 use ChurchCRM\Sara\Igreja\IgrejaContexto;
 use ChurchCRM\Sara\Site\FormularioService;
 use ChurchCRM\Sara\Site\SitePublico;
@@ -25,11 +26,15 @@ final class FichaNoSite
 
     public static function atender(string $slug, string $metodo): bool
     {
-        if (preg_match('#^revisao/ficha/([A-Za-z0-9]{25})$#', $slug, $partes) !== 1 || !in_array($metodo, ['GET', 'HEAD', 'POST'], true)) {
+        if (preg_match('#^revisao/ficha/([A-Za-z0-9]{25})(/pagar)?$#', $slug, $partes) !== 1 || !in_array($metodo, ['GET', 'HEAD', 'POST'], true)) {
+            return false;
+        }
+        $pagar = ($partes[2] ?? '') !== '';
+        if ($pagar && $metodo !== 'POST') {
             return false;
         }
         try {
-            return self::ficha($partes[1], $metodo === 'POST');
+            return self::ficha($partes[1], $metodo === 'POST', $pagar);
         } catch (\Throwable $erro) {
             LoggerUtils::getAppLogger()->error('Falha na ficha da Revisão de Vidas: ' . $erro->getMessage());
 
@@ -37,7 +42,7 @@ final class FichaNoSite
         }
     }
 
-    private static function ficha(string $codigo, bool $envio): bool
+    private static function ficha(string $codigo, bool $envio, bool $pagar): bool
     {
         $sites = new SiteService();
         $igreja = $sites->igreja(IgrejaContexto::id());
@@ -62,10 +67,37 @@ final class FichaNoSite
         header('X-Robots-Tag: noindex');
         $fechada = $evento->getEncerrado() || $candidato->getDesistiu();
         $erro = null;
+        $erroNoPagamento = null;
         $enviada = false;
+        $pagamentos = new PagamentoDaRevisaoService($revisao);
         // Uma ficha já enviada não volta preenchida: quem abre o link de novo não vê os dados de saúde.
         $valores = array_fill_keys(self::CAMPOS, '');
-        if ($envio && !$fechada) {
+        if ($pagar && !$fechada) {
+            if ($visitante) {
+                SitePublico::semSessao();
+            }
+            http_response_code(400);
+            if (FormularioService::pareceRobo($_POST)) {
+                $erroNoPagamento = gettext('Não deu para conferir o envio. Espere alguns segundos e tente de novo.');
+            } elseif (!(new RateLimiter('revisao-ficha.ip', self::ENVIOS_POR_ENDERECO, self::JANELA_DE_ENVIOS))->attempt(RateLimiter::clientIpKey())) {
+                $erroNoPagamento = gettext('Muitos envios em pouco tempo. Tente de novo em alguns minutos.');
+                http_response_code(429);
+            } else {
+                try {
+                    $cobranca = $pagamentos->abrir($candidato, $evento, $_POST['valor'] ?? '', SiteRenderer::urlBase($site));
+                    http_response_code(303);
+                    header('Location: ' . SystemURLs::getRootPath() . '/contribuir/' . $cobranca->getCodigo());
+
+                    return true;
+                } catch (\InvalidArgumentException $invalido) {
+                    $erroNoPagamento = $invalido->getMessage();
+                } catch (FalhaNoPagamento $falha) {
+                    LoggerUtils::getAppLogger()->warning('Provedor recusou a cobrança da Revisão', ['erro' => $falha->getMessage()]);
+                    $erroNoPagamento = gettext('O serviço de pagamento não respondeu agora. Tente de novo em alguns minutos.');
+                    http_response_code(502);
+                }
+            }
+        } elseif ($envio && !$fechada) {
             if ($visitante) {
                 SitePublico::semSessao();
             }
@@ -93,6 +125,7 @@ final class FichaNoSite
             }
         }
         $pessoa = PersonQuery::create()->findPk((int) $candidato->getPessoaId());
+        $situacao = $pagamentos->situacaoDo($candidato, $evento);
         SitePublico::enviar($renderer->fichaDaRevisao($site, $igreja, [
             'revisao' => (string) $evento->getNome(),
             'quando' => sprintf(gettext('De %s a %s'), $evento->getInicio('d/m/Y'), $evento->getFim('d/m/Y')),
@@ -105,6 +138,14 @@ final class FichaNoSite
             'fechada' => $fechada,
             'enviada' => $enviada,
             'jaPreenchida' => $ficha->getPreenchidaEm() !== null,
+            'pagamento' => $situacao,
+            'pagar' => !$fechada && !$situacao['quitado'] && $ficha->getPreenchidaEm() !== null && $pagamentos->podePagarOnline($evento) ? [
+                'acao' => SystemURLs::getRootPath() . '/revisao/ficha/' . $codigo . '/pagar',
+                'valor' => PagamentoDaRevisaoService::reais($situacao['valor']),
+                'pago' => PagamentoDaRevisaoService::reais($situacao['pago']),
+                'falta' => PagamentoDaRevisaoService::reais($situacao['falta']),
+                'erro' => $erroNoPagamento,
+            ] : null,
             'erro' => $erro,
             'valores' => $valores,
         ]), $envio ? false : $visitante);
