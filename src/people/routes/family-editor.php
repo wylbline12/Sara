@@ -353,7 +353,6 @@ function familyEditor(Request $request, Response $response, array $args): Respon
         'classifications' => $classifications,
         'canAddRecords' => $user->isAddRecordsEnabled(),
         'scriptConfig' => ['memberCount' => count($members)],
-        'igrejas' => $igrejas,
         'igrejaId' => $igrejaId,
     ]);
 }
