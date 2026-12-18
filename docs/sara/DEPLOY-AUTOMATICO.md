@@ -14,7 +14,7 @@ Enquanto a configuração abaixo não estiver completa, o deploy fica desligado 
    - abre o endereço do site e falha se ele responder com erro.
 4. Se o backup falhar, o envio não acontece e o site fica como estava.
 
-Um merge na `main` sozinho não publica nada: só uma versão publicada vai para o ar.
+Um merge na `main` sozinho não publica nada: só uma versão publicada vai para o ar. Cada push na `main` deixa o pacote como artefato `sara-pacote` na execução do CI (*Actions → CI → a execução → Artifacts*), guardado por 3 dias, para quem quer instalar à mão. Se a cota de artefatos do Actions estiver cheia, o upload falha sem derrubar o build.
 
 ## Configuração (uma vez só)
 

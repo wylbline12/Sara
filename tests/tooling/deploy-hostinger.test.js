@@ -48,8 +48,19 @@ test('release job attaches the package to a release created by hand', () => {
     assert.match(release, /gh release upload "\$TAG" temp\/Emauz-\*\.zip .*--clobber/);
 });
 
-test('no job passes the package as an Actions artifact', () => {
-    const text = fs.readFileSync(path.join(__dirname, '..', '..', '.github', 'workflows', 'ci.yml'), 'utf8');
-    assert.doesNotMatch(text, /upload-artifact|download-artifact/);
+test('release and deploy never pass the package as an Actions artifact', () => {
+    for (const job of [ci.jobs.release, deploy]) {
+        assert.doesNotMatch(JSON.stringify(job.steps), /upload-artifact|download-artifact/);
+    }
     assert.ok(runs.some((run) => run.includes('gh release download "$TAG"')));
+});
+
+test('build keeps sara-pacote for main pushes only, without failing on a full quota', () => {
+    const upload = ci.jobs.build.steps.find((step) => (step.uses || '').startsWith('actions/upload-artifact@'));
+    assert.ok(upload);
+    assert.strictEqual(upload.with.name, 'sara-pacote');
+    assert.match(upload.if, /github\.event_name == 'push'/);
+    assert.match(upload.if, /github\.ref == 'refs\/heads\/main'/);
+    assert.strictEqual(upload['continue-on-error'], true);
+    assert.ok(upload.with['retention-days'] <= 7);
 });
