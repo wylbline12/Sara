@@ -47,16 +47,21 @@ $quando = date('Ymd-His');
 $arquivoBanco = "$destino/banco-$quando.sql.gz";
 $arquivoSite = "$destino/site-$quando.tar.gz";
 
-// A senha vai por variável de ambiente para não aparecer na lista de processos.
-putenv('MYSQL_PWD=' . $valores['sPASSWORD']);
+// A Hostinger desativa exec, passthru, system e shell_exec; proc_open continua liberado.
+function rodar(array $comando, array $ambiente = []): int
+{
+    $processo = proc_open($comando, [0 => ['file', '/dev/null', 'r'], 1 => STDOUT, 2 => STDERR], $tubos, null, $ambiente + getenv());
+    return is_resource($processo) ? proc_close($processo) : 1;
+}
+
 $porta = ($valores['dbPort'] ?? '') !== '' ? ' -P ' . escapeshellarg($valores['dbPort']) : '';
 $comando = 'set -o pipefail; mysqldump --single-transaction --routines --no-tablespaces'
     . ' -h ' . escapeshellarg($valores['sSERVERNAME']) . $porta
     . ' -u ' . escapeshellarg($valores['sUSER'])
     . ' ' . escapeshellarg($valores['sDATABASE'])
     . ' | gzip > ' . escapeshellarg($arquivoBanco);
-passthru('bash -c ' . escapeshellarg($comando), $saida);
-putenv('MYSQL_PWD');
+// A senha vai por variável de ambiente para não aparecer na lista de processos.
+$saida = rodar(['bash', '-c', $comando], ['MYSQL_PWD' => $valores['sPASSWORD']]);
 if ($saida !== 0 || !is_file($arquivoBanco) || filesize($arquivoBanco) < 100) {
     @unlink($arquivoBanco);
     fwrite(STDERR, "Falhou o backup do banco.\n");
@@ -64,8 +69,7 @@ if ($saida !== 0 || !is_file($arquivoBanco) || filesize($arquivoBanco) < 100) {
 }
 chmod($arquivoBanco, 0600);
 
-passthru('tar -czf ' . escapeshellarg($arquivoSite) . ' -C ' . escapeshellarg($site) . ' .', $saida);
-if ($saida !== 0) {
+if (rodar(['tar', '-czf', $arquivoSite, '-C', $site, '.']) !== 0) {
     @unlink($arquivoSite);
     fwrite(STDERR, "Falhou o backup dos arquivos do site.\n");
     exit(1);
