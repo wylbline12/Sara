@@ -9,8 +9,10 @@ use ChurchCRM\Sara\Acesso\AcessoService;
 
 /**
  * Modelo de equipes (G12): cada usuário vê o seu ramo da rede de discipulado, ele e todos abaixo
- * dele, em qualquer nível. O Master (administrador) e quem tem um papel de escritório (Pastor,
- * Secretaria, Tesouraria) veem a igreja toda.
+ * dele, em qualquer nível, e também tudo o que está ligado às outras funções que ele tem (um
+ * ministério que coordena, uma equipe de escala ou uma célula que lidera; ver FuncoesDoUsuario).
+ * O Master (administrador) e quem tem um papel de escritório (Pastor, Secretaria, Tesouraria) veem
+ * a igreja toda.
  */
 class EscopoDeRede
 {
@@ -22,6 +24,11 @@ class EscopoDeRede
     private static bool $resolvendo = false;
 
     private static bool $livre = false;
+
+    private static ?FuncoesDoUsuario $funcoes = null;
+
+    /** @var list<int>|null */
+    private static ?array $pessoas = null;
 
     /** Fica restrito ao ramo quem não tem nenhum papel de escritório, inclusive quem não tem papel. */
     public static function papeisRestringem(array $papeis): bool
@@ -72,6 +79,53 @@ class EscopoDeRede
         return self::$cache[$eu] = $resultado;
     }
 
+    /**
+     * O que vem das outras funções do usuário restrito, ou null quando não há restrição. Se não der
+     * para ler as funções, o usuário fica só com o ramo.
+     */
+    public static function funcoes(): ?FuncoesDoUsuario
+    {
+        if (self::ids() === null) {
+            return null;
+        }
+        if (self::$funcoes === null) {
+            try {
+                self::$funcoes = self::semEscopo(static fn (): FuncoesDoUsuario => FuncoesDoUsuario::de(AuthenticationManager::getCurrentUser()));
+            } catch (\Throwable) {
+                self::$funcoes = new FuncoesDoUsuario();
+            }
+        }
+
+        return self::$funcoes;
+    }
+
+    /**
+     * Pessoas que o usuário restrito pode ver: o ramo mais as pessoas ligadas às suas funções. Null
+     * quando não há restrição.
+     *
+     * @return list<int>|null
+     */
+    public static function pessoas(): ?array
+    {
+        $ramo = self::ids();
+        if ($ramo === null) {
+            return null;
+        }
+
+        return self::$pessoas ??= self::unir($ramo, self::funcoes()?->pessoas ?? []);
+    }
+
+    /**
+     * @param list<int> $ramo
+     * @param list<int> $daFuncao
+     *
+     * @return list<int>
+     */
+    public static function unir(array $ramo, array $daFuncao): array
+    {
+        return array_values(array_unique(array_merge($ramo, $daFuncao)));
+    }
+
     /** @var list<int>|null */
     private static ?array $celulas = null;
 
@@ -94,8 +148,8 @@ class EscopoDeRede
     private static ?array $grupos = null;
 
     /**
-     * Grupos que o usuário restrito pode ver (os que têm alguém do seu ramo), ou null quando não há
-     * restrição.
+     * Grupos que o usuário restrito pode ver (os que têm alguém do seu ramo e os das suas funções),
+     * ou null quando não há restrição.
      *
      * @return list<int>|null
      */
@@ -106,11 +160,11 @@ class EscopoDeRede
             return null;
         }
 
-        return self::$grupos ??= array_values(array_unique(array_map('intval', \ChurchCRM\model\ChurchCRM\Person2group2roleP2g2rQuery::create()
+        return self::$grupos ??= self::unir(array_map('intval', \ChurchCRM\model\ChurchCRM\Person2group2roleP2g2rQuery::create()
             ->filterByPersonId($ramo)
             ->select(['GroupId'])
             ->find()
-            ->toArray())));
+            ->toArray()), self::funcoes()?->grupos ?? []);
     }
 
     /** @var list<int>|null */
@@ -133,7 +187,7 @@ class EscopoDeRede
             foreach (\ChurchCRM\model\ChurchCRM\EventAudienceQuery::create()->select(['EventId', 'GroupId'])->find()->toArray() as $linha) {
                 $publico[(int) $linha['EventId']][] = (int) $linha['GroupId'];
             }
-            self::$eventosDeOutrasEquipes = self::eventosForaDosGrupos($publico, $grupos);
+            self::$eventosDeOutrasEquipes = self::eventosForaDosGrupos($publico, $grupos, self::funcoes()?->eventos ?? []);
         }
 
         return self::$eventosDeOutrasEquipes;
@@ -141,18 +195,19 @@ class EscopoDeRede
 
     /**
      * Eventos cujo público é só de grupos fora da lista. Evento sem público (o culto, um evento da
-     * igreja toda) nunca entra: é de todos.
+     * igreja toda) nunca entra: é de todos. Nem entra o evento de um ministério que o usuário coordena.
      *
      * @param array<int, list<int>> $publicoPorEvento evento => grupos do público
      * @param list<int>             $gruposVisiveis
+     * @param list<int>             $eventosDasFuncoes
      *
      * @return list<int>
      */
-    public static function eventosForaDosGrupos(array $publicoPorEvento, array $gruposVisiveis): array
+    public static function eventosForaDosGrupos(array $publicoPorEvento, array $gruposVisiveis, array $eventosDasFuncoes = []): array
     {
         $fora = [];
         foreach ($publicoPorEvento as $evento => $grupos) {
-            if ($grupos !== [] && array_intersect($grupos, $gruposVisiveis) === []) {
+            if ($grupos !== [] && array_intersect($grupos, $gruposVisiveis) === [] && !in_array((int) $evento, $eventosDasFuncoes, true)) {
                 $fora[] = (int) $evento;
             }
         }
@@ -199,7 +254,7 @@ class EscopoDeRede
 
     public static function permite(int $pessoaId): bool
     {
-        $ids = self::ids();
+        $ids = self::pessoas();
 
         return $ids === null || in_array($pessoaId, $ids, true);
     }
@@ -228,6 +283,8 @@ class EscopoDeRede
     public static function limparCache(): void
     {
         self::$cache = [];
+        self::$funcoes = null;
+        self::$pessoas = null;
         self::$celulas = null;
         self::$grupos = null;
         self::$eventosDeOutrasEquipes = null;

@@ -14,27 +14,14 @@ use ChurchCRM\Sara\Acesso\AcessoService;
  */
 class RedeDeDiscipulado
 {
-    /** No modelo G12 cada líder forma os seus 12. É uma meta mostrada na tela, não uma trava. */
-    public const DISCIPULOS_POR_LIDER = 12;
-
-    /** Tamanho esperado de cada geração: 1 (topo), 12, 144, 1.728… */
+    /** Rótulo de cada geração do modelo dos 12: topo, geração dos 12, dos 144, dos 1.728… */
     public static function rotuloDaGeracao(int $nivel): string
     {
         if ($nivel <= 0) {
             return gettext('Topo da rede');
         }
 
-        return sprintf(gettext('Geração dos %s'), number_format(self::DISCIPULOS_POR_LIDER ** min($nivel, 6), 0, ',', '.'));
-    }
-
-    /** @return 'formando'|'completa'|'acima' situação dos 12 de um líder */
-    public static function situacaoDos12(int $diretos): string
-    {
-        return match (true) {
-            $diretos < self::DISCIPULOS_POR_LIDER => 'formando',
-            $diretos === self::DISCIPULOS_POR_LIDER => 'completa',
-            default => 'acima',
-        };
+        return sprintf(gettext('Geração dos %s'), number_format(12 ** min($nivel, 6), 0, ',', '.'));
     }
 
     /**

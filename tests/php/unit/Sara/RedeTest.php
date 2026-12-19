@@ -59,6 +59,12 @@ $publico = [10 => [1, 2], 11 => [3], 12 => [], 13 => [2, 3]];
 Assert::same([11], EscopoDeRede::eventosForaDosGrupos($publico, [2]));
 Assert::same([10, 11, 13], EscopoDeRede::eventosForaDosGrupos($publico, []));
 Assert::same([], EscopoDeRede::eventosForaDosGrupos($publico, [1, 3]));
+Assert::same([], EscopoDeRede::eventosForaDosGrupos($publico, [2], [11]), 'evento do ministério que o líder coordena');
+Assert::same([10, 13], EscopoDeRede::eventosForaDosGrupos($publico, [], [11, 12]));
+
+// outra função do líder (ministério, equipe de escala, célula) soma as pessoas dela ao ramo
+Assert::same([1, 4, 5, 9], EscopoDeRede::unir([1, 4, 5], [5, 9]));
+Assert::same([1], EscopoDeRede::unir([1], []));
 
 Assert::true(EscopoDeRede::eventoVisivel(null, [11], 11, 0, 0), 'sem restrição vê tudo');
 Assert::true(EscopoDeRede::eventoVisivel([4, 5], [11], 10, 0, 0));
@@ -68,12 +74,6 @@ Assert::true(EscopoDeRede::eventoVisivel([4, 5], [11], 11, 4, 0));
 
 Assert::same(5, EscopoDeRede::semEscopo(static fn (): int => 5));
 
-// G12: a meta de 12 por líder é mostrada, não trava
-Assert::same(12, RedeDeDiscipulado::DISCIPULOS_POR_LIDER);
-Assert::same('formando', RedeDeDiscipulado::situacaoDos12(0));
-Assert::same('formando', RedeDeDiscipulado::situacaoDos12(11));
-Assert::same('completa', RedeDeDiscipulado::situacaoDos12(12));
-Assert::same('acima', RedeDeDiscipulado::situacaoDos12(13));
 Assert::same('Topo da rede', RedeDeDiscipulado::rotuloDaGeracao(0));
 Assert::same('Geração dos 12', RedeDeDiscipulado::rotuloDaGeracao(1));
 Assert::same('Geração dos 144', RedeDeDiscipulado::rotuloDaGeracao(2));

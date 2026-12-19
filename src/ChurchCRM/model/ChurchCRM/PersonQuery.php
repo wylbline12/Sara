@@ -27,9 +27,9 @@ class PersonQuery extends BasePersonQuery
     public function preSelect(ConnectionInterface $con): void
     {
         $this->filtrarPorIgrejaAtiva();
-        $ramo = EscopoDeRede::ids();
-        if ($ramo !== null) {
-            $this->where($this->getModelAliasOrName() . '.Id IN ?', $ramo);
+        $visiveis = EscopoDeRede::pessoas();
+        if ($visiveis !== null) {
+            $this->where($this->getModelAliasOrName() . '.Id IN ?', $visiveis);
         }
         parent::preSelect($con);
     }
@@ -44,12 +44,12 @@ class PersonQuery extends BasePersonQuery
     public function findPks($keys, ?ConnectionInterface $con = null)
     {
         $lista = IgrejaContexto::semFiltro(fn () => parent::findPks($keys, $con));
-        $ramo = EscopoDeRede::ids();
-        if ($ramo === null) {
+        $visiveis = EscopoDeRede::pessoas();
+        if ($visiveis === null) {
             return $lista;
         }
         foreach ($lista as $i => $pessoa) {
-            if (!in_array((int) $pessoa->getId(), $ramo, true)) {
+            if (!in_array((int) $pessoa->getId(), $visiveis, true)) {
                 unset($lista[$i]);
             }
         }
