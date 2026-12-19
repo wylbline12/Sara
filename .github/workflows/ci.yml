@@ -196,7 +196,8 @@ jobs:
             echo "::error::Falta HOSTINGER_SSH_KEY ou HOSTINGER_KNOWN_HOSTS"; exit 1
           fi
           install -m 700 -d ~/.ssh
-          printf '%s\n' "$CHAVE" > ~/.ssh/id_deploy
+          # Chave colada no Windows chega com CRLF, e o OpenSSH a recusa ("error in libcrypto").
+          printf '%s\n' "$CHAVE" | tr -d '\r' > ~/.ssh/id_deploy
           chmod 600 ~/.ssh/id_deploy
           # ssh-keyscan sem -p grava o host sem a porta; o ssh procura "[host]:porta".
           printf '%s\n' "$HOSTS_CONHECIDOS" | tr -d '\r' | awk -v h="$HOST" -v p="$PORTA" '
