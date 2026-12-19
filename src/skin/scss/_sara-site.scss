@@ -203,22 +203,6 @@
     margin-top: 0.2rem;
 }
 
-.sara-site-logo-caixa {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 4.5rem;
-    padding: 0.75rem;
-    border: 1px dashed var(--tblr-border-color);
-    border-radius: var(--tblr-border-radius);
-    background: var(--tblr-bg-surface-secondary);
-}
-
-.sara-site-logo-caixa img {
-    max-height: 3rem;
-    max-width: 100%;
-}
-
 // Lista de posts do blog no painel.
 
 .sara-site-blog-capa {

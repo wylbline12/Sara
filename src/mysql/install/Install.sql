@@ -3226,3 +3226,9 @@ ALTER TABLE `revisao_candidato_rvc`
   ADD COLUMN `rvc_CheckinEm` datetime DEFAULT NULL AFTER `rvc_Transporte`,
   ADD KEY `rvc_quarto_idx` (`rvc_rvq_ID`),
   ADD CONSTRAINT `fk_rvc_quarto` FOREIGN KEY (`rvc_rvq_ID`) REFERENCES `revisao_quarto_rvq` (`rvq_ID`) ON DELETE SET NULL;
+
+ALTER TABLE `igreja_igr`
+  ADD COLUMN `igr_NomeExibicao` varchar(100) DEFAULT NULL AFTER `igr_Cor`,
+  ADD COLUMN `igr_CorPrimaria` char(7) DEFAULT NULL AFTER `igr_NomeExibicao`,
+  ADD COLUMN `igr_CorSecundaria` char(7) DEFAULT NULL AFTER `igr_CorPrimaria`,
+  ADD COLUMN `igr_CorDestaque` char(7) DEFAULT NULL AFTER `igr_CorSecundaria`;

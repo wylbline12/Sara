@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace ChurchCRM\Sara\Aplicativo;
 
 use ChurchCRM\dto\SystemURLs;
-use ChurchCRM\Sara\Site\Aparencia;
+use ChurchCRM\Sara\Identidade\IdentidadeVisual;
 use ChurchCRM\Sara\Site\MidiaService;
 use ChurchCRM\Sara\Site\SiteService;
 
@@ -63,14 +63,14 @@ class AplicativoDoMembro
 
     public function cor(int $igrejaId): string
     {
-        return Aparencia::hex($this->sites->site($igrejaId)?->getCor(), $this->sites->igreja($igrejaId)?->getCor());
+        return IdentidadeVisual::coresDa($this->sites->igreja($igrejaId))['primaria'] ?? IdentidadeVisual::PRIMARIA_PADRAO;
     }
 
     public function nome(int $igrejaId): string
     {
-        $nome = trim((string) $this->sites->igreja($igrejaId)?->getNome());
+        $igreja = $this->sites->igreja($igrejaId);
 
-        return $nome !== '' ? $nome : gettext('Portal do membro');
+        return $igreja !== null ? IdentidadeVisual::nomeDa($igreja) : gettext('Portal do membro');
     }
 
     /**

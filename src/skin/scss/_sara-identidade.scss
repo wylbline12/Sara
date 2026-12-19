@@ -1,6 +1,6 @@
 // Identidade visual do SARA. Único arquivo autorizado a trocar a fonte do Tabler
-// (scripts/lint/validate-ui-conventions.js); a cor de destaque continua vindo
-// de data-bs-theme-primary, definida pela igreja ou pelo próprio usuário.
+// (scripts/lint/validate-ui-conventions.js). As cores vêm da conta do usuário
+// (data-bs-theme-primary) ou da identidade visual da igreja (IdentidadeVisual).
 
 :root {
     --tblr-font-sans-serif: "Sora Variable", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
@@ -39,4 +39,15 @@ h3,
 // Atalho Ctrl K ao lado da busca global
 .global-search kbd.sara-atalho {
     white-space: nowrap;
+}
+
+// Marca do item ativo do menu lateral na cor de destaque da igreja (Admin → Identidade visual).
+.navbar-vertical .navbar-nav .nav-link.active,
+.navbar-vertical .navbar-nav .dropdown-item.active {
+    box-shadow: inset 3px 0 0 var(--tblr-navbar-active-border-color);
+}
+
+[dir="rtl"] .navbar-vertical .navbar-nav .nav-link.active,
+[dir="rtl"] .navbar-vertical .navbar-nav .dropdown-item.active {
+    box-shadow: inset -3px 0 0 var(--tblr-navbar-active-border-color);
 }

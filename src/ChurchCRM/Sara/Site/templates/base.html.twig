@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-tema="{{ site.tema }}" style="--site-cor: {{ paleta.cor }}; --site-cor-forte: {{ paleta.forte }}; --site-cor-clara: {{ paleta.clara }}">
+<html lang="pt-BR" data-tema="{{ site.tema }}" style="--site-cor: {{ paleta.cor }}; --site-cor-forte: {{ paleta.forte }}; --site-cor-clara: {{ paleta.clara }}; --site-secundaria: {{ paleta.secundaria }}; --site-secundaria-forte: {{ paleta.secundariaForte }}; --site-destaque: {{ paleta.destaque }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -34,7 +34,7 @@
 {% endif %}
 <header class="site-topo">
     <div class="site-largura site-topo-linha">
-        <a class="site-marca" href="{{ raiz }}/">{% if site.logo %}<img class="site-logo" src="{{ site.logo }}" alt="{{ site.titulo }}">{% else %}{{ site.titulo }}{% endif %}</a>
+        <a class="site-marca" href="{{ raiz }}/">{% if site.logo %}<img class="site-logo" src="{{ site.logo }}" alt="{{ site.marca }}">{% else %}{{ site.marca }}{% endif %}</a>
         <div class="site-topo-acoes">
             {% if menu|length > 0 %}
             <div class="site-menu">

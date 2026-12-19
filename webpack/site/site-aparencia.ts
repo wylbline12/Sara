@@ -1,11 +1,10 @@
 /**
- * Aparência do site (SARA): estilo, cor e logo, com a página inicial pré-visualizada ao lado.
- * A pré-visualização monta o site com as escolhas da tela; só "Salvar aparência" grava.
+ * Aparência do site (SARA): o estilo, com a página inicial pré-visualizada ao lado. Cores, logo e
+ * nome vêm da identidade visual da igreja. Só "Salvar aparência" grava.
  */
 
 import { notifyError, notifySuccess } from "../common/notify";
 import { escapeAttribute, escapeHtml } from "../ministries/components/ui";
-import { escolherImagem } from "./midia";
 import {
   type DadosDaAparencia,
   ErroDoSite,
@@ -26,11 +25,10 @@ function mensagemDe(erro: unknown): string {
 }
 
 export class EditorDeAparencia {
-  private dados: DadosDaAparencia = { tema: "contemporaneo", cor: "", logo: "" };
+  private dados: DadosDaAparencia = { tema: "contemporaneo" };
   private alterado = false;
   private espera: number | undefined;
   private readonly form = elemento<HTMLFormElement>("aparenciaForm");
-  private readonly cor = elemento<HTMLSelectElement>("aparenciaCor");
   private readonly previa = elemento<HTMLIFrameElement>("aparenciaPrevia");
   private readonly salvar = elemento<HTMLButtonElement>("aparenciaSalvar");
 
@@ -48,7 +46,7 @@ export class EditorDeAparencia {
       )} <a href="${escapeAttribute(`${window.CRM?.root ?? ""}/v2/site`)}">${escapeHtml(t("Ir para o site da igreja"))}</a></div></div>`;
       return;
     }
-    this.dados = { tema: resumo.site.tema, cor: resumo.site.cor, logo: resumo.site.logo };
+    this.dados = { tema: resumo.site.tema };
     this.montar(resumo);
     this.preencher();
     this.ligar();
@@ -68,28 +66,11 @@ export class EditorDeAparencia {
         </label>`,
       )
       .join("");
-    const daIgreja = resumo.aparencia.cores[resumo.aparencia.corDaIgreja];
-    const padrao = daIgreja ? t("Cor da igreja ({{cor}})", { cor: daIgreja }) : t("Cor da igreja");
-    this.cor.innerHTML =
-      `<option value="">${escapeHtml(padrao)}</option>` +
-      Object.entries(resumo.aparencia.cores)
-        .map(([id, nome]) => `<option value="${escapeAttribute(id)}">${escapeHtml(nome)}</option>`)
-        .join("");
   }
 
   private preencher(): void {
     for (const opcao of this.form.querySelectorAll<HTMLInputElement>("[name=aparenciaTema]")) {
       opcao.checked = opcao.value === this.dados.tema;
-    }
-    this.cor.value = this.dados.cor;
-    const logo = elemento<HTMLImageElement>("aparenciaLogo");
-    logo.classList.toggle("d-none", this.dados.logo === "");
-    elemento("aparenciaSemLogo").classList.toggle("d-none", this.dados.logo !== "");
-    elemento("aparenciaRemoverLogo").classList.toggle("d-none", this.dados.logo === "");
-    if (this.dados.logo !== "") {
-      logo.src = this.dados.logo;
-    } else {
-      logo.removeAttribute("src");
     }
     this.salvar.disabled = !this.alterado;
     elemento("aparenciaEstado").textContent = this.alterado ? t("Alterações não salvas") : "";
@@ -97,26 +78,11 @@ export class EditorDeAparencia {
 
   private ligar(): void {
     this.form.addEventListener("change", (evento) => {
-      const alvo = evento.target as HTMLInputElement | HTMLSelectElement;
-      if (alvo.name === "aparenciaTema") {
-        this.dados.tema = alvo.value;
-      } else if (alvo === this.cor) {
-        this.dados.cor = this.cor.value;
-      } else {
+      const alvo = evento.target as HTMLInputElement;
+      if (alvo.name !== "aparenciaTema") {
         return;
       }
-      this.mudou();
-    });
-    elemento("aparenciaEscolherLogo").addEventListener("click", () => {
-      void escolherImagem().then((midia) => {
-        if (midia) {
-          this.dados.logo = midia.url;
-          this.mudou();
-        }
-      });
-    });
-    elemento("aparenciaRemoverLogo").addEventListener("click", () => {
-      this.dados.logo = "";
+      this.dados.tema = alvo.value;
       this.mudou();
     });
     this.form.addEventListener("submit", (evento) => {
@@ -159,7 +125,7 @@ export class EditorDeAparencia {
     this.salvar.disabled = true;
     try {
       const resumo = await salvarAparencia(this.dados);
-      this.dados = { tema: resumo.site.tema, cor: resumo.site.cor, logo: resumo.site.logo };
+      this.dados = { tema: resumo.site.tema };
       this.alterado = false;
       this.preencher();
       notifySuccess(t("Aparência salva."));

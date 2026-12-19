@@ -1,5 +1,6 @@
-// Site público das igrejas. A página define --site-cor (a cor da igreja), --site-cor-forte (a mesma
-// cor escurecida até ter contraste com branco) e --site-cor-clara (para links no tema escuro).
+// Site público das igrejas. A página define --site-cor (a cor primária da igreja), --site-cor-forte (a mesma
+// cor escurecida até ter contraste com branco), --site-cor-clara (para links no tema escuro),
+// --site-secundaria e --site-secundaria-forte (chamadas e rodapé) e --site-destaque (sublinhados).
 // O estilo (data-tema no <html>) escolhe as fontes: --titulo para h1/h2 e o nome do site,
 // --grotesca para a interface, --serifa para o texto corrido.
 
@@ -7,6 +8,9 @@
     --site-cor: #ae3ec9;
     --site-cor-forte: #9a37b2;
     --site-cor-clara: #c97fdc;
+    --site-secundaria: var(--site-cor);
+    --site-secundaria-forte: var(--site-cor-forte);
+    --site-destaque: var(--site-cor);
     --papel: #ffffff;
     --tinta: color-mix(in oklab, var(--site-cor-forte) 12%, #121114);
     --suave: color-mix(in oklab, var(--tinta) 70%, var(--papel));
@@ -228,7 +232,7 @@ main:focus {
 .site .site-menu a:hover,
 .site .site-menu a[aria-current="page"] {
     text-decoration: underline;
-    text-decoration-color: var(--site-cor);
+    text-decoration-color: var(--site-destaque);
     text-decoration-thickness: 2px;
     text-underline-offset: 0.45em;
 }
@@ -905,7 +909,7 @@ main:focus {
 
 .site a.site-busca-titulo:hover {
     text-decoration: underline;
-    text-decoration-color: var(--site-cor);
+    text-decoration-color: var(--site-destaque);
     text-underline-offset: 0.2em;
 }
 
@@ -1199,11 +1203,11 @@ main:focus {
     font: 0.9375rem/1.5 var(--grotesca);
 }
 
-// Chamada para ação: faixa na cor da igreja, texto à esquerda e botão à direita.
+// Chamada para ação: faixa na cor secundária da igreja, texto à esquerda e botão à direita.
 .site-chamada {
     --foco: #fff;
     --link: #fff;
-    background: var(--site-cor-forte);
+    background: var(--site-secundaria-forte);
     color: #fff;
 }
 
@@ -1227,12 +1231,12 @@ main:focus {
 .site-chamada .site-botao {
     background: #fff;
     border-color: #fff;
-    color: var(--site-cor-forte);
+    color: var(--site-secundaria-forte);
 }
 
 .site-chamada .site-botao:hover {
-    background: color-mix(in oklab, #fff 88%, var(--site-cor));
-    border-color: color-mix(in oklab, #fff 88%, var(--site-cor));
+    background: color-mix(in oklab, #fff 88%, var(--site-secundaria));
+    border-color: color-mix(in oklab, #fff 88%, var(--site-secundaria));
 }
 
 @media (max-width: 720px) {
@@ -1284,7 +1288,7 @@ main:focus {
 
 .site .site-contato-lista dd a:not(.site-botao) {
     color: var(--tinta);
-    text-decoration-color: var(--site-cor);
+    text-decoration-color: var(--site-destaque);
     text-decoration-thickness: 2px;
     text-underline-offset: 0.2em;
 }
@@ -1298,7 +1302,7 @@ main:focus {
 // Rodapé
 
 .site-rodape {
-    background: var(--veu);
+    background: color-mix(in oklab, var(--site-secundaria) 9%, var(--papel));
     border-top: 1px solid var(--linha);
     padding-block: 3rem 2rem;
     font-family: var(--grotesca);
