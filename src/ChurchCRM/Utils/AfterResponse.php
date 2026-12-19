@@ -10,10 +10,14 @@ use Throwable;
  *
  * Callables queued during a request run in order from a shutdown function, which
  * PHP calls after the entry point's `$app->run()` has emitted the response. The
- * response is finished first: by the SAPI's own call under PHP-FPM or FrankenPHP,
- * otherwise (Apache mod_php) by sending it with a Content-Length and
+ * response is finished first: by the SAPI's own call under PHP-FPM, LiteSpeed or
+ * FrankenPHP, otherwise (Apache mod_php) by sending it with a Content-Length and
  * `Connection: close` so the client stops reading. On the command line the work
  * runs at once. Every callable is caught and logged; none can throw.
+ *
+ * LiteSpeed kills the PHP process once the client hangs up, whatever
+ * ignore_user_abort() says, so the URLs that queue work here carry the
+ * `noabort` variable in their `.htaccess`.
  */
 final class AfterResponse
 {
@@ -66,6 +70,11 @@ final class AfterResponse
 
         if (function_exists('fastcgi_finish_request')) {
             fastcgi_finish_request();
+
+            return;
+        }
+        if (function_exists('litespeed_finish_request')) {
+            litespeed_finish_request();
 
             return;
         }

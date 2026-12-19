@@ -1,5 +1,12 @@
 RewriteEngine On
 
+# LiteSpeed kills PHP when the browser hangs up, so the sign-in email that
+# goes out after the "check your email" answer would never be sent.
+<IfModule Litespeed>
+    RewriteCond %{REQUEST_METHOD} =POST
+    RewriteRule ^login/?$ - [E=noabort:1]
+</IfModule>
+
 # Block direct access to the module's PHP files (everything must go through
 # index.php so the Slim middleware stack runs).
 RewriteRule ^routes/.*\.php$ - [F,L]
