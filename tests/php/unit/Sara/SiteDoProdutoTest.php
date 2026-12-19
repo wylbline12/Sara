@@ -3,11 +3,14 @@
 declare(strict_types=1);
 
 use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Sara\Venda\Fornecedor;
 use ChurchCRM\Sara\Venda\SiteDoProduto;
 use Tester\Assert;
 
 require dirname(__DIR__, 2) . '/bootstrap.php';
+
+SystemURLs::init('', [], APP_ROOT);
 
 final class LinhaDeAjuste
 {
