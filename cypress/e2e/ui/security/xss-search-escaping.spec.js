@@ -6,7 +6,7 @@ describe("XSS: Search dropdown escaping", () => {
     });
 
     it("Search results escape HTML in person names", () => {
-        cy.visit("/");
+        cy.visit("/dashboard");
         cy.get("#globalSearch").should("exist");
 
         cy.window().then((win) => {
@@ -23,7 +23,7 @@ describe("XSS: Search dropdown escaping", () => {
     });
 
     it("Search dropdown renders escaped content from API", () => {
-        cy.visit("/");
+        cy.visit("/dashboard");
 
         // Intercept search API and inject XSS payload
         cy.intercept("GET", "**/api/search/**", {

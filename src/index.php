@@ -58,11 +58,23 @@ $shortName = str_starts_with($_idx_requestPath, $_idx_rootPrefix)
     ? substr($_idx_requestPath, strlen($_idx_rootPrefix))
     : substr($_idx_requestPath, 1);
 
-if ('/' . $shortName === DashboardLandingService::ENTRY_PATH && in_array($_SERVER['REQUEST_METHOD'], ['GET', 'HEAD'], true)) {
+// SARA: a raiz é o site da igreja; o sistema tem endereços próprios e fixos.
+//   /login, /painel (ou /dashboard): quem já entrou vai ao painel (o membro, ao portal);
+//   os demais, à tela de entrada.
+$_idx_atalho = strtolower(rtrim($shortName, '/'));
+if (in_array($_SERVER['REQUEST_METHOD'], ['GET', 'HEAD'], true)
+    && in_array($_idx_atalho, [ltrim(DashboardLandingService::ENTRY_PATH, '/'), 'painel', 'login'], true)) {
     if (AuthenticationManager::validateUserSessionIsActive(false)) {
         DashboardLandingService::redirect(AuthenticationManager::getCurrentUser());
     }
-    RedirectUtils::redirect('/session');
+    if (PortalSessionStore::has()) {
+        RedirectUtils::redirect('portal/');
+    }
+    RedirectUtils::redirect(match (MemberSignInSettingsService::webRootLanding()) {
+        MemberSignInSettingsService::WEB_ROOT_PORTAL => 'portal/login',
+        MemberSignInSettingsService::WEB_ROOT_STAFF => 'session/begin',
+        default => 'session/',
+    });
 }
 
 $_idx_isWebRoot = $shortName === '' || strtolower($shortName) === 'index.php';
@@ -73,18 +85,9 @@ if (\ChurchCRM\Sara\Site\SitePublico::atender($shortName, $_idx_isWebRoot, $_idx
     exit;
 }
 
-// The web root: a member session goes to the portal. Signed out, it goes where
-// sWebRootLanding points while member sign-in is on, and otherwise to the chooser
-// at /session/, which sends a single door straight there.
+// The web root with no church to show yet (install in progress): the sign-in screen.
 if ($_idx_isWebRoot && !AuthenticationManager::validateUserSessionIsActive(false)) {
-    if (PortalSessionStore::has()) {
-        RedirectUtils::redirect('portal/');
-    }
-    RedirectUtils::redirect(match (MemberSignInSettingsService::webRootLanding()) {
-        MemberSignInSettingsService::WEB_ROOT_PORTAL => 'portal/login',
-        MemberSignInSettingsService::WEB_ROOT_STAFF => 'session/begin',
-        default => 'session/',
-    });
+    RedirectUtils::redirect('login');
 }
 
 // Only a real page is remembered for after sign-in.

@@ -83,7 +83,7 @@ describe('05 - Post-Reset Verification', () => {
 
             // A DB reset recreates the schema at the current version, so no version
             // mismatch occurs and the db-upgrade page is never shown.
-            cy.visit('/');
+            cy.visit('/login');
 
             cy.location('pathname', { timeout: 30000 }).should('match', /\/session\/begin$/);
 

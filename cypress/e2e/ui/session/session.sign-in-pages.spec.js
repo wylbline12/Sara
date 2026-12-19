@@ -74,8 +74,8 @@ describe("Sign-in pages", () => {
     const admin = () => ({ username: Cypress.testEnv("admin.username"), password: Cypress.testEnv("admin.password") });
 
     describe("signed out", () => {
-        it("sends the web root to the chooser while member sign-in is on, and sends /admin to staff sign-in", () => {
-            cy.visit("/");
+        it("sends /login to the chooser while member sign-in is on, and sends /admin to staff sign-in", () => {
+            cy.visit("/login");
             cy.location("pathname").should("match", /\/session\/$/);
             cy.get("#sessionDoorMember").should("exist");
             cy.get("#sessionDoorStaff").should("have.attr", "href").and("match", /\/session\/begin$/);
@@ -116,10 +116,10 @@ describe("Sign-in pages", () => {
             cy.get("#portalSignInSubmit").should("be.disabled").and("contain", "Sending");
         });
 
-        it("sends the web root and /portal/login to staff sign-in when member sign-in and registration are off", () => {
+        it("sends /login and /portal/login to staff sign-in when member sign-in and registration are off", () => {
             setConfig("bMemberSignIn", "0");
             setConfig("bEnableSelfRegistration", "0");
-            cy.visit("/");
+            cy.visit("/login");
             cy.location("pathname").should("match", /\/session\/begin$/);
             cy.get("#UserBox").should("be.visible");
             cy.get("#PasswordBox").should("be.visible");
@@ -128,10 +128,10 @@ describe("Sign-in pages", () => {
             cy.get("#UserBox").should("be.visible");
         });
 
-        it("offers registration and staff at the web root when member sign-in is off", () => {
+        it("offers registration and staff at /login when member sign-in is off", () => {
             setConfig("bMemberSignIn", "0");
             setConfig("bEnableSelfRegistration", "1");
-            cy.visit("/");
+            cy.visit("/login");
             cy.location("pathname").should("match", /\/session\/$/);
             cy.get("#sessionDoorRegister").should("have.class", "login-door-primary").and("have.attr", "href").and("include", "/portal/register");
             cy.get("#sessionDoorStaff").should("have.attr", "href").and("match", /\/session\/begin$/);
@@ -225,9 +225,9 @@ describe("Sign-in pages", () => {
     });
 
     describe("member sessions", () => {
-        it("sends the web root to the portal and refuses every staff route", () => {
+        it("sends /login to the portal and refuses every staff route", () => {
             emailSignIn(judith.email);
-            cy.visit("/");
+            cy.visit("/login");
             cy.location("pathname").should("match", /\/portal\/$/);
             ["/people/dashboard", "/admin/system/users", "/people/view/2", "/people/properties/p"].forEach(expectStaffSignInRedirect);
             cy.request({ url: "/api/persons/latest", failOnStatusCode: false }).its("status").should("eq", 401);

@@ -58,7 +58,7 @@ describe("Kiosk Manager", () => {
         });
 
         it("ManageGroups user who is not an admin does not see Group Properties in the Groups menu (#9172)", () => {
-            cy.visit("/");
+            cy.visit("/dashboard");
             cy.contains("a", "Groups").first().click({ force: true });
             // Kiosk Manager is gated on ManageGroups, so it stays; PropertyList.php is admin-only,
             // so the menu must not offer it to this user.

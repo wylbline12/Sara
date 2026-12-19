@@ -38,9 +38,9 @@ describe("Member Portal — member landing", () => {
         });
     });
 
-    it("The web root sends a member session to /portal", () => {
+    it("/login sends a member session to /portal", () => {
         cy.signInAsMember(LENA);
-        cy.visit("/");
+        cy.visit("/login");
         cy.location("pathname", { timeout: 10000 }).should("match", /\/portal\/$/);
     });
 

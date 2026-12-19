@@ -14,8 +14,10 @@ use ChurchCRM\Sara\Venda\SiteDoProduto;
 use ChurchCRM\Utils\LoggerUtils;
 
 /**
- * Atende, na raiz do domínio, as páginas do site publicado da igreja. A raiz mostra a página
- * inicial a quem não entrou como equipe (a equipe continua indo ao painel); um endereço de uma
+ * Atende, na raiz do domínio, as páginas do site publicado da igreja. A raiz sempre mostra a página
+ * inicial, para visitantes e para a equipe, com o link de entrada (/login) ou do painel (/painel);
+ * sem site publicado, mostra uma página inicial simples com o nome da igreja. No endereço do site
+ * de divulgação do Emauz só o site do produto responde, nunca o da igreja. Um endereço de uma
  * palavra que não é do sistema mostra a página com esse endereço; /blog, /pregacoes, /ao-vivo,
  * /sitemap.xml e /robots.txt têm respostas próprias. Sem site publicado, nada muda, exceto os
  * questionários (/questionario/endereço), a contribuição online (/contribuir), a inscrição em eventos
@@ -55,9 +57,8 @@ final class SitePublico
     {
         $slug = rtrim($caminho, '/');
         $metodo = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-        if ($arquivoDoSistema === null && SiteDoProduto::atende((string) ($_SERVER['HTTP_HOST'] ?? ''))
-            && !($raiz && AuthenticationManager::validateUserSessionIsActive(false))
-            && SiteDoProduto::atender($slug, $raiz, $metodo)) {
+        $doProduto = $arquivoDoSistema === null && SiteDoProduto::atende((string) ($_SERVER['HTTP_HOST'] ?? ''));
+        if ($doProduto && SiteDoProduto::atender($slug, $raiz, $metodo)) {
             return true;
         }
         if ($arquivoDoSistema === null && ($slug === 'contribuir' || str_starts_with($slug, 'contribuir/'))) {
@@ -79,7 +80,8 @@ final class SitePublico
             && preg_match('#^questionario/([a-z0-9]+(?:-[a-z0-9]+)*)$#', $slug, $questionario) === 1) {
             return self::atenderQuestionario($questionario[1], $metodo === 'POST');
         }
-        if (!in_array($metodo, ['GET', 'HEAD'], true) || $arquivoDoSistema !== null) {
+        // No endereço do produto o site da igreja não responde: os dois nunca se misturam.
+        if ($doProduto || !in_array($metodo, ['GET', 'HEAD'], true) || $arquivoDoSistema !== null) {
             return false;
         }
         $secao = preg_match('#^(blog|pregacoes)(?:/([a-z0-9]+(?:-[a-z0-9]+)*))?$#', $slug, $partes) === 1 ? $partes[1] : null;
@@ -88,9 +90,6 @@ final class SitePublico
             return false;
         }
         $equipe = AuthenticationManager::validateUserSessionIsActive(false);
-        if ($raiz && $equipe) {
-            return false;
-        }
         $visitante = !$equipe && !isset($_COOKIE[session_name()]);
 
         try {
@@ -103,8 +102,16 @@ final class SitePublico
 
                 return true;
             }
-            if ($site === null || !$site->getPublicado() || $igreja === null) {
+            if ($igreja === null) {
                 return false;
+            }
+            if ($site === null || !$site->getPublicado()) {
+                if (!$raiz) {
+                    return false;
+                }
+                self::enviar((new SiteRenderer($servico))->inicioProvisorio($site ?? self::siteProvisorio($igreja), $igreja), $visitante);
+
+                return true;
             }
             $chave = $visitante && !$arquivo && $slug !== 'busca' ? CacheDoSite::chave('/' . $slug, $_GET) : null;
             if ($chave !== null && ($guardada = CacheDoSite::ler($igrejaId, $chave)) !== null) {
@@ -164,8 +171,13 @@ final class SitePublico
 
                 return true;
             }
+            if ($pagina === null && $raiz) {
+                self::enviar($renderer->inicioProvisorio($site, $igreja), $visitante);
+
+                return true;
+            }
             if ($pagina === null) {
-                if ($raiz || $equipe) {
+                if ($equipe) {
                     return false;
                 }
                 http_response_code(404);

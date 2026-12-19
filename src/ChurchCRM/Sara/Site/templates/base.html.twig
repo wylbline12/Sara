@@ -35,9 +35,8 @@
 <header class="site-topo">
     <div class="site-largura site-topo-linha">
         <a class="site-marca" href="{{ raiz }}/">{% if site.logo %}<img class="site-logo" src="{{ site.logo }}" alt="{{ site.titulo }}">{% else %}{{ site.titulo }}{% endif %}</a>
-        {% if siteAberto %}
         <div class="site-topo-acoes">
-            {% if menu|length > 0 %}
+            {% if siteAberto and menu|length > 0 %}
             <div class="site-menu">
                 <button type="button" class="site-menu-botao" aria-expanded="false" aria-controls="site-menu-lista">{{ gettext('Menu') }}</button>
                 <nav aria-label="{{ gettext('Menu principal') }}" id="site-menu-lista">
@@ -49,9 +48,11 @@
                 </nav>
             </div>
             {% endif %}
+            {% if siteAberto %}
             <a class="site-topo-busca" href="{{ raiz }}/busca"{% if pagina.slug == 'busca' %} aria-current="page"{% endif %}><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="site-oculto">{{ gettext('Buscar') }}</span></a>
+            {% endif %}
+            <a class="site-topo-entrar" href="{{ entrar.url }}">{{ entrar.texto }}</a>
         </div>
-        {% endif %}
     </div>
 </header>
 <main id="conteudo" tabindex="-1">
@@ -78,7 +79,7 @@
             <span>© {{ ano }} {{ igreja.nome }}</span>
             <span class="site-rodape-links">
                 <a href="{{ raiz }}/privacidade">{{ gettext('Privacidade') }}</a>
-                <a href="{{ raiz }}/session/">{{ gettext('Entrar') }}</a>
+                <a href="{{ entrar.url }}">{{ entrar.texto }}</a>
             </span>
         </div>
     </div>

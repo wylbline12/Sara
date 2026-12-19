@@ -27,7 +27,13 @@ final class SiteDoProduto
 
     public static function atende(string $host): bool
     {
-        if (!Fornecedor::ativo() || !SystemConfig::getBooleanValue('bVendaSiteNoAr')) {
+        return SystemConfig::getBooleanValue('bVendaSiteNoAr') && self::ehDoProduto($host);
+    }
+
+    /** O endereço é o do site de divulgação (no ar ou não). O site da igreja nunca pode usá-lo. */
+    public static function ehDoProduto(string $host): bool
+    {
+        if (!Fornecedor::ativo()) {
             return false;
         }
         $dominio = IgrejaContexto::normalizarEndereco((string) SystemConfig::getValue('sVendaDominioDoProduto'));
