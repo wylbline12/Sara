@@ -61,3 +61,24 @@ Assert::same(
 $bloqueada = (new Assinatura())->setCliente('Igreja Teste')->setPlano('completo')->setPagaAte('2027-01-31')->setSituacao('bloqueada');
 Assert::null(AssinaturaService::licencaDe($bloqueada, $pem), 'licença bloqueada não é emitida');
 Assert::type('string', AssinaturaService::licencaDe($bloqueada->setSituacao('ativa'), $pem));
+
+Assert::same('suspensa', AssinaturaService::grupo('bloqueada', 'bloqueada'));
+Assert::same('suspensa', AssinaturaService::grupo('suspensa', 'em-dia'), 'pausada no Mercado Pago conta como suspensa mesmo paga');
+Assert::same('suspensa', AssinaturaService::grupo('cancelada', 'vencida'));
+Assert::same('pendente', AssinaturaService::grupo('pendente', 'sem-pagamento'));
+Assert::same('expirada', AssinaturaService::grupo('ativa', 'vencida'));
+Assert::same('vencendo', AssinaturaService::grupo('ativa', 'vencendo'));
+Assert::same('ativa', AssinaturaService::grupo('ativa', 'em-dia'));
+Assert::true(AssinaturaService::noFiltro('', 'suspensa'), 'sem filtro mostra todas');
+Assert::true(AssinaturaService::noFiltro('ativa', 'vencendo'), 'vencendo ainda é ativa');
+Assert::false(AssinaturaService::noFiltro('vencendo', 'ativa'));
+Assert::false(AssinaturaService::noFiltro('ativa', 'expirada'));
+
+Assert::same('2026-07-15', AssinaturaService::expiraEm('2026-07-10'));
+Assert::null(AssinaturaService::expiraEm(null));
+Assert::null(AssinaturaService::expiraEm(''));
+
+Assert::same(['Pr. João', '5511987654321'], AssinaturaService::contato(' Pr. João ', '(11) 98765-4321'));
+Assert::same([null, null], AssinaturaService::contato('  ', ''));
+Assert::exception(fn () => AssinaturaService::contato('Ana', '123'), InvalidArgumentException::class);
+Assert::exception(fn () => AssinaturaService::contato(str_repeat('a', 101), ''), InvalidArgumentException::class);

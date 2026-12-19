@@ -7,6 +7,7 @@ namespace ChurchCRM\Sara\Venda;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\Assinatura;
 use ChurchCRM\model\ChurchCRM\AssinaturaQuery;
+use ChurchCRM\Sara\Brasil\Telefone;
 use ChurchCRM\Sara\Contribuicao\FalhaNoPagamento;
 use ChurchCRM\Sara\Contribuicao\MercadoPago;
 use ChurchCRM\Utils\DateTimeUtils;
@@ -28,6 +29,8 @@ final class AssinaturaService
     public const AVISO_EM_DIAS = 15;
     public const BLOQUEADA = 'bloqueada';
     public const MANUAL = 'manual';
+    /** Filtros da lista de clientes, na ordem das abas. */
+    public const GRUPOS = ['ativa', 'vencendo', 'expirada', 'suspensa', 'pendente'];
 
     private readonly ClientInterface $http;
 
@@ -78,6 +81,40 @@ final class AssinaturaService
     }
 
     /**
+     * Onde o cliente cai nos filtros da lista: ativa, vencendo, expirada, suspensa ou pendente.
+     * Suspensa vale para bloqueio do vendedor e para assinatura pausada ou cancelada no Mercado Pago.
+     */
+    public static function grupo(string $situacao, string $prazo): string
+    {
+        if (in_array($situacao, [self::BLOQUEADA, 'suspensa', 'cancelada'], true)) {
+            return 'suspensa';
+        }
+
+        return match ($prazo) {
+            'sem-pagamento' => 'pendente',
+            'vencida' => 'expirada',
+            'vencendo' => 'vencendo',
+            default => 'ativa',
+        };
+    }
+
+    /** Filtro vazio mostra todos; o filtro "ativa" inclui as que estão vencendo. */
+    public static function noFiltro(string $filtro, string $grupo): bool
+    {
+        return $filtro === '' || $filtro === $grupo || ($filtro === 'ativa' && $grupo === 'vencendo');
+    }
+
+    /** Dia em que a licença emitida deixa de valer no sistema do cliente. */
+    public static function expiraEm(?string $pagaAte): ?string
+    {
+        if ($pagaAte === null || $pagaAte === '') {
+            return null;
+        }
+
+        return (new \DateTimeImmutable($pagaAte))->modify('+' . self::MARGEM_EM_DIAS . ' days')->format('Y-m-d');
+    }
+
+    /**
      * Quantos clientes há em cada prazo.
      *
      * @param list<string> $prazos
@@ -97,11 +134,10 @@ final class AssinaturaService
     /** Licença do cliente enquanto houver mensalidade paga; o vencimento acompanha o que está pago. */
     public static function licencaDe(Assinatura $assinatura, string $chavePem): ?string
     {
-        $pagaAte = $assinatura->getPagaAte('Y-m-d');
-        if ($pagaAte === null || $assinatura->getSituacao() === self::BLOQUEADA) {
+        $expira = self::expiraEm($assinatura->getPagaAte('Y-m-d'));
+        if ($expira === null || $assinatura->getSituacao() === self::BLOQUEADA) {
             return null;
         }
-        $expira = (new \DateTimeImmutable($pagaAte))->modify('+' . self::MARGEM_EM_DIAS . ' days')->format('Y-m-d');
 
         return EmissorDeLicenca::emitir($chavePem, (string) $assinatura->getCliente(), (string) $assinatura->getPlano(), $expira);
     }
@@ -111,9 +147,11 @@ final class AssinaturaService
      *
      * @throws \InvalidArgumentException dados inválidos
      */
-    public function registrarManual(string $cliente, string $email, string $plano, float $valor, string $dominio, string $pagaAte, string $observacao): Assinatura
+    public function registrarManual(string $cliente, string $responsavel, string $email, string $telefone, string $plano, float $valor, string $dominio, string $pagaAte, string $observacao): Assinatura
     {
         [$cliente, $email] = self::validar($cliente, $email, $plano, $valor);
+        [$responsavel, $telefone] = self::contato($responsavel, $telefone);
+        $pagaAte = self::dataValida($pagaAte);
         $assinatura = (new Assinatura())
             ->setCodigo(bin2hex(random_bytes(16)))
             ->setCliente($cliente)
@@ -121,9 +159,12 @@ final class AssinaturaService
             ->setPlano($plano)
             ->setValor(number_format($valor, 2, '.', ''))
             ->setDominio(trim($dominio) !== '' ? mb_substr(trim($dominio), 0, 190) : null)
+            ->setResponsavel($responsavel)
+            ->setTelefone($telefone)
             ->setForma(self::MANUAL)
-            ->setObservacao(trim($observacao) !== '' ? mb_substr(trim($observacao), 0, 255) : null)
-            ->setPagaAte(self::dataValida($pagaAte))
+            ->setObservacao(self::observacao($observacao))
+            ->setPagaAte($pagaAte)
+            ->setAtivadaEm((new \DateTimeImmutable('today'))->format('Y-m-d'))
             ->setSituacao('ativa')
             ->setCriadaEm(new \DateTimeImmutable());
         $assinatura->save();
@@ -131,10 +172,38 @@ final class AssinaturaService
         return $assinatura;
     }
 
+    /**
+     * Corrige os dados do cliente. O valor de uma assinatura do Mercado Pago só muda lá, então aqui
+     * ele fica como está.
+     *
+     * @throws \InvalidArgumentException dados inválidos
+     */
+    public function editar(Assinatura $assinatura, string $cliente, string $responsavel, string $email, string $telefone, string $plano, float $valor, string $dominio, string $observacao): void
+    {
+        if ($assinatura->getForma() !== self::MANUAL) {
+            $valor = (float) $assinatura->getValor();
+        }
+        [$cliente, $email] = self::validar($cliente, $email, $plano, $valor);
+        [$responsavel, $telefone] = self::contato($responsavel, $telefone);
+        $assinatura
+            ->setCliente($cliente)
+            ->setResponsavel($responsavel)
+            ->setEmail($email)
+            ->setTelefone($telefone)
+            ->setPlano($plano)
+            ->setValor(number_format($valor, 2, '.', ''))
+            ->setDominio(trim($dominio) !== '' ? mb_substr(trim($dominio), 0, 190) : null)
+            ->setObservacao(self::observacao($observacao))
+            ->save();
+    }
+
     /** @throws \InvalidArgumentException data inválida */
     public function renovar(Assinatura $assinatura, string $pagaAte): void
     {
         $assinatura->setPagaAte(self::dataValida($pagaAte));
+        if ($assinatura->getAtivadaEm() === null) {
+            $assinatura->setAtivadaEm((new \DateTimeImmutable('today'))->format('Y-m-d'));
+        }
         if ($assinatura->getForma() === self::MANUAL && $assinatura->getSituacao() !== self::BLOQUEADA) {
             $assinatura->setSituacao('ativa');
         }
@@ -172,6 +241,32 @@ final class AssinaturaService
         return [$cliente, $email];
     }
 
+    /**
+     * Nome e telefone de quem cuida da conta, os dois opcionais. O telefone fica no formato do WhatsApp.
+     *
+     * @throws \InvalidArgumentException telefone que não dá para entender
+     *
+     * @return array{0:?string,1:?string}
+     */
+    public static function contato(string $responsavel, string $telefone): array
+    {
+        $responsavel = trim($responsavel);
+        if (mb_strlen($responsavel) > 100) {
+            throw new \InvalidArgumentException(gettext('O nome do responsável passa de 100 letras.'));
+        }
+        $numero = null;
+        if (trim($telefone) !== '') {
+            $numero = Telefone::internacional($telefone) ?? throw new \InvalidArgumentException(gettext('Confira o telefone do responsável, com DDD.'));
+        }
+
+        return [$responsavel !== '' ? $responsavel : null, $numero];
+    }
+
+    private static function observacao(string $observacao): ?string
+    {
+        return trim($observacao) !== '' ? mb_substr(trim($observacao), 0, 255) : null;
+    }
+
     /** @throws \InvalidArgumentException */
     private static function dataValida(string $data): string
     {
@@ -189,9 +284,10 @@ final class AssinaturaService
      * @throws FalhaNoPagamento
      * @throws \InvalidArgumentException dados inválidos
      */
-    public function criar(string $cliente, string $email, string $plano, float $valor, string $dominio, string $urlDeRetorno, string $urlDeAviso): Assinatura
+    public function criar(string $cliente, string $responsavel, string $email, string $telefone, string $plano, float $valor, string $dominio, string $urlDeRetorno, string $urlDeAviso): Assinatura
     {
         [$cliente, $email] = self::validar($cliente, $email, $plano, $valor);
+        [$responsavel, $telefone] = self::contato($responsavel, $telefone);
         $codigo = bin2hex(random_bytes(16));
         $dados = $this->pedir('POST', '/preapproval', [
             'json' => array_filter([
@@ -211,10 +307,12 @@ final class AssinaturaService
         $assinatura = (new Assinatura())
             ->setCodigo($codigo)
             ->setCliente($cliente)
+            ->setResponsavel($responsavel)
             ->setEmail($email)
+            ->setTelefone($telefone)
             ->setPlano($plano)
             ->setValor(number_format($valor, 2, '.', ''))
-            ->setDominio(trim($dominio) !== '' ? trim($dominio) : null)
+            ->setDominio(trim($dominio) !== '' ? mb_substr(trim($dominio), 0, 190) : null)
             ->setMpId((string) $dados['id'])
             ->setLink(mb_substr((string) $dados['init_point'], 0, 500))
             ->setSituacao(self::situacaoDoMercadoPago((string) ($dados['status'] ?? '')))
@@ -281,6 +379,9 @@ final class AssinaturaService
             $quando = date('Y-m-d');
         }
         $assinatura->setPagaAte(self::novaDataPaga($assinatura->getPagaAte('Y-m-d'), $quando));
+        if ($assinatura->getAtivadaEm() === null) {
+            $assinatura->setAtivadaEm($quando);
+        }
         if ($assinatura->getSituacao() !== self::BLOQUEADA) {
             $assinatura->setSituacao('ativa');
         }
