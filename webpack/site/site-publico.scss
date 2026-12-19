@@ -254,6 +254,23 @@ main:focus {
     color: var(--tinta);
 }
 
+.site .site-topo-entrar {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border: 1.5px solid var(--tinta);
+    border-radius: 999px;
+    color: var(--tinta);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.site .site-topo-entrar:hover {
+    background: color-mix(in oklab, var(--tinta) 8%, transparent);
+}
+
 .site .site-topo-busca:hover,
 .site .site-topo-busca[aria-current="page"] {
     background: color-mix(in oklab, var(--tinta) 8%, transparent);

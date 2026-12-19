@@ -41,6 +41,7 @@ $ajustar = static fn (string $noAr) => SystemConfig::init([
 $ajustar('1');
 Fornecedor::definir(false);
 Assert::false(SiteDoProduto::atende('emauz.com.br'), 'instalação de cliente nunca mostra o site do produto');
+Assert::false(SiteDoProduto::ehDoProduto('emauz.com.br'), 'na instalação de cliente nenhum endereço é do produto');
 
 Fornecedor::definir(true);
 Assert::true(SiteDoProduto::atende('emauz.com.br'));
@@ -49,6 +50,8 @@ Assert::false(SiteDoProduto::atende('igrejax.emauz.com.br'), 'o site da igreja c
 
 $ajustar('0');
 Assert::false(SiteDoProduto::atende('emauz.com.br'), 'o vendedor pode tirar o site do ar');
+Assert::true(SiteDoProduto::ehDoProduto('www.emauz.com.br'), 'fora do ar, o endereço continua sendo do produto e o site da igreja não pode usá-lo');
+Assert::false(SiteDoProduto::ehDoProduto('minhaigreja.com.br'));
 Fornecedor::definir(false);
 
 $valido = ['nome' => ' Ana ', 'igreja' => 'Igreja Viva', 'telefone' => '11 99999-0000', 'email' => '', 'consentimento' => '1'];

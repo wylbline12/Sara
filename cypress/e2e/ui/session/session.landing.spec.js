@@ -46,7 +46,7 @@ describe("Session landing", () => {
         cy.get("#sessionDoorStaff").should("contain", "Staff login");
         doors().should("have.length", 3);
 
-        cy.visit("/");
+        cy.visit("/login");
         cy.location("pathname").should("match", /\/session\/$/);
     });
 
@@ -70,42 +70,42 @@ describe("Session landing", () => {
         doors().should("have.length", 2);
     });
 
-    it("sends /session/ and the web root straight to staff sign-in when both settings are off", () => {
+    it("sends /session/ and /login straight to staff sign-in when both settings are off", () => {
         setConfig("bMemberSignIn", "0");
         setConfig("bEnableSelfRegistration", "0");
         cy.visit("/session/");
         cy.location("pathname").should("match", /\/session\/begin$/);
         cy.get("#UserBox").should("be.visible");
-        cy.visit("/");
+        cy.visit("/login");
         cy.location("pathname").should("match", /\/session\/begin$/);
         cy.get("#UserBox").should("be.visible");
     });
 
-    it("sends the web root to the Member Portal sign-in when the home page is set to it", () => {
+    it("sends /login to the Member Portal sign-in when the home page is set to it", () => {
         setConfig("bMemberSignIn", "1");
         setConfig("bEnableSelfRegistration", "1");
         setConfig("sWebRootLanding", "portal");
-        cy.visit("/");
+        cy.visit("/login");
         cy.location("pathname").should("match", /\/portal\/login$/);
         cy.get("#sessionChooserLink").should("have.attr", "href").and("match", /\/session\/$/);
         cy.visit("/session/");
         doors().should("have.length", 3);
     });
 
-    it("sends the web root to staff sign-in when the home page is set to it", () => {
+    it("sends /login to staff sign-in when the home page is set to it", () => {
         setConfig("bMemberSignIn", "1");
         setConfig("bEnableSelfRegistration", "0");
         setConfig("sWebRootLanding", "staff");
-        cy.visit("/");
+        cy.visit("/login");
         cy.location("pathname").should("match", /\/session\/begin$/);
         cy.get("#UserBox").should("be.visible");
     });
 
-    it("sends the web root to the chooser when member sign-in is off, whatever the home page setting", () => {
+    it("sends /login to the chooser when member sign-in is off, whatever the home page setting", () => {
         setConfig("bMemberSignIn", "0");
         setConfig("bEnableSelfRegistration", "1");
         setConfig("sWebRootLanding", "portal");
-        cy.visit("/");
+        cy.visit("/login");
         cy.location("pathname").should("match", /\/session\/$/);
         cy.get("#sessionDoorRegister").should("exist");
         cy.get("#sessionDoorStaff").should("exist");

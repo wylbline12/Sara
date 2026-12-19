@@ -7,6 +7,7 @@ use ChurchCRM\model\ChurchCRM\AssinaturaQuery;
 use ChurchCRM\model\ChurchCRM\InteressadoQuery;
 use ChurchCRM\Sara\Contribuicao\FalhaNoPagamento;
 use ChurchCRM\Sara\Igreja\IgrejaContexto;
+use ChurchCRM\Sara\Site\SiteService;
 use ChurchCRM\Sara\Venda\AssinaturaService;
 use ChurchCRM\Sara\Venda\EmissorDeLicenca;
 use ChurchCRM\Sara\Venda\Fornecedor;
@@ -159,6 +160,13 @@ function ajustarVenda(Request $request, Response $response): Response
 {
     exigirMaster($request);
     $d = (array) $request->getParsedBody();
+    $dominioDoProduto = IgrejaContexto::normalizarEndereco((string) ($d['dominio'] ?? ''));
+    $dominioDaIgreja = (string) ((new SiteService())->site(IgrejaContexto::id())?->getDominio() ?? '');
+    if ($dominioDoProduto !== '' && $dominioDoProduto === IgrejaContexto::normalizarEndereco($dominioDaIgreja)) {
+        FlashService::set(gettext('Esse endereço já é o do site da igreja. Use um endereço só para o site de divulgação do Emauz, para os dois não se misturarem.'), 'danger');
+
+        return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/v2/assinaturas');
+    }
     foreach (['token' => 'sVendaMpToken', 'segredo' => 'sVendaMpSegredo', 'chave' => 'sVendaChavePrivada'] as $campo => $config) {
         $valor = trim((string) ($d[$campo] ?? ''));
         if ($valor !== '') {

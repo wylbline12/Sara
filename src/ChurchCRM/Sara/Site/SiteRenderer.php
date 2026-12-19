@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\Sara\Site;
 
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Igreja;
@@ -229,6 +230,15 @@ final class SiteRenderer
         ]);
     }
 
+    /** A página inicial enquanto a igreja não publicou o site: nome, contato e o link de entrada. */
+    public function inicioProvisorio(Site $site, Igreja $igreja): string
+    {
+        return $this->render('inicio-provisorio.html.twig', $this->comum($site, $igreja, false) + [
+            'pagina' => ['titulo' => (string) $site->getTitulo(), 'slug' => '', 'inicial' => true, 'seoTitulo' => '', 'seoDescricao' => ''],
+            'blocos' => [],
+        ]);
+    }
+
     public function naoEncontrada(Site $site, Igreja $igreja): string
     {
         $dados = $this->comum($site, $igreja, false);
@@ -370,7 +380,20 @@ final class SiteRenderer
             'js' => SystemURLs::assetVersioned('/skin/v2/site-publico.min.js'),
             'ano' => (new \DateTimeImmutable())->format('Y'),
             'urlBase' => self::urlBase($site),
+            'entrar' => self::entrar(),
         ];
+    }
+
+    /**
+     * O link do topo e do rodapé: quem já entrou como equipe vai ao painel; os demais, à tela de entrada.
+     *
+     * @return array{url: string, texto: string, equipe: bool}
+     */
+    public static function entrar(): array
+    {
+        return AuthenticationManager::validateUserSessionIsActive(false)
+            ? ['url' => SystemURLs::getRootPath() . '/painel', 'texto' => gettext('Painel'), 'equipe' => true]
+            : ['url' => SystemURLs::getRootPath() . '/login', 'texto' => gettext('Entrar'), 'equipe' => false];
     }
 
     /**

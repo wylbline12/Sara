@@ -199,7 +199,7 @@ describe('02 - Demo Data Import', () => {
         });
 
         it('should navigate to home page correctly (not setup)', () => {
-            cy.visit('/');
+            cy.visit('/dashboard');
             
             // Should NOT redirect to setup (system is configured)
             cy.url().should('not.include', '/setup');

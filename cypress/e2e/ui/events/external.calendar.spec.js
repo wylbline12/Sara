@@ -158,7 +158,7 @@ describe("Framing-header regression — non-external routes still protected", ()
         // The setup / login page is always accessible without credentials
         // and goes through HeaderNotLoggedIn.php without $allowFraming set.
         cy.request({
-            url: "/",
+            url: "/login",
             followRedirect: true,
             failOnStatusCode: false,
         }).then((response) => {

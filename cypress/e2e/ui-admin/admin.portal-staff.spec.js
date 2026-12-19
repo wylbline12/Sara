@@ -23,7 +23,7 @@ describe("Member Portal — staff access", () => {
     });
 
     it("An administrator still lands on the admin dashboard", () => {
-        cy.visit("/");
+        cy.visit("/dashboard");
         cy.url({ timeout: 10000 }).should("include", "/people/dashboard");
         cy.url().should("not.include", "/portal");
     });

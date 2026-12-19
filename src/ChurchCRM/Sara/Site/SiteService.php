@@ -10,6 +10,7 @@ use ChurchCRM\model\ChurchCRM\PaginaQuery;
 use ChurchCRM\model\ChurchCRM\Site;
 use ChurchCRM\model\ChurchCRM\SiteQuery;
 use ChurchCRM\Sara\Igreja\IgrejaContexto;
+use ChurchCRM\Sara\Venda\SiteDoProduto;
 use InvalidArgumentException;
 use Propel\Runtime\ActiveQuery\Criteria;
 
@@ -335,6 +336,9 @@ final class SiteService
         $dominio = self::normalizarDominio((string) ($dados['dominio'] ?? ''));
         if ($dominio !== '' && preg_match('/^(?=.{3,190}$)([a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/', $dominio) !== 1) {
             throw new InvalidArgumentException(gettext('Domínio inválido. Use só o endereço, como minhaigreja.com.br.'));
+        }
+        if ($dominio !== '' && SiteDoProduto::ehDoProduto($dominio)) {
+            throw new InvalidArgumentException(gettext('Esse é o endereço do site de divulgação do Emauz. Use outro endereço para o site da igreja.'));
         }
 
         $redes = Aparencia::redes($dados['redes'] ?? []);

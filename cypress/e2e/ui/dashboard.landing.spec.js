@@ -16,7 +16,7 @@ describe("Dashboard tabs and main dashboard", () => {
         });
         cy.request({ url: "/dashboard", followRedirect: false }).then((response) => {
             expect(response.status).to.eq(302);
-            expect(response.headers.location).to.eq(`${basePath()}/session`);
+            expect(response.headers.location).to.match(/\/(session\/(begin)?|portal\/login)$/);
         });
     });
 
@@ -42,7 +42,7 @@ describe("Dashboard tabs and main dashboard", () => {
         cy.setupAdminSession();
         cy.visit("people/dashboard");
         resetLanding();
-        cy.visit("/");
+        cy.visit("dashboard");
         cy.location("pathname").should("match", /\/v2\/painel$/);
         cy.get("#setLandingPage").should("be.disabled").and("contain", "Your main dashboard");
     });
@@ -53,14 +53,14 @@ describe("Dashboard tabs and main dashboard", () => {
         cy.get("#setLandingPage").should("not.be.disabled").click();
         cy.get("#setLandingPage").should("be.disabled").and("contain", "Your main dashboard");
 
-        cy.visit("/");
+        cy.visit("dashboard");
         cy.location("pathname").should("match", /\/finance\/?$/);
         cy.contains("#sidebar .nav-link", /^\s*Dashboard\s*$/).should("have.attr", "href", `${basePath()}/dashboard`);
 
         cy.visit("v2/painel");
         cy.get("#setLandingPage").click();
         cy.get("#setLandingPage").should("be.disabled");
-        cy.visit("/");
+        cy.visit("dashboard");
         cy.location("pathname").should("match", /\/v2\/painel$/);
     });
 
@@ -70,7 +70,7 @@ describe("Dashboard tabs and main dashboard", () => {
         cy.get("#dashboardSwitch .nav-link.active").invoke("text").then((text) => expect(text.trim()).to.eq("Deposits"));
         cy.get("#setLandingPage").click();
         cy.get("#setLandingPage").should("be.disabled");
-        cy.visit("/");
+        cy.visit("dashboard");
         cy.location("pathname").should("match", /\/finance\/deposit\/search$/);
         cy.visit("v2/painel");
         cy.get("#setLandingPage").click();
@@ -104,7 +104,7 @@ describe("Dashboard tabs and main dashboard", () => {
         cy.get("#settingLanding option").should("have.length.gte", 3);
         choose("#settingLanding", "ui.landing", "finance");
         choose("#settingFinanceRange", "ui.dashboard.finance.range", "days:90");
-        cy.visit("/");
+        cy.visit("dashboard");
         cy.location("pathname").should("match", /\/finance\/?$/);
         cy.get("#finance-range").should("have.value", "days:90");
         cy.visit("account/#tab-appearance");
@@ -118,7 +118,7 @@ describe("Dashboard tabs and main dashboard", () => {
         cy.window().then((win) =>
             cy.request({ method: "POST", url: `/api/user/${win.CRM.userId}/setting/ui.landing`, body: { value: "groups" } }),
         );
-        cy.visit("/");
+        cy.visit("dashboard");
         cy.location("pathname").should("match", /\/v2\/painel$/);
         resetLanding();
     });
