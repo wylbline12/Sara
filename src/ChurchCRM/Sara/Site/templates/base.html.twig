@@ -36,7 +36,7 @@
     <div class="site-largura site-topo-linha">
         <a class="site-marca" href="{{ raiz }}/">{% if site.logo %}<img class="site-logo" src="{{ site.logo }}" alt="{{ site.titulo }}">{% else %}{{ site.titulo }}{% endif %}</a>
         <div class="site-topo-acoes">
-            {% if siteAberto and menu|length > 0 %}
+            {% if menu|length > 0 %}
             <div class="site-menu">
                 <button type="button" class="site-menu-botao" aria-expanded="false" aria-controls="site-menu-lista">{{ gettext('Menu') }}</button>
                 <nav aria-label="{{ gettext('Menu principal') }}" id="site-menu-lista">

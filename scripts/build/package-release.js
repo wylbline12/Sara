@@ -3,7 +3,10 @@ const path = require('path');
 const archiver = require('archiver');
 const { execFileSync } = require('child_process');
 
-const version = require('../../src/composer.json').version || 'unknown';
+// A versão do pacote é a da tag publicada (v7.9.1.6 → 7.9.1.6). src/composer.json guarda a versão
+// do banco, que só muda com migração, e por isso não serve para nomear o pacote.
+const tag = process.env.GITHUB_REF_TYPE === 'tag' ? (process.env.GITHUB_REF_NAME || '') : '';
+const version = /^v\d/.test(tag) ? tag.slice(1) : require('../../src/composer.json').version || 'unknown';
 
 const outDir = path.join(__dirname, '..', '..', 'temp');
 if (!fs.existsSync(outDir)) {

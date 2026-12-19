@@ -230,12 +230,22 @@ final class SiteRenderer
         ]);
     }
 
-    /** A página inicial enquanto a igreja não publicou o site: nome, contato e o link de entrada. */
-    public function inicioProvisorio(Site $site, Igreja $igreja): string
+    /**
+     * A página inicial completa da igreja enquanto ela não montou a própria no editor do site:
+     * seções feitas com os dados do sistema e um menu que leva a cada uma delas.
+     */
+    public function inicio(Site $site, Igreja $igreja): string
     {
-        return $this->render('inicio-provisorio.html.twig', $this->comum($site, $igreja, false) + [
-            'pagina' => ['titulo' => (string) $site->getTitulo(), 'slug' => '', 'inicial' => true, 'seoTitulo' => '', 'seoDescricao' => ''],
-            'blocos' => [],
+        $dados = $this->comum($site, $igreja, false);
+        $inicio = (new InicioDaIgreja($this->site))->montar($site, (int) $igreja->getId(), (string) $site->getTitulo() ?: (string) $igreja->getNome());
+        if ($dados['menu'] === []) {
+            $dados['menu'] = $inicio['ancoras'];
+        }
+
+        return $this->render('inicio.html.twig', $dados + [
+            'pagina' => ['titulo' => (string) $site->getTitulo(), 'slug' => '', 'inicial' => true, 'seoTitulo' => '', 'seoDescricao' => (string) $site->getDescricao()],
+            'blocos' => $inicio['blocos'],
+            'fotos' => $inicio['fotos'],
         ]);
     }
 
@@ -372,14 +382,14 @@ final class SiteRenderer
             ],
             'igreja' => self::dadosDaIgreja($igreja),
             'paleta' => Paleta::da(Aparencia::hex($site->getCor(), $igreja->getCor())),
-            'menu' => $this->site->menu((int) $igreja->getId()),
+            'menu' => $previa || $site->getPublicado() ? $this->site->menu((int) $igreja->getId()) : [],
             'redes' => $redes,
             'previa' => $previa,
             'siteAberto' => $previa || (bool) $site->getPublicado(),
             'css' => SystemURLs::assetVersioned('/skin/v2/site-publico.min.css'),
             'js' => SystemURLs::assetVersioned('/skin/v2/site-publico.min.js'),
             'ano' => (new \DateTimeImmutable())->format('Y'),
-            'urlBase' => self::urlBase($site),
+            'urlBase' => self::urlDoPedido($site, $igreja),
             'entrar' => self::entrar(),
         ];
     }
@@ -406,6 +416,27 @@ final class SiteRenderer
         $site = (new SiteService())->site($igrejaId);
 
         return $site !== null ? self::urlBase($site) : SystemURLs::getURL();
+    }
+
+    /**
+     * Endereço absoluto pelo qual esta página foi pedida, para o link canônico e o compartilhamento.
+     * O Host do pedido só vale quando é um endereço desta instalação (o domínio do site, o da igreja
+     * ou o do sistema); fora isso vale urlBase().
+     */
+    public static function urlDoPedido(Site $site, Igreja $igreja): string
+    {
+        $host = SiteService::normalizarDominio((string) ($_SERVER['HTTP_HOST'] ?? ''));
+        $conhecidos = array_filter(array_map(SiteService::normalizarDominio(...), [
+            (string) ($site->getDominio() ?? ''),
+            (string) ($igreja->getDominio() ?? ''),
+            (string) parse_url(SystemURLs::getURL(), PHP_URL_HOST),
+        ]));
+        if ($host === '' || !in_array($host, $conhecidos, true)) {
+            return self::urlBase($site);
+        }
+        $pedido = strtolower(explode(':', (string) $_SERVER['HTTP_HOST'])[0]);
+
+        return (RequestUtils::isHttps() ? 'https://' : 'http://') . $pedido . SystemURLs::getRootPath();
     }
 
     public static function urlBase(Site $site): string

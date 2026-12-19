@@ -21,6 +21,12 @@ function iniciarMenu(): void {
     const aberto = menu.classList.toggle("aberto");
     botao.setAttribute("aria-expanded", String(aberto));
   });
+  // Na página inicial o menu leva a seções da mesma página: a lista não pode ficar por cima delas.
+  menu.addEventListener("click", (evento) => {
+    if ((evento.target as HTMLElement).closest('a[href^="#"]')) {
+      fechar();
+    }
+  });
   document.addEventListener("keydown", (evento) => {
     if (evento.key === "Escape" && menu.classList.contains("aberto")) {
       fechar();

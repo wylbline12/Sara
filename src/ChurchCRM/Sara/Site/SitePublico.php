@@ -16,13 +16,14 @@ use ChurchCRM\Utils\LoggerUtils;
 /**
  * Atende, na raiz do domínio, as páginas do site publicado da igreja. A raiz sempre mostra a página
  * inicial, para visitantes e para a equipe, com o link de entrada (/login) ou do painel (/painel);
- * sem site publicado, mostra uma página inicial simples com o nome da igreja. No endereço do site
+ * enquanto a igreja não publicou a própria página inicial, mostra a página completa de InicioDaIgreja,
+ * cujos formulários também funcionam sem o site publicado. No endereço do site
  * de divulgação do Emauz só o site do produto responde, nunca o da igreja. Um endereço de uma
  * palavra que não é do sistema mostra a página com esse endereço; /blog, /pregacoes, /ao-vivo,
  * /sitemap.xml e /robots.txt têm respostas próprias. Sem site publicado, nada muda, exceto os
  * questionários (/questionario/endereço), a contribuição online (/contribuir), a inscrição em eventos
- * (/inscricao, /ingresso) e a política de
- * privacidade, que funcionam sem o site.
+ * (/inscricao, /ingresso), os formulários
+ * e a política de privacidade, que funcionam sem o site.
  */
 final class SitePublico
 {
@@ -109,7 +110,7 @@ final class SitePublico
                 if (!$raiz) {
                     return false;
                 }
-                self::enviar((new SiteRenderer($servico))->inicioProvisorio($site ?? self::siteProvisorio($igreja), $igreja), $visitante);
+                self::enviar((new SiteRenderer($servico))->inicio($site ?? self::siteProvisorio($igreja), $igreja), $visitante);
 
                 return true;
             }
@@ -172,7 +173,7 @@ final class SitePublico
                 return true;
             }
             if ($pagina === null && $raiz) {
-                self::enviar($renderer->inicioProvisorio($site, $igreja), $visitante);
+                self::enviar($renderer->inicio($site, $igreja), $visitante);
 
                 return true;
             }
@@ -211,9 +212,10 @@ final class SitePublico
             $igrejaId = IgrejaContexto::id();
             $site = $servico->site($igrejaId);
             $igreja = $servico->igreja($igrejaId);
-            if ($site === null || !$site->getPublicado() || $igreja === null) {
+            if ($igreja === null) {
                 return false;
             }
+            $site ??= self::siteProvisorio($igreja);
             if (!isset($_COOKIE[session_name()])) {
                 self::semSessao();
             }
