@@ -1,0 +1,25 @@
+{% extends 'base.html.twig' %}
+{% block conteudo %}
+    {% for bloco in blocos %}
+        {% if bloco.tipo starts with 'formulario-' %}
+            {% include 'blocos/' ~ bloco.tipo ~ '.html.twig' with {b: bloco, primeiro: loop.first, igreja: igreja, previa: false} only %}
+        {% else %}
+        <div class="site-ancora" id="{{ bloco.ancora }}">
+            {% include 'blocos/' ~ bloco.tipo ~ '.html.twig' with {b: bloco, primeiro: loop.first, igreja: igreja, previa: false} only %}
+        </div>
+        {% endif %}
+        {% if bloco.ancora == 'sobre' and fotos is not empty %}
+        <section class="site-bloco site-galeria" id="fotos">
+            <div class="site-largura">
+                <h2>{{ gettext('Fotos') }}</h2>
+                <ul class="site-galeria-grade">
+                    {% for foto in fotos %}
+                    {% set conjunto = srcset(foto.url) %}
+                    <li><img src="{{ foto.url }}"{% if conjunto %} srcset="{{ conjunto }}" sizes="(max-width: 40rem) 100vw, 33vw"{% endif %} alt="{{ foto.alt }}" loading="lazy"></li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </section>
+        {% endif %}
+    {% endfor %}
+{% endblock %}

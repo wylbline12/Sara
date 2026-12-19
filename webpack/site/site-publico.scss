@@ -2093,3 +2093,43 @@ main:focus {
         grid-template-columns: 1fr;
     }
 }
+
+// Página inicial completa (InicioDaIgreja): o menu leva às seções da própria página.
+.site-ancora,
+.site-galeria,
+.site-formulario {
+    scroll-margin-top: 1rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html:has(.site-ancora) {
+        scroll-behavior: smooth;
+    }
+}
+
+.site-galeria-grade {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    gap: 0.75rem;
+}
+
+.site-galeria-grade img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 0.5rem;
+    background: var(--veu);
+}
+
+// A mesma regra dos blocos seguidos, para os blocos dentro de .site-ancora.
+$site-mesmo-fundo: ".site-texto, .site-imagem, .site-contato, .site-eventos, .site-ministerios, .site-posts, .site-formulario";
+
+.site-ancora:has(> :is(#{$site-mesmo-fundo})) + .site-ancora > :is(#{$site-mesmo-fundo}),
+.site-ancora:has(> :is(#{$site-mesmo-fundo})) + :is(.site-formulario, .site-galeria),
+:is(.site-formulario, .site-galeria) + .site-ancora > :is(#{$site-mesmo-fundo}) {
+    padding-top: 0;
+}
