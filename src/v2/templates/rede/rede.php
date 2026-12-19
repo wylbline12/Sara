@@ -7,19 +7,18 @@ use ChurchCRM\Utils\InputUtils;
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 $base = SystemURLs::getRootPath() . '/v2/rede';
-$meta = RedeDeDiscipulado::DISCIPULOS_POR_LIDER;
 
-$desenhar = static function (array $no, ?int $pai, int $nivel) use (&$desenhar, $base, $diretos, $meta): void {
+$desenhar = static function (array $no, ?int $pai, int $nivel) use (&$desenhar, $base, $diretos): void {
     $id = (int) $no['id'];
     $qtd = (int) ($diretos[$id] ?? 0);
-    $situacao = RedeDeDiscipulado::situacaoDos12($qtd);
-    $cor = ['formando' => 'bg-secondary-lt', 'completa' => 'bg-success-lt', 'acima' => 'bg-warning-lt'][$situacao];
     ?>
     <li class="rede-no">
       <details<?= $nivel < 2 ? ' open' : '' ?>>
         <summary class="d-flex flex-wrap align-items-center gap-2 py-1">
           <span class="fw-medium"><?= InputUtils::escapeHTML($no['nome']) ?></span>
-          <span class="badge <?= $cor ?>" title="<?= InputUtils::escapeAttribute(gettext('Discípulos diretos')) ?>"><?= sprintf(gettext('%1$d de %2$d'), $qtd, $meta) ?></span>
+          <?php if ($qtd > 0) : ?>
+            <span class="badge bg-secondary-lt" title="<?= InputUtils::escapeAttribute(gettext('Discípulos diretos')) ?>"><?= sprintf(ngettext('%d discípulo', '%d discípulos', $qtd), $qtd) ?></span>
+          <?php endif; ?>
           <span class="text-body-secondary small"><?= InputUtils::escapeHTML(RedeDeDiscipulado::rotuloDaGeracao($nivel)) ?></span>
           <span class="ms-auto d-flex flex-wrap gap-2 small">
             <?php if ($qtd > 0) : ?>
@@ -56,7 +55,7 @@ $desenhar = static function (array $no, ?int $pai, int $nivel) use (&$desenhar, 
 <?php if ($veTudo) : ?>
   <div class="alert alert-info d-flex flex-wrap gap-2 align-items-center" id="redeAcessoTotal">
     <span class="badge bg-primary"><?= $master ? gettext('Master') : gettext('Pastor') ?></span>
-    <span><?= gettext('Você vê e edita a rede inteira, acima de todos os níveis. Os líderes veem só o próprio ramo: pessoas, células, grupos e eventos.') ?></span>
+    <span><?= gettext('Você vê e edita a rede inteira, acima de todos os níveis. Os líderes veem o próprio ramo (pessoas, células, grupos e eventos) e tudo o que pertence às outras funções que eles têm, como um ministério que coordenam.') ?></span>
     <?php if ($semEquipe !== null && $semEquipe > 0) : ?>
       <span class="ms-md-auto"><?= sprintf(ngettext('%d pessoa ainda fora da rede', '%d pessoas ainda fora da rede', $semEquipe), $semEquipe) ?></span>
     <?php endif; ?>
@@ -79,7 +78,7 @@ $desenhar = static function (array $no, ?int $pai, int $nivel) use (&$desenhar, 
       </ul>
     <?php endif; ?>
   </div>
-  <div class="card-footer text-body-secondary small"><?= sprintf(gettext('Cada líder forma os seus %d. O número ao lado do nome mostra quantos discípulos diretos ele já tem.'), $meta) ?></div>
+  <div class="card-footer text-body-secondary small"><?= gettext('O número ao lado do nome mostra quantos discípulos diretos a pessoa tem.') ?></div>
 </div>
 
 <div class="card mb-3" id="redeAdicionar">

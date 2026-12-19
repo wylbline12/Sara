@@ -14,6 +14,8 @@
 | 5 | **Ordem Design → Escalas → Site → Pesquisa** | Mantida; extras encaixados na seção 8 |
 | 6 | **Repositório** | `wylbline12/sara` (privado) |
 | 7 | **Ordem das funcionalidades extras** | Definida na seção 8 |
+| 8 | **Equipes G12 sem meta, com visibilidade por função** (19/12/2026) | O sistema não mostra meta de 12 discípulos por líder. O líder vê o seu ramo e, se tiver outra função (ex.: coordena um ministério), vê também tudo o que está ligado a ela. Ver seção 7b |
+| 9 | **Produto Emauz** (18/12/2026) | Nome comercial do produto. Revisão de Vidas, gerenciador de licenças e site de divulgação entram no plano. Ver seções 7c e 7d |
 
 ---
 
@@ -214,7 +216,8 @@ Prioridade: **A** = alto impacto para igrejas brasileiras; **B** = importante; *
 | B | **Pedidos de oração** com equipe de intercessão e níveis de privacidade | Cuidado pastoral |
 | B | **Gabinete pastoral**: agenda de aconselhamento, anotações confidenciais com permissão restrita | Sigilo |
 | B | **Indicadores (BI)**: crescimento, frequência, retenção, % de membros servindo, carga/esgotamento de voluntários | Decisão baseada em dados |
-| A | **Multi‑igreja** (sede + congregações/filiais) com consolidação de relatórios | **Confirmado** — entra na Fase 0 |
+| — | ~~Multi‑igreja (sede + congregações/filiais)~~ | Descartado em 18/12/2026: uma igreja por instalação (decisão 1) |
+| A | **Revisão de Vidas**: funil do líder até a inscrição no encontro, ficha, PIX, logística e pós‑encontro | Pedido do dono, seção 7c |
 | C | **Assistente com IA**: sugerir escala, resumir sermão para o site/blog, legendas para redes sociais | Produtividade |
 | — | ~~SaaS com cobrança~~ | Descartado (decisão 1) |
 
@@ -225,7 +228,13 @@ Prioridade: **A** = alto impacto para igrejas brasileiras; **B** = importante; *
 Decidido com o usuário: muitas igrejas funcionam em equipes de discipulado em árvore. O pastor tem seus discípulos, cada discípulo tem os seus, e assim por diante.
 
 - **Uma pessoa pode ter mais de um discipulador.** O ramo de um líder é ele mais todos os que estão abaixo dele, em qualquer nível. O sistema não aceita círculos.
-- **Cada líder vê apenas a sua equipe (o seu ramo):** pessoas e fichas, células e relatórios, visitantes e consolidação, escalas, trilhas e pedidos de oração. Finanças e Cantina continuam por papel.
+- **Cada líder vê a sua equipe (o seu ramo):** pessoas e fichas, células e relatórios, visitantes e consolidação, escalas, trilhas e pedidos de oração. Finanças e Cantina continuam por papel.
+- **Sem meta de 12.** O modelo continua sendo o dos 12, mas o sistema não mostra meta nem cobra número de discípulos. A árvore mostra só quantos discípulos diretos cada um tem.
+- **Outra função soma visibilidade.** Se o líder tiver outra função, ele vê também tudo o que está ligado a ela (`FuncoesDoUsuario`):
+  - coordena um ministério (é coordenador dele em Ministérios): as equipes de escala do ministério, o grupo do ministério e os seus membros, quem está qualificado nas posições, os eventos do ministério e todas as escalas;
+  - lidera uma equipe de escala: as pessoas qualificadas nas posições da equipe, a turma ligada a ela e as escalas da equipe;
+  - lidera uma célula: os membros da célula, mesmo os que não estão no seu ramo.
+  A função soma pessoas, grupos, eventos e escalas. Consolidação, Revisão de Vidas, trilhas e pedidos de oração continuam só pelo ramo.
 - **Cantina:** o dia da cantina passa a ter um líder responsável (o responsável da equipe cadastrada). O líder acompanha o histórico das cantinas que a sua equipe realizou. Pastor, financeiro e Master veem todas.
 - Quem tem um papel amplo (Pastor, Secretaria, Tesouraria) continua vendo a igreja toda; o filtro por ramo vale para quem é líder.
 
@@ -235,7 +244,22 @@ Ordem de entrega:
 3. Células e relatórios; visitantes e consolidação. **Feita.**
 4. Escalas, trilhas e pedidos de oração. **Feita.**
 5. Cantina: dia ligado ao líder e histórico por ramo. **Feita.**
-6. Grupos e eventos por ramo (o evento da igreja toda continua de todos), árvore com gerações e a meta dos 12, líder traz para a equipe quem ainda está fora da rede. **Feita.**
+6. Grupos e eventos por ramo (o evento da igreja toda continua de todos), árvore com gerações, líder traz para a equipe quem ainda está fora da rede. **Feita.**
+7. Tirar a meta de 12 da tela e somar ao ramo o que pertence às outras funções do líder. **Feita.**
+
+## 7c. Revisão de Vidas
+
+Encontro de 3 dias num sítio, periódico. Cada pessoa tem um líder que a acompanha por um funil de consolidação até a inscrição, com lembretes e tarefas automáticas.
+
+- Base, funil e tarefas (tabelas `revisao_*`, telas em `/v2/revisao`). **Feita.**
+- Visão da equipe: funil por líder, resumo por líder, aba "Da minha equipe" nas tarefas. **Feita.**
+- Ficha de inscrição pelo link (emergência, saúde, LGPD); pagamento por PIX com inscrição automática; botão de WhatsApp com a mensagem da etapa; logística (quartos, servos, transporte, check‑in por QR); pós‑encontro para célula e trilha; indicadores; indicação pelo app do membro (cai no funil do discipulador de quem indicou). **Feita.**
+
+## 7d. Licenças e site de divulgação (só na instalação do vendedor)
+
+- Gerenciador de licenças em `/v2/assinaturas`: responsável, telefone, data de ativação, filtros por situação, busca e edição. Não existe um segundo módulo de licenças. **Feita.**
+- Site de divulgação do Emauz com página de privacidade; a chave `bVendaSiteNoAr` tira o site do ar e há uma prévia em `/v2/assinaturas/site`. **Feita.**
+- Deploy na Hostinger por GitHub Actions. **Feita.**
 
 ## 8. Roadmap por fases (ordem definida)
 
