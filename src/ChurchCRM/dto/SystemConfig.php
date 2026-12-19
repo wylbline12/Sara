@@ -186,6 +186,7 @@ class   SystemConfig
             'sVendaMpSegredo'                      => new ConfigItem('sVendaMpSegredo', 'password', '', gettext('Venda: assinatura secreta dos avisos do Mercado Pago sobre as mensalidades.')),
             'sVendaChavePrivada'                   => new ConfigItem('sVendaChavePrivada', 'password', '', gettext('Venda: chave privada que assina as licenças dos clientes (texto do arquivo .pem). Só no servidor do vendedor.')),
             'sVendaDominioDoProduto'               => new ConfigItem('sVendaDominioDoProduto', 'text', '', gettext('Venda: endereço do site de divulgação do Emauz (ex.: emauz.com.br). Só na instalação do vendedor.')),
+            'bVendaSiteNoAr'                       => new ConfigItem('bVendaSiteNoAr', 'boolean', '1', gettext('Venda: deixa o site de divulgação do Emauz no ar no endereço do produto. Só na instalação do vendedor.')),
             'sVendaPrecoEssencial'                 => new ConfigItem('sVendaPrecoEssencial', 'text', '', gettext('Venda: preço mensal do plano Essencial mostrado no site do produto.')),
             'sVendaPrecoCompleto'                  => new ConfigItem('sVendaPrecoCompleto', 'text', '', gettext('Venda: preço mensal do plano Completo mostrado no site do produto.')),
             'sVendaWhatsApp'                       => new ConfigItem('sVendaWhatsApp', 'text', '', gettext('Venda: WhatsApp de contato mostrado no site do produto (só números, com DDD).')),

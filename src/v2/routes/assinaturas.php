@@ -11,6 +11,7 @@ use ChurchCRM\Sara\Venda\AssinaturaService;
 use ChurchCRM\Sara\Venda\EmissorDeLicenca;
 use ChurchCRM\Sara\Venda\Fornecedor;
 use ChurchCRM\Sara\Venda\Licenca;
+use ChurchCRM\Sara\Venda\SiteDoProduto;
 use ChurchCRM\Service\FlashService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\SlimUtils;
@@ -24,6 +25,8 @@ use Slim\Views\PhpRenderer;
 
 $app->group('/assinaturas', function (RouteCollectorProxy $group): void {
     $group->get('', 'verAssinaturas');
+    $group->get('/site', 'verPreviaDoSite');
+    $group->get('/site/privacidade', 'verPreviaDaPrivacidade');
     $group->post('', 'criarAssinatura')->add(new CSRFMiddleware());
     $group->post('/ajustes', 'ajustarVenda')->add(new CSRFMiddleware());
     $group->post('/manual', 'registrarLicencaManual')->add(new CSRFMiddleware());
@@ -92,6 +95,7 @@ function verAssinaturas(Request $request, Response $response): Response
         'interessados'        => InteressadoQuery::create()->orderByAtendido()->orderByCriadoEm(Criteria::DESC)->limit(50)->find(),
         'planos'              => Licenca::PLANOS_A_VENDA,
         'dominioDoProduto'    => (string) SystemConfig::getValue('sVendaDominioDoProduto'),
+        'siteNoAr'            => SystemConfig::getBooleanValue('bVendaSiteNoAr'),
         'precoEssencial'      => (string) SystemConfig::getValue('sVendaPrecoEssencial'),
         'precoCompleto'       => (string) SystemConfig::getValue('sVendaPrecoCompleto'),
         'whatsapp'            => (string) SystemConfig::getValue('sVendaWhatsApp'),
@@ -100,6 +104,30 @@ function verAssinaturas(Request $request, Response $response): Response
         'temChave'            => EmissorDeLicenca::semente($chave) !== null,
         'enderecoDoAviso'     => rtrim((string) SystemURLs::getURL(), '/') . '/assinaturas/aviso',
     ]);
+}
+
+function verPreviaDoSite(Request $request, Response $response): Response
+{
+    exigirMaster($request);
+    $response->getBody()->write(SiteDoProduto::pagina(previaDoSite()));
+
+    return $response->withHeader('Content-Type', 'text/html; charset=utf-8');
+}
+
+function verPreviaDaPrivacidade(Request $request, Response $response): Response
+{
+    exigirMaster($request);
+    $response->getBody()->write(SiteDoProduto::privacidade(previaDoSite()));
+
+    return $response->withHeader('Content-Type', 'text/html; charset=utf-8');
+}
+
+/** @return array{inicio:string,privacidade:string} */
+function previaDoSite(): array
+{
+    $base = SystemURLs::getRootPath() . '/v2/assinaturas/site';
+
+    return ['inicio' => $base, 'privacidade' => $base . '/privacidade'];
 }
 
 function criarAssinatura(Request $request, Response $response): Response
@@ -148,6 +176,7 @@ function ajustarVenda(Request $request, Response $response): Response
             SystemConfig::setValue($config, $config === 'sVendaDominioDoProduto' ? IgrejaContexto::normalizarEndereco($valor) : $valor);
         }
     }
+    SystemConfig::setValue('bVendaSiteNoAr', ($d['siteNoAr'] ?? '') === '1' ? '1' : '0');
     FlashService::set(gettext('Ajustes salvos.'));
 
     return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/v2/assinaturas');

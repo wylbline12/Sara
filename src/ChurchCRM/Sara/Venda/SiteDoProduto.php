@@ -16,17 +16,18 @@ use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
 
 /**
- * Site de divulgação do Emauz. Existe só na instalação do vendedor e só no endereço configurado
- * como domínio do produto; o site da igreja continua no endereço dela. A igreja que compra uma
- * instalação nunca vê este site.
+ * Site de divulgação do Emauz. Existe só na instalação do vendedor, só no endereço configurado
+ * como domínio do produto e só enquanto o vendedor o deixa no ar; o site da igreja continua no
+ * endereço dela. A igreja que compra uma instalação nunca vê este site.
  */
 final class SiteDoProduto
 {
     public const CONTATO = 'quero-conhecer';
+    public const PRIVACIDADE = 'privacidade';
 
     public static function atende(string $host): bool
     {
-        if (!Fornecedor::ativo()) {
+        if (!Fornecedor::ativo() || !SystemConfig::getBooleanValue('bVendaSiteNoAr')) {
             return false;
         }
         $dominio = IgrejaContexto::normalizarEndereco((string) SystemConfig::getValue('sVendaDominioDoProduto'));
@@ -34,7 +35,7 @@ final class SiteDoProduto
         return $dominio !== '' && IgrejaContexto::normalizarEndereco($host) === $dominio;
     }
 
-    /** Atende a página inicial e o pedido de contato; o resto do endereço segue para o sistema. */
+    /** Atende a página inicial, a privacidade e o pedido de contato; o resto do endereço segue para o sistema. */
     public static function atender(string $slug, bool $raiz, string $metodo): bool
     {
         if ($slug === self::CONTATO && $metodo === 'POST') {
@@ -42,12 +43,21 @@ final class SiteDoProduto
 
             return true;
         }
-        if (!$raiz || !in_array($metodo, ['GET', 'HEAD'], true)) {
+        if (!in_array($metodo, ['GET', 'HEAD'], true)) {
             return false;
         }
-        SitePublico::enviar(self::pagina(), true);
+        if ($raiz) {
+            SitePublico::enviar(self::pagina(), true);
 
-        return true;
+            return true;
+        }
+        if ($slug === self::PRIVACIDADE) {
+            SitePublico::enviar(self::privacidade(), true);
+
+            return true;
+        }
+
+        return false;
     }
 
     /**
@@ -80,6 +90,55 @@ final class SiteDoProduto
         }
 
         return $contato;
+    }
+
+    /**
+     * A página inicial. Com $previa (o vendedor olhando pelo painel, antes de apontar o domínio)
+     * o formulário não envia nada e os links levam aos endereços da prévia.
+     *
+     * @param array{inicio?:string,privacidade?:string} $previa
+     */
+    public static function pagina(array $previa = []): string
+    {
+        $preco = static fn (string $chave): string => trim((string) SystemConfig::getValue($chave));
+
+        return self::renderizar('produto.html.twig', $previa, [
+            'acao' => SystemURLs::getRootPath() . '/' . self::CONTATO,
+            'token' => $previa !== [] ? '' : FormularioService::token(),
+            'planos' => [
+                [
+                    'nome' => gettext('Essencial'),
+                    'preco' => $preco('sVendaPrecoEssencial'),
+                    'texto' => gettext('Para organizar a casa: pessoas, equipes e a rotina da igreja.'),
+                    'itens' => [
+                        gettext('Cadastro de membros e famílias'),
+                        gettext('Rede de equipes no modelo dos 12'),
+                        gettext('Eventos e escalas de ministérios'),
+                        gettext('Dízimos, ofertas e contas a pagar'),
+                        gettext('Relatórios e indicadores'),
+                    ],
+                ],
+                [
+                    'nome' => gettext('Completo'),
+                    'preco' => $preco('sVendaPrecoCompleto'),
+                    'texto' => gettext('Para a igreja em células que quer acompanhar cada vida até a Revisão.'),
+                    'itens' => [
+                        gettext('Tudo do Essencial'),
+                        gettext('Células e consolidação'),
+                        gettext('Revisão de Vidas com funil, ficha e PIX'),
+                        gettext('Site da igreja e aplicativo do membro'),
+                        gettext('Pedidos de oração, gabinete pastoral e cantina'),
+                    ],
+                    'destaque' => true,
+                ],
+            ],
+        ]);
+    }
+
+    /** @param array{inicio?:string,privacidade?:string} $previa */
+    public static function privacidade(array $previa = []): string
+    {
+        return self::renderizar('produto-privacidade.html.twig', $previa, []);
     }
 
     private static function receberContato(array $dados): void
@@ -119,26 +178,23 @@ final class SiteDoProduto
         echo json_encode(['ok' => $erro === null, 'mensagem' => $erro ?? gettext('Obrigado! Vamos falar com você em breve.')], JSON_UNESCAPED_UNICODE);
     }
 
-    private static function pagina(): string
+    private static function renderizar(string $modelo, array $previa, array $dados): string
     {
-        $preco = static fn (string $chave): string => trim((string) SystemConfig::getValue($chave));
+        $raiz = SystemURLs::getRootPath();
         $whatsapp = preg_replace('/\D/', '', (string) SystemConfig::getValue('sVendaWhatsApp'));
         $twig = new Environment(new FilesystemLoader(__DIR__ . '/templates'), ['autoescape' => 'html', 'cache' => false]);
         $twig->addExtension(new GettextExtension());
 
-        return $twig->render('produto.html.twig', [
-            'raiz' => SystemURLs::getRootPath(),
+        return $twig->render($modelo, $dados + [
+            'raiz' => $raiz,
+            'inicio' => $previa['inicio'] ?? $raiz . '/',
+            'privacidade' => $previa['privacidade'] ?? $raiz . '/' . self::PRIVACIDADE,
+            'previa' => $previa !== [],
             'tema' => Aparencia::tema(null),
             'paleta' => Paleta::da(Aparencia::hex('purple', null)),
             'css' => SystemURLs::assetVersioned('/skin/v2/site-publico.min.css'),
             'js' => SystemURLs::assetVersioned('/skin/v2/site-publico.min.js'),
-            'acao' => SystemURLs::getRootPath() . '/' . self::CONTATO,
-            'token' => FormularioService::token(),
             'whatsapp' => $whatsapp === '' ? '' : 'https://wa.me/' . (strlen($whatsapp) <= 11 ? '55' . $whatsapp : $whatsapp),
-            'planos' => [
-                ['nome' => gettext('Essencial'), 'preco' => $preco('sVendaPrecoEssencial'), 'texto' => gettext('Cadastro de membros e famílias, rede de equipes no modelo dos 12, eventos, escalas de ministérios, finanças e relatórios.')],
-                ['nome' => gettext('Completo'), 'preco' => $preco('sVendaPrecoCompleto'), 'texto' => gettext('Tudo do Essencial, mais células e consolidação, Revisão de Vidas, discipulado, site da igreja, pedidos de oração, gabinete pastoral, cantina e questionários.')],
-            ],
             'ano' => (new \DateTimeImmutable())->format('Y'),
         ]);
     }

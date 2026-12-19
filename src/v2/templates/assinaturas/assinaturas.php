@@ -226,6 +226,13 @@ $dataBr = static fn (?string $iso): string => $iso ? (new \DateTimeImmutable($is
       <div class="card-header"><h3 class="card-title"><?= gettext('Ajustes da venda') ?></h3></div>
       <form method="post" action="<?= $raiz ?>/v2/assinaturas/ajustes" class="card-body" autocomplete="off">
         <?= CSRFUtils::getTokenInputField() ?>
+        <div class="mb-3">
+          <label class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" name="siteNoAr" value="1" <?= $siteNoAr ? 'checked' : '' ?>>
+            <span class="form-check-label"><?= gettext('Site de divulgação no ar') ?></span>
+          </label>
+          <div class="form-text"><?= gettext('Desligado, o endereço do produto abre o login do sistema, como numa instalação de cliente.') ?> <a href="<?= $raiz ?>/v2/assinaturas/site" target="_blank" rel="noopener"><?= gettext('Ver a prévia do site') ?></a></div>
+        </div>
         <div class="mb-3"><label class="form-label" for="dominioProduto"><?= gettext('Endereço do site do produto') ?></label><input class="form-control" id="dominioProduto" name="dominio" maxlength="190" placeholder="emauz.com.br" value="<?= InputUtils::escapeAttribute($dominioDoProduto) ?>"></div>
         <div class="row">
           <div class="col-6 mb-3"><label class="form-label" for="precoEssencial"><?= gettext('Preço Essencial') ?></label><input class="form-control" id="precoEssencial" name="precoEssencial" maxlength="30" placeholder="R$ 99" value="<?= InputUtils::escapeAttribute($precoEssencial) ?>"></div>

@@ -1,33 +1,30 @@
-<!DOCTYPE html>
-<html lang="pt-BR" data-tema="{{ tema }}" style="--site-cor: {{ paleta.cor }}; --site-cor-forte: {{ paleta.forte }}; --site-cor-clara: {{ paleta.clara }}">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ gettext('Emauz: sistema para igrejas em células e no modelo dos 12') }}</title>
-    <meta name="description" content="{{ gettext('Equipes no modelo dos 12, consolidação, Revisão de Vidas, células, escalas, finanças e site da igreja num só sistema.') }}">
-    <meta name="theme-color" content="{{ paleta.forte }}">
-    <meta property="og:title" content="Emauz">
-    <meta property="og:locale" content="pt_BR">
-    <link rel="stylesheet" href="{{ css }}">
-    <script src="{{ js }}" defer></script>
-</head>
-<body class="site produto">
-<a class="site-pular" href="#conteudo">{{ gettext('Pular para o conteúdo') }}</a>
-<header class="site-topo">
-    <div class="site-largura site-topo-linha">
-        <a class="site-marca" href="{{ raiz }}/">Emauz</a>
-        <div class="site-topo-acoes">
-            <a class="site-botao" href="#contato">{{ gettext('Quero conhecer') }}</a>
-        </div>
-    </div>
-</header>
-<main id="conteudo" tabindex="-1">
+{% extends '_produto-base.html.twig' %}
+{% block titulo %}{{ gettext('Emauz: sistema para igrejas em células e no modelo dos 12') }}{% endblock %}
+{% block conteudo %}
     <section class="site-bloco site-destaque">
         <div class="site-largura">
             <div class="site-destaque-texto">
                 <h1>{{ gettext('A sua rede de equipes, do primeiro contato à Revisão de Vidas') }}</h1>
                 <div class="site-destaque-sub"><p>{{ gettext('O Emauz organiza a igreja no modelo dos 12: cada líder acompanha quem está abaixo dele, e quem está acima vê tudo o que acontece na sua rede.') }}</p></div>
-                <a class="site-botao" href="#contato">{{ gettext('Agendar uma apresentação') }}</a>
+                <div class="produto-acoes">
+                    <a class="site-botao" href="#contato">{{ gettext('Agendar uma apresentação') }}</a>
+                    <a class="site-botao site-botao-contorno" href="#recursos">{{ gettext('Ver os recursos') }}</a>
+                </div>
+            </div>
+            <ul class="produto-pontos">
+                <li><strong>{{ gettext('Uma instalação por igreja') }}</strong> <span>{{ gettext('Banco de dados só seu, no seu endereço.') }}</span></li>
+                <li><strong>{{ gettext('Feito para o modelo dos 12') }}</strong> <span>{{ gettext('Cada líder vê o seu ramo; o pastor vê a igreja toda.') }}</span></li>
+                <li><strong>{{ gettext('Funciona no celular') }}</strong> <span>{{ gettext('Líderes, servos e membros usam pelo telefone.') }}</span></li>
+            </ul>
+        </div>
+    </section>
+
+    <section class="site-bloco" id="para-quem">
+        <div class="site-largura site-dividido">
+            <h2>{{ gettext('Para a igreja que cresce em células') }}</h2>
+            <div class="site-prosa">
+                <p>{{ gettext('Planilhas e grupos de WhatsApp funcionam até a igreja ter algumas dezenas de líderes. Depois, visitantes se perdem entre o culto e a célula, ninguém sabe quem já foi convidado para a Revisão e o pastor só descobre os problemas tarde demais.') }}</p>
+                <p>{{ gettext('O Emauz junta tudo num lugar só, respeitando a hierarquia da rede: cada um vê e cuida de quem está sob a sua liderança, e a informação sobe sozinha para quem está acima.') }}</p>
             </div>
         </div>
     </section>
@@ -37,14 +34,42 @@
             <div class="site-secao-topo">
                 <h2>{{ gettext('Tudo o que a igreja precisa, separado por equipe') }}</h2>
             </div>
-            <ul class="site-ministerios-grade">
+            <ul class="site-ministerios-grade produto-recursos">
                 <li class="site-ministerio"><h3>{{ gettext('Equipes no modelo dos 12') }}</h3><p>{{ gettext('Pastor, líderes e discípulos em árvore. Cada nível vê o que é seu e tudo o que está abaixo.') }}</p></li>
-                <li class="site-ministerio"><h3>{{ gettext('Revisão de Vidas') }}</h3><p>{{ gettext('Funil do convite à inscrição, com tarefas e lembretes automáticos para o líder que acompanha cada pessoa.') }}</p></li>
+                <li class="site-ministerio"><h3>{{ gettext('Revisão de Vidas') }}</h3><p>{{ gettext('Funil do convite à inscrição, com ficha pelo link, pagamento por PIX, tarefas e lembretes para o líder que acompanha cada pessoa.') }}</p></li>
                 <li class="site-ministerio"><h3>{{ gettext('Consolidação e células') }}</h3><p>{{ gettext('Visitantes viram fichas de acompanhamento; células com presença, relatórios e multiplicação.') }}</p></li>
                 <li class="site-ministerio"><h3>{{ gettext('Escalas de ministérios') }}</h3><p>{{ gettext('Escalas do louvor, recepção e infantil, com aviso de conflito e confirmação pelo celular.') }}</p></li>
                 <li class="site-ministerio"><h3>{{ gettext('Finanças') }}</h3><p>{{ gettext('Dízimos, ofertas, contas a pagar e contribuição online por PIX ou cartão.') }}</p></li>
                 <li class="site-ministerio"><h3>{{ gettext('Site da igreja') }}</h3><p>{{ gettext('Páginas, blog, pregações e formulários de contato, no endereço da própria igreja.') }}</p></li>
+                <li class="site-ministerio"><h3>{{ gettext('Aplicativo do membro') }}</h3><p>{{ gettext('O membro atualiza o cadastro, vê as escalas, faz pedidos de oração e indica amigos para a Revisão.') }}</p></li>
+                <li class="site-ministerio"><h3>{{ gettext('Avisos por WhatsApp') }}</h3><p>{{ gettext('Mensagens prontas para cada etapa do acompanhamento, a um toque do líder.') }}</p></li>
+                <li class="site-ministerio"><h3>{{ gettext('Indicadores') }}</h3><p>{{ gettext('Crescimento de cada rede, conversão do funil e presença nas células, por líder.') }}</p></li>
             </ul>
+        </div>
+    </section>
+
+    <section class="site-bloco produto-faixa" id="como-funciona">
+        <div class="site-largura">
+            <div class="site-secao-topo">
+                <h2>{{ gettext('Como funciona') }}</h2>
+                <p>{{ gettext('Do primeiro contato à igreja usando, em poucos dias.') }}</p>
+            </div>
+            <ol class="produto-passos">
+                <li><h3>{{ gettext('Apresentação') }}</h3><p>{{ gettext('Mostramos o Emauz com os dados de uma igreja de exemplo e tiramos as dúvidas da liderança.') }}</p></li>
+                <li><h3>{{ gettext('Instalação própria') }}</h3><p>{{ gettext('A sua igreja recebe uma instalação só dela, com banco de dados próprio e o endereço que preferir.') }}</p></li>
+                <li><h3>{{ gettext('Dados e equipes') }}</h3><p>{{ gettext('Importamos a planilha de membros e montamos a rede: pastor, os 12 e os líderes abaixo.') }}</p></li>
+                <li><h3>{{ gettext('Acompanhamento') }}</h3><p>{{ gettext('Treinamos secretaria e líderes e seguimos com suporte e atualizações enquanto a licença estiver ativa.') }}</p></li>
+            </ol>
+        </div>
+    </section>
+
+    <section class="site-bloco" id="dados">
+        <div class="site-largura site-dividido">
+            <h2>{{ gettext('Os dados são da sua igreja') }}</h2>
+            <div class="site-prosa">
+                <p>{{ gettext('Cada igreja tem a sua própria instalação. Nenhuma outra igreja, e nem a nossa equipe no dia a dia, vê os dados da sua.') }}</p>
+                <p>{{ gettext('O sistema faz backup diário do banco, pede consentimento nos formulários conforme a LGPD e limita o que cada pessoa vê pelo papel dela e pela equipe a que pertence.') }}</p>
+            </div>
         </div>
     </section>
 
@@ -52,17 +77,49 @@
         <div class="site-largura">
             <div class="site-secao-topo">
                 <h2>{{ gettext('Planos') }}</h2>
-                <p>{{ gettext('Cada igreja tem a sua própria instalação, com banco de dados só dela.') }}</p>
+                <p>{{ gettext('Mensalidade fixa por igreja, sem limite de membros nem de líderes.') }}</p>
             </div>
-            <ul class="site-ministerios-grade">
+            <ul class="site-ministerios-grade produto-planos">
                 {% for p in planos %}
-                <li class="site-ministerio">
+                <li class="site-ministerio{% if p.destaque|default(false) %} produto-plano-destaque{% endif %}">
                     <h3>{{ p.nome }}</h3>
-                    {% if p.preco %}<p class="produto-preco">{{ p.preco }}<span>{{ gettext('/mês') }}</span></p>{% endif %}
+                    {% if p.preco %}<p class="produto-preco">{{ p.preco }}<span>{{ gettext('/mês') }}</span></p>{% else %}<p class="produto-preco produto-preco-consulta">{{ gettext('Sob consulta') }}</p>{% endif %}
                     <p>{{ p.texto }}</p>
+                    <ul class="produto-itens">
+                        {% for item in p.itens %}<li>{{ item }}</li>{% endfor %}
+                    </ul>
+                    <a class="site-botao{% if not p.destaque|default(false) %} site-botao-contorno{% endif %}" href="#contato">{{ gettext('Falar com a gente') }}</a>
                 </li>
                 {% endfor %}
             </ul>
+        </div>
+    </section>
+
+    <section class="site-bloco" id="perguntas">
+        <div class="site-largura site-dividido">
+            <h2>{{ gettext('Perguntas frequentes') }}</h2>
+            <div class="produto-perguntas">
+                <details>
+                    <summary>{{ gettext('Preciso instalar alguma coisa nos computadores da igreja?') }}</summary>
+                    <p>{{ gettext('Não. O Emauz roda no navegador, no computador ou no celular. A instalação é feita no servidor, por nós.') }}</p>
+                </details>
+                <details>
+                    <summary>{{ gettext('Serve para igreja que não usa o modelo dos 12?') }}</summary>
+                    <p>{{ gettext('Serve. Você pode montar uma rede simples, com o pastor e os líderes de célula, e crescer a árvore quando quiser.') }}</p>
+                </details>
+                <details>
+                    <summary>{{ gettext('Consigo trazer os dados que já tenho?') }}</summary>
+                    <p>{{ gettext('Sim. Importamos a planilha de membros e famílias na implantação.') }}</p>
+                </details>
+                <details>
+                    <summary>{{ gettext('Como é feito o pagamento?') }}</summary>
+                    <p>{{ gettext('Por mensalidade, no cartão pelo Mercado Pago, ou por PIX e boleto combinados com a nossa equipe.') }}</p>
+                </details>
+                <details>
+                    <summary>{{ gettext('E se eu quiser parar de usar?') }}</summary>
+                    <p>{{ gettext('Não há fidelidade. Entregamos uma cópia completa do banco de dados da sua igreja.') }}</p>
+                </details>
+            </div>
         </div>
     </section>
 
@@ -73,7 +130,8 @@
                 <p>{{ gettext('Deixe o seu contato e mostramos o sistema com os dados de uma igreja de exemplo.') }}</p>
                 {% if whatsapp %}<p><a href="{{ whatsapp }}" rel="noopener">{{ gettext('Ou chame no WhatsApp') }}</a></p>{% endif %}
             </div>
-            <form class="site-form" method="post" action="{{ acao }}" data-site-form data-enviando="{{ gettext('Enviando…') }}" data-falha="{{ gettext('Não foi possível enviar agora. Confira a internet e tente de novo.') }}">
+            <form class="site-form" method="post" action="{{ acao }}"{% if not previa %} data-site-form{% endif %} data-enviando="{{ gettext('Enviando…') }}" data-falha="{{ gettext('Não foi possível enviar agora. Confira a internet e tente de novo.') }}">
+                <fieldset class="produto-campos"{% if previa %} disabled{% endif %}>
                 <input type="hidden" name="token" value="{{ token }}">
                 <div class="site-form-isca" aria-hidden="true">
                     <label>{{ gettext('Não preencha este campo') }} <input type="text" name="site" tabindex="-1" autocomplete="off"></label>
@@ -107,22 +165,13 @@
                     <label for="produto-mensagem">{{ gettext('Quer contar algo sobre a igreja?') }} <span class="site-opcional">{{ gettext('opcional') }}</span></label>
                     <textarea id="produto-mensagem" name="mensagem" rows="4" maxlength="3000"></textarea>
                 </div>
-                <label class="site-marcar"><input type="checkbox" name="consentimento" value="1" required> <span>{{ gettext('Concordo que a equipe do Emauz use estes dados para falar comigo sobre o sistema.') }}</span></label>
+                <label class="site-marcar"><input type="checkbox" name="consentimento" value="1" required> <span>{{ gettext('Concordo que a equipe do Emauz use estes dados para falar comigo sobre o sistema.') }} <a href="{{ privacidade }}">{{ gettext('Ver a política de privacidade') }}</a></span></label>
                 <div class="site-form-fim">
                     <button type="submit" class="site-botao">{{ gettext('Enviar') }}</button>
                     <p class="site-form-aviso" role="status" aria-live="polite" tabindex="-1"></p>
                 </div>
+                </fieldset>
             </form>
         </div>
     </section>
-</main>
-<footer class="site-rodape">
-    <div class="site-largura site-rodape-grade">
-        <div class="site-rodape-fim">
-            <span>© {{ ano }} Emauz</span>
-            <span class="site-rodape-links"><a href="{{ raiz }}/session/">{{ gettext('Entrar') }}</a></span>
-        </div>
-    </div>
-</footer>
-</body>
-</html>
+{% endblock %}
