@@ -39,14 +39,14 @@ final class IdentidadeVisual
 
     public static function nomeDa(?Igreja $igreja): string
     {
-        foreach ([$igreja?->getNomeExibicao(), $igreja?->getNome(), ChurchMetaData::getChurchName()] as $nome) {
+        foreach ([$igreja?->getNomeExibicao(), $igreja?->getNome()] as $nome) {
             $nome = trim((string) $nome);
             if ($nome !== '') {
                 return $nome;
             }
         }
 
-        return 'Emauz';
+        return ChurchMetaData::getChurchName() ?: 'Emauz';
     }
 
     /** @return array{primaria: ?string, secundaria: ?string, destaque: ?string} */
