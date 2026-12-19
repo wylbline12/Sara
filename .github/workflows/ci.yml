@@ -215,7 +215,7 @@ jobs:
       - name: Backup do banco e dos arquivos no servidor
         run: |
           scp -F ~/.ssh/config scripts/deploy/backup-servidor.php sara:sara-backup.php
-          ssh -F ~/.ssh/config sara "php sara-backup.php $(printf '%q' "$PASTA") sara-backups; s=\$?; rm -f sara-backup.php; exit \$s"
+          ssh -F ~/.ssh/config sara "php -d display_errors=stderr sara-backup.php $(printf '%q' "$PASTA") sara-backups; s=\$?; rm -f sara-backup.php; exit \$s"
 
       - name: Enviar a nova versão
         run: |
