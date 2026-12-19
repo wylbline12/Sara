@@ -2236,10 +2236,6 @@
         <column name="igr_CorPrimaria" phpName="CorPrimaria" type="CHAR" size="7" description="Cor primária da identidade visual (#rrggbb): botões, links e faixas"/>
         <column name="igr_CorSecundaria" phpName="CorSecundaria" type="CHAR" size="7" description="Cor secundária (#rrggbb): menu do painel, chamadas e rodapé do site"/>
         <column name="igr_CorDestaque" phpName="CorDestaque" type="CHAR" size="7" description="Cor de destaque (#rrggbb): item ativo do menu e sublinhados"/>
-        <column name="igr_NomeExibicao" phpName="NomeExibicao" type="VARCHAR" size="100" description="Nome que aparece no topo do painel e do site; vazio usa igr_Nome"/>
-        <column name="igr_CorPrimaria" phpName="CorPrimaria" type="CHAR" size="7" description="Cor primária da identidade visual (#rrggbb): botões, links e faixas"/>
-        <column name="igr_CorSecundaria" phpName="CorSecundaria" type="CHAR" size="7" description="Cor secundária (#rrggbb): menu do painel, chamadas e rodapé do site"/>
-        <column name="igr_CorDestaque" phpName="CorDestaque" type="CHAR" size="7" description="Cor de destaque (#rrggbb): item ativo do menu e sublinhados"/>
         <column name="igr_Dominio" phpName="Dominio" type="VARCHAR" size="190" description="Endereço (domínio, sem www) pelo qual esta igreja usa o sistema; quem entra por ele só vê esta igreja"/>
         <column name="igr_Ativa" phpName="Ativa" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="1"/>
         <column name="igr_Ordem" phpName="Ordem" type="INTEGER" required="true" defaultValue="0"/>
