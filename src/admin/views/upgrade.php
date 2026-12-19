@@ -25,7 +25,7 @@ $orphanedCount = count($integrityCheckData['orphanedFiles'] ?? []);
                         <span class="badge bg-primary-lt fs-5"><?= InputUtils::escapeHTML($currentVersion) ?></span>
                     </div>
                     <?php if ($latestGitHubVersion !== null): ?>
-                        <i class="fa fa-arrow-right text-secondary"></i>
+                        <i class="fa-solid fa-arrow-right text-secondary"></i>
                         <div class="d-flex align-items-center gap-2">
                             <span class="text-secondary"><?= gettext('Latest') ?></span>
                             <?php if ($isUpdateAvailable): ?>
@@ -45,11 +45,11 @@ $orphanedCount = count($integrityCheckData['orphanedFiles'] ?? []);
                     <div class="ms-auto d-flex align-items-center gap-2">
                         <?php if (!$isUpdateAvailable && $latestGitHubVersion !== null): ?>
                         <button type="button" class="btn btn-outline-warning btn-sm" id="forceReinstallCurrent">
-                            <i class="fa fa-arrow-rotate-right me-1"></i><?= gettext('Force Re-install') ?>
+                            <i class="fa-solid fa-arrow-rotate-right me-1"></i><?= gettext('Force Re-install') ?>
                         </button>
                         <?php endif; ?>
                         <button type="button" class="btn btn-ghost-primary btn-sm" id="refreshFromGitHub">
-                            <i class="fa fa-arrows-rotate me-1"></i><?= gettext('Refresh') ?>
+                            <i class="fa-solid fa-arrows-rotate me-1"></i><?= gettext('Refresh') ?>
                         </button>
                     </div>
                 </div>
@@ -60,7 +60,7 @@ $orphanedCount = count($integrityCheckData['orphanedFiles'] ?? []);
         <div class="card" id="upgrade-wizard-card">
             <div class="card-header">
                 <h3 class="card-title mb-0">
-                    <i class="fa fa-arrow-up-right-dots me-2"></i><?= gettext('System Upgrade Wizard') ?>
+                    <i class="fa-solid fa-arrow-up-right-dots me-2"></i><?= gettext('System Upgrade Wizard') ?>
                 </h3>
             </div>
             <div class="card-body p-0">
@@ -70,9 +70,9 @@ $orphanedCount = count($integrityCheckData['orphanedFiles'] ?? []);
                             <button type="button" class="step-trigger" role="tab" aria-controls="step-warnings" id="step-warnings-trigger">
                                 <span class="bs-stepper-circle">
                                     <?php if ($hasWarnings): ?>
-                                        <i class="fa fa-triangle-exclamation"></i>
+                                        <i class="fa-solid fa-triangle-exclamation"></i>
                                     <?php else: ?>
-                                        <i class="fa fa-circle-check"></i>
+                                        <i class="fa-solid fa-circle-check"></i>
                                     <?php endif; ?>
                                 </span>
                                 <span class="bs-stepper-label"><?= gettext('Pre-flight') ?></span>
@@ -81,28 +81,28 @@ $orphanedCount = count($integrityCheckData['orphanedFiles'] ?? []);
                         <div class="line"></div>
                         <div class="step" data-target="#step-backup">
                             <button type="button" class="step-trigger" role="tab" aria-controls="step-backup" id="step-backup-trigger">
-                                <span class="bs-stepper-circle"><i class="fa fa-database"></i></span>
+                                <span class="bs-stepper-circle"><i class="fa-solid fa-database"></i></span>
                                 <span class="bs-stepper-label"><?= gettext('Backup') ?></span>
                             </button>
                         </div>
                         <div class="line"></div>
                         <div class="step" data-target="#step-whats-new">
                             <button type="button" class="step-trigger" role="tab" aria-controls="step-whats-new" id="step-whats-new-trigger">
-                                <span class="bs-stepper-circle"><i class="fa fa-newspaper"></i></span>
+                                <span class="bs-stepper-circle"><i class="fa-solid fa-newspaper"></i></span>
                                 <span class="bs-stepper-label"><?= gettext("What's New") ?></span>
                             </button>
                         </div>
                         <div class="line"></div>
                         <div class="step" data-target="#step-apply">
                             <button type="button" class="step-trigger" role="tab" aria-controls="step-apply" id="step-apply-trigger">
-                                <span class="bs-stepper-circle"><i class="fa fa-cloud-arrow-down"></i></span>
+                                <span class="bs-stepper-circle"><i class="fa-solid fa-cloud-arrow-down"></i></span>
                                 <span class="bs-stepper-label"><?= gettext('Download & Apply') ?></span>
                             </button>
                         </div>
                         <div class="line"></div>
                         <div class="step" data-target="#step-complete">
                             <button type="button" class="step-trigger" role="tab" aria-controls="step-complete" id="step-complete-trigger">
-                                <span class="bs-stepper-circle"><i class="fa fa-check"></i></span>
+                                <span class="bs-stepper-circle"><i class="fa-solid fa-check"></i></span>
                                 <span class="bs-stepper-label"><?= gettext('Complete') ?></span>
                             </button>
                         </div>
@@ -114,17 +114,17 @@ $orphanedCount = count($integrityCheckData['orphanedFiles'] ?? []);
                             <?php if ($integrityCheckFailed): ?>
                                 <div class="alert alert-warning mb-3">
                                     <div class="d-flex align-items-center">
-                                        <i class="fa fa-circle-exclamation fa-lg me-2"></i>
+                                        <i class="fa-solid fa-circle-exclamation fa-lg me-2"></i>
                                         <div class="flex-fill">
                                             <strong><?= gettext('Signature Mismatch') ?></strong>
                                             <span class="badge bg-warning-lt text-warning ms-1"><?= count($failingFiles) ?></span>
                                             — <?= gettext("Modified files will be reverted to the official version.") ?>
                                             <div class="text-secondary mt-1 small">
-                                                <i class="fa fa-lightbulb me-1"></i><?= gettext("Back up modified files before upgrading if you want to keep your changes.") ?>
+                                                <i class="fa-solid fa-lightbulb me-1"></i><?= gettext("Back up modified files before upgrading if you want to keep your changes.") ?>
                                             </div>
                                         </div>
                                         <button type="button" class="btn btn-outline-warning btn-sm ms-3 text-nowrap" id="forceReinstall">
-                                            <i class="fa fa-arrow-rotate-right me-1"></i><?= gettext('Force Re-install') ?>
+                                            <i class="fa-solid fa-arrow-rotate-right me-1"></i><?= gettext('Force Re-install') ?>
                                         </button>
                                     </div>
                                 </div>
@@ -132,8 +132,8 @@ $orphanedCount = count($integrityCheckData['orphanedFiles'] ?? []);
                                 <?php if (count($failingFiles) > 0): ?>
                                     <div class="mb-3">
                                         <a href="#collapseModifiedFiles" data-bs-toggle="collapse" class="text-warning text-decoration-none fw-medium">
-                                            <i class="fa fa-pen-to-square me-1"></i><?= gettext('Affected Files') ?> (<?= count($failingFiles) ?>)
-                                            <i class="fa fa-chevron-down ms-1 small"></i>
+                                            <i class="fa-solid fa-pen-to-square me-1"></i><?= gettext('Affected Files') ?> (<?= count($failingFiles) ?>)
+                                            <i class="fa-solid fa-chevron-down ms-1 small"></i>
                                         </a>
                                     </div>
                                     <div id="collapseModifiedFiles" class="collapse mb-3">
@@ -154,13 +154,13 @@ $orphanedCount = count($integrityCheckData['orphanedFiles'] ?? []);
                                 <div class="alert alert-danger mb-3">
                                     <div class="d-flex align-items-center justify-content-between">
                                         <div>
-                                            <i class="fa fa-triangle-exclamation me-1"></i>
+                                            <i class="fa-solid fa-triangle-exclamation me-1"></i>
                                             <strong><?= gettext('Orphaned Files') ?></strong>
                                             <span class="badge bg-danger-lt text-danger ms-1"><?= $orphanedCount ?></span>
                                             — <?= gettext("Files not part of the official release were found on your server.") ?>
                                         </div>
                                         <a href="<?= SystemURLs::getRootPath() ?>/admin/system/orphaned-files" class="btn btn-outline-danger btn-sm ms-3 text-nowrap">
-                                            <i class="fa fa-arrow-up-right-from-square me-1"></i><?= gettext('Review & Delete') ?>
+                                            <i class="fa-solid fa-arrow-up-right-from-square me-1"></i><?= gettext('Review & Delete') ?>
                                         </a>
                                     </div>
                                 </div>
@@ -168,7 +168,7 @@ $orphanedCount = count($integrityCheckData['orphanedFiles'] ?? []);
 
                             <?php foreach ($prerequisiteWarnings as $check): ?>
                                 <div class="alert alert-warning mb-3">
-                                    <i class="fa fa-triangle-exclamation me-1"></i>
+                                    <i class="fa-solid fa-triangle-exclamation me-1"></i>
                                     <strong><?= InputUtils::escapeHTML($check->getName()) ?></strong>
                                     — <?= InputUtils::escapeHTML($check->getWarningMessage() ?? $check->getStatusText()) ?>
                                 </div>
@@ -177,7 +177,7 @@ $orphanedCount = count($integrityCheckData['orphanedFiles'] ?? []);
                             <?php if (!$hasWarnings): ?>
                                 <div class="alert alert-success mb-3">
                                     <div class="d-flex align-items-center">
-                                        <i class="fa fa-circle-check fa-lg me-2"></i>
+                                        <i class="fa-solid fa-circle-check fa-lg me-2"></i>
                                         <div>
                                             <strong><?= gettext('All Checks Passed') ?></strong>
                                             — <?= gettext('No issues found. You may proceed with the upgrade.') ?>
@@ -187,7 +187,7 @@ $orphanedCount = count($integrityCheckData['orphanedFiles'] ?? []);
                             <?php endif; ?>
 
                             <button class="btn btn-primary" id="acceptWarnings">
-                                <?= gettext('Continue') ?> <i class="fa fa-arrow-right ms-1"></i>
+                                <?= gettext('Continue') ?> <i class="fa-solid fa-arrow-right ms-1"></i>
                             </button>
                         </div>
 
@@ -200,13 +200,13 @@ $orphanedCount = count($integrityCheckData['orphanedFiles'] ?? []);
 
                             <div class="d-flex flex-wrap gap-2" id="backupActions">
                                 <button class="btn btn-primary" id="doBackup">
-                                    <i class="fa fa-database me-1"></i><?= gettext('Create Backup') ?>
+                                    <i class="fa-solid fa-database me-1"></i><?= gettext('Create Backup') ?>
                                 </button>
                                 <button class="btn btn-ghost-secondary" id="skipBackup">
-                                    <?= gettext('Skip, Continue Without Backup') ?> <i class="fa fa-arrow-right ms-1"></i>
+                                    <?= gettext('Skip, Continue Without Backup') ?> <i class="fa-solid fa-arrow-right ms-1"></i>
                                 </button>
                                 <button class="btn btn-primary d-none" id="backup-next">
-                                    <?= gettext('Continue') ?> <i class="fa fa-arrow-right ms-1"></i>
+                                    <?= gettext('Continue') ?> <i class="fa-solid fa-arrow-right ms-1"></i>
                                 </button>
                             </div>
                         </div>
@@ -222,8 +222,8 @@ $orphanedCount = count($integrityCheckData['orphanedFiles'] ?? []);
                                 <div class="mb-3 d-none" id="advancedVersionPanel">
                                     <a href="#advancedVersionCollapse" class="collapse-toggle d-inline-flex align-items-center gap-1 text-warning text-decoration-none small fw-medium"
                                         data-bs-toggle="collapse" aria-expanded="false">
-                                        <i class="fa fa-chevron-down"></i>
-                                        <i class="fa fa-triangle-exclamation ms-1 me-1"></i>
+                                        <i class="fa-solid fa-chevron-down"></i>
+                                        <i class="fa-solid fa-triangle-exclamation ms-1 me-1"></i>
                                         <?= gettext('Advanced: Install a specific version instead') ?>
                                     </a>
                                     <div id="advancedVersionCollapse" class="collapse mt-2">
@@ -232,7 +232,7 @@ $orphanedCount = count($integrityCheckData['orphanedFiles'] ?? []);
                                                 <p class="text-secondary small mb-2"><?= gettext('By default the wizard upgrades to the latest version. You may instead choose a specific version below.') ?></p>
                                                 <select class="form-select form-select-sm mb-2 admin-max-w-280" id="targetVersionSelect"></select>
                                                 <div id="advancedWarningBanner" class="alert alert-danger d-none mb-0 py-2">
-                                                    <i class="fa fa-shield-halved me-1"></i>
+                                                    <i class="fa-solid fa-shield-halved me-1"></i>
                                                     <span id="advancedWarningText"></span>
                                                 </div>
                                             </div>
@@ -243,7 +243,7 @@ $orphanedCount = count($integrityCheckData['orphanedFiles'] ?? []);
                                 <!-- Security recommendation callout (shown by JS when upgrade is available) -->
                                 <div id="securityRecommendationCallout" class="alert alert-warning d-none mb-3">
                                     <div class="d-flex align-items-start gap-2">
-                                        <i class="fa fa-shield-halved fa-lg mt-1 flex-shrink-0"></i>
+                                        <i class="fa-solid fa-shield-halved fa-lg mt-1 flex-shrink-0"></i>
                                         <span><?= gettext('Every ChurchCRM release includes security fixes. We strongly recommend always upgrading to the latest version.') ?></span>
                                     </div>
                                 </div>
@@ -251,13 +251,13 @@ $orphanedCount = count($integrityCheckData['orphanedFiles'] ?? []);
                                 <!-- What you'll gain heading -->
                                 <div class="d-flex align-items-center justify-content-between mb-2">
                                     <h4 class="mb-0">
-                                        <i class="fa fa-arrow-up me-1 text-success"></i>
+                                        <i class="fa-solid fa-arrow-up me-1 text-success"></i>
                                         <?= gettext("What you'll gain") ?> &mdash;
                                         <span id="whatsNewVersion" class="text-primary fw-semibold"></span>
                                         <span id="recommendedBadge" class="badge bg-success-lt text-success ms-1 d-none"><?= gettext('Recommended') ?></span>
                                     </h4>
                                     <a id="whatsNewChangelogLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-ghost-secondary btn-sm d-none">
-                                        <i class="fa fa-arrow-up-right-from-square me-1"></i><?= gettext('Full changelog') ?>
+                                        <i class="fa-solid fa-arrow-up-right-from-square me-1"></i><?= gettext('Full changelog') ?>
                                     </a>
                                 </div>
 
@@ -265,18 +265,18 @@ $orphanedCount = count($integrityCheckData['orphanedFiles'] ?? []);
                                 <div id="whatsNewNotes" class="mb-4"></div>
 
                                 <button class="btn btn-primary" id="proceedToDownload">
-                                    <i class="fa fa-cloud-arrow-down me-1"></i><?= gettext('Download & Apply') ?>
+                                    <i class="fa-solid fa-cloud-arrow-down me-1"></i><?= gettext('Download & Apply') ?>
                                 </button>
                             </div>
 
                             <div id="whatsNewError" class="d-none">
                                 <div class="alert alert-warning">
-                                    <i class="fa fa-triangle-exclamation me-2"></i>
+                                    <i class="fa-solid fa-triangle-exclamation me-2"></i>
                                     <span id="whatsNewErrorMsg"></span>
                                 </div>
                                 <p class="text-secondary small mb-2"><?= gettext('You can still proceed with the upgrade without viewing release notes.') ?></p>
                                 <button class="btn btn-primary" id="skipWhatsNew">
-                                    <?= gettext('Continue Anyway') ?> <i class="fa fa-arrow-right ms-1"></i>
+                                    <?= gettext('Continue Anyway') ?> <i class="fa-solid fa-arrow-right ms-1"></i>
                                 </button>
                             </div>
                         </div>
@@ -312,7 +312,7 @@ $orphanedCount = count($integrityCheckData['orphanedFiles'] ?? []);
 
                             <div class="d-none" id="applyButtonContainer">
                                 <button class="btn btn-danger" id="applyUpdate">
-                                    <i class="fa fa-bolt me-1"></i><?= gettext('Apply Update Now') ?>
+                                    <i class="fa-solid fa-bolt me-1"></i><?= gettext('Apply Update Now') ?>
                                 </button>
                             </div>
                         </div>
@@ -320,7 +320,7 @@ $orphanedCount = count($integrityCheckData['orphanedFiles'] ?? []);
                         <!-- Step 5: Complete -->
                         <div id="step-complete" class="content p-4" role="tabpanel" aria-labelledby="step-complete-trigger">
                             <div class="empty py-5">
-                                <div class="empty-icon"><i class="fa fa-circle-check text-success fa-4x"></i></div>
+                                <div class="empty-icon"><i class="fa-solid fa-circle-check text-success fa-4x"></i></div>
                                 <p class="empty-title h2"><?= gettext('Upgrade Complete!') ?></p>
                                 <p class="empty-subtitle text-secondary"><?= gettext('Your ChurchCRM installation has been successfully upgraded.') ?></p>
                                 <div class="alert alert-info text-start mx-auto mt-3 admin-max-w-480">
@@ -332,7 +332,7 @@ $orphanedCount = count($integrityCheckData['orphanedFiles'] ?? []);
                                 </div>
                                 <div class="mt-3">
                                     <a id="completionChangelogLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-ghost-primary btn-sm d-none">
-                                        <i class="fa fa-book-open me-1"></i><?= gettext('View release notes') ?>
+                                        <i class="fa-solid fa-book-open me-1"></i><?= gettext('View release notes') ?>
                                     </a>
                                 </div>
                                 <div class="mt-4 text-secondary">
@@ -354,7 +354,7 @@ $orphanedCount = count($integrityCheckData['orphanedFiles'] ?? []);
         <div class="modal-content">
             <div class="modal-status bg-warning"></div>
             <div class="modal-body text-center py-4">
-                <i class="fa fa-triangle-exclamation fa-3x text-warning mb-3"></i>
+                <i class="fa-solid fa-triangle-exclamation fa-3x text-warning mb-3"></i>
                 <h3><?= gettext('Force Re-install?') ?></h3>
                 <p class="text-secondary"><?= gettext('This will re-download and re-apply the current version. It can fix corrupted or modified files.') ?></p>
             </div>
@@ -377,7 +377,7 @@ $orphanedCount = count($integrityCheckData['orphanedFiles'] ?? []);
 <!-- Full Page Spinner Overlay -->
 <div id="upgradeSpinner">
     <div class="spinner-content">
-        <i class="fa fa-cog fa-spin spinner-icon"></i>
+        <i class="fa-solid fa-cog fa-spin spinner-icon"></i>
         <h3><?= gettext('Applying System Update...') ?></h3>
         <p><?= gettext('Please do not close this window or refresh the page.') ?></p>
         <p class="text-body-secondary"><?= gettext('This may take several minutes.') ?></p>

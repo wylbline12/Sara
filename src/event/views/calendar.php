@@ -12,10 +12,10 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
      a warning if they differ, so misconfiguration is visible without opening
      the admin debug page. -->
 <div class="mb-2 d-flex flex-wrap align-items-center small text-body-secondary" id="calendarTimezoneIndicator">
-    <span class="me-2"><i class="fa fa-clock me-1"></i><?= _('Calendar time zone:') ?></span>
+    <span class="me-2"><i class="fa-solid fa-clock me-1"></i><?= _('Calendar time zone:') ?></span>
     <span class="badge bg-secondary-lt" id="calendarTimezoneConfigured"><?= htmlspecialchars($calendarJSArgs['sTimeZone'], ENT_QUOTES, 'UTF-8') ?></span>
     <span class="badge bg-warning-lt ms-2 d-none" id="calendarTimezoneWarning" role="alert">
-        <i class="fa fa-triangle-exclamation me-1"></i>
+        <i class="fa-solid fa-triangle-exclamation me-1"></i>
         <span><?= _('Browser time zone differs:') ?></span>
         <span id="calendarTimezoneBrowser" class="fw-semibold"></span>
         <?php if ($isAdmin): ?>

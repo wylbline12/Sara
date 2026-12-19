@@ -129,7 +129,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         <?php if ($canAddRecords): ?>
           <input type="submit" class="btn btn-primary" value="<?= gettext('Save and Add') ?>" name="DonatedItemSubmitAndAdd">
         <?php endif; ?>
-        <a href="<?= $sRootPath ?>/fundraiser/editor/<?= (int) $fundraiserId ?>" class="btn btn-secondary">
+        <a href="<?= $sRootPath ?>/fundraiser/editor/<?= (int) $fundraiserId ?>" class="btn btn-ghost-secondary">
           <?= gettext('Cancel') ?>
         </a>
       </div>

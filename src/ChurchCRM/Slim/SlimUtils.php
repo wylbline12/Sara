@@ -461,7 +461,7 @@ class SlimUtils
                 if ($displayErrorDetails && $statusCode >= 500) {
                     $escaped = htmlspecialchars($exception->getMessage());
                     $nonce = SystemURLs::getCSPNonce();
-                    $extraHtml = '<div class="mb-4"><details class="card card-outline border-secondary">'
+                    $extraHtml = '<div class="mb-4"><details class="card border-secondary">'
                         . '<summary class="card-header cursor-pointer d-flex justify-content-between align-items-center">'
                         . '<span><i class="fa-solid fa-code"></i> ' . gettext('Technical Details') . ' (Development Mode)</span>'
                         . '<button type="button" class="btn btn-sm btn-outline-secondary copy-error-btn border-0 px-2 py-1" title="' . gettext('Copy error message') . '">'

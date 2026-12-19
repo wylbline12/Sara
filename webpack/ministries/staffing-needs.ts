@@ -68,7 +68,7 @@ export function renderStaffingNeeds(
   if (positions.length === 0) {
     container.innerHTML = `
       <div class="empty py-3" data-role="no-positions">
-        <div class="empty-icon"><i class="fa-solid fa-clipboard-list fa-2x text-muted"></i></div>
+        <div class="empty-icon"><i class="fa-solid fa-clipboard-list fa-2x text-body-secondary"></i></div>
         <p class="empty-title mb-0">${escapeHtml(i18next.t("This team has no positions yet"))}</p>
         <p class="empty-subtitle text-body-secondary mb-0">
           ${escapeHtml(i18next.t("Add a position first, then come back and say how many of them are needed."))}

@@ -23,7 +23,7 @@ use ChurchCRM\Utils\InputUtils;
             </div>
             <div class="modal-body note-view-body" id="viewNoteBody"></div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= gettext('Close') ?></button>
+                <button type="button" class="btn btn-ghost-secondary" data-bs-dismiss="modal"><?= gettext('Close') ?></button>
             </div>
         </div>
     </div>
@@ -38,10 +38,10 @@ use ChurchCRM\Utils\InputUtils;
             </div>
             <div class="modal-body">
                 <p><?= gettext('Are you sure you want to delete this note?') ?></p>
-                <p><small class="text-muted"><?= gettext('This action cannot be undone.') ?></small></p>
+                <p><small class="text-body-secondary"><?= gettext('This action cannot be undone.') ?></small></p>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= gettext('Cancel') ?></button>
+                <button type="button" class="btn btn-ghost-secondary" data-bs-dismiss="modal"><?= gettext('Cancel') ?></button>
                 <button type="button" class="btn btn-danger" id="confirmDeleteNoteBtn"><?= gettext('Delete') ?></button>
             </div>
         </div>

@@ -8,7 +8,6 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
 <form method="post" action="<?= $sRootPath ?>/groups/<?= $iGroupID ?>/properties/form" name="GroupPropFormEditor" data-group-id="<?= (int) $iGroupID ?>">
     <div class="card mb-4">
-        <div class="card-status-top bg-success"></div>
         <div class="card-header">
             <h5 class="mb-0">
                 <i class="fa-solid fa-plus"></i>
@@ -45,7 +44,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                     <input type="text" id="newFieldDesc" class="form-control" name="newFieldDesc" maxlength="60">
                 </div>
                 <div class="col-md-1 d-flex align-items-end">
-                    <button type="submit" class="btn btn-success w-100" name="AddField">
+                    <button type="submit" class="btn btn-primary w-100" name="AddField">
                         <i class="fa-solid fa-plus"></i>
                         <?= gettext('Add') ?>
                     </button>
@@ -101,7 +100,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                         <?php for ($row = 1; $row <= $numRows; $row++): ?>
                         <tr>
                             <td>
-                                <span class="badge bg-light text-dark"><?= InputUtils::escapeHTML($aPropTypes[$aTypeFields[$row]]) ?></span>
+                                <span class="badge bg-secondary-lt"><?= InputUtils::escapeHTML($aPropTypes[$aTypeFields[$row]]) ?></span>
                             </td>
                             <td>
                                 <input type="text" name="<?= $row ?>name" value="<?= InputUtils::escapeAttribute($aNameFields[$row]) ?>" class="form-control form-control-sm" maxlength="40">
@@ -162,7 +161,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
     <?php endif; ?>
 
     <div class="d-flex justify-content-center gap-2 my-3">
-        <a href="<?= $sRootPath ?>/groups/view/<?= $iGroupID ?>" class="btn btn-secondary">
+        <a href="<?= $sRootPath ?>/groups/view/<?= $iGroupID ?>" class="btn btn-ghost-secondary">
             <i class="fa-solid fa-arrow-left me-1"></i>
             <?= gettext('Back to Group') ?>
         </a>

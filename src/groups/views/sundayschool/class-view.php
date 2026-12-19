@@ -102,7 +102,7 @@ if ($bCanManageGroups) {
 <?php endif; ?>
 
 <!-- Stat Cards Row -->
-<div class="row mb-3">
+<div class="row row-cards mb-3 g-2 sara-painel-numeros">
     <div class="col-6 col-lg">
         <div class="card card-sm">
             <div class="card-body">
@@ -517,7 +517,7 @@ if ($bCanManageGroups) {
                             </div>
                             <div class="modal-footer">
                                 <a href="<?= Person::getViewURIForId($child['kidId']) ?>" class="btn btn-primary"><i class="fa-solid fa-user me-1"></i><?= gettext('View Profile') ?></a>
-                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= gettext('Close') ?></button>
+                                <button type="button" class="btn btn-ghost-secondary" data-bs-dismiss="modal"><?= gettext('Close') ?></button>
                             </div>
                         </div>
                     </div>
@@ -670,7 +670,7 @@ if ($bCanManageGroups) {
                 <span class="badge bg-primary-lt text-primary ms-2"><?= count($groupEvents) ?></span>
                 <?php if ($todayEvent !== null): ?>
                 <a href="<?= $sRootPath ?>/event/checkin/<?= (int) $todayEvent->getId() ?>"
-                   class="btn btn-sm btn-success ms-auto">
+                   class="btn btn-sm btn-primary ms-auto">
                     <i class="fa-solid fa-clipboard-check me-1"></i><?= gettext('Take Attendance') ?>
                 </a>
                 <?php else: ?>
@@ -695,7 +695,7 @@ if ($bCanManageGroups) {
                         <span class="text-body-secondary ms-2"><?= $todayEvent->getStart() ? $todayEvent->getStart()->format('g:i A') : '' ?></span>
                     </div>
                     <div class="d-flex align-items-center gap-2">
-                        <span class="badge bg-success"><?= $todayEventAttendance ?> <?= gettext('checked in') ?></span>
+                        <span class="badge bg-success-lt text-success"><?= $todayEventAttendance ?> <?= gettext('checked in') ?></span>
                         <span class="text-body-secondary small"><?= gettext('of') ?> <?= $totalStudents ?></span>
                     </div>
                 </div>

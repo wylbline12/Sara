@@ -30,7 +30,7 @@ use ChurchCRM\dto\SystemURLs;
                 <iframe id="email-history-modal-body" class="w-100 border rounded d-none email-body-frame" sandbox="" title="<?= gettext('Email content') ?>"></iframe>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= gettext('Close') ?></button>
+                <button type="button" class="btn btn-ghost-secondary" data-bs-dismiss="modal"><?= gettext('Close') ?></button>
             </div>
         </div>
     </div>

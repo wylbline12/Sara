@@ -412,7 +412,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                     <li><?= gettext("Translating missing strings to improve coverage") ?></li>
                     <li><?= gettext("Suggesting better phrasing for existing translations") ?></li>
                   </ul>
-                  <a href="https://github.com/ChurchCRM/CRM" target="_blank" rel="noopener noreferrer" class="btn btn-outline-info btn-sm">
+                  <a href="https://github.com/ChurchCRM/CRM" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary btn-sm">
                     <i class="fa-solid fa-arrow-up-right-from-square me-1"></i><?= gettext("Help Translate on GitHub") ?>
                   </a>
                 </div>

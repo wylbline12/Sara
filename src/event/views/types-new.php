@@ -8,7 +8,6 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 ?>
 
 <div class="card">
-  <div class="card-status-top bg-primary"></div>
   <div class="card-header">
     <h3 class="card-title mb-0">
       <i class="fa-solid fa-plus me-2"></i><?= gettext('Add New Event Type') ?>

@@ -85,7 +85,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         <h3 class="card-title"><i class="fa-solid fa-cog me-2"></i><?= gettext('WebDAV Configuration') ?></h3>
     </div>
     <div class="card-body">
-        <div class="callout callout-info">
+        <div class="alert alert-info">
             <h5><i class="fa-solid fa-circle-info me-1"></i><?= gettext('About WebDAV Backups') ?></h5>
             <p class="mb-0">
                 <?= gettext('Configure this plugin to automatically back up your ChurchCRM database to WebDAV-compatible cloud storage services like Nextcloud, ownCloud, or any WebDAV server.') ?> <?= gettext('Backups are encrypted during transfer using HTTPS.') ?>
@@ -151,12 +151,12 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
     <div class="card-body">
         <?php if ($isConfigured): ?>
             <p><?= gettext('Click the button below to test your WebDAV connection settings.') ?></p>
-            <button type="button" class="btn btn-info" id="testConnection">
+            <button type="button" class="btn btn-outline-secondary" id="testConnection">
                 <i class="fa-solid fa-circle-check me-1"></i><?= gettext('Test WebDAV Connection') ?>
             </button>
             <div id="testResult" class="mt-3"></div>
         <?php else: ?>
-            <div class="callout callout-warning mb-0">
+            <div class="alert alert-warning mb-0">
                 <p class="mb-0">
                     <i class="fa-solid fa-triangle-exclamation me-1"></i>
                     <?= gettext('Please configure the WebDAV settings before testing the connection.') ?>
@@ -180,23 +180,23 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                     <input type="radio" id="backupType0" name="backupType" value="0" class="form-check-input" checked>
                     <label class="form-check-label" for="backupType0">
                         <i class="fa-solid fa-file-code me-1"></i><?= gettext('Database Only') ?>
-                        <span class="badge bg-light text-dark">.sql.gz</span>
+                        <span class="badge bg-secondary-lt">.sql.gz</span>
                     </label>
                 </div>
                 <div class="form-check">
                     <input type="radio" id="backupType3" name="backupType" value="3" class="form-check-input">
                     <label class="form-check-label" for="backupType3">
                         <i class="fa-solid fa-file-archive me-1"></i><?= gettext('Full Backup') ?>
-                        <span class="badge bg-light text-dark">.tar.gz</span>
+                        <span class="badge bg-secondary-lt">.tar.gz</span>
                     </label>
                 </div>
             </div>
-            <button type="button" class="btn btn-success" id="doRemoteBackup">
+            <button type="button" class="btn btn-primary" id="doRemoteBackup">
                 <i class="fa-solid fa-cloud-upload-alt me-1"></i><?= gettext('Back Up to WebDAV Now') ?>
             </button>
             <div id="backupResult" class="mt-3"></div>
         <?php else: ?>
-            <div class="callout callout-warning mb-0">
+            <div class="alert alert-warning mb-0">
                 <p class="mb-0">
                     <i class="fa-solid fa-triangle-exclamation me-1"></i>
                     <?= gettext('Please configure the WebDAV settings before creating a remote backup.') ?>

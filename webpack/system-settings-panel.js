@@ -119,7 +119,7 @@ import { escapeAttribute } from "./utils/escape-html";
                     <div class="col-md-6 col-lg-4 mb-3">
                         <label for="${setting.name}" class="form-label small fw-bold mb-1">
                             ${escapeAttribute(resolve(setting.label))}${hint(setting)}
-                            ${setting.helpLink ? `<a href="${setting.helpLink}" target="_blank" class="text-muted ms-1"><i class="fa-solid fa-circle-question"></i></a>` : ""}
+                            ${setting.helpLink ? `<a href="${setting.helpLink}" target="_blank" class="text-body-secondary ms-1"><i class="fa-solid fa-circle-question"></i></a>` : ""}
                         </label>
                         <select class="form-select setting-input"
                                 id="${setting.name}" name="${setting.name}"
@@ -282,7 +282,7 @@ import { escapeAttribute } from "./utils/escape-html";
   function hint(setting) {
     if (!setting.tooltip) return "";
     const text = escapeAttribute(resolve(setting.tooltip));
-    return `<span class="text-muted ms-1 setting-hint" tabindex="0" role="note" aria-label="${text}" data-bs-toggle="tooltip" data-bs-placement="top" title="${text}"><i class="fa-solid fa-circle-question"></i></span>`;
+    return `<span class="text-body-secondary ms-1 setting-hint" tabindex="0" role="note" aria-label="${text}" data-bs-toggle="tooltip" data-bs-placement="top" title="${text}"><i class="fa-solid fa-circle-question"></i></span>`;
   }
 
   // Safely resolve a setting label or tooltip, returning "" for falsy values.
@@ -590,7 +590,7 @@ import { escapeAttribute } from "./utils/escape-html";
           .join("");
         presetsHtml = `
           <div class="mb-3">
-            <small class="text-muted fw-bold d-block mb-1">${t("Quick Setup")}:</small>
+            <small class="text-body-secondary fw-bold d-block mb-1">${t("Quick Setup")}:</small>
             <div class="btn-list">${presetButtons}</div>
           </div>
           <hr class="my-3">`;

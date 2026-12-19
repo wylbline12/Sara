@@ -84,7 +84,7 @@ $sRootPath = $sRootPath ?? SystemURLs::getRootPath();
             <button type="button" class="btn btn-sm btn-outline-danger ms-2 volunteer-retry"><?= gettext('Retry') ?></button>
           </div>
           <div class="empty d-none" id="volunteer-gaps-empty">
-            <div class="empty-icon"><i class="fa-solid fa-circle-check fa-2x text-muted"></i></div>
+            <div class="empty-icon"><i class="fa-solid fa-circle-check fa-2x text-body-secondary"></i></div>
             <p class="empty-title"><?= gettext('Nothing is short') ?></p>
             <p class="empty-subtitle text-body-secondary">
               <?= gettext('Every position in this window has the people it needs.') ?>
@@ -115,7 +115,7 @@ $sRootPath = $sRootPath ?? SystemURLs::getRootPath();
             <button type="button" class="btn btn-sm btn-outline-danger ms-2 volunteer-retry"><?= gettext('Retry') ?></button>
           </div>
           <div class="empty d-none" id="volunteer-pending-empty">
-            <div class="empty-icon"><i class="fa-solid fa-envelope-circle-check fa-2x text-muted"></i></div>
+            <div class="empty-icon"><i class="fa-solid fa-envelope-circle-check fa-2x text-body-secondary"></i></div>
             <p class="empty-title"><?= gettext('Everyone has answered') ?></p>
             <p class="empty-subtitle text-body-secondary">
               <?= gettext('Nobody in this window is still deciding.') ?>
@@ -146,7 +146,7 @@ $sRootPath = $sRootPath ?? SystemURLs::getRootPath();
             <button type="button" class="btn btn-sm btn-outline-danger ms-2 volunteer-retry"><?= gettext('Retry') ?></button>
           </div>
           <div class="empty d-none" id="volunteer-swaps-empty">
-            <div class="empty-icon"><i class="fa-solid fa-right-left fa-2x text-muted"></i></div>
+            <div class="empty-icon"><i class="fa-solid fa-right-left fa-2x text-body-secondary"></i></div>
             <p class="empty-title"><?= gettext('No substitutions to decide') ?></p>
             <p class="empty-subtitle text-body-secondary">
               <?= gettext('When a volunteer proposes someone to take their place, it appears here for you to approve.') ?>
@@ -176,7 +176,7 @@ $sRootPath = $sRootPath ?? SystemURLs::getRootPath();
             <button type="button" class="btn btn-sm btn-outline-danger ms-2 volunteer-retry"><?= gettext('Retry') ?></button>
           </div>
           <div class="empty d-none" id="volunteer-upcoming-empty">
-            <div class="empty-icon"><i class="fa-solid fa-calendar-check fa-2x text-muted"></i></div>
+            <div class="empty-icon"><i class="fa-solid fa-calendar-check fa-2x text-body-secondary"></i></div>
             <p class="empty-title"><?= gettext('Nothing scheduled yet') ?></p>
             <p class="empty-subtitle text-body-secondary">
               <?= gettext('Open a ministry from the Ministries menu, create a schedule and generate its dates, and the weeks to staff appear here.') ?>
@@ -221,7 +221,7 @@ $sRootPath = $sRootPath ?? SystemURLs::getRootPath();
           <div class="list-group list-group-flush" id="volunteer-scope-ministries"></div>
           <div class="list-group list-group-flush mt-2" id="volunteer-scope-teams"></div>
           <div class="empty d-none" id="volunteer-scope-empty">
-            <div class="empty-icon"><i class="fa-solid fa-handshake-angle fa-2x text-muted"></i></div>
+            <div class="empty-icon"><i class="fa-solid fa-handshake-angle fa-2x text-body-secondary"></i></div>
             <p class="empty-title"><?= gettext('Nothing set up yet') ?></p>
             <p class="empty-subtitle text-body-secondary">
               <?php if ($bIsManager): ?>

@@ -60,7 +60,7 @@ require(SystemURLs::getDocumentRoot() ."/Include/HeaderNotLoggedIn.php");
                         return;
                     }
 
-                    $btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i>' + i18next.t('Sending...'));
+                    $btn.prop('disabled', true).html('<i class="fa-solid fa-spinner fa-spin"></i>' + i18next.t('Sending...'));
                     $.ajax({
                         method: 'POST',
                         url: window.CRM.root + '/api/public/user/password-reset',

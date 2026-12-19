@@ -95,7 +95,7 @@ $(document).ready(() => {
       stepElements[i].classList.add("completed");
       const circle = stepElements[i].querySelector(".bs-stepper-circle");
       if (circle) {
-        circle.innerHTML = '<i class="fa fa-check"></i>';
+        circle.innerHTML = '<i class="fa-solid fa-check"></i>';
       }
     }
 
@@ -212,7 +212,7 @@ function setupBackupStep() {
         $backupStatus.html(`<div class="alert alert-danger">
                 <i class="fa-solid fa-circle-xmark me-2"></i>${errorMessage}
             </div>`);
-        $button.prop("disabled", false).html(`<i class="fa fa-database me-1"></i>${i18next.t("Create Backup")}`);
+        $button.prop("disabled", false).html(`<i class="fa-solid fa-database me-1"></i>${i18next.t("Create Backup")}`);
       });
   });
 
@@ -291,7 +291,7 @@ function buildVersionBlock(version, type, notes, changelogUrl) {
   const safeUrl = sanitizeChangelogUrl(changelogUrl);
   const changelogLink = safeUrl
     ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost-secondary btn-sm flex-shrink-0">
-         <i class="fa fa-external-link me-1"></i>${i18next.t("Full release notes")}
+         <i class="fa-solid fa-external-link me-1"></i>${i18next.t("Full release notes")}
        </a>`
     : "";
   return `<div class="version-notes-block mb-3">
@@ -378,7 +378,7 @@ function renderWhatsNew(data) {
   $("#whatsNewContent .js-dynamic-banner").remove();
   $("#proceedToDownload")
     .removeClass("d-none")
-    .html(`<i class="fa fa-cloud-arrow-down me-1"></i>${i18next.t("Download & Apply")}`);
+    .html(`<i class="fa-solid fa-cloud-arrow-down me-1"></i>${i18next.t("Download & Apply")}`);
 
   // ── Case 1: Running a prerelease / dev build ahead of latest stable ──────────
   if (isAheadOfStable && nextVersion) {
@@ -397,7 +397,7 @@ function renderWhatsNew(data) {
 
     $("#whatsNewContent").prepend(
       `<div class="alert alert-warning d-flex align-items-center gap-2 mb-3 js-dynamic-banner">
-        <i class="fa fa-triangle-exclamation fa-lg"></i>
+        <i class="fa-solid fa-triangle-exclamation fa-lg"></i>
         <span>
           <strong>${i18next.t("You are running a pre-release version.")}</strong>
           ${i18next.t("The latest stable release is {{version}}. You can reinstall it below.", { version: escapeHtml(nextVersion) })}
@@ -405,7 +405,7 @@ function renderWhatsNew(data) {
       </div>`,
     );
     $("#proceedToDownload").html(
-      `<i class="fa fa-cloud-arrow-down me-1"></i>${i18next.t("Install stable {{version}}", { version: escapeHtml(nextVersion) })}`,
+      `<i class="fa-solid fa-cloud-arrow-down me-1"></i>${i18next.t("Install stable {{version}}", { version: escapeHtml(nextVersion) })}`,
     );
     return;
   }
@@ -428,7 +428,7 @@ function renderWhatsNew(data) {
     // Remove any stale up-to-date banner from a previous render.
     $("#whatsNewContent .js-uptodate-banner").remove();
     const upToDateBanner = `<div class="alert alert-success d-flex align-items-center gap-2 mb-3 js-uptodate-banner js-dynamic-banner">
-      <i class="fa fa-circle-check fa-lg"></i>
+      <i class="fa-solid fa-circle-check fa-lg"></i>
       <span><strong>${i18next.t("You're up to date!")}</strong> ${i18next.t("No upgrades are available for your current version.")}</span>
     </div>`;
     $("#whatsNewContent").prepend(upToDateBanner);
@@ -479,7 +479,7 @@ function renderWhatsNew(data) {
 
   // CTA reads "Download & Apply X.Y.Z" for clarity.
   $("#proceedToDownload").html(
-    `<i class="fa fa-cloud-arrow-down me-1"></i>${i18next.t("Download & Apply {{version}}", { version: escapeHtml(latest || "") })}`,
+    `<i class="fa-solid fa-cloud-arrow-down me-1"></i>${i18next.t("Download & Apply {{version}}", { version: escapeHtml(latest || "") })}`,
   );
 
   // Stack ALL version notes newest-first by default.
@@ -537,7 +537,7 @@ function renderVersionSelector(upgradePath, latestVersion) {
 
       $("#whatsNewVersion").text(latestVersion);
       $("#proceedToDownload").html(
-        `<i class="fa fa-cloud-arrow-down me-1"></i>${i18next.t("Download & Apply {{version}}", { version: escapeHtml(latestVersion) })}`,
+        `<i class="fa-solid fa-cloud-arrow-down me-1"></i>${i18next.t("Download & Apply {{version}}", { version: escapeHtml(latestVersion) })}`,
       );
       renderGainStack(upgradePath, latestVersion);
       // null → download-latest-release called without ?version param (downloads latest)
@@ -564,7 +564,7 @@ function renderVersionSelector(upgradePath, latestVersion) {
 
       $("#whatsNewVersion").text(chosen);
       $("#proceedToDownload").html(
-        `<i class="fa fa-cloud-arrow-down me-1"></i>${i18next.t("Download & Apply {{version}}", { version: escapeHtml(chosen) })}`,
+        `<i class="fa-solid fa-cloud-arrow-down me-1"></i>${i18next.t("Download & Apply {{version}}", { version: escapeHtml(chosen) })}`,
       );
       renderGainStack(upgradePath, chosen);
       selectedTargetVersion = chosen;
@@ -769,7 +769,7 @@ function setupApplyStep() {
         $applyStatus.html(`<div class="alert alert-danger">
                 <i class="fa-solid fa-circle-xmark me-2"></i>${errorMessage}
             </div>`);
-        $button.prop("disabled", false).html(`<i class="fa fa-bolt me-1"></i>${i18next.t("Apply Update Now")}`);
+        $button.prop("disabled", false).html(`<i class="fa-solid fa-bolt me-1"></i>${i18next.t("Apply Update Now")}`);
       });
   });
 }
@@ -856,7 +856,7 @@ function setupForceReinstallButton() {
     $("#doBackup")
       .removeClass("d-none")
       .prop("disabled", false)
-      .html(`<i class="fa fa-database me-1"></i>${i18next.t("Create Backup")}`);
+      .html(`<i class="fa-solid fa-database me-1"></i>${i18next.t("Create Backup")}`);
     $("#skipBackup").removeClass("d-none");
     $("#backupStatus").empty();
     $("#resultFiles").empty();

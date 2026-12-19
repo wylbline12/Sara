@@ -9,13 +9,13 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 <div class="card">
 <div class="card-body">
   <div class="d-flex flex-wrap gap-2 mb-3">
-    <a class="btn btn-secondary" href="<?= $sRootPath ?>/fundraiser/<?= (int) $fundraiserId ?>/paddle-numbers?selectAll=1">
+    <a class="btn btn-outline-secondary" href="<?= $sRootPath ?>/fundraiser/<?= (int) $fundraiserId ?>/paddle-numbers?selectAll=1">
       <?= gettext('Select All') ?>
     </a>
-    <a class="btn btn-secondary" href="<?= $sRootPath ?>/fundraiser/<?= (int) $fundraiserId ?>/paddle-numbers">
+    <a class="btn btn-outline-secondary" href="<?= $sRootPath ?>/fundraiser/<?= (int) $fundraiserId ?>/paddle-numbers">
       <?= gettext('Select none') ?>
     </a>
-    <a class="btn btn-secondary" href="<?= $sRootPath ?>/fundraiser/<?= (int) $fundraiserId ?>/paddle-numbers/editor">
+    <a class="btn btn-outline-secondary" href="<?= $sRootPath ?>/fundraiser/<?= (int) $fundraiserId ?>/paddle-numbers/editor">
       <?= gettext('Add Buyer') ?>
     </a>
     <?php /* Generate-statements form wraps ONLY the button; JS guards selection and populates hidden Chk* inputs */ ?>

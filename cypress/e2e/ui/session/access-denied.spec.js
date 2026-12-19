@@ -22,8 +22,8 @@ describe("Access Denied Page", () => {
         it("Should display access denied page without role callout when no role parameter", () => {
             cy.visit("/v2/access-denied");
             cy.contains("Permission Required").should("be.visible");
-            // The callout should not be visible when no role is specified
-            cy.get(".callout-warning").should("not.exist");
+            // The role alert should not be visible when no role is specified
+            cy.get(".permissao-necessaria").should("not.exist");
         });
     });
 
@@ -31,7 +31,7 @@ describe("Access Denied Page", () => {
         it("Should display Admin role description", () => {
             cy.visit("/v2/access-denied?role=Admin");
             cy.contains("Permission Required").should("be.visible");
-            cy.get(".callout-warning").should("be.visible");
+            cy.get(".permissao-necessaria").should("be.visible");
             cy.contains("Required Permission").should("be.visible");
             cy.contains("Administrator privileges").should("be.visible");
             // Report button should include role in pageName
@@ -43,49 +43,49 @@ describe("Access Denied Page", () => {
         it("Should display Finance role description", () => {
             cy.visit("/v2/access-denied?role=Finance");
             cy.contains("Permission Required").should("be.visible");
-            cy.get(".callout-warning").should("be.visible");
+            cy.get(".permissao-necessaria").should("be.visible");
             cy.contains("Finance access").should("be.visible");
         });
 
         it("Should display ManageGroups role description", () => {
             cy.visit("/v2/access-denied?role=ManageGroups");
             cy.contains("Permission Required").should("be.visible");
-            cy.get(".callout-warning").should("be.visible");
+            cy.get(".permissao-necessaria").should("be.visible");
             cy.contains("Group management access").should("be.visible");
         });
 
         it("Should display EditRecords role description", () => {
             cy.visit("/v2/access-denied?role=EditRecords");
             cy.contains("Permission Required").should("be.visible");
-            cy.get(".callout-warning").should("be.visible");
+            cy.get(".permissao-necessaria").should("be.visible");
             cy.contains("Edit records permission").should("be.visible");
         });
 
         it("Should display DeleteRecords role description", () => {
             cy.visit("/v2/access-denied?role=DeleteRecords");
             cy.contains("Permission Required").should("be.visible");
-            cy.get(".callout-warning").should("be.visible");
+            cy.get(".permissao-necessaria").should("be.visible");
             cy.contains("Delete records permission").should("be.visible");
         });
 
         it("Should display AddRecords role description", () => {
             cy.visit("/v2/access-denied?role=AddRecords");
             cy.contains("Permission Required").should("be.visible");
-            cy.get(".callout-warning").should("be.visible");
+            cy.get(".permissao-necessaria").should("be.visible");
             cy.contains("Add records permission").should("be.visible");
         });
 
         it("Should display Notes role description", () => {
             cy.visit("/v2/access-denied?role=Notes");
             cy.contains("Permission Required").should("be.visible");
-            cy.get(".callout-warning").should("be.visible");
+            cy.get(".permissao-necessaria").should("be.visible");
             cy.contains("Notes access").should("be.visible");
         });
 
         it("Should display AddEvent role description", () => {
             cy.visit("/v2/access-denied?role=AddEvent");
             cy.contains("Permission Required").should("be.visible");
-            cy.get(".callout-warning").should("be.visible");
+            cy.get(".permissao-necessaria").should("be.visible");
             cy.contains("Add event permission").should("be.visible");
         });
 
@@ -93,7 +93,7 @@ describe("Access Denied Page", () => {
             cy.visit("/v2/access-denied?role=UnknownRole");
             cy.contains("Permission Required").should("be.visible");
             // Unknown roles should NOT display a callout (security: don't expose invalid role names)
-            cy.get(".callout-warning").should("not.exist");
+            cy.get(".permissao-necessaria").should("not.exist");
         });
     });
 
@@ -117,8 +117,8 @@ describe("Access Denied Page", () => {
         it("Should display warning callout for role information", () => {
             cy.visit("/v2/access-denied?role=Finance");
             // Callout may use legacy `callout-warning` or Bootstrap `alert-warning`
-            cy.get('.callout-warning, .callout.callout-warning, .alert-warning').should("exist");
-            cy.get('.callout-warning i.fa-key, .callout-warning i.fa-key, .alert-warning i.fa-key, .alert-warning i.fa-key').should("exist");
+            cy.get('.alert-warning, .callout.alert-warning, .alert-warning').should("exist");
+            cy.get('.alert-warning i.fa-key, .alert-warning i.fa-key, .alert-warning i.fa-key, .alert-warning i.fa-key').should("exist");
         });
     });
 });

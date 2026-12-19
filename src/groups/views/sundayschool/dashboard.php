@@ -17,7 +17,7 @@ include SystemURLs::getDocumentRoot() . '/Include/partials/dashboard-switch.php'
 ?>
 
 <!-- Stat Cards Row -->
-<div class="row row-cards mb-3 g-2">
+<div class="row row-cards mb-3 g-2 sara-painel-numeros">
     <div class="col-6 col-md-4 col-lg-2">
         <div class="card card-sm">
             <div class="card-body">
@@ -124,7 +124,6 @@ include SystemURLs::getDocumentRoot() . '/Include/partials/dashboard-switch.php'
 
 <!-- How Sunday School works (collapsible explainer) -->
 <div class="card mb-3" id="ssExplainerCard">
-    <div class="card-status-top bg-blue"></div>
     <div class="card-header">
         <h3 class="card-title">
             <i class="fa-solid fa-circle-info me-2 text-blue"></i><?= gettext('How Sunday School + Events + Kiosks fit together') ?>
@@ -207,10 +206,10 @@ include SystemURLs::getDocumentRoot() . '/Include/partials/dashboard-switch.php'
                 <i class="fa-solid fa-address-book me-1"></i><?= gettext('Group Directory') ?>
             </a>
             <?php } ?>
-            <a href="<?= $sRootPath ?>/api/groups/sundayschool/export/classlist" class="btn btn-outline-info">
+            <a href="<?= $sRootPath ?>/api/groups/sundayschool/export/classlist" class="btn btn-outline-secondary">
                 <i class="fa-solid fa-file-csv me-1"></i><?= gettext('Class List Export') ?>
             </a>
-            <a href="<?= $sRootPath ?>/api/groups/sundayschool/export/email" class="btn btn-outline-info">
+            <a href="<?= $sRootPath ?>/api/groups/sundayschool/export/email" class="btn btn-outline-secondary">
                 <i class="fa-solid fa-table me-1"></i><?= gettext('Email Export') ?>
             </a>
         </div>
@@ -220,7 +219,7 @@ include SystemURLs::getDocumentRoot() . '/Include/partials/dashboard-switch.php'
 <div class="card border border-primary mb-3">
     <div class="card-header d-flex align-items-center">
         <h3 class="card-title"><i class="fa-solid fa-chalkboard-user"></i> <?= gettext('Sunday School Classes') ?></h3>
-        <div class="card-tools ms-auto">
+        <div class="card-actions ms-auto">
             <button type="button" class="btn btn-tool" data-card-widget="collapse"><i class="fa-solid fa-minus"></i></button>
             <button type="button" class="btn btn-tool" data-card-widget="remove"><i class="fa-solid fa-xmark"></i></button>
         </div>
@@ -247,7 +246,7 @@ include SystemURLs::getDocumentRoot() . '/Include/partials/dashboard-switch.php'
                         <td><?= $class['kids'] ?></td>
                         <td class="w-1">
                             <div class="d-flex gap-1 align-items-center">
-                            <button type="button" class="btn btn-sm btn-success start-checkin-btn"
+                            <button type="button" class="btn btn-sm btn-primary start-checkin-btn"
                                 data-group-id="<?= $class['id'] ?>"
                                 data-group-name="<?= InputUtils::escapeAttribute($class['name']) ?>"
                                 title="<?= gettext('Start Check-in') ?>">
@@ -307,7 +306,7 @@ include SystemURLs::getDocumentRoot() . '/Include/partials/dashboard-switch.php'
 <div class="card border border-warning mb-3">
     <div class="card-header d-flex align-items-center">
         <h3 class="card-title"><i class="fa-solid fa-user-xmark"></i> <?= gettext('Students not in a Sunday School Class') ?></h3>
-        <div class="card-tools ms-auto">
+        <div class="card-actions ms-auto">
             <button type="button" class="btn btn-tool" data-card-widget="collapse"><i class="fa-solid fa-minus"></i></button>
             <button type="button" class="btn btn-tool" data-card-widget="remove"><i class="fa-solid fa-xmark"></i></button>
         </div>
@@ -417,7 +416,7 @@ include SystemURLs::getDocumentRoot() . '/Include/partials/dashboard-switch.php'
                     </div>
                 </div>
                 <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= gettext('Cancel') ?></button>
+                        <button type="button" class="btn btn-ghost-secondary" data-bs-dismiss="modal"><?= gettext('Cancel') ?></button>
                         <button type="button" id="addNewClassBtn" class="btn btn-primary"
                             data-bs-dismiss="modal"><?= gettext('Add') ?></button>
                 </div>

@@ -99,7 +99,7 @@ require_once __DIR__ . '/../../Include/Header.php';
                                 <i class="fa-solid fa-check me-1"></i><?= $props ?> / <?= $assigns ?>
                             </span>
                         <?php else: ?>
-                            <span class="badge bg-light text-dark">0</span>
+                            <span class="badge bg-secondary-lt">0</span>
                         <?php endif; ?>
                     </td>
                     <td class="w-1">

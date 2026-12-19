@@ -154,7 +154,7 @@ $healthStatus = $integrityPassed && !$hasOrphanedFiles && !$adminService->hasCri
                     <?= gettext('Without a scheduler these jobs only run when somebody loads a page, so a quiet weekday sends no scheduled mail at all. Add a cron entry that runs the task runner hourly, as the same user your web server runs as') ?>:
                 </p>
                 <pre class="mb-2"><code id="timer-jobs-cron-command">0 * * * * <?= InputUtils::escapeHTML($timerJobsCronCommand ?? '') ?></code></pre>
-                <p class="mb-0 small text-muted">
+                <p class="mb-0 small text-body-secondary">
                     <?= sprintf(gettext('The page-load fallback keeps working meanwhile. Change how long ChurchCRM waits before showing this warning with the %1$s setting, or set it to 0 to hide it.'), '<a href="' . SystemURLs::getRootPath() . '/admin/settings#scheduledTasksSettings">' . gettext('Scheduled Tasks') . '</a>') ?>
                 </p>
             </div>

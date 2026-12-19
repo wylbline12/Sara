@@ -180,8 +180,8 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                                 ?>
                                 <tr>
                                     <td><?= $fundName ?></td>
-                                    <td><?= $fundDesc !== '' ? $fundDesc : '<span class="text-muted">—</span>' ?></td>
-                                    <td><?= $catHtml !== '' ? $catHtml : '<span class="text-muted">—</span>' ?></td>
+                                    <td><?= $fundDesc !== '' ? $fundDesc : '<span class="text-body-secondary">—</span>' ?></td>
+                                    <td><?= $catHtml !== '' ? $catHtml : '<span class="text-body-secondary">—</span>' ?></td>
                                     <td>
                                         <?php if ($isActive): ?>
                                             <span class="badge bg-success-lt text-success">

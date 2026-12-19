@@ -185,18 +185,18 @@ function renderTitleFieldInline(event) {
       <label class="form-label" for="event-title-input">${t("Event Title")}<span class="text-danger ms-1">*</span></label>
       <input id="event-title-input" name="Title" value="${escapeAttribute(event.Title || "")}"
         placeholder="${t("e.g. Sunday Service")}" class="form-control" required>
-      <div class="invalid-feedback" id="titleFeedback"><i class="fas fa-exclamation-circle me-1"></i>${t("This field is required")}</div>
+      <div class="invalid-feedback" id="titleFeedback"><i class="fa-solid fa-exclamation-circle me-1"></i>${t("This field is required")}</div>
     </div>`;
 }
 
 function renderTitleFieldInHeader(event) {
   return `
     <div class="w-100 me-3 pt-1">
-      <label class="form-label text-muted small mb-1" for="event-title-input">${t("Event Title")}</label>
+      <label class="form-label text-body-secondary small mb-1" for="event-title-input">${t("Event Title")}</label>
       <input id="event-title-input" name="Title" value="${escapeAttribute(event.Title || "")}"
         placeholder="${t("e.g. Sunday Service")}"
         class="form-control form-control-lg fw-bold border-0 border-bottom rounded-0 px-0 shadow-none">
-      <div class="invalid-feedback" id="titleFeedback"><i class="fas fa-exclamation-circle me-1"></i>${t("This field is required")}</div>
+      <div class="invalid-feedback" id="titleFeedback"><i class="fa-solid fa-exclamation-circle me-1"></i>${t("This field is required")}</div>
     </div>`;
 }
 
@@ -336,8 +336,8 @@ function renderAdvancedSection(event, groups) {
   } else if (!event.Id) {
     countsMarkup = `
       <div class="mb-3">
-        <label class="form-label text-muted">${t("Attendance Counts")}</label>
-        <div class="text-muted small"><i class="fa-solid fa-circle-info me-1"></i>${t("Available after the event is saved.")}</div>
+        <label class="form-label text-body-secondary">${t("Attendance Counts")}</label>
+        <div class="text-body-secondary small"><i class="fa-solid fa-circle-info me-1"></i>${t("Available after the event is saved.")}</div>
       </div>`;
   }
 
@@ -524,26 +524,26 @@ function renderViewerMarkup(event, calendars, eventTypes, groups = []) {
 
   let metaRows = "";
   // Status is always shown — Active/Inactive is a core attribute of the event.
-  metaRows += `<dt class="col-sm-3 text-muted">${t("Status")}</dt>
+  metaRows += `<dt class="col-sm-3 text-body-secondary">${t("Status")}</dt>
     <dd class="col-sm-9">${
       inactive
         ? `<span class="badge bg-secondary-lt"><i class="fa-solid fa-ban me-1"></i>${t("Inactive")}</span>`
         : `<span class="badge bg-green-lt text-green"><i class="fa-solid fa-check me-1"></i>${t("Active")}</span>`
     }</dd>`;
   if (matchedType) {
-    metaRows += `<dt class="col-sm-3 text-muted">${t("Event Type")}</dt>
+    metaRows += `<dt class="col-sm-3 text-body-secondary">${t("Event Type")}</dt>
       <dd class="col-sm-9"><span class="badge bg-blue-lt text-blue">${escapeHtml(matchedType.Name)}</span></dd>`;
   }
   if (allDay) {
-    metaRows += `<dt class="col-sm-3 text-muted">${t("Duration")}</dt>
+    metaRows += `<dt class="col-sm-3 text-body-secondary">${t("Duration")}</dt>
       <dd class="col-sm-9"><span class="badge bg-green-lt text-green">${t("All Day")}</span></dd>`;
   }
   if (pinnedCals.length > 0) {
-    metaRows += `<dt class="col-sm-3 text-muted">${t("Calendars")}</dt>
+    metaRows += `<dt class="col-sm-3 text-body-secondary">${t("Calendars")}</dt>
       <dd class="col-sm-9"><div class="d-flex flex-wrap gap-2">${calBadges}</div></dd>`;
   } else if (pinnedCals.length === 0 && calendars.length > 0) {
-    metaRows += `<dt class="col-sm-3 text-muted">${t("Calendars")}</dt>
-      <dd class="col-sm-9"><span class="text-muted small"><i class="fa-solid fa-circle-info me-1"></i>${t("Not pinned to any calendar")}</span></dd>`;
+    metaRows += `<dt class="col-sm-3 text-body-secondary">${t("Calendars")}</dt>
+      <dd class="col-sm-9"><span class="text-body-secondary small"><i class="fa-solid fa-circle-info me-1"></i>${t("Not pinned to any calendar")}</span></dd>`;
   }
   const placeLabel = event.PlaceLabel || event.Room || "";
   const safeUrl = /^https?:\/\//i.test(event.URL || "") ? event.URL : "";
@@ -551,12 +551,12 @@ function renderViewerMarkup(event, calendars, eventTypes, groups = []) {
     const link = safeUrl
       ? `<a href="${escapeAttribute(safeUrl)}" target="_blank" rel="noopener noreferrer" class="${placeLabel ? "ms-2" : ""}"><i class="fa-solid fa-link me-1"></i>${placeLabel ? t("Link") : t("Online")}</a>`
       : "";
-    metaRows += `<dt class="col-sm-3 text-muted">${t("Location")}</dt>
-      <dd class="col-sm-9">${placeLabel ? `<i class="fa-solid fa-location-dot me-1 text-muted"></i>${escapeHtml(placeLabel)}` : ""}${link}</dd>`;
+    metaRows += `<dt class="col-sm-3 text-body-secondary">${t("Location")}</dt>
+      <dd class="col-sm-9">${placeLabel ? `<i class="fa-solid fa-location-dot me-1 text-body-secondary"></i>${escapeHtml(placeLabel)}` : ""}${link}</dd>`;
   }
   if (matchedGroup) {
     const groupName = matchedGroup.name ?? matchedGroup.Name;
-    metaRows += `<dt class="col-sm-3 text-muted">${t("Linked Group")}</dt>
+    metaRows += `<dt class="col-sm-3 text-body-secondary">${t("Linked Group")}</dt>
       <dd class="col-sm-9"><span class="badge bg-purple-lt text-purple"><i class="fa-solid fa-users me-1"></i>${escapeHtml(groupName)}</span></dd>`;
   }
 
@@ -581,7 +581,7 @@ function renderViewerMarkup(event, calendars, eventTypes, groups = []) {
         <h4 class="subheader">${t("Attendance Counts")}</h4>
         <div class="d-flex flex-wrap align-items-center">
           ${pills}
-          <span class="ms-auto text-muted small">${t("Total")}: <span class="fw-bold">${total}</span></span>
+          <span class="ms-auto text-body-secondary small">${t("Total")}: <span class="fw-bold">${total}</span></span>
         </div>
       </div>`;
   }

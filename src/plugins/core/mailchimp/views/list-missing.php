@@ -17,7 +17,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             </ol>
         </nav>
         <div class="btn-group btn-group-sm ms-2">
-            <a href="https://login.mailchimp.com/" target="_blank" class="btn btn-outline-warning" title="<?= gettext('Open MailChimp') ?>">
+            <a href="https://login.mailchimp.com/" target="_blank" class="btn btn-outline-secondary" title="<?= gettext('Open MailChimp') ?>">
                 <i class="fa-brands fa-mailchimp fa-fw"></i>
             </a>
             <a href="<?= SystemURLs::getRootPath() ?>/plugins/management/mailchimp" class="btn btn-outline-secondary" title="<?= gettext('Plugin Settings') ?>">
@@ -34,8 +34,8 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 <h3 class="card-title">
                     <i class="fa-solid fa-user-slash me-2"></i><?= gettext('Subscribers Not in CRM') ?>
                 </h3>
-                <div class="card-tools ms-auto">
-                    <span class="badge bg-warning text-dark" id="count-badge">
+                <div class="card-actions ms-auto">
+                    <span class="badge bg-warning-lt text-warning" id="count-badge">
                         <i class="fa-solid fa-spinner fa-spin"></i>
                     </span>
                 </div>
@@ -57,7 +57,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                     </table>
             </div>
             <div class="card-footer">
-                <a href="<?= SystemURLs::getRootPath() ?>/plugins/mailchimp/dashboard" class="btn btn-secondary">
+                <a href="<?= SystemURLs::getRootPath() ?>/plugins/mailchimp/dashboard" class="btn btn-ghost-secondary">
                     <i class="fa-solid fa-arrow-left me-1"></i><?= gettext('Back to Dashboard') ?>
                 </a>
             </div>

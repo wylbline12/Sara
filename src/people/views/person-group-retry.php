@@ -33,10 +33,10 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
     </div>
 
     <div class="d-flex gap-2 mt-4">
-        <button type="submit" name="GroupAssignmentRetrySubmit" value="1" class="btn btn-success">
+        <button type="submit" name="GroupAssignmentRetrySubmit" value="1" class="btn btn-primary">
             <?= gettext('Retry group assignments') ?>
         </button>
-        <a href="<?= InputUtils::escapeAttribute($cancelUrl) ?>" class="btn btn-secondary"><?= gettext('Cancel') ?></a>
+        <a href="<?= InputUtils::escapeAttribute($cancelUrl) ?>" class="btn btn-ghost-secondary"><?= gettext('Cancel') ?></a>
     </div>
 </form>
 

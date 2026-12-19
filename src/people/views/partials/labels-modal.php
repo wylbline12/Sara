@@ -119,7 +119,7 @@ $sLabelFontSize = (string) ($_COOKIE['labelfontsize'] ?? '');
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= gettext('Cancel') ?></button>
+          <button type="button" class="btn btn-ghost-secondary" data-bs-dismiss="modal"><?= gettext('Cancel') ?></button>
           <button type="submit" class="btn btn-primary" id="labelsSubmit"><i class="fa-solid fa-tags me-2"></i><?= gettext('Generate Labels') ?></button>
         </div>
       </form>

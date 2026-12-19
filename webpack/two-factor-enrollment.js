@@ -59,7 +59,7 @@ function getContainer() {
 function renderLoading() {
   return `<div class="row">
     <div class="col-lg-8">
-      <div class="card card-outline card-primary">
+      <div class="card">
         <div class="card-body p-5 text-center">
           <span role="status" aria-live="polite" class="d-inline-block">
             <span class="spinner-border" aria-hidden="true"></span>
@@ -74,28 +74,28 @@ function renderLoading() {
 function renderIntro() {
   return `<div class="row">
     <div class="col-lg-8">
-      <div class="card card-outline card-primary">
+      <div class="card">
         <div class="card-header text-center">
           <h4 class="mb-0"><i class="fa-solid fa-shield me-2"></i>${t("Enable Two-Factor Authentication")}</h4>
         </div>
         <div class="card-body">
-          <p class="text-muted text-center mb-4">${t("Add an extra layer of security to your account")}</p>
+          <p class="text-body-secondary text-center mb-4">${t("Add an extra layer of security to your account")}</p>
           <div class="mb-4">
             <div class="d-flex align-items-start mb-3">
               <span class="badge bg-primary me-3 two-factor-step-badge">1</span>
-              <div><strong>${t("Sign In")}</strong><div class="text-muted small">${t("Enter your username and password as usual")}</div></div>
+              <div><strong>${t("Sign In")}</strong><div class="text-body-secondary small">${t("Enter your username and password as usual")}</div></div>
             </div>
             <div class="d-flex align-items-start mb-3">
               <span class="badge bg-primary me-3 two-factor-step-badge">2</span>
-              <div><strong>${t("One-Time Code")}</strong><div class="text-muted small">${t("Confirm with a code from your authenticator app")}</div></div>
+              <div><strong>${t("One-Time Code")}</strong><div class="text-body-secondary small">${t("Confirm with a code from your authenticator app")}</div></div>
             </div>
             <div class="d-flex align-items-start">
               <span class="badge bg-primary me-3 two-factor-step-badge">3</span>
-              <div><strong>${t("Secure")}</strong><div class="text-muted small">${t("Your account is now protected")}</div></div>
+              <div><strong>${t("Secure")}</strong><div class="text-body-secondary small">${t("Your account is now protected")}</div></div>
             </div>
           </div>
           <hr>
-          <div class="callout callout-warning">
+          <div class="alert alert-warning">
             <h6 class="fw-bold">${t("Before You Start")}</h6>
             <ul class="mb-0 ps-3 small">
               <li>${t("Have your authenticator app ready (Google Authenticator, Microsoft Authenticator, Authy, etc.)")}</li>
@@ -137,7 +137,7 @@ function renderQRCode() {
 
   return `<div class="row">
     <div class="col-lg-8">
-      <div class="card card-outline card-primary">
+      <div class="card">
         <div class="card-header text-center">
           <h4 class="mb-0"><i class="fa-solid fa-qrcode me-2"></i>${t("Set Up Authenticator")}</h4>
         </div>
@@ -146,13 +146,13 @@ function renderQRCode() {
             <h6 class="fw-bold d-flex align-items-center mb-3">
               <span class="badge bg-primary me-2 two-factor-step-badge-sm">1</span>${t("Scan QR Code")}
             </h6>
-            <p class="text-muted small mb-3">${t("Open your authenticator app and scan this QR code")}</p>
+            <p class="text-body-secondary small mb-3">${t("Open your authenticator app and scan this QR code")}</p>
             <div class="text-center mb-3">
               <div class="d-inline-block p-3 two-factor-qr-frame">
                 <img id="2faQrCodeDataUri" src="${state.TwoFAQRCodeDataUri}" alt="2FA QR Code" class="two-factor-qr-image">
               </div>
             </div>
-            <p class="text-muted small text-center mb-0">
+            <p class="text-body-secondary small text-center mb-0">
               ${t("Can't scan?")} <button type="button" class="btn btn-link btn-sm p-0" id="showManual2FAKeyBtn" aria-expanded="${state.showManualKey}" aria-controls="manual2FAKeyPanel">${state.showManualKey ? t("Hide setup key") : t("Enter a setup key manually")}</button>
             </p>
             <div id="manual2FAKeyPanel" class="mt-3" ${state.showManualKey && state.TwoFASecret ? "" : "hidden"}>
@@ -163,9 +163,9 @@ function renderQRCode() {
                   <i class="fa-solid fa-copy me-1" aria-hidden="true"></i>${t("Copy")}
                 </button>
               </div>
-              <p id="manual2FAKeyHint" class="text-muted small mt-2 mb-2">${t("Enter this key in your authenticator or password manager using time-based (TOTP), 6-digit codes and a 30-second interval. Keep this key private.")}</p>
+              <p id="manual2FAKeyHint" class="text-body-secondary small mt-2 mb-2">${t("Enter this key in your authenticator or password manager using time-based (TOTP), 6-digit codes and a 30-second interval. Keep this key private.")}</p>
             </div>
-            <p class="text-muted small text-center mt-2 mb-0">
+            <p class="text-body-secondary small text-center mt-2 mb-0">
               <button type="button" class="btn btn-link btn-sm p-0" id="newQRCodeBtn">${t("Generate new code")}</button>
             </p>
           </div>
@@ -174,7 +174,7 @@ function renderQRCode() {
             <h6 class="fw-bold d-flex align-items-center mb-3">
               <span class="badge bg-primary me-2 two-factor-step-badge-sm">2</span>${t("Verify Code")}
             </h6>
-            <p class="text-muted small mb-3">${t("Enter the 6-digit code from your authenticator app")}</p>
+            <p class="text-body-secondary small mb-3">${t("Enter the 6-digit code from your authenticator app")}</p>
             <div class="row justify-content-center">
               <div class="col-sm-8">
                 <input id="totp-input" type="text" maxlength="6" class="form-control form-control-lg text-center two-factor-pin-input${state.currentTwoFAPinStatus === "invalid" ? " two-factor-pin-invalid" : ""}"
@@ -202,24 +202,24 @@ function renderSuccess() {
   if (state.TwoFARecoveryCodes.length) {
     codesHtml = state.TwoFARecoveryCodes.map(
       (code, i) =>
-        `<div><span class="text-muted me-2">${String(i + 1).padStart(2, "0")}.</span><code>${escapeHtml(code)}</code></div>`,
+        `<div><span class="text-body-secondary me-2">${String(i + 1).padStart(2, "0")}.</span><code>${escapeHtml(code)}</code></div>`,
     ).join("");
   } else {
-    codesHtml = `<p class="text-muted text-center mb-0">${t("Loading recovery codes")}...</p>`;
+    codesHtml = `<p class="text-body-secondary text-center mb-0">${t("Loading recovery codes")}...</p>`;
   }
 
   return `<div class="row">
     <div class="col-lg-8">
-      <div class="card card-outline card-success">
+      <div class="card">
         <div class="card-header text-center">
           <h4 class="mb-0"><i class="fa-solid fa-circle-check me-2 text-success"></i>${t("Setup Complete")}</h4>
         </div>
         <div class="card-body">
-          <p class="text-muted text-center mb-4">${t("Your authenticator app has been successfully enrolled")}</p>
+          <p class="text-body-secondary text-center mb-4">${t("Your authenticator app has been successfully enrolled")}</p>
           <hr>
           <div>
             <h6 class="fw-bold mb-3"><i class="fa-solid fa-key me-2 text-warning"></i>${t("Recovery Codes")}</h6>
-            <div class="callout callout-warning">
+            <div class="alert alert-warning">
               <strong>${t("Important")}:</strong>
               <span class="small">${t("Save these recovery codes in a safe location. You can use them to access your account if you lose access to your authenticator app.")}</span>
             </div>
@@ -243,7 +243,7 @@ function renderSuccess() {
               </a>
             </div>
           </div>
-          <div class="callout callout-info mt-4 mb-0 small">
+          <div class="alert alert-info mt-4 mb-0 small">
             <i class="fa-solid fa-circle-info me-1"></i>${t("You can now use your authenticator app to sign in. Each code is valid for 30 seconds.")}
           </div>
         </div>
@@ -255,7 +255,7 @@ function renderSuccess() {
 function renderStatusEnabled() {
   return `<div class="row">
     <div class="col-lg-8">
-      <div class="card card-outline card-success">
+      <div class="card">
         <div class="card-header text-center">
           <h4 class="mb-0"><i class="fa-solid fa-shield me-2"></i>${t("Two-Factor Authentication")}</h4>
         </div>
@@ -265,7 +265,7 @@ function renderStatusEnabled() {
               <i class="fa-solid fa-circle-check me-1"></i>${t("Enabled")}
             </span>
           </div>
-          <div class="callout callout-info">
+          <div class="alert alert-info">
             <h6 class="fw-bold mb-2">${t("Your account is protected")}</h6>
             <ul class="mb-0 ps-3 small">
               <li>${t("Each time you sign in, you'll need to confirm with a code from your authenticator app")}</li>
@@ -278,7 +278,7 @@ function renderStatusEnabled() {
               <i class="fa-solid fa-xmark me-1"></i>${t("Disable Two-Factor Authentication")}
             </button>
           </div>
-          <div class="callout callout-warning mt-4 mb-0 small">
+          <div class="alert alert-warning mt-4 mb-0 small">
             <i class="fa-solid fa-lock me-1"></i>${t("Two-factor authentication is one of the best ways to protect your account. We strongly recommend keeping it enabled.")}
           </div>
         </div>

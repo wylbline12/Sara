@@ -148,7 +148,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         fully staffed at 0/0. The wording now names the state and the button fixes it.
       -->
       <div class="empty d-none" id="requirements-empty">
-        <div class="empty-icon"><i class="fa-solid fa-calendar-check fa-2x text-muted"></i></div>
+        <div class="empty-icon"><i class="fa-solid fa-calendar-check fa-2x text-body-secondary"></i></div>
         <p class="empty-title"><?= gettext('No staffing needs set') ?></p>
         <p class="empty-subtitle text-body-secondary">
           <?= gettext('Nobody has said how many volunteers each position needs, so there is nothing to fill.') ?>
@@ -245,7 +245,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         <button type="button" class="btn btn-sm btn-outline-danger ms-2 volunteer-retry"><?= gettext('Retry') ?></button>
       </div>
       <div class="empty d-none" id="swaps-empty">
-        <div class="empty-icon"><i class="fa-solid fa-right-left fa-2x text-muted"></i></div>
+        <div class="empty-icon"><i class="fa-solid fa-right-left fa-2x text-body-secondary"></i></div>
         <p class="empty-title"><?= gettext('No substitution requests') ?></p>
         <p class="empty-subtitle text-body-secondary">
           <?= gettext('When a volunteer proposes someone to take their place, it appears here for you to approve or reject.') ?>
@@ -302,7 +302,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
           <span class="form-check-description"><?= gettext('They already said yes. They get a short confirmation instead of a request to respond.') ?></span>
         </label>
         <div class="empty d-none" id="assign-empty">
-          <div class="empty-icon"><i class="fa-solid fa-user-slash fa-2x text-muted"></i></div>
+          <div class="empty-icon"><i class="fa-solid fa-user-slash fa-2x text-body-secondary"></i></div>
           <p class="empty-title"><?= gettext('Nobody is qualified for this position yet') ?></p>
           <p class="empty-subtitle text-body-secondary">
             <?= gettext('Grant the qualification on the ministry page, then assign them here.') ?>

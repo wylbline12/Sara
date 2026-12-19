@@ -119,7 +119,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         <h3 class="card-title"><i class="fa-solid fa-gavel me-2"></i><?= gettext('Donated Items') ?></h3>
         <span class="badge bg-primary ms-2"><?= count($itemList) ?></span>
         <?php if ($canEdit): ?>
-        <a href="<?= $sRootPath ?>/fundraiser/<?= $fundraiserId ?>/donated-items/editor" class="btn btn-sm btn-success ms-auto">
+        <a href="<?= $sRootPath ?>/fundraiser/<?= $fundraiserId ?>/donated-items/editor" class="btn btn-sm btn-primary ms-auto">
           <i class="fa-solid fa-plus me-1"></i><?= gettext('Add Item') ?>
         </a>
         <?php endif; ?>
@@ -192,7 +192,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         <div class="empty py-3">
           <p class="empty-title text-body-secondary"><?= gettext('No donated items yet.') ?></p>
           <?php if ($canEdit): ?>
-          <a href="<?= $sRootPath ?>/fundraiser/<?= $fundraiserId ?>/donated-items/editor" class="btn btn-success btn-sm">
+          <a href="<?= $sRootPath ?>/fundraiser/<?= $fundraiserId ?>/donated-items/editor" class="btn btn-primary btn-sm">
             <i class="fa-solid fa-plus me-1"></i><?= gettext('Add Item') ?>
           </a>
           <?php endif; ?>

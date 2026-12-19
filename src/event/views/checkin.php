@@ -93,7 +93,6 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 <!-- Roster-Based Check-in (for group-linked events) -->
 <div id="rosterCheckin" class="d-none" data-event-id="<?= $eventId ?>">
     <div class="card">
-        <div class="card-status-top bg-primary"></div>
         <div class="card-header">
             <div class="d-flex justify-content-between align-items-center w-100">
                 <h3 class="card-title mb-0">
@@ -102,7 +101,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 </h3>
                 <div class="d-flex align-items-center gap-2">
                     <span class="badge bg-primary-lt text-primary" id="rosterStats"></span>
-                    <button type="button" class="btn btn-sm btn-success" id="checkinAllBtn">
+                    <button type="button" class="btn btn-sm btn-primary" id="checkinAllBtn">
                         <i class="fa-solid fa-check me-1"></i><?= gettext('Check In All') ?>
                     </button>
                     <button type="button" class="btn btn-sm btn-outline-secondary" id="checkoutAllBtn">
@@ -160,7 +159,6 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 <?php else: ?>
 <!-- Walk-in / Visitor Check-In (API-driven, no page reload) -->
 <div class="card" id="walkinCheckinCard">
-    <div class="card-status-top bg-primary"></div>
     <div class="card-header">
         <h3 class="card-title" id="walkinCardTitle"><?= gettext('Check In Person') ?></h3>
     </div>
@@ -196,7 +194,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
     </div>
     <div class="card-footer">
         <div class="d-flex gap-2">
-            <button type="button" class="btn btn-success" id="checkinBtn" tabindex="3">
+            <button type="button" class="btn btn-primary" id="checkinBtn" tabindex="3">
                 <i class="fa-solid fa-check me-1"></i><?= gettext('Check In') ?>
             </button>
             <button type="button" class="btn btn-outline-secondary" id="clearBtn" tabindex="4">

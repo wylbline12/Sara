@@ -118,7 +118,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
             <?php } ?>
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= gettext('Cancel') ?></button>
+            <button type="button" class="btn btn-ghost-secondary" data-bs-dismiss="modal"><?= gettext('Cancel') ?></button>
             <button type="button" class="btn btn-primary" id="submitIssue">
               <i class="fa-brands fa-github me-1"></i><?= gettext('Open GitHub Issue') ?>
             </button>

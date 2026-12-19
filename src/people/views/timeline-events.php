@@ -37,7 +37,7 @@ if (empty($timeline)) { ?>
     ?>
     <?php if ($timelineScope !== 'notes') : ?>
     <div class="timeline-filters d-flex flex-wrap align-items-center gap-2 mt-3 mb-1" role="group" aria-label="<?= gettext('Timeline filters') ?>">
-        <span class="text-muted small me-1"><i class="fa-solid fa-filter me-1"></i><?= gettext('Show') ?>:</span>
+        <span class="text-body-secondary small me-1"><i class="fa-solid fa-filter me-1"></i><?= gettext('Show') ?>:</span>
         <?php if ($timelineScope === 'all') : ?>
         <button type="button" class="btn btn-sm btn-primary timeline-filter-chip active" data-filter="notes">
             <i class="fa-solid fa-note-sticky me-1"></i><?= gettext('Notes') ?>
@@ -93,7 +93,7 @@ if (empty($timeline)) { ?>
                         <?php if ($item['slim']) { ?>
                             <div class="d-flex align-items-center justify-content-between gap-2">
                                 <span class="text-secondary small"><?= $item['text'] ?> <?= InputUtils::escapeHTML(gettext($item['header'])) ?></span>
-                                <small class="text-muted flex-shrink-0"><?= InputUtils::escapeHTML((string) $item['datetime']) ?></small>
+                                <small class="text-body-secondary flex-shrink-0"><?= InputUtils::escapeHTML((string) $item['datetime']) ?></small>
                             </div>
                             <?php if (($item['category'] ?? '') === 'email') : ?>
                                 <div class="text-secondary small mt-1">
@@ -125,7 +125,7 @@ if (empty($timeline)) { ?>
                                     <?php if (!empty($item['isPrivate'])) { ?>
                                         <span class="badge bg-warning-lt text-warning"><?= gettext('Private') ?></span>
                                     <?php } ?>
-                                    <small class="text-muted"><?= InputUtils::escapeHTML((string) $item['datetime']) ?></small>
+                                    <small class="text-body-secondary"><?= InputUtils::escapeHTML((string) $item['datetime']) ?></small>
                                 </div>
                             </div>
                             <?php if (!empty($item['text'])) { ?>

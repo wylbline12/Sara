@@ -82,7 +82,7 @@ $error = $_GET['error'] ?? '';
             <button type="submit" name="SubmitClassAttendance" class="btn btn-primary">
                 <i class="fa-solid fa-clipboard-check me-1"></i><?= gettext('Create Attendance Sheet') ?>
             </button>
-            <a href="<?= $sRootPath ?>/groups/sundayschool/dashboard" class="btn btn-secondary"><?= gettext('Cancel') ?></a>
+            <a href="<?= $sRootPath ?>/groups/sundayschool/dashboard" class="btn btn-ghost-secondary"><?= gettext('Cancel') ?></a>
         </div>
     </div>
 </form>

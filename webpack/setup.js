@@ -225,7 +225,7 @@ window.moment = moment;
     const cell = $("<td>").addClass(statusInfo.class);
     cell.html(statusInfo.html);
     if (message) {
-      cell.append($("<div>").addClass("mt-2 text-muted small").text(message));
+      cell.append($("<div>").addClass("mt-2 text-body-secondary small").text(message));
     }
 
     return cell;
@@ -332,7 +332,7 @@ window.moment = moment;
     const $rows = $(`${config.table} tr`);
     const $status = $(config.status);
     if ($rows.length === 0) {
-      $status.html('<i class="fa-solid fa-spinner fa-spin text-muted"></i>');
+      $status.html('<i class="fa-solid fa-spinner fa-spin text-body-secondary"></i>');
       return;
     }
 
@@ -352,7 +352,7 @@ window.moment = moment;
     });
 
     if (anyPending) {
-      $status.html('<i class="fa-solid fa-spinner fa-spin text-muted"></i>');
+      $status.html('<i class="fa-solid fa-spinner fa-spin text-body-secondary"></i>');
       toggleCollapse(group, "show");
     } else if (allPassed && anyWarning) {
       $status.html('<i class="fa-solid fa-exclamation-triangle text-warning"></i>');
@@ -454,7 +454,7 @@ window.moment = moment;
     Object.keys(GROUP_CONFIG).forEach((key) => {
       const config = GROUP_CONFIG[key];
       $(config.table).empty();
-      $(config.status).html('<i class="fa-solid fa-spinner fa-spin text-muted"></i>');
+      $(config.status).html('<i class="fa-solid fa-spinner fa-spin text-body-secondary"></i>');
     });
 
     $.ajax({

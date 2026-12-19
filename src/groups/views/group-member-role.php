@@ -41,9 +41,9 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         <div class="mb-3">
             <input type="submit" class="btn btn-primary" name="Submit" value="<?= gettext('Update') ?>">
             <?php if ($sReturn === 'group'): ?>
-                <a href="<?= $sRootPath ?>/groups/view/<?= $iGroupID ?>" class="btn btn-secondary ms-2"><?= gettext('Cancel') ?></a>
+                <a href="<?= $sRootPath ?>/groups/view/<?= $iGroupID ?>" class="btn btn-ghost-secondary ms-2"><?= gettext('Cancel') ?></a>
             <?php else: ?>
-                <a href="<?= Person::getViewURIForId($iPersonID) ?>" class="btn btn-secondary ms-2"><?= gettext('Cancel') ?></a>
+                <a href="<?= Person::getViewURIForId($iPersonID) ?>" class="btn btn-ghost-secondary ms-2"><?= gettext('Cancel') ?></a>
             <?php endif; ?>
         </div>
 

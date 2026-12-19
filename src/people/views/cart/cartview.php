@@ -21,22 +21,22 @@ $ListTitleText = gettext('Your cart contains') . ' ' . count($cartPeople) . ' ' 
         <a id="emptyCartToGroup" class="btn btn-outline-primary" title="<?= gettext('Add all cart items to a group') ?>"><i class="fa-solid fa-users me-2"></i><?= gettext('To Group') ?></a>
       <?php }
       if (AuthenticationManager::getCurrentUser()->isAddRecordsEnabled()) { ?>
-        <a href="<?= SystemURLs::getRootPath() ?>/people/cart/to-family" class="btn btn-outline-success" title="<?= gettext('Add cart items to a family') ?>"><i class="fa-solid fa-people-roof me-2"></i><?= gettext('To Family') ?></a>
+        <a href="<?= SystemURLs::getRootPath() ?>/people/cart/to-family" class="btn btn-outline-secondary" title="<?= gettext('Add cart items to a family') ?>"><i class="fa-solid fa-people-roof me-2"></i><?= gettext('To Family') ?></a>
       <?php } ?>
-      <a href="<?= SystemURLs::getRootPath() ?>/event/cart-to-event" class="btn btn-outline-info" title="<?= gettext('Check in to an event') ?>"><i class="fa-solid fa-ticket me-2"></i><?= gettext('Check In') ?></a>
-      <a href="<?= SystemURLs::getRootPath() ?>/people/map?groupId=0" class="btn btn-outline-info" title="<?= gettext('Map cart items') ?>"><i class="fa-solid fa-map-marker me-2"></i><?= gettext('Map') ?></a>
+      <a href="<?= SystemURLs::getRootPath() ?>/event/cart-to-event" class="btn btn-outline-secondary" title="<?= gettext('Check in to an event') ?>"><i class="fa-solid fa-ticket me-2"></i><?= gettext('Check In') ?></a>
+      <a href="<?= SystemURLs::getRootPath() ?>/people/map?groupId=0" class="btn btn-outline-secondary" title="<?= gettext('Map cart items') ?>"><i class="fa-solid fa-map-marker me-2"></i><?= gettext('Map') ?></a>
       <a href="<?= SystemURLs::getRootPath() ?>/people/labels/name-tags?labeltype=74536&labelfont=Times&labelfontsize=36" class="btn btn-outline-secondary" title="<?= gettext('Print name tags') ?>"><i class="fa-solid fa-file-pdf me-2"></i><?= gettext('Tags') ?></a>
       <button type="button" id="cartLabels" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#labelsModal" title="<?= gettext('Generate mailing labels') ?>"><i class="fa-solid fa-tags me-2"></i><?= gettext('Labels') ?></button>
     </div>
     <?php if (AuthenticationManager::getCurrentUser()->isEmailEnabled()) { ?>
-      <button type="button" class="btn btn-outline-info"
+      <button type="button" class="btn btn-outline-secondary"
               data-email-composer
               data-email-endpoint="cart/emails"
               data-email-title="<?= InputUtils::escapeAttribute(gettext('Email Cart Members')) ?>">
         <i class="fa-solid fa-paper-plane me-2"></i><?= gettext('Email') ?>
       </button>
     <?php } ?>
-    <a href="<?= SystemURLs::getRootPath() ?>/people/reports/directory?cartdir=Cart+Directory" class="btn btn-outline-warning" title="<?= gettext('Generate phone directory') ?>">
+    <a href="<?= SystemURLs::getRootPath() ?>/people/reports/directory?cartdir=Cart+Directory" class="btn btn-outline-secondary" title="<?= gettext('Generate phone directory') ?>">
       <i class="fa-solid fa-book me-2"></i><?= gettext('Directory') ?>
     </a>
   </div>

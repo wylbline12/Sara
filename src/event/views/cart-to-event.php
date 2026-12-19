@@ -13,7 +13,6 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         <div class="col-lg-8">
             <!-- Cart Contents -->
             <div class="card mb-4">
-                <div class="card-status-top bg-primary"></div>
                 <div class="card-header">
                     <h3 class="card-title"><?= gettext('People in Cart') ?></h3>
                     <span class="badge bg-primary text-white ms-auto"><?= $cartCount ?></span>
@@ -47,7 +46,6 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
             <!-- Add to Event Form -->
             <div class="card">
-                <div class="card-status-top bg-green"></div>
                 <div class="card-header">
                     <h3 class="card-title"><?= gettext('Check In to Event') ?></h3>
                 </div>

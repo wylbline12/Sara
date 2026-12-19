@@ -42,7 +42,7 @@ $_eventRowId = (int) $event['id'];
     <a href="<?= $sRootPath ?>/event/checkin/<?= $_eventRowId ?>" class="btn btn-sm btn-ghost-secondary" title="<?= gettext('Manage Check-ins') ?>">
       <i class="fa-solid fa-clipboard-check me-1"></i>
       <?php if ($event['attendee_count'] > 0): ?>
-        <span class="badge bg-primary text-white"><?= $event['attendee_count'] ?></span>
+        <span class="badge bg-primary-lt text-primary"><?= $event['attendee_count'] ?></span>
       <?php else: ?>
         <span class="text-body-secondary">0</span>
       <?php endif; ?>

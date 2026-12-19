@@ -8,7 +8,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 ?>
 
 <!-- Dashboard Stat Cards -->
-<div class="row row-cards mb-4 g-2" id="kioskStats">
+<div class="row row-cards mb-4 g-2 sara-painel-numeros" id="kioskStats">
     <div class="col-6 col-md-3">
         <div class="card card-sm">
             <div class="card-body">
@@ -369,7 +369,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
       var kioskCell = assignedKiosk
         ? '<span class="d-flex align-items-center"><i class="fa-solid fa-desktop text-secondary me-2"></i>' + window.CRM.escapeHtml(assignedKiosk.Name) + '</span>'
-        : '<span class="badge bg-warning text-dark">' + i18next.t('Not assigned') + '</span>';
+        : '<span class="badge bg-warning-lt text-warning">' + i18next.t('Not assigned') + '</span>';
 
       var groupNames = event.Groups.map(function(g) { return window.CRM.escapeHtml(g.Name); }).join(', ');
       var dateStr = moment(event.Start).format('ddd MMM D, h:mm A') + '–' + moment(event.End).format('h:mm A');
@@ -447,7 +447,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
           render: function(data, type, full, meta) {
             var isOnline = full.LastHeartbeat && moment().diff(moment(full.LastHeartbeat), 'minutes') < 5;
             if (!full.Accepted) {
-              return '<span class="badge bg-warning text-dark">' + i18next.t('Pending') + '</span>';
+              return '<span class="badge bg-warning-lt text-warning">' + i18next.t('Pending') + '</span>';
             }
             if (isOnline) {
               return '<span class="badge bg-success-lt text-success">' + i18next.t('Online') + '</span>';

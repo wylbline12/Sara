@@ -68,7 +68,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                             <button type="submit" class="btn btn-primary">
                                 <?= gettext('Next') ?> <i class="fa-solid fa-arrow-right ms-1"></i>
                             </button>
-                            <a href="<?= $sRootPath ?>/groups/dashboard" class="btn btn-secondary">
+                            <a href="<?= $sRootPath ?>/groups/dashboard" class="btn btn-ghost-secondary">
                                 <?= gettext('Cancel') ?>
                             </a>
                         </div>
@@ -153,7 +153,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                             <button type="submit" class="btn btn-primary" id="CreateReportBtn">
                                 <i class="fa-solid fa-file-pdf me-1"></i> <?= gettext('Create Report') ?>
                             </button>
-                            <a href="<?= $sRootPath ?>/groups/reports" class="btn btn-secondary">
+                            <a href="<?= $sRootPath ?>/groups/reports" class="btn btn-ghost-secondary">
                                 <?= gettext('Back') ?>
                             </a>
                         </div>
