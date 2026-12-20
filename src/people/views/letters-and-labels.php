@@ -53,7 +53,7 @@ require SystemURLs::getDocumentRoot() . '/Include/ReportPresets.php';
     </div>
     <div class="card-footer d-flex flex-wrap gap-2">
       <button type="submit" class="btn btn-primary"><i class="fa-solid fa-file-pdf me-2"></i><?= gettext('Newsletter labels') ?></button>
-      <button type="submit" class="btn btn-secondary" formaction="<?= InputUtils::escapeAttribute($sRootPath . '/people/labels/confirm') ?>"><i class="fa-solid fa-file-pdf me-2"></i><?= gettext('Confirm data labels') ?></button>
+      <button type="submit" class="btn btn-outline-secondary" formaction="<?= InputUtils::escapeAttribute($sRootPath . '/people/labels/confirm') ?>"><i class="fa-solid fa-file-pdf me-2"></i><?= gettext('Confirm data labels') ?></button>
       <a class="btn btn-link ms-auto" href="<?= InputUtils::escapeAttribute($sRootPath . '/people/dashboard') ?>"><?= gettext('Cancel') ?></a>
     </div>
   </form>

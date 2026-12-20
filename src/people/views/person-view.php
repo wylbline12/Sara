@@ -91,7 +91,7 @@ if ($person->isMale()) {
                     </span>
                     <?php endif; ?>
                     <?php if ($person->isDeceased()) : ?>
-                    <span class="badge bg-secondary text-white">
+                    <span class="badge bg-secondary-lt">
                         <i class="fa-solid fa-cross me-1"></i><?= gettext('Deceased') ?>
                         <?php if ($person->getDateDeceased()) : ?>
                             &middot; <?= InputUtils::escapeHTML($person->getDateDeceased()->format(SystemConfig::getValue('sDateFormatLong') ?: 'Y-m-d')) ?>
@@ -699,7 +699,7 @@ if ($person->isMale()) {
                     <div class="tab-pane" id="volunteer">
                         <?php if ($volunteerEmpty) : ?>
                             <div class="empty" id="person-volunteer-empty">
-                                <div class="empty-icon"><i class="fa-solid fa-handshake-angle fa-2x text-muted"></i></div>
+                                <div class="empty-icon"><i class="fa-solid fa-handshake-angle fa-2x text-body-secondary"></i></div>
                                 <p class="empty-title"><?= gettext('Not volunteering yet') ?></p>
                                 <p class="empty-subtitle text-body-secondary">
                                     <?= gettext('Once this person is qualified for a position they appear here, along with the dates they are scheduled to serve.') ?>
@@ -804,23 +804,23 @@ if ($person->isMale()) {
             <span id="person-ytd-total-badge" class="badge bg-green-lt text-green mb-2 d-none"></span>
             <div>
                 <div id="person-family-change"></div>
-                <div id="giving-history-loading" class="text-muted">
+                <div id="giving-history-loading" class="text-body-secondary">
                     <i class="fa-solid fa-spinner fa-spin me-1"></i> <?= gettext("Loading...") ?>
                 </div>
                 <div id="giving-history-content" class="d-none">
                     <ul class="list-unstyled mb-3">
                         <li class="mb-2">
-                            <i class="fa-solid fa-calendar-check me-2 text-muted icon-fixed-width"></i>
+                            <i class="fa-solid fa-calendar-check me-2 text-body-secondary icon-fixed-width"></i>
                             <strong><?= gettext("YTD Paid") ?>:</strong> <span id="person-giving-ytd" class="text-success fw-bold">—</span>
                         </li>
                         <?php if (!empty($fam_ID)) : ?>
                         <li class="mb-2">
-                            <i class="fa-solid fa-people-roof me-2 text-muted icon-fixed-width"></i>
+                            <i class="fa-solid fa-people-roof me-2 text-body-secondary icon-fixed-width"></i>
                             <strong><?= gettext("Household YTD Paid") ?>:</strong> <span id="household-giving-ytd">—</span>
                         </li>
                         <?php endif; ?>
                         <li class="mb-2" id="person-last-gift-row">
-                            <i class="fa-solid fa-hand-holding-dollar me-2 text-muted icon-fixed-width"></i>
+                            <i class="fa-solid fa-hand-holding-dollar me-2 text-body-secondary icon-fixed-width"></i>
                             <strong><?= gettext("Last Gift") ?>:</strong> <span id="person-last-gift">—</span>
                         </li>
                     </ul>
@@ -834,7 +834,7 @@ if ($person->isMale()) {
                     </a>
                     <?php endif; ?>
                 </div>
-                <div id="giving-history-empty" class="d-none text-muted">
+                <div id="giving-history-empty" class="d-none text-body-secondary">
                     <i class="fa-solid fa-circle-info me-1"></i> <?= gettext("No giving history found.") ?>
                 </div>
             </div>
@@ -873,7 +873,7 @@ if ($person->isMale()) {
                     </div>
 
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= gettext("Cancel") ?></button>
+                        <button type="button" class="btn btn-ghost-secondary" data-bs-dismiss="modal"><?= gettext("Cancel") ?></button>
                         <button class="btn btn-danger danger" id="deletePhoto"><?= gettext("Delete") ?></button>
                     </div>
                 </div>

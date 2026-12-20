@@ -543,7 +543,7 @@ function renderNoMembersMessage(): string {
     '<div class="kiosk-status-icon text-warning">' +
     '<i class="fa-solid fa-users-slash"></i>' +
     "</div>" +
-    '<p class="text-muted">' +
+    '<p class="text-body-secondary">' +
     i18next.t("This kiosk is assigned to an event, but no members are available for check-in.") +
     "</p>" +
     '<div class="kiosk-instructions">' +
@@ -589,11 +589,11 @@ function renderErrorMessage(message: string, statusCode?: number): string {
     '<div class="kiosk-status-icon text-danger">' +
     '<i class="fa-solid fa-triangle-exclamation"></i>' +
     "</div>" +
-    '<p class="text-muted">' +
+    '<p class="text-body-secondary">' +
     escapeHtml(message) +
     "</p>" +
     (statusCode
-      ? `<p class="small text-muted">${i18next.t("HTTP Status: {{status}}", { status: String(statusCode), interpolation: { escapeValue: true } })}</p>`
+      ? `<p class="small text-body-secondary">${i18next.t("HTTP Status: {{status}}", { status: String(statusCode), interpolation: { escapeValue: true } })}</p>`
       : "") +
     '<div class="kiosk-instructions">' +
     '<h5><i class="fa-solid fa-lightbulb me-2"></i>' +
@@ -738,7 +738,7 @@ function heartbeat(): void {
             "fa-circle-check",
             i18next.t("Kiosk Ready"),
             data.Name,
-            `<p class='text-muted mb-0'>${i18next.t("This kiosk is accepted but has no active event assignment.")}</p>` +
+            `<p class='text-body-secondary mb-0'>${i18next.t("This kiosk is accepted but has no active event assignment.")}</p>` +
               "<div class='kiosk-instructions'>" +
               `<h5><i class='fa-solid fa-circle-info'></i> ${i18next.t("Next Steps")}</h5>` +
               "<ol>" +
@@ -758,7 +758,7 @@ function heartbeat(): void {
           "fa-hourglass-half",
           i18next.t("Awaiting Acceptance"),
           data.Name,
-          `<p class='text-muted'>${i18next.t("This kiosk has registered but needs to be accepted by an administrator before it can be used.")}</p>` +
+          `<p class='text-body-secondary'>${i18next.t("This kiosk has registered but needs to be accepted by an administrator before it can be used.")}</p>` +
             "<div class='kiosk-instructions'>" +
             `<h5><i class='fa-solid fa-circle-info'></i> ${i18next.t("How to Accept This Kiosk")}</h5>` +
             "<ol>" +
@@ -797,7 +797,7 @@ function renderCountdown(eventStart: moment.Moment, eventTitle: string, kioskNam
     '<div class="kiosk-name mb-2"><i class="fa-solid fa-tablet-screen-button me-2"></i>' +
     escapeHtml(kioskName) +
     "</div>" +
-    '<p class="text-muted mb-3">' +
+    '<p class="text-body-secondary mb-3">' +
     tHtml("Check-in for {{title}} will begin at", { title: strong(eventTitle) }) +
     ":</p>" +
     '<h4 class="text-primary mb-4">' +
@@ -806,30 +806,30 @@ function renderCountdown(eventStart: moment.Moment, eventTitle: string, kioskNam
     '<div class="row justify-content-center mb-4">' +
     '<div class="col-auto text-center px-3">' +
     '<div id="countdown-days" class="kiosk-countdown text-dark">00</div>' +
-    '<small class="text-muted">' +
+    '<small class="text-body-secondary">' +
     i18next.t("Days") +
     "</small>" +
     "</div>" +
     '<div class="col-auto text-center px-3">' +
     '<div id="countdown-hours" class="kiosk-countdown text-dark">00</div>' +
-    '<small class="text-muted">' +
+    '<small class="text-body-secondary">' +
     i18next.t("Hours") +
     "</small>" +
     "</div>" +
     '<div class="col-auto text-center px-3">' +
     '<div id="countdown-minutes" class="kiosk-countdown text-dark">00</div>' +
-    '<small class="text-muted">' +
+    '<small class="text-body-secondary">' +
     i18next.t("Minutes") +
     "</small>" +
     "</div>" +
     '<div class="col-auto text-center px-3">' +
     '<div id="countdown-seconds" class="kiosk-countdown text-primary">00</div>' +
-    '<small class="text-muted">' +
+    '<small class="text-body-secondary">' +
     i18next.t("Seconds") +
     "</small>" +
     "</div>" +
     "</div>" +
-    '<p class="mb-0 text-muted"><small>' +
+    '<p class="mb-0 text-body-secondary"><small>' +
     i18next.t("This page will automatically refresh when check-in opens.") +
     "</small></p>" +
     "</div>" +
@@ -855,10 +855,10 @@ function renderEventEnded(eventTitle: string): string {
     '<div class="kiosk-status-icon text-success">' +
     '<i class="fa-solid fa-calendar-check"></i>' +
     "</div>" +
-    '<p class="text-muted mb-0">' +
+    '<p class="text-body-secondary mb-0">' +
     tHtml("Check-in for {{title}} has closed.", { title: strong(eventTitle) }) +
     "</p>" +
-    '<p class="text-muted">' +
+    '<p class="text-body-secondary">' +
     i18next.t("Thank you for attending!") +
     "</p>" +
     "</div>" +
@@ -1064,7 +1064,7 @@ function showCheckinByModal(personId: number, action: "checkin" | "checkout", pe
 
   // Show loading state
   $("#checkinByModalBody").html(
-    `<div class="text-center py-4"><i class="fa-solid fa-spinner fa-spin fa-2x text-primary"></i><p class="mt-2 text-muted">${i18next.t("Loading family members...")}</p></div>`,
+    `<div class="text-center py-4"><i class="fa-solid fa-spinner fa-spin fa-2x text-primary"></i><p class="mt-2 text-body-secondary">${i18next.t("Loading family members...")}</p></div>`,
   );
 
   // Track which child's family we are showing (needed for the guardian photo URL).

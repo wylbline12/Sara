@@ -16,7 +16,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             </ol>
         </nav>
         <div class="btn-group btn-group-sm ms-2">
-            <a href="https://login.mailchimp.com/" target="_blank" class="btn btn-outline-warning" title="<?= gettext('Open MailChimp') ?>">
+            <a href="https://login.mailchimp.com/" target="_blank" class="btn btn-outline-secondary" title="<?= gettext('Open MailChimp') ?>">
                 <i class="fa-brands fa-mailchimp fa-fw"></i><?= gettext('Open MailChimp') ?>
             </a>
             <a href="<?= SystemURLs::getRootPath() ?>/plugins/management/mailchimp" class="btn btn-outline-secondary" title="<?= gettext('Plugin Settings') ?>">
@@ -64,7 +64,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
     <?php endif; ?>
 
     <!-- Stats Overview -->
-    <div class="row">
+    <div class="row row-cards mb-3 g-2 sara-painel-numeros">
         <div class="col-lg-3 col-6">
             <div class="card card-sm">
                 <div class="card-body">
@@ -144,8 +144,8 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                         <h3 class="card-title">
                             <i class="fa-solid fa-list me-2"></i><?= htmlspecialchars($list['name'], ENT_QUOTES, 'UTF-8') ?>
                         </h3>
-                        <div class="card-tools ms-auto">
-                            <span class="badge bg-info"><?= number_format($list['stats']['member_count'] ?? 0) ?> <?= gettext('subscribers') ?></span>
+                        <div class="card-actions ms-auto">
+                            <span class="badge bg-info-lt text-info"><?= number_format($list['stats']['member_count'] ?? 0) ?> <?= gettext('subscribers') ?></span>
                         </div>
                     </div>
                     <div class="card-body p-0">
@@ -195,7 +195,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                             <a href="<?= SystemURLs::getRootPath() ?>/plugins/mailchimp/list/<?= $list['id'] ?>/unsubscribed" class="btn btn-outline-primary flex-fill">
                                 <i class="fa-solid fa-user-plus me-1"></i><?= gettext('Not Subscribed') ?>
                             </a>
-                            <a href="<?= SystemURLs::getRootPath() ?>/plugins/mailchimp/list/<?= $list['id'] ?>/missing" class="btn btn-outline-warning flex-fill">
+                            <a href="<?= SystemURLs::getRootPath() ?>/plugins/mailchimp/list/<?= $list['id'] ?>/missing" class="btn btn-outline-secondary flex-fill">
                                 <i class="fa-solid fa-user-slash me-1"></i><?= gettext('Not in CRM') ?>
                             </a>
                         </div>
@@ -225,7 +225,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
     <!-- Not Configured -->
     <div class="row">
         <div class="col-12">
-            <div class="callout callout-warning">
+            <div class="alert alert-warning">
                 <h5><i class="fa-solid fa-triangle-exclamation me-2"></i><?= gettext('MailChimp is not configured') ?></h5>
                 <p><?= gettext('Please configure your MailChimp API key to use this integration.') ?></p>
                 <a href="<?= SystemURLs::getRootPath() ?>/plugins/management/mailchimp" class="btn btn-warning">

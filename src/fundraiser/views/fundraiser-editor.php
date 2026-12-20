@@ -89,7 +89,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
       <div class="d-flex gap-2">
         <input type="submit" class="btn btn-primary" value="<?= gettext('Save') ?>" name="FundRaiserSubmit">
-        <a class="btn btn-secondary" href="<?= InputUtils::escapeAttribute($sRootPath) ?>/fundraiser/"><?= gettext('Cancel') ?></a>
+        <a class="btn btn-ghost-secondary" href="<?= InputUtils::escapeAttribute($sRootPath) ?>/fundraiser/"><?= gettext('Cancel') ?></a>
       </div>
 
     </form>
@@ -103,11 +103,11 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
       <a href="<?= $sRootPath ?>/fundraiser/view/<?= $fundraiserId ?>" class="btn btn-outline-secondary">
         <i class="fa-solid fa-eye me-1"></i><?= gettext('View') ?>
       </a>
-      <a href="<?= $sRootPath ?>/fundraiser/<?= $fundraiserId ?>/donated-items/editor" class="btn btn-success">
+      <a href="<?= $sRootPath ?>/fundraiser/<?= $fundraiserId ?>/donated-items/editor" class="btn btn-primary">
         <i class="fa-solid fa-plus me-1"></i><?= gettext('Add Donated Item') ?>
       </a>
       <div class="dropdown">
-        <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
+        <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
           <i class="fa-solid fa-file-text me-1"></i><?= gettext('Reports') ?>
         </button>
         <div class="dropdown-menu">
@@ -128,7 +128,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
           <?php endif; ?>
         </div>
       </div>
-      <a href="<?= $sRootPath ?>/fundraiser/<?= $fundraiserId ?>/batch-winner" class="btn btn-secondary">
+      <a href="<?= $sRootPath ?>/fundraiser/<?= $fundraiserId ?>/batch-winner" class="btn btn-outline-secondary">
         <i class="fa-solid fa-trophy me-1"></i><?= gettext('Batch Winner Entry') ?>
       </a>
     </div>
@@ -173,7 +173,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             ?>
             <tr>
               <td><?= InputUtils::escapeHTML($itemName) ?></td>
-              <td><?= $item->getMultibuy() ? '<span class="badge bg-info">X</span>' : '' ?></td>
+              <td><?= $item->getMultibuy() ? '<span class="badge bg-info-lt text-info">X</span>' : '' ?></td>
               <td><?= InputUtils::escapeHTML($donorFirstName) . ' ' . InputUtils::escapeHTML($donorLastName) ?></td>
               <td>
                 <?php if ($item->getMultibuy()): ?>

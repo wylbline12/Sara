@@ -7,11 +7,10 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 ?>
 
 <?php if (!$bEmailEnabled): ?>
-<div class="card border-warning">
-    <div class="card-header bg-warning-lt">
-        <h3 class="card-title text-warning"><i class="fa-solid fa-triangle-exclamation me-2"></i><?= gettext('Email is disabled') ?></h3>
-    </div>
-    <div class="card-body">
+<div class="alert alert-warning d-flex align-items-start" role="alert">
+    <i class="fa-solid fa-triangle-exclamation me-2 mt-1" aria-hidden="true"></i>
+    <div>
+        <h3 class="alert-heading h4 mb-1"><?= gettext('Email is disabled') ?></h3>
         <p class="mb-2"><?= gettext('Email functionality is currently disabled. The following features will not work until email is enabled') ?>:</p>
         <ul class="mb-2">
             <li><?= gettext('Password reset emails — users cannot recover their accounts') ?></li>

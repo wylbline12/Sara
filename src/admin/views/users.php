@@ -110,8 +110,8 @@ $bEmailEnabled = SystemConfig::isEmailEnabled();
 <div class="card">
     <div class="card-header d-flex align-items-center">
         <h3 class="card-title"><i class="fa-solid fa-list me-2"></i><?= gettext('Users') ?></h3>
-        <div class="card-tools ms-auto">
-            <span class="badge bg-info text-white"><?= $userStats['total'] ?> <?= gettext('total') ?></span>
+        <div class="card-actions ms-auto">
+            <span class="badge bg-info-lt text-info"><?= $userStats['total'] ?> <?= gettext('total') ?></span>
         </div>
     </div>
     <div class="card-body border-bottom py-2 text-body-secondary small">

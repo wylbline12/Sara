@@ -49,7 +49,7 @@ $fundraiserTableTitle = $filterStatus !== ''
 ?>
 
 <!-- ==================== STAT WIDGETS ==================== -->
-<div class="row mb-3">
+<div class="row row-cards mb-3 g-2 sara-painel-numeros">
   <div class="col-6 col-lg-3">
     <div class="card card-sm">
       <div class="card-body">
@@ -153,7 +153,7 @@ $fundraiserTableTitle = $filterStatus !== ''
         </div>
         <div class="col-auto">
           <input type="submit" class="btn btn-sm btn-primary" value="<?= gettext('Apply') ?>">
-          <a href="<?= $sRootPath ?>/fundraiser/" class="btn btn-sm btn-secondary ms-1"><?= gettext('Clear') ?></a>
+          <a href="<?= $sRootPath ?>/fundraiser/" class="btn btn-sm btn-ghost-secondary ms-1"><?= gettext('Clear') ?></a>
         </div>
       </div>
     </form>

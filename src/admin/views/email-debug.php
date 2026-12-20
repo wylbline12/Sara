@@ -21,11 +21,11 @@ $sendTestEmailForm = static function (string $label, string $icon, string $butto
         <div class="card-body">
             <div class="d-flex align-items-start">
                 <div class="flex-grow-1">
-                    <h4 class="mb-1"><i class="fa fa-triangle-exclamation text-warning me-2"></i><?= gettext('Cannot send test email') ?></h4>
+                    <h4 class="mb-1"><i class="fa-solid fa-triangle-exclamation text-warning me-2"></i><?= gettext('Cannot send test email') ?></h4>
                     <p class="mb-2"><?= InputUtils::escapeHTML($configError) ?></p>
                 </div>
                 <a href="<?= InputUtils::escapeAttribute($configErrorFixUrl ?? $emailDashboardUrl) ?>" class="btn btn-warning ms-3">
-                    <i class="fa fa-cog me-1"></i><?= gettext('Fix Settings') ?>
+                    <i class="fa-solid fa-cog me-1"></i><?= gettext('Fix Settings') ?>
                 </a>
             </div>
         </div>
@@ -35,7 +35,7 @@ $sendTestEmailForm = static function (string $label, string $icon, string $butto
         <div class="card-body">
             <div class="d-flex align-items-start">
                 <div class="flex-grow-1">
-                    <h4 class="mb-1"><i class="fa fa-paper-plane text-primary me-2"></i><?= gettext('Send a test email') ?></h4>
+                    <h4 class="mb-1"><i class="fa-solid fa-paper-plane text-primary me-2"></i><?= gettext('Send a test email') ?></h4>
                     <p class="text-body-secondary mb-0"><?= gettext('The test message goes to the church email address and shows the SMTP debug log here.') ?></p>
                 </div>
                 <?= $sendTestEmailForm(gettext('Send Test Email'), 'fa-paper-plane', 'btn-primary') ?>
@@ -49,14 +49,14 @@ $sendTestEmailForm = static function (string $label, string $icon, string $butto
         <div class="card-body">
             <div class="d-flex align-items-start">
                 <div class="flex-grow-1">
-                    <h4 class="mb-1"><i class="fa fa-circle-check text-success me-2"></i><?= gettext('Test email accepted by SMTP server') ?></h4>
+                    <h4 class="mb-1"><i class="fa-solid fa-circle-check text-success me-2"></i><?= gettext('Test email accepted by SMTP server') ?></h4>
                     <p class="text-body-secondary mb-2">
                         <?= gettext('Now check the recipient inbox to confirm delivery. Look for the subject') ?>:
                         <br>
                         <strong>&ldquo;<?= gettext('ChurchCRM Test Email') ?>&rdquo;</strong>
                     </p>
                     <p class="text-body-secondary small mb-0">
-                        <i class="fa fa-info-circle me-1"></i>
+                        <i class="fa-solid fa-info-circle me-1"></i>
                         <?= gettext('If the message doesn\'t arrive within a few minutes, check the spam/junk folder and the SMTP debug log below.') ?>
                     </p>
                 </div>
@@ -71,14 +71,14 @@ $sendTestEmailForm = static function (string $label, string $icon, string $butto
         <div class="card-body">
             <div class="d-flex align-items-start">
                 <div class="flex-grow-1">
-                    <h4 class="mb-1"><i class="fa fa-circle-xmark text-danger me-2"></i><?= gettext('Test email failed to send') ?></h4>
+                    <h4 class="mb-1"><i class="fa-solid fa-circle-xmark text-danger me-2"></i><?= gettext('Test email failed to send') ?></h4>
                     <?php if (!empty($sendResult['error'])): ?>
                         <p class="mb-2"><strong><?= gettext('Error') ?>:</strong> <?= InputUtils::escapeHTML((string) $sendResult['error']) ?></p>
                     <?php endif; ?>
                     <p class="text-body-secondary mb-0"><?= gettext('Review the SMTP debug log below for the handshake details, then adjust your settings.') ?></p>
                 </div>
                 <a href="<?= InputUtils::escapeAttribute($emailDashboardUrl) ?>" class="btn btn-danger ms-3">
-                    <i class="fa fa-cog me-1"></i><?= gettext('Update Settings') ?>
+                    <i class="fa-solid fa-cog me-1"></i><?= gettext('Update Settings') ?>
                 </a>
             </div>
         </div>
@@ -91,7 +91,7 @@ $sendTestEmailForm = static function (string $label, string $icon, string $butto
     <div class="col-12 col-lg-6">
         <div class="card">
             <div class="card-header">
-                <h4 class="mb-0"><i class="fa fa-paper-plane me-2"></i><?= gettext('Delivery') ?></h4>
+                <h4 class="mb-0"><i class="fa-solid fa-paper-plane me-2"></i><?= gettext('Delivery') ?></h4>
             </div>
             <div class="card-body">
                 <table class="table table-sm mb-0">
@@ -132,9 +132,9 @@ $sendTestEmailForm = static function (string $label, string $icon, string $butto
     <div class="col-12 col-lg-6">
         <div class="card">
             <div class="card-header d-flex align-items-center">
-                <h4 class="mb-0"><i class="fa fa-server me-2"></i><?= gettext('SMTP Configuration') ?></h4>
+                <h4 class="mb-0"><i class="fa-solid fa-server me-2"></i><?= gettext('SMTP Configuration') ?></h4>
                 <a href="<?= InputUtils::escapeAttribute($emailDashboardUrl) ?>" class="btn btn-sm btn-outline-secondary ms-auto">
-                    <i class="fa fa-pen me-1"></i><?= gettext('Edit') ?>
+                    <i class="fa-solid fa-pen me-1"></i><?= gettext('Edit') ?>
                 </a>
             </div>
             <div class="card-body">
@@ -179,9 +179,9 @@ $sendTestEmailForm = static function (string $label, string $icon, string $butto
     <div class="card-header p-0" id="headingSmtpDebug">
         <button type="button" class="btn btn-link w-100 text-start text-decoration-none text-reset p-3 m-0" data-bs-toggle="collapse" data-bs-target="#collapseSmtpDebug" aria-expanded="<?= $sendResult['success'] ? 'false' : 'true' ?>" aria-controls="collapseSmtpDebug">
             <span class="h4 mb-0 d-flex align-items-center">
-                <i class="fa fa-terminal me-2"></i><?= gettext('SMTP Debug Log') ?>
+                <i class="fa-solid fa-terminal me-2"></i><?= gettext('SMTP Debug Log') ?>
                 <small class="text-body-secondary ms-2"><?= gettext('PHPMailer SMTP session') ?></small>
-                <i class="fa fa-chevron-<?= $sendResult['success'] ? 'down' : 'up' ?> ms-auto"></i>
+                <i class="fa-solid fa-chevron-<?= $sendResult['success'] ? 'down' : 'up' ?> ms-auto"></i>
             </span>
         </button>
     </div>

@@ -20,7 +20,7 @@ require SystemURLs::getDocumentRoot() ."/Include/HeaderNotLoggedIn.php";
     <div class="register-logo">
       <a href="<?= SystemURLs::getRootPath() ?>/"><?= InputUtils::escapeHTML(ChurchMetaData::getChurchName()) ?></a>: <?= InputUtils::escapeHTML($calendarName) ?>
       <?php if ($churchTz) : ?>
-      <p class="text-muted small mb-0"><i class="fa-solid fa-clock me-1"></i><?= gettext('All times shown in') ?> <?= InputUtils::escapeHTML($churchTz) ?></p>
+      <p class="text-body-secondary small mb-0"><i class="fa-solid fa-clock me-1"></i><?= gettext('All times shown in') ?> <?= InputUtils::escapeHTML($churchTz) ?></p>
       <?php endif; ?>
     </div>
     <div class="row">

@@ -86,9 +86,9 @@ $hasAnyIssue = $integrityPassed === false
         <div class="d-flex flex-wrap align-items-center gap-2">
             <strong id="debug-status-banner-headline" class="me-2">
                 <?php if ($hasAnyIssue): ?>
-                    <i class="fa fa-triangle-exclamation text-warning me-1"></i><?= gettext('Issues detected') ?>
+                    <i class="fa-solid fa-triangle-exclamation text-warning me-1"></i><?= gettext('Issues detected') ?>
                 <?php else: ?>
-                    <i class="fa fa-circle-check text-success me-1"></i><?= gettext('All checks passing') ?>
+                    <i class="fa-solid fa-circle-check text-success me-1"></i><?= gettext('All checks passing') ?>
                 <?php endif; ?>
             </strong>
             <?php foreach ($statusChips as $chip):
@@ -189,25 +189,25 @@ $prereqRow = static function ($prerequisite) use ($appPrereqs): void {
         <div class="card h-100 admin-scroll-anchor" id="debug-integrity">
             <?php if ($integrityTone !== 'success') { ?><div class="card-status-top bg-<?= $integrityTone ?>"></div><?php } ?>
             <div class="card-header">
-                <h4 class="card-title"><i class="fa fa-shield-halved me-2"></i><?= gettext('Application Integrity') ?></h4>
+                <h4 class="card-title"><i class="fa-solid fa-shield-halved me-2"></i><?= gettext('Application Integrity') ?></h4>
             </div>
             <div class="card-body">
                 <?php if ($integrityPassed): ?>
-                    <p class="mb-1"><i class="fa fa-circle-check text-success me-2"></i><?= gettext('All system files have passed integrity validation.') ?></p>
+                    <p class="mb-1"><i class="fa-solid fa-circle-check text-success me-2"></i><?= gettext('All system files have passed integrity validation.') ?></p>
                     <p class="text-body-secondary small mb-0"><?= gettext('File signatures match the official release.') ?></p>
                 <?php else: ?>
-                    <p class="mb-1"><i class="fa fa-triangle-exclamation text-warning me-2"></i><?= sprintf(gettext('%d files have failed integrity validation.'), $failingCount) ?></p>
+                    <p class="mb-1"><i class="fa-solid fa-triangle-exclamation text-warning me-2"></i><?= sprintf(gettext('%d files have failed integrity validation.'), $failingCount) ?></p>
                     <p class="text-body-secondary small"><?= gettext('Files may be modified or missing. Consider re-deploying from an official release.') ?></p>
                     <a href="<?= SystemURLs::getRootPath() ?>/admin/system/upgrade" class="btn btn-warning">
-                        <i class="fa fa-cloud-upload-alt me-2"></i><?= gettext('System Upgrade') ?>
+                        <i class="fa-solid fa-cloud-upload-alt me-2"></i><?= gettext('System Upgrade') ?>
                     </a>
                 <?php endif; ?>
                 <?php if ($orphanedCount > 0): ?>
                     <hr>
-                    <p class="mb-1"><i class="fa fa-triangle-exclamation text-danger me-2"></i><?= sprintf(gettext('%d orphaned files were detected on your server.'), $orphanedCount) ?></p>
+                    <p class="mb-1"><i class="fa-solid fa-triangle-exclamation text-danger me-2"></i><?= sprintf(gettext('%d orphaned files were detected on your server.'), $orphanedCount) ?></p>
                     <p class="text-body-secondary small"><?= gettext('These files are not part of the official release and may pose security risks.') ?></p>
                     <a href="<?= SystemURLs::getRootPath() ?>/admin/system/orphaned-files" class="btn btn-outline-danger">
-                        <i class="fa fa-trash me-2"></i><?= gettext('Manage Orphaned Files') ?>
+                        <i class="fa-solid fa-trash me-2"></i><?= gettext('Manage Orphaned Files') ?>
                     </a>
                 <?php endif; ?>
             </div>
@@ -218,7 +218,7 @@ $prereqRow = static function ($prerequisite) use ($appPrereqs): void {
             <?php if ($prereqTone !== 'success') { ?><div class="card-status-top bg-<?= $prereqTone ?>"></div><?php } ?>
             <div class="card-header">
                 <h4 class="card-title">
-                    <i class="fa fa-list-check me-2"></i><?= gettext('Application Prerequisites') ?>
+                    <i class="fa-solid fa-list-check me-2"></i><?= gettext('Application Prerequisites') ?>
                     <?php if ($prereqFailingCount > 0): ?>
                         <span class="badge bg-warning-lt text-warning ms-2"><?= $prereqFailingCount ?></span>
                     <?php endif; ?>
@@ -231,7 +231,7 @@ $prereqRow = static function ($prerequisite) use ($appPrereqs): void {
                     </ul>
                 <?php endif; ?>
                 <details>
-                    <summary class="cursor-pointer"><i class="fa fa-circle-check text-success me-2"></i><?= sprintf(gettext('%d checks passed'), count($prereqPassed)) ?></summary>
+                    <summary class="cursor-pointer"><i class="fa-solid fa-circle-check text-success me-2"></i><?= sprintf(gettext('%d checks passed'), count($prereqPassed)) ?></summary>
                     <ul class="list-group list-group-flush mt-2 admin-scroll-300">
                         <?php array_map($prereqRow, $prereqPassed); ?>
                     </ul>
@@ -243,9 +243,9 @@ $prereqRow = static function ($prerequisite) use ($appPrereqs): void {
         <div class="card h-100">
             <?php if (!$mailOk) { ?><div class="card-status-top bg-warning"></div><?php } ?>
             <div class="card-header">
-                <h4 class="card-title"><i class="fa fa-envelope me-2"></i><?= gettext('Email') ?></h4>
+                <h4 class="card-title"><i class="fa-solid fa-envelope me-2"></i><?= gettext('Email') ?></h4>
                 <a href="<?= SystemURLs::getRootPath() ?>/admin/email/debug" class="btn btn-sm <?= $mailOk ? 'btn-outline-secondary' : 'btn-warning' ?> ms-auto" title="<?= gettext('Open the email debug tester') ?>">
-                    <i class="fa fa-vial me-1"></i><?= gettext('Test') ?>
+                    <i class="fa-solid fa-vial me-1"></i><?= gettext('Test') ?>
                 </a>
             </div>
             <div class="card-body">
@@ -259,9 +259,9 @@ $prereqRow = static function ($prerequisite) use ($appPrereqs): void {
                             <td><?= gettext('Settings Valid') ?></td>
                             <td>
                                 <?php if ($mailOk): ?>
-                                    <span class="badge bg-success-lt text-success"><i class="fa fa-check me-1"></i><?= gettext('Yes') ?></span>
+                                    <span class="badge bg-success-lt text-success"><i class="fa-solid fa-check me-1"></i><?= gettext('Yes') ?></span>
                                 <?php else: ?>
-                                    <span class="badge bg-warning-lt text-warning"><i class="fa fa-triangle-exclamation me-1"></i><?= gettext('Incomplete') ?></span>
+                                    <span class="badge bg-warning-lt text-warning"><i class="fa-solid fa-triangle-exclamation me-1"></i><?= gettext('Incomplete') ?></span>
                                 <?php endif; ?>
                             </td>
                         </tr>
@@ -274,7 +274,7 @@ $prereqRow = static function ($prerequisite) use ($appPrereqs): void {
         <div class="card h-100 admin-scroll-anchor" id="debug-timezone">
             <?php if ($serverConfigMismatch) { ?><div class="card-status-top bg-warning"></div><?php } ?>
             <div class="card-header">
-                <h4 class="card-title"><i class="fa fa-clock me-2"></i><?= gettext('Timezone Information') ?></h4>
+                <h4 class="card-title"><i class="fa-solid fa-clock me-2"></i><?= gettext('Timezone Information') ?></h4>
             </div>
             <div class="card-body">
                 <table class="table table-sm debug-kv mb-3">
@@ -292,9 +292,9 @@ $prereqRow = static function ($prerequisite) use ($appPrereqs): void {
                             </td>
                             <td class="text-end">
                                 <?php if ($serverConfigMismatch): ?>
-                                    <span class="badge bg-warning-lt text-warning" title="<?= gettext('Does not match system config') ?>"><i class="fa fa-triangle-exclamation me-1"></i><?= gettext('Mismatch') ?></span>
+                                    <span class="badge bg-warning-lt text-warning" title="<?= gettext('Does not match system config') ?>"><i class="fa-solid fa-triangle-exclamation me-1"></i><?= gettext('Mismatch') ?></span>
                                 <?php elseif (!empty($configuredTimezone)): ?>
-                                    <span class="badge bg-success-lt text-success"><i class="fa fa-check"></i></span>
+                                    <span class="badge bg-success-lt text-success"><i class="fa-solid fa-check"></i></span>
                                 <?php else: ?>
                                     <span class="badge bg-secondary-lt"><?= gettext('Default') ?></span>
                                 <?php endif; ?>
@@ -320,7 +320,7 @@ $prereqRow = static function ($prerequisite) use ($appPrereqs): void {
 
 <div class="card mb-3 admin-scroll-anchor" id="debug-environment">
     <div class="card-header">
-        <h4 class="card-title"><i class="fa fa-server me-2"></i><?= gettext('Environment') ?></h4>
+        <h4 class="card-title"><i class="fa-solid fa-server me-2"></i><?= gettext('Environment') ?></h4>
     </div>
     <div class="card-body">
                 <ul class="nav nav-tabs" role="tablist">
@@ -435,13 +435,13 @@ $prereqRow = static function ($prerequisite) use ($appPrereqs): void {
                         ?>
                             <table class="table table-sm debug-kv mb-3">
                                 <tbody>
-                                    <tr><td><?= gettext('Status') ?></td><td><span class="badge bg-success-lt text-success"><i class="fa fa-check me-1"></i><?= gettext('Enabled') ?></span></td></tr>
+                                    <tr><td><?= gettext('Status') ?></td><td><span class="badge bg-success-lt text-success"><i class="fa-solid fa-check me-1"></i><?= gettext('Enabled') ?></span></td></tr>
                                     <tr><td><?= gettext('Hit Rate') ?></td><td><?= $hitRate ?>%</td></tr>
                                     <tr><td><?= gettext('Memory') ?></td><td><?= $fmtBytes($memUsed) ?> <span class="text-body-secondary">/ <?= $fmtBytes($memTotal) ?></span></td></tr>
                                 </tbody>
                             </table>
                         <?php else: ?>
-                            <p class="text-body-secondary mb-3"><i class="fa fa-info-circle me-1"></i><?= gettext('OPcache is not enabled. Enabling it is a low-risk way to speed up PHP page loads.') ?></p>
+                            <p class="text-body-secondary mb-3"><i class="fa-solid fa-info-circle me-1"></i><?= gettext('OPcache is not enabled. Enabling it is a low-risk way to speed up PHP page loads.') ?></p>
                         <?php endif; ?>
 
                     </div>
@@ -486,9 +486,9 @@ $prereqRow = static function ($prerequisite) use ($appPrereqs): void {
                                             </td>
                                             <td class="text-center align-middle">
                                                 <?php if ($locale['systemAvailable']): ?>
-                                                    <span class="badge bg-green-lt text-green"><i class="fa fa-check me-1"></i><?= gettext('Yes') ?></span>
+                                                    <span class="badge bg-green-lt text-green"><i class="fa-solid fa-check me-1"></i><?= gettext('Yes') ?></span>
                                                 <?php else: ?>
-                                                    <span class="badge bg-secondary-lt"><i class="fa fa-xmark me-1"></i><?= gettext('No') ?></span>
+                                                    <span class="badge bg-secondary-lt"><i class="fa-solid fa-xmark me-1"></i><?= gettext('No') ?></span>
                                                 <?php endif; ?>
                                             </td>
                                         </tr>

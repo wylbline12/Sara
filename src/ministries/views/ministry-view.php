@@ -169,28 +169,34 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         <span class="volunteer-error-text"></span>
         <button type="button" class="btn btn-sm btn-outline-danger ms-2 volunteer-retry"><?= gettext('Retry') ?></button>
       </div>
-      <div class="row g-3 d-none" id="overview-content">
-        <div class="col-12 col-md-4">
+      <div class="row row-cards g-2 d-none sara-painel-numeros" id="overview-content">
+        <div class="col-6 col-md-4">
           <div class="card card-sm">
-            <div class="card-body text-center">
-              <div class="h1 mb-0" id="overview-team-count">0</div>
-              <div class="text-body-secondary"><?= gettext('Teams') ?></div>
+            <div class="card-body">
+              <div class="row align-items-center">
+                <div class="col-auto"><span class="bg-primary text-white avatar rounded-circle"><i class="fa-solid fa-people-group icon"></i></span></div>
+                <div class="col"><div class="fw-medium" id="overview-team-count">0</div><div class="text-body-secondary"><?= gettext('Teams') ?></div></div>
+              </div>
             </div>
           </div>
         </div>
-        <div class="col-12 col-md-4">
+        <div class="col-6 col-md-4">
           <div class="card card-sm">
-            <div class="card-body text-center">
-              <div class="h1 mb-0" id="overview-volunteer-count">0</div>
-              <div class="text-body-secondary"><?= gettext('Volunteers') ?></div>
+            <div class="card-body">
+              <div class="row align-items-center">
+                <div class="col-auto"><span class="bg-azure text-white avatar rounded-circle"><i class="fa-solid fa-users icon"></i></span></div>
+                <div class="col"><div class="fw-medium" id="overview-volunteer-count">0</div><div class="text-body-secondary"><?= gettext('Volunteers') ?></div></div>
+              </div>
             </div>
           </div>
         </div>
-        <div class="col-12 col-md-4">
+        <div class="col-6 col-md-4">
           <div class="card card-sm">
-            <div class="card-body text-center">
-              <div class="h1 mb-0" id="overview-unfilled-count">0</div>
-              <div class="text-body-secondary"><?= gettext('Unfilled Positions') ?></div>
+            <div class="card-body">
+              <div class="row align-items-center">
+                <div class="col-auto"><span class="bg-orange text-white avatar rounded-circle"><i class="fa-solid fa-user-clock icon"></i></span></div>
+                <div class="col"><div class="fw-medium" id="overview-unfilled-count">0</div><div class="text-body-secondary"><?= gettext('Unfilled Positions') ?></div></div>
+              </div>
             </div>
           </div>
         </div>
@@ -227,7 +233,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             <button type="button" class="btn btn-sm btn-outline-danger ms-2 volunteer-retry"><?= gettext('Retry') ?></button>
           </div>
           <div class="empty d-none" id="teams-empty">
-            <div class="empty-icon"><i class="fa-solid fa-people-group fa-2x text-muted"></i></div>
+            <div class="empty-icon"><i class="fa-solid fa-people-group fa-2x text-body-secondary"></i></div>
             <p class="empty-title"><?= gettext('No teams yet') ?></p>
             <p class="empty-subtitle text-body-secondary">
               <?= gettext('Teams are the groups of people who serve in this ministry.') ?>
@@ -300,7 +306,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
           <div class="d-none" id="scopes-content">
             <div class="empty d-none" id="scopes-coordinators-empty">
-              <div class="empty-icon"><i class="fa-solid fa-user-tie fa-2x text-muted"></i></div>
+              <div class="empty-icon"><i class="fa-solid fa-user-tie fa-2x text-body-secondary"></i></div>
               <p class="empty-title"><?= gettext('No coordinators yet') ?></p>
               <p class="empty-subtitle text-body-secondary">
                 <?= gettext('A volunteer manager can run this ministry without a grant. Add a coordinator to let someone else run it without giving them every other ministry as well.') ?>
@@ -386,7 +392,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         <button type="button" class="btn btn-sm btn-outline-danger ms-2 volunteer-retry"><?= gettext('Retry') ?></button>
       </div>
       <div class="empty d-none" id="volunteers-empty">
-        <div class="empty-icon"><i class="fa-solid fa-user-check fa-2x text-muted"></i></div>
+        <div class="empty-icon"><i class="fa-solid fa-user-check fa-2x text-body-secondary"></i></div>
         <p class="empty-title"><?= gettext('Nothing to qualify yet') ?></p>
         <p class="empty-subtitle text-body-secondary">
           <?= gettext('Create at least one position for this team, then check who can serve where.') ?>
@@ -434,7 +440,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         <button type="button" class="btn btn-sm btn-outline-danger ms-2 volunteer-retry"><?= gettext('Retry') ?></button>
       </div>
       <div class="empty d-none" id="positions-empty">
-        <div class="empty-icon"><i class="fa-solid fa-list-check fa-2x text-muted"></i></div>
+        <div class="empty-icon"><i class="fa-solid fa-list-check fa-2x text-body-secondary"></i></div>
         <p class="empty-title"><?= gettext('No positions yet') ?></p>
         <p class="empty-subtitle text-body-secondary">
           <?= gettext('A position is a role someone serves in, such as Espresso or Song Leader.') ?>
@@ -486,7 +492,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         <button type="button" class="btn btn-sm btn-outline-danger ms-2 volunteer-retry"><?= gettext('Retry') ?></button>
       </div>
       <div class="empty d-none" id="schedules-empty">
-        <div class="empty-icon"><i class="fa-solid fa-repeat fa-2x text-muted"></i></div>
+        <div class="empty-icon"><i class="fa-solid fa-repeat fa-2x text-body-secondary"></i></div>
         <p class="empty-title"><?= gettext('No schedules yet') ?></p>
         <p class="empty-subtitle text-body-secondary">
           <?= gettext('A schedule says which calendar events a team staffs: a type of church service, a class\'s meetings, or this ministry\'s own events. Add one and generate its occurrences.') ?>
@@ -585,7 +591,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         <button type="button" class="btn btn-sm btn-outline-danger ms-2 volunteer-retry"><?= gettext('Retry') ?></button>
       </div>
       <div class="empty d-none" id="occurrences-empty">
-        <div class="empty-icon"><i class="fa-solid fa-calendar-days fa-2x text-muted"></i></div>
+        <div class="empty-icon"><i class="fa-solid fa-calendar-days fa-2x text-body-secondary"></i></div>
         <p class="empty-title"><?= gettext('Nothing scheduled yet') ?></p>
         <p class="empty-subtitle text-body-secondary">
           <?= gettext('Create a schedule and generate its occurrences, and the weeks to staff appear here.') ?>
@@ -643,7 +649,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         <button type="button" class="btn btn-sm btn-outline-danger ms-2 volunteer-retry"><?= gettext('Retry') ?></button>
       </div>
       <div class="empty d-none" id="ministry-events-empty">
-        <div class="empty-icon"><i class="fa-solid fa-calendar-check fa-2x text-muted"></i></div>
+        <div class="empty-icon"><i class="fa-solid fa-calendar-check fa-2x text-body-secondary"></i></div>
         <div id="ministry-events-empty-upcoming">
           <p class="empty-title"><?= gettext('No upcoming events') ?></p>
           <p class="empty-subtitle text-body-secondary">

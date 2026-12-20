@@ -20,7 +20,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
     <?php endif; ?>
 </div>
 
-<div class="row mb-3">
+<div class="row row-cards mb-3 g-2 sara-painel-numeros">
     <div class="col-12 col-md-4">
         <div class="card card-sm">
             <div class="card-body">
@@ -85,7 +85,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                     <?= gettext('Registrations awaiting review from your public registration form. Entries with no email or phone are flagged — verify contact info before following up.') ?>
                 </p>
                 <div id="bulkBar" class="d-none mb-3">
-                    <button type="button" id="approveSelected" class="btn btn-success" disabled>
+                    <button type="button" id="approveSelected" class="btn btn-primary" disabled>
                         <i class="fa-solid fa-check me-1"></i><?= gettext('Approve selected') ?> (<span id="selectedCount">0</span>)
                     </button>
                 </div>

@@ -167,14 +167,14 @@ function showViewContent(event, calendars, eventTypes, groups = []) {
 
   footer.innerHTML = `
     <button type="button" class="btn btn-ghost-danger" id="eventDeleteBtn">
-      <i class="fas fa-trash me-1"></i>${t("Delete")}</button>
+      <i class="fa-solid fa-trash me-1"></i>${t("Delete")}</button>
     <div class="d-flex gap-2">
       <button type="button" class="btn btn-secondary" id="eventCancelBtn">${t("Close")}</button>
       <a class="btn btn-outline-primary" id="eventCheckinBtn"
          href="${CRMRoot}/event/checkin/${event.Id}">
-        <i class="fas fa-clipboard-check me-1"></i>${t("Check-in")}</a>
+        <i class="fa-solid fa-clipboard-check me-1"></i>${t("Check-in")}</a>
       <button type="button" class="btn btn-primary" id="eventEditBtn">
-        <i class="fas fa-pencil me-1"></i>${t("Edit")}</button>
+        <i class="fa-solid fa-pencil me-1"></i>${t("Edit")}</button>
     </div>`;
   footer.className = "modal-footer d-flex justify-content-between";
 
@@ -212,11 +212,11 @@ function showEditContent(event, calendars, eventTypes, groups = []) {
 
   footer.innerHTML = `
     <button type="button" class="btn btn-ghost-danger" id="eventDeleteBtn">
-      <i class="fas fa-trash me-1"></i>${t("Delete")}</button>
+      <i class="fa-solid fa-trash me-1"></i>${t("Delete")}</button>
     <div class="d-flex gap-2">
       <button type="button" class="btn btn-secondary" id="eventCancelBtn">${t("Cancel")}</button>
       <button type="button" class="btn btn-primary" id="eventSaveBtn" disabled>
-        <i class="fas fa-save me-1"></i>${t("Save")}</button>
+        <i class="fa-solid fa-save me-1"></i>${t("Save")}</button>
     </div>`;
   footer.className = "modal-footer d-flex justify-content-between";
 
@@ -311,7 +311,7 @@ function showErrorContent(message) {
   const footer = modalEl.querySelector("#eventModalFooter");
 
   header.innerHTML = `
-    <h5 class="modal-title text-danger"><i class="fas fa-exclamation-triangle me-2"></i>${t("Error")}</h5>
+    <h5 class="modal-title text-danger"><i class="fa-solid fa-exclamation-triangle me-2"></i>${t("Error")}</h5>
     <button type="button" class="btn-close" id="eventCloseXBtn" aria-label="${t("Close")}"></button>`;
   header.className = "modal-header";
 

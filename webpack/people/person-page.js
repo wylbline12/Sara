@@ -114,7 +114,7 @@ function initMailchimp(page) {
         .catch(() => {
           document.querySelectorAll("#mailchimp td[data-loading='true']").forEach((cell) => {
             cell.removeAttribute("data-loading");
-            cell.innerHTML = `<span class="text-muted">${i18next.t("Unable to load")}</span>`;
+            cell.innerHTML = `<span class="text-body-secondary">${i18next.t("Unable to load")}</span>`;
           });
         });
     });

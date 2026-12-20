@@ -17,7 +17,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             </ol>
         </nav>
         <div class="btn-group btn-group-sm ms-2">
-            <a href="https://login.mailchimp.com/" target="_blank" class="btn btn-outline-warning" title="<?= gettext('Open MailChimp') ?>">
+            <a href="https://login.mailchimp.com/" target="_blank" class="btn btn-outline-secondary" title="<?= gettext('Open MailChimp') ?>">
                 <i class="fa-brands fa-mailchimp fa-fw"></i>
             </a>
             <a href="<?= SystemURLs::getRootPath() ?>/plugins/management/mailchimp" class="btn btn-outline-secondary" title="<?= gettext('Plugin Settings') ?>">
@@ -34,8 +34,8 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 <h3 class="card-title">
                     <i class="fa-solid fa-user-plus me-2"></i><?= gettext('CRM Members Not Subscribed') ?>
                 </h3>
-                <div class="card-tools ms-auto">
-                    <span class="badge bg-primary" id="count-badge">
+                <div class="card-actions ms-auto">
+                    <span class="badge bg-primary-lt text-primary" id="count-badge">
                         <i class="fa-solid fa-spinner fa-spin"></i>
                     </span>
                 </div>
@@ -56,7 +56,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                     </table>
             </div>
             <div class="card-footer">
-                <a href="<?= SystemURLs::getRootPath() ?>/plugins/mailchimp/dashboard" class="btn btn-secondary">
+                <a href="<?= SystemURLs::getRootPath() ?>/plugins/mailchimp/dashboard" class="btn btn-ghost-secondary">
                     <i class="fa-solid fa-arrow-left me-1"></i><?= gettext('Back to Dashboard') ?>
                 </a>
             </div>
@@ -95,7 +95,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                         if (!data || data.length === 0) return '<span class="text-body-secondary">' + i18next.t('No email') + '</span>';
                         return data.map(function(email) {
                             var escaped = window.CRM.escapeHtml(email);
-                            return '<a href="mailto:' + encodeURIComponent(email) + '" class="badge bg-light text-dark me-1" target="_blank" rel="noopener noreferrer">' +
+                            return '<a href="mailto:' + encodeURIComponent(email) + '" class="badge bg-secondary-lt me-1" target="_blank" rel="noopener noreferrer">' +
                                 '<i class="fa-solid fa-envelope me-1"></i>' + escaped + '</a>';
                         }).join(' ');
                     }

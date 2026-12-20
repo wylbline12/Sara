@@ -312,7 +312,7 @@ $rootPath       = SystemURLs::getRootPath();
                 </fieldset>
             </div><!-- /card-body -->
             <div class="card-footer d-flex justify-content-end gap-2">
-                <a href="<?= $rootPath ?>/people/cart" class="btn btn-secondary">
+                <a href="<?= $rootPath ?>/people/cart" class="btn btn-ghost-secondary">
                     <?= gettext('Cancel') ?>
                 </a>
                 <button id="cartToFamilySubmit" type="submit" class="btn btn-primary">

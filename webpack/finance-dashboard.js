@@ -24,11 +24,11 @@ const initDepositChart = (range) => {
       if (current !== requestId) return;
       if (!data || !data.funds || data.funds.length === 0) {
         $("#depositChartRow .card-body").html(
-          '<div class="empty py-4"><div class="empty-icon"><i class="fa-solid fa-circle-dollar-to-slot fa-2x text-muted"></i></div>' +
+          '<div class="empty py-4"><div class="empty-icon"><i class="fa-solid fa-circle-dollar-to-slot fa-2x text-body-secondary"></i></div>' +
             '<p class="empty-title">' +
             i18next.t("No Deposits") +
             "</p>" +
-            '<p class="empty-subtitle text-muted">' +
+            '<p class="empty-subtitle text-body-secondary">' +
             i18next.t("No deposit data available yet") +
             "</p></div>",
         );

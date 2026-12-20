@@ -174,7 +174,7 @@ if ($emailErrorReason !== '') {
 
             <!-- Footer -->
             <div class="modal-footer" id="modalFooter">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"
+                <button type="button" class="btn btn-ghost-secondary" data-bs-dismiss="modal"
                         data-cy="modal-cancel-btn">
                     <i class="fa-solid fa-xmark me-1" aria-hidden="true"></i>
                     <?= gettext('Cancel') ?>
@@ -365,7 +365,7 @@ if ($emailErrorReason !== '') {
 
             // Replace footer with just a Close button
             footer.innerHTML =
-                '<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">' +
+                '<button type="button" class="btn btn-ghost-secondary" data-bs-dismiss="modal">' +
                 '<i class="fa-solid fa-xmark me-1" aria-hidden="true"></i>' +
                 i18next.t('Close') +
                 '</button>';

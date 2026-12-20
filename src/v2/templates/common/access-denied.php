@@ -36,7 +36,7 @@ $returnText = gettext('Go to Dashboard');
 $extraHtml = '';
 if (!empty($missingRole)) {
     $escaped = InputUtils::escapeHTML($roleDescription);
-    $extraHtml = "<div class=\"callout callout-warning text-start mt-3\">" .
+    $extraHtml = "<div class=\"alert alert-warning text-start mt-3 permissao-necessaria\">" .
                  "<h5><i class=\"fa-solid fa-key me-2\"></i> " . gettext('Required Permission') . "</h5>" .
                  "<p class=\"mb-0\"><strong>$escaped</strong></p>" .
                  "</div>";

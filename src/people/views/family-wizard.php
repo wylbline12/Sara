@@ -256,7 +256,7 @@ $steps['review'] = [gettext('Review'), 'fa-check'];
             <button type="button" class="btn btn-primary ms-auto" id="wizard-next">
                 <?= gettext('Next') ?><i class="fa-solid fa-chevron-right ms-1"></i>
             </button>
-            <button type="button" class="btn btn-success ms-auto d-none" id="wizard-create">
+            <button type="button" class="btn btn-primary ms-auto d-none" id="wizard-create">
                 <i class="fa-solid fa-check me-1"></i><?= gettext('Create Family') ?>
             </button>
         </div>

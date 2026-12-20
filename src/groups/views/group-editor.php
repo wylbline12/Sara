@@ -17,7 +17,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         <span class="text-danger"></span>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= gettext('Close') ?></button>
+        <button type="button" class="btn btn-ghost-secondary" data-bs-dismiss="modal"><?= gettext('Close') ?></button>
         <button name="setgroupSpecificProperties" id="setgroupSpecificProperties" type="button" class="btn btn-danger"></button>
       </div>
     </div>
@@ -52,7 +52,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
           <?php if ($thisGroup->isSundaySchool()): ?>
               <div class="mt-1">
                 <p class="fw-semibold mb-2"><?= gettext('Sunday School') ?></p>
-                <p class="text-muted small"><?= gettext("A Sunday School group can't be modified except in these two cases") ?>:</p>
+                <p class="text-body-secondary small"><?= gettext("A Sunday School group can't be modified except in these two cases") ?>:</p>
                 <ul class="ps-3">
                     <li><?= gettext('You can create or delete a Sunday School group.') ?></li>
                     <li><?= gettext('Add new roles, but not modify or rename the Student and the Teacher roles.') ?></li>
@@ -81,8 +81,8 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
     <div class="d-flex align-items-center justify-content-between">
       <?php if ($thisGroup->getHasSpecialProps()): ?>
         <div>
-          <p class="text-muted mb-2"><?= gettext('Custom properties for this group') ?></p>
-          <span class="badge bg-success"><?= gettext('Enabled') ?></span>
+          <p class="text-body-secondary mb-2"><?= gettext('Custom properties for this group') ?></p>
+          <span class="badge bg-success-lt text-success"><?= gettext('Enabled') ?></span>
         </div>
         <div class="d-flex gap-2">
           <button type="button" id="disableGroupProps" class="btn btn-sm btn-ghost-danger groupSpecificProperties">
@@ -94,8 +94,8 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         </div>
       <?php else: ?>
         <div>
-          <p class="text-muted mb-2"><?= gettext('Add custom properties specific to this group') ?></p>
-          <span class="badge bg-secondary"><?= gettext('Disabled') ?></span>
+          <p class="text-body-secondary mb-2"><?= gettext('Add custom properties specific to this group') ?></p>
+          <span class="badge bg-secondary-lt"><?= gettext('Disabled') ?></span>
         </div>
         <button type="button" id="enableGroupProps" class="btn btn-sm btn-ghost-success groupSpecificProperties">
           <i class="fa-solid fa-toggle-off me-1"></i><?= gettext('Enable') ?>
@@ -139,7 +139,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         </div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= gettext('Cancel') ?></button>
+        <button type="button" class="btn btn-ghost-secondary" data-bs-dismiss="modal"><?= gettext('Cancel') ?></button>
         <button type="button" id="submitNewRole" class="btn btn-primary" disabled>
           <i class="fa-solid fa-plus me-1"></i><?= gettext('Add Role') ?>
         </button>

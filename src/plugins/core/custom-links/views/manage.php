@@ -47,7 +47,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                         <div class="invalid-feedback"><?= gettext('Please enter a valid URL starting with http:// or https://') ?></div>
                     </div>
                     <div class="text-end">
-                        <button type="submit" class="btn btn-success" id="add-link">
+                        <button type="submit" class="btn btn-primary" id="add-link">
                             <i class="fa-solid fa-plus"></i><?= gettext('Add Link') ?>
                         </button>
                     </div>

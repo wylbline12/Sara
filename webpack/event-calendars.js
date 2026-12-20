@@ -24,7 +24,7 @@ window.moveEventModal = {
     onCancel: () => window.moveEventModal.revertFunc(),
   }),
   buildMessage: (_eventTitle, fromLabel, fromDate, toLabel, toDate) =>
-    '<p class="text-muted mb-3">' +
+    '<p class="text-body-secondary mb-3">' +
     i18next.t("Are you sure you want to continue?") +
     "</p>" +
     '<div class="d-flex align-items-stretch gap-2">' +
@@ -37,7 +37,7 @@ window.moveEventModal = {
     fromDate +
     "</div>" +
     "</div></div>" +
-    '<div class="d-flex align-items-center text-muted px-1"><i class="fa-solid fa-arrow-right"></i></div>' +
+    '<div class="d-flex align-items-center text-body-secondary px-1"><i class="fa-solid fa-arrow-right"></i></div>' +
     '<div class="card flex-fill border-success-subtle mb-0">' +
     '<div class="card-body py-2 px-3">' +
     '<div class="text-success small fw-medium mb-1"><i class="fa-solid fa-calendar-check me-1"></i>' +
@@ -250,7 +250,7 @@ window.calendarPropertiesModal = {
       if (!url) return "";
       return (
         '<div class="mb-3">' +
-        '<label class="form-label text-muted small mb-1">' +
+        '<label class="form-label text-body-secondary small mb-1">' +
         label +
         "</label>" +
         '<div class="input-group">' +
@@ -283,7 +283,7 @@ window.calendarPropertiesModal = {
     // Access token section
     let tokenSection =
       '<div class="mb-3">' +
-      '<label class="form-label text-muted small mb-1">' +
+      '<label class="form-label text-body-secondary small mb-1">' +
       i18next.t("Access Token") +
       "</label>" +
       '<div class="input-group">' +
@@ -319,7 +319,7 @@ window.calendarPropertiesModal = {
       urlRow("JSON URL", jsonURL) +
       '<div class="row g-3">' +
       '<div class="col-6">' +
-      '<label class="form-label text-muted small mb-1">' +
+      '<label class="form-label text-body-secondary small mb-1">' +
       i18next.t("Foreground Color") +
       "</label>" +
       "<div>" +
@@ -327,7 +327,7 @@ window.calendarPropertiesModal = {
       "</div>" +
       "</div>" +
       '<div class="col-6">' +
-      '<label class="form-label text-muted small mb-1">' +
+      '<label class="form-label text-body-secondary small mb-1">' +
       i18next.t("Background Color") +
       "</label>" +
       "<div>" +
@@ -337,7 +337,7 @@ window.calendarPropertiesModal = {
       "</div>" +
       (calendarTakesMinistryGrants(calendar)
         ? '<div class="mt-3 d-none" id="calendarMinistryGrantsField">' +
-          '<label class="form-label text-muted small mb-1" for="calendarMinistryGrants">' +
+          '<label class="form-label text-body-secondary small mb-1" for="calendarMinistryGrants">' +
           i18next.t("Ministries that may add events") +
           "</label>" +
           ministryGrantsFieldHtml() +

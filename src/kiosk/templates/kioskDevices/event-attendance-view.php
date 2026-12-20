@@ -176,7 +176,7 @@ require SystemURLs::getDocumentRoot() . '/Include/HeaderNotLoggedIn.php';
       <div class="modal-body">
         <div id="guestFormError" class="alert alert-danger" style="display:none;"></div>
         <form id="guestRegistrationForm" novalidate>
-        <p class="text-muted mb-3"><?= gettext('A phone number or email address is required.') ?></p>
+        <p class="text-body-secondary mb-3"><?= gettext('A phone number or email address is required.') ?></p>
         <div class="row g-3">
           <div class="col-md-6">
             <label class="form-label" for="guestFirstName"><?= gettext('First Name') ?> <span class="text-danger">*</span></label>

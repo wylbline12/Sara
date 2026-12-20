@@ -545,7 +545,7 @@ function showMappingStep(token, headers, mappings, fields, sample, samples) {
     const $row = $(`<tr class="${rowClass}">`);
     $("<td>").append($("<code>").text(header)).appendTo($row);
     $("<td>")
-      .append(sampleValues.map((value) => $("<small>").addClass("text-muted d-block text-break").text(value)))
+      .append(sampleValues.map((value) => $("<small>").addClass("text-body-secondary d-block text-break").text(value)))
       .appendTo($row);
     $("<td>").html(badge).appendTo($row);
     $("<td>").append($select).appendTo($row);

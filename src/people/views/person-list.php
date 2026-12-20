@@ -448,7 +448,7 @@ $statusLinks = [
                             // Check if family is inactive using Family::isActive()
                             $family = $person->getFamily();
                             if ($family && !$family->isActive()) {
-                                echo $familyLink . ' <span class="badge bg-light text-dark" title="' . gettext('Inactive') . '">';
+                                echo $familyLink . ' <span class="badge bg-secondary-lt" title="' . gettext('Inactive') . '">';
                                 echo '<i class="fa-solid fa-power-off"></i> ' . gettext('Inactive');
                                 echo '</span>';
                             } else {

@@ -629,7 +629,7 @@ $(() => {
       '<i class="fa-solid fa-user-check"></i>' +
       "</button>" +
       "</div>" +
-      '<small class="text-muted mt-2 d-block">' +
+      '<small class="text-body-secondary mt-2 d-block">' +
       i18next.t("Leave blank to check out without recording the supervisor.") +
       "</small>";
 

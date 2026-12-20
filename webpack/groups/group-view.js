@@ -501,7 +501,7 @@ function initDataTable() {
         data: "Person.CellPhone",
         defaultContent: "",
         render: (data) => {
-          if (!data) return '<span class="text-muted">—</span>';
+          if (!data) return '<span class="text-body-secondary">—</span>';
           // GHSA-m649-24q9-q6r4: attribute-escape the href value to prevent quote breakout;
           // escapeAttribute preserves @ and + (not HTML-special) while encoding "
           const escaped = $("<div>").text(data).html();
@@ -514,7 +514,7 @@ function initDataTable() {
         data: "Person.Email",
         defaultContent: "",
         render: (data) => {
-          if (!data) return '<span class="text-muted">—</span>';
+          if (!data) return '<span class="text-body-secondary">—</span>';
           // GHSA-m649-24q9-q6r4: attribute-escape the href value to prevent quote breakout;
           // escapeAttribute preserves @ and + (not HTML-special) while encoding "
           const escaped = $("<div>").text(data).html();
@@ -533,7 +533,7 @@ function initDataTable() {
         defaultContent: "",
         render: (data, type) => {
           if (type !== "display") return data || "";
-          if (!data) return '<span class="text-muted">—</span>';
+          if (!data) return '<span class="text-body-secondary">—</span>';
           return '<a href="tel:' + window.CRM.escapeAttribute(data) + '">' + window.CRM.escapeHtml(data) + "</a>";
         },
       },
@@ -543,7 +543,7 @@ function initDataTable() {
         defaultContent: "",
         render: (data, type) => {
           if (type !== "display") return data || "";
-          return data ? window.CRM.escapeHtml(data) : '<span class="text-muted">—</span>';
+          return data ? window.CRM.escapeHtml(data) : '<span class="text-body-secondary">—</span>';
         },
       },
       {
@@ -708,7 +708,9 @@ function initializeGroupView() {
         const menu = $("#textDropdownMenu");
         menu.empty();
         if (!data.phones || !data.phones.length) {
-          menu.html('<span class="dropdown-item text-muted">' + i18next.t("No phone numbers available") + "</span>");
+          menu.html(
+            '<span class="dropdown-item text-body-secondary">' + i18next.t("No phone numbers available") + "</span>",
+          );
           return;
         }
         menu.append(

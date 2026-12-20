@@ -43,7 +43,7 @@ include SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
             <?php if (!empty($errorDetails) && ($errorDetails['displayErrorDetails'] ?? false)): ?>
             <div class="mb-4">
-              <details class="card card-outline border-secondary">
+              <details class="card border-secondary">
                 <summary class="card-header cursor-pointer">
                   <i class="fa-solid fa-code"></i>
                   <?= gettext('Technical Details') ?> (Development Mode)

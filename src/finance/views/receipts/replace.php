@@ -72,7 +72,7 @@ $blocked = $review === [] || $review['problems'] !== [] || $problems !== [];
         <?php endforeach; ?>
         <label class="form-check mb-3"><input class="form-check-input" type="checkbox" name="includeMemo" value="1" <?= $checked($answer('includeMemo') === '1') ?>><span class="form-check-label"><?= gettext('Include payment memos: I reviewed them as suitable for the donor.') ?></span></label>
         <div class="d-flex flex-wrap gap-2">
-            <a class="btn btn-secondary" href="<?= InputUtils::escapeAttribute($base) ?>"><?= gettext('Back') ?></a>
+            <a class="btn btn-ghost-secondary" href="<?= InputUtils::escapeAttribute($base) ?>"><?= gettext('Back') ?></a>
             <button class="btn btn-primary" type="submit" id="issueReplacement" <?= $blocked ? 'disabled' : '' ?>><?= gettext('Issue Replacement') ?></button>
         </div>
     </div></div>

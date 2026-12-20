@@ -76,9 +76,9 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
       <div class="d-flex flex-wrap gap-2">
         <input type="submit" class="btn btn-primary" value="<?= gettext('Save') ?>" name="PaddleNumSubmit">
         <?php if ($canAddRecords): ?>
-          <input type="submit" class="btn btn-secondary" value="<?= gettext('Save and Add') ?>" name="PaddleNumSubmitAndAdd">
+          <input type="submit" class="btn btn-outline-secondary" value="<?= gettext('Save and Add') ?>" name="PaddleNumSubmitAndAdd">
         <?php endif; ?>
-        <a href="<?= $sRootPath ?>/fundraiser/<?= (int) $fundraiserId ?>/paddle-numbers" class="btn btn-secondary">
+        <a href="<?= $sRootPath ?>/fundraiser/<?= (int) $fundraiserId ?>/paddle-numbers" class="btn btn-ghost-secondary">
           <?= gettext('Back') ?>
         </a>
         <input type="submit" class="btn btn-outline-secondary ms-auto" value="<?= gettext('Generate Statement') ?>" name="GenerateStatement">

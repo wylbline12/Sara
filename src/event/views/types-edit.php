@@ -9,7 +9,6 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 ?>
 
 <div class="card">
-  <div class="card-status-top bg-primary"></div>
   <div class="card-header">
     <h3 class="card-title mb-0">
       <i class="fa-solid fa-pencil me-2"></i><?= gettext('Edit Event Type') ?>: <?= InputUtils::escapeHTML($eventType->getName()) ?>
@@ -56,7 +55,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             </select>
           </div>
           <div class="col-md-2">
-            <button type="submit" name="Action" value="SAVE" class="btn btn-secondary">
+            <button type="submit" name="Action" value="SAVE" class="btn btn-primary">
               <?= gettext('Save Settings') ?>
             </button>
           </div>

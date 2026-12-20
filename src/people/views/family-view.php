@@ -1097,7 +1097,7 @@ $taxEmailError = filter_input(INPUT_GET, 'TaxEmailError', FILTER_DEFAULT);
             </div>
 
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary"
+                <button type="button" class="btn btn-ghost-secondary"
                     data-bs-dismiss="modal"><?= gettext('Cancel') ?></button>
                 <button class="btn btn-danger danger" id="deletePhoto"><?= gettext("Delete") ?></button>
 
@@ -1192,15 +1192,15 @@ $taxEmailError = filter_input(INPUT_GET, 'TaxEmailError', FILTER_DEFAULT);
                     );
                     ?>
                     <button type="button" id="onlineVerify"
-                            class="btn btn-warning warning" <?php if (!$emailEnabled) echo 'disabled'; ?> title="<?= $emailDisabledTitle ?>"><i
-                            class="fa-solid fa-envelope"></i><?= gettext("Email Portal Link") ?>
+                            class="btn btn-outline-secondary" <?php if (!$emailEnabled) echo 'disabled'; ?> title="<?= $emailDisabledTitle ?>"><i
+                            class="fa-solid fa-envelope me-1"></i><?= gettext("Email Portal Link") ?>
                     </button>
                 <?php } ?>
                 <button type="button" id="verifyDownloadPDF"
-                        class="btn btn-info"><i class="fa-solid fa-download"></i>PDF</button>
+                        class="btn btn-outline-secondary"><i class="fa-solid fa-download me-1"></i>PDF</button>
                 <?php if (!$family->getNeedsReview()) { ?>
                 <button type="button" id="verifyNow"
-                        class="btn btn-success"><i class="fa-solid fa-check"></i><?= gettext("Verified In Person") ?>
+                        class="btn btn-primary"><i class="fa-solid fa-check me-1"></i><?= gettext("Verified In Person") ?>
                 </button>
                 <?php } ?>
             </div>

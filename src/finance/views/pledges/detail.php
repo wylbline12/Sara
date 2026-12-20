@@ -64,7 +64,7 @@ $methodLabel = $methodLabels[$pledge['method']] ?? InputUtils::escapeHTML($pledg
         <div class="card-body">
             <div class="row g-3">
                 <div class="col-sm-6 col-lg-3">
-                    <div class="text-muted small mb-1"><?= gettext('Family') ?></div>
+                    <div class="text-body-secondary small mb-1"><?= gettext('Family') ?></div>
                     <div class="fw-bold">
                         <?php if (!empty($pledge['familyId'])): ?>
                         <a href="<?= $sRootPath ?>/people/family/<?= (int) $pledge['familyId'] ?>">
@@ -80,7 +80,7 @@ $methodLabel = $methodLabels[$pledge['method']] ?? InputUtils::escapeHTML($pledg
 
                 <?php if (!empty($pledge['personId'])): ?>
                 <div class="col-sm-6 col-lg-3" id="pledge-given-by">
-                    <div class="text-muted small mb-1"><?= gettext('Given by') ?></div>
+                    <div class="text-body-secondary small mb-1"><?= gettext('Given by') ?></div>
                     <div class="fw-bold">
                         <a href="<?= $sRootPath ?>/people/view/<?= (int) $pledge['personId'] ?>"><?= InputUtils::escapeHTML((string) $pledge['personName']) ?></a>
                         <?php if (!empty($pledge['personDeceased'])): ?><span class="badge bg-secondary-lt text-secondary ms-1" data-cy="pledge-given-by-deceased"><?= gettext('Deceased') ?></span><?php endif; ?>
@@ -89,31 +89,31 @@ $methodLabel = $methodLabels[$pledge['method']] ?? InputUtils::escapeHTML($pledg
                 <?php endif; ?>
 
                 <div class="col-sm-6 col-lg-3">
-                    <div class="text-muted small mb-1"><?= gettext('Date') ?></div>
+                    <div class="text-body-secondary small mb-1"><?= gettext('Date') ?></div>
                     <div class="fw-bold"><?= InputUtils::escapeHTML(DateTimeUtils::formatDate($pledge['date'])) ?></div>
                 </div>
 
                 <div class="col-sm-6 col-lg-3">
-                    <div class="text-muted small mb-1"><?= gettext('Fiscal Year') ?></div>
+                    <div class="text-body-secondary small mb-1"><?= gettext('Fiscal Year') ?></div>
                     <div class="fw-bold"><?= InputUtils::escapeHTML($fyLabel) ?></div>
                 </div>
 
                 <?php if (!$isPledge): ?>
                 <div class="col-sm-6 col-lg-3">
-                    <div class="text-muted small mb-1"><?= gettext('Payment Method') ?></div>
+                    <div class="text-body-secondary small mb-1"><?= gettext('Payment Method') ?></div>
                     <div class="fw-bold"><?= $methodLabel ?></div>
                 </div>
 
                 <?php if (!empty($pledge['checkNo'])): ?>
                 <div class="col-sm-6 col-lg-3">
-                    <div class="text-muted small mb-1"><?= gettext('Check #') ?></div>
+                    <div class="text-body-secondary small mb-1"><?= gettext('Check #') ?></div>
                     <div class="fw-bold"><?= InputUtils::escapeHTML((string) $pledge['checkNo']) ?></div>
                 </div>
                 <?php endif; ?>
 
                 <?php if ($pledge['depositId']): ?>
                 <div class="col-sm-6 col-lg-3">
-                    <div class="text-muted small mb-1"><?= gettext('Deposit Slip') ?></div>
+                    <div class="text-body-secondary small mb-1"><?= gettext('Deposit Slip') ?></div>
                     <div class="fw-bold">
                         <a href="<?= $sRootPath ?>/finance/deposit/<?= (int) $pledge['depositId'] ?>">
                             <?= sprintf(gettext('Deposit #%d'), (int) $pledge['depositId']) ?>
@@ -125,14 +125,14 @@ $methodLabel = $methodLabels[$pledge['method']] ?? InputUtils::escapeHTML($pledg
 
                 <?php if (!empty($pledge['schedule'])): ?>
                 <div class="col-sm-6 col-lg-3">
-                    <div class="text-muted small mb-1"><?= gettext('Schedule') ?></div>
+                    <div class="text-body-secondary small mb-1"><?= gettext('Schedule') ?></div>
                     <div class="fw-bold"><?= InputUtils::escapeHTML($pledge['schedule']) ?></div>
                 </div>
                 <?php endif; ?>
                 <?php endif; ?>
 
                 <div class="col-sm-6 col-lg-3">
-                    <div class="text-muted small mb-1"><?= gettext('Total Amount') ?></div>
+                    <div class="text-body-secondary small mb-1"><?= gettext('Total Amount') ?></div>
                     <div class="fw-bold fs-3 text-success">
                         <?= InputUtils::escapeHTML($pledge['total_formatted']) ?>
                     </div>
@@ -182,11 +182,11 @@ $methodLabel = $methodLabels[$pledge['method']] ?? InputUtils::escapeHTML($pledg
                             <td><?= InputUtils::escapeHTML($f['fundName']) ?></td>
                             <td class="text-end fw-bold"><?= InputUtils::escapeHTML($f['amount_formatted']) ?></td>
                             <?php if ($hasNonDeductible): ?>
-                            <td class="text-end text-muted">
+                            <td class="text-end text-body-secondary">
                                 <?= (float) $f['nonDeductible'] > 0 ? InputUtils::escapeHTML(CurrencyFormatter::format((float) $f['nonDeductible'])) : '—' ?>
                             </td>
                             <?php endif; ?>
-                            <td class="text-muted"><?= InputUtils::escapeHTML($f['comment']) ?></td>
+                            <td class="text-body-secondary"><?= InputUtils::escapeHTML($f['comment']) ?></td>
                         </tr>
                         <?php endforeach; ?>
                     </tbody>

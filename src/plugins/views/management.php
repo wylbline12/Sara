@@ -80,7 +80,7 @@ function renderPluginCard(array $plugin, string $rootPath, string $nonce): void 
                         <span class="badge bg-warning text-dark ms-2"><?= gettext('Needs Configuration') ?></span>
                     <?php endif; ?>
                 <?php else: ?>
-                    <span class="badge bg-light text-dark ms-2"><?= gettext('Disabled') ?></span>
+                    <span class="badge bg-secondary-lt ms-2"><?= gettext('Disabled') ?></span>
                 <?php endif; ?>
                 <?php if ($isCommunity && $isVerified): ?>
                     <span class="badge bg-green-lt text-green ms-2" title="<?= gettext('Matches an entry on the approved plugin list') ?>">
@@ -113,7 +113,7 @@ function renderPluginCard(array $plugin, string $rootPath, string $nonce): void 
                     </span>
                 <?php endif; ?>
             </h3>
-            <div class="card-tools ms-auto">
+            <div class="card-actions ms-auto">
                 <?php if ($hasHelp): ?>
                     <button type="button" class="btn btn-tool btn-plugin-help text-info"
                             data-plugin-id="<?= $pluginId ?>"
@@ -340,7 +340,7 @@ function renderPluginCard(array $plugin, string $rootPath, string $nonce): void 
                             <i class="fa-solid fa-floppy-disk me-2"></i><?= gettext('Save Settings') ?>
                         </button>
                         <?php if (!empty($plugin['hasTest'])): ?>
-                        <button type="button" class="btn btn-outline-info btn-sm btn-test-settings"
+                        <button type="button" class="btn btn-outline-secondary btn-sm btn-test-settings"
                                 data-plugin-id="<?= $pluginId ?>">
                             <i class="fa-solid fa-plug me-2"></i><?= gettext('Test Connection') ?>
                         </button>
@@ -448,7 +448,7 @@ function renderPluginCard(array $plugin, string $rootPath, string $nonce): void 
             </div>
             <div class="modal-body" id="pluginConfirmBody"></div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= gettext('Cancel') ?></button>
+                <button type="button" class="btn btn-ghost-secondary" data-bs-dismiss="modal"><?= gettext('Cancel') ?></button>
                 <button type="button" class="btn btn-danger" id="pluginConfirmOk"><?= gettext('Confirm') ?></button>
             </div>
         </div>
@@ -479,7 +479,7 @@ function renderPluginCard(array $plugin, string $rootPath, string $nonce): void 
                 <button type="button" class="btn btn-outline-secondary" id="btn-refresh-registry">
                     <i class="fa-solid fa-rotate me-1"></i><?= gettext('Check for Updates') ?>
                 </button>
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= gettext('Close') ?></button>
+                <button type="button" class="btn btn-ghost-secondary" data-bs-dismiss="modal"><?= gettext('Close') ?></button>
             </div>
         </div>
     </div>
@@ -520,7 +520,7 @@ function renderPluginCard(array $plugin, string $rootPath, string $nonce): void 
                 <div id="installFromUrlResult"></div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= gettext('Cancel') ?></button>
+                <button type="button" class="btn btn-ghost-secondary" data-bs-dismiss="modal"><?= gettext('Cancel') ?></button>
                 <button type="button" class="btn btn-warning" id="btn-submit-install-url">
                     <i class="fa-solid fa-download me-1"></i><?= gettext('Install Unverified') ?>
                 </button>
@@ -544,7 +544,7 @@ function renderPluginCard(array $plugin, string $rootPath, string $nonce): void 
                 <!-- Help content will be injected here -->
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                <button type="button" class="btn btn-ghost-secondary" data-bs-dismiss="modal">
                     <?= gettext('Close') ?>
                 </button>
             </div>

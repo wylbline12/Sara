@@ -284,7 +284,7 @@ function requirementCard(requirement: VolunteerStaffedRequirement, showAttendanc
         <div class="card-body">
           <div class="small text-body-secondary mb-2 requirement-detail ${counts.detail === "" ? "d-none" : ""}">${escapeHtml(counts.detail)}</div>
           <div class="empty py-3 volunteer-empty ${rows === "" ? "" : "d-none"}">
-            <div class="empty-icon"><i class="fa-solid fa-user-plus fa-2x text-muted"></i></div>
+            <div class="empty-icon"><i class="fa-solid fa-user-plus fa-2x text-body-secondary"></i></div>
             <p class="empty-title mb-0">${escapeHtml(i18next.t("Nobody assigned yet"))}</p>
           </div>
           <div class="volunteer-assignment-list">${rows}</div>

@@ -8,7 +8,6 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 ?>
 
 <div class="card mb-3">
-    <div class="card-status-top bg-orange"></div>
     <div class="card-body">
         <p class="mb-2">
             <i class="fa-solid fa-circle-info me-1 text-info"></i>
@@ -95,8 +94,8 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                     // Highlight rows where someone is still mid-check-in (warning)
                     // vs old stale rows with zero un-checked-out people (muted).
                     var checkedInBadge = e.stillCheckedIn > 0
-                        ? '<span class="badge bg-warning text-dark">' + e.stillCheckedIn + '</span>'
-                        : '<span class="badge bg-light text-dark">0</span>';
+                        ? '<span class="badge bg-warning-lt text-warning">' + e.stillCheckedIn + '</span>'
+                        : '<span class="badge bg-secondary-lt">0</span>';
                     var row =
                         '<tr data-event-id="' + e.id + '">' +
                         '<td><a href="' + window.CRM.root + '/event/view/' + e.id + '">' + escapeHtml(e.title) + '</a></td>' +

@@ -16,7 +16,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
       <?= \ChurchCRM\Utils\CSRFUtils::getTokenInputField('add_donors') ?>
       <div class="d-flex gap-2">
         <input type="submit" class="btn btn-primary" value="<?= gettext('Add Donors to Buyer List') ?>">
-        <a href="<?= $sRootPath ?>/fundraiser/editor/<?= (int) $fundraiserId ?>" class="btn btn-secondary">
+        <a href="<?= $sRootPath ?>/fundraiser/editor/<?= (int) $fundraiserId ?>" class="btn btn-ghost-secondary">
           <?= gettext('Cancel') ?>
         </a>
       </div>

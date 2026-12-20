@@ -12,7 +12,7 @@ $hasPropRows = $propMasterRows->count() > 0;
 <?php if (!$hasPropRows): ?>
     <form>
         <p class="text-body-secondary"><?= gettext('This group currently has no properties!  You can add them in the Group Editor.') ?></p>
-        <a href="<?= $sRootPath ?>/people/view/<?= $iPersonID ?>" class="btn btn-secondary"><?= gettext('Return to Person Record') ?></a>
+        <a href="<?= $sRootPath ?>/people/view/<?= $iPersonID ?>" class="btn btn-ghost-secondary"><?= gettext('Return to Person Record') ?></a>
     </form>
 <?php else: ?>
     <div class="card">
@@ -59,7 +59,7 @@ $hasPropRows = $propMasterRows->count() > 0;
                         <td colspan="3" class="pt-3">
                             <div class="d-flex gap-2">
                                 <input type="submit" class="btn btn-primary" value="<?= gettext('Save') ?>" name="GroupPropSubmit">
-                                <a href="<?= $sRootPath ?>/people/view/<?= $iPersonID ?>" class="btn btn-secondary"><?= gettext('Cancel') ?></a>
+                                <a href="<?= $sRootPath ?>/people/view/<?= $iPersonID ?>" class="btn btn-ghost-secondary"><?= gettext('Cancel') ?></a>
                             </div>
                         </td>
                     </tr>

@@ -22,7 +22,7 @@ use ChurchCRM\Utils\InputUtils;
                             id="memberList-<?= $list['id'] ?>" data-list="<?= $list['id'] ?>"
                             aria-selected="<?= $index === 0 ? 'true' : 'false' ?>">
                         <span><i class="fa-solid <?= $list['icon'] ?> me-2"></i><?= InputUtils::escapeHTML($list['label']) ?></span>
-                        <span class="badge bg-secondary text-white" data-count-for="<?= $list['id'] ?>">&hellip;</span>
+                        <span class="badge bg-secondary-lt" data-count-for="<?= $list['id'] ?>">&hellip;</span>
                     </button>
                 <?php endforeach; ?>
             </div>
