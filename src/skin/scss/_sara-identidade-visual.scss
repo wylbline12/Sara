@@ -1,0 +1,165 @@
+// Tela Admin → Identidade visual: caixa da logo e pré-visualização do painel e do site.
+// As cores da pré-visualização vêm das variáveis --iv-* que o script da tela define.
+
+.sara-iv-logo-caixa {
+    display: flex;
+    align-items: center;
+    min-height: 4.5rem;
+    padding: 0.75rem;
+    border: 1px dashed var(--tblr-border-color);
+    border-radius: var(--tblr-border-radius);
+    background: var(--tblr-bg-surface-secondary);
+}
+
+.sara-iv-logo {
+    max-width: 100%;
+    max-height: 4rem;
+}
+
+.sara-iv-previa-cartao {
+    position: sticky;
+    top: 1rem;
+}
+
+.sara-iv-previa {
+    --iv-primaria: #2fb344;
+    --iv-primaria-texto: #fff;
+    --iv-primaria-forte: #23863a;
+    --iv-secundaria: var(--iv-primaria);
+    --iv-secundaria-forte: var(--iv-primaria-forte);
+    --iv-destaque: var(--iv-primaria);
+}
+
+.sara-iv-painel {
+    display: grid;
+    grid-template-columns: minmax(7rem, 2fr) 3fr;
+    overflow: hidden;
+    border: 1px solid var(--tblr-border-color);
+    border-radius: var(--tblr-border-radius);
+    font-size: 0.8125rem;
+}
+
+.sara-iv-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.75rem 0;
+    background: color-mix(in oklab, var(--iv-secundaria) 10%, var(--tblr-bg-surface));
+    border-inline-end: 1px solid var(--tblr-border-color);
+}
+
+.sara-iv-marca {
+    padding: 0 0.75rem 0.5rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.sara-iv-menu-item {
+    padding: 0.25rem 0.75rem;
+    border-inline-start: 3px solid transparent;
+}
+
+.sara-iv-menu-item.sara-iv-ativo {
+    border-inline-start-color: var(--iv-destaque);
+    background: var(--tblr-active-bg);
+    font-weight: 600;
+}
+
+.sara-iv-conteudo {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    background: var(--tblr-bg-surface);
+}
+
+.sara-iv-titulo {
+    font-weight: 600;
+}
+
+.sara-iv-link {
+    color: var(--iv-primaria);
+    text-decoration: underline;
+}
+
+.sara-iv-botao,
+.sara-iv-site-botao {
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--tblr-border-radius);
+    font-weight: 600;
+}
+
+.sara-iv-botao {
+    background: var(--iv-primaria);
+    color: var(--iv-primaria-texto);
+}
+
+.sara-iv-site {
+    overflow: hidden;
+    border: 1px solid var(--tblr-border-color);
+    border-radius: var(--tblr-border-radius);
+    background: #fff;
+    color: #121114;
+    font-size: 0.8125rem;
+}
+
+.sara-iv-site-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid #e6e6ea;
+}
+
+.sara-iv-site-logo {
+    max-height: 2rem;
+    max-width: 60%;
+}
+
+.sara-iv-site-nome {
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.sara-iv-site-menu {
+    text-decoration: underline;
+    text-decoration-color: var(--iv-destaque);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.35em;
+}
+
+.sara-iv-site-faixa {
+    padding: 1.5rem 0.75rem;
+    background: var(--iv-primaria-forte);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.sara-iv-site-chamada {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    background: var(--iv-secundaria-forte);
+    color: #fff;
+}
+
+.sara-iv-site-botao {
+    background: #fff;
+    color: var(--iv-secundaria-forte);
+}
+
+.sara-iv-site-rodape {
+    padding: 0.75rem;
+    background: color-mix(in oklab, var(--iv-secundaria) 9%, #fff);
+    font-weight: 600;
+}
+
+.input-group > .sara-iv-cor {
+    flex: 0 0 4rem;
+}

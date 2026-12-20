@@ -638,6 +638,11 @@
     "scripts": ["/mysql/upgrade/7.9.1.3-sara-licencas-contato.sql"],
     "dbVersion": "7.9.1.3"
   },
+  "sara-7.9.1.4": {
+    "versions": ["7.9.1.3"],
+    "scripts": ["/mysql/upgrade/7.9.1.4-sara-identidade-visual.sql"],
+    "dbVersion": "7.9.1.4"
+  },
   "current": {
     "versions": ["7.9.0.46"],
     "scripts": [

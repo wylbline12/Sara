@@ -164,21 +164,18 @@ final class SiteService
     }
 
     /**
-     * Aplica estilo, cor e logo ao site sem gravar, para a pré-visualização; salvarAparencia grava.
+     * Aplica o estilo ao site sem gravar, para a pré-visualização; salvarAparencia grava. Cores,
+     * logo e nome vêm da identidade visual da igreja.
      *
-     * @param array<string, mixed> $dados tema, cor, logo
+     * @param array<string, mixed> $dados tema
      */
     public static function aplicarAparencia(Site $site, array $dados): Site
     {
-        $logo = Blocos::url($dados['logo'] ?? '');
-
-        return $site->setTema(Aparencia::tema($dados['tema'] ?? null))
-            ->setCor(Aparencia::cor($dados['cor'] ?? null))
-            ->setLogo($logo !== '' ? $logo : null);
+        return $site->setTema(Aparencia::tema($dados['tema'] ?? null));
     }
 
     /**
-     * @param array<string, mixed> $dados tema, cor, logo
+     * @param array<string, mixed> $dados tema
      *
      * @throws InvalidArgumentException quando o site ainda não existe
      */

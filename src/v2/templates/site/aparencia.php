@@ -14,23 +14,10 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                     <legend class="form-label"><?= gettext('Estilo') ?></legend>
                     <div class="d-flex flex-column gap-2" id="aparenciaTemas"></div>
                 </fieldset>
-                <div class="mb-4">
-                    <label class="form-label" for="aparenciaCor"><?= gettext('Cor de destaque') ?></label>
-                    <select class="form-select" id="aparenciaCor"></select>
-                    <div class="form-text"><?= gettext('O site ajusta o tom quando precisa, para o texto continuar legível no claro e no escuro.') ?></div>
-                </div>
-                <div>
-                    <span class="form-label"><?= gettext('Logo') ?></span>
-                    <div class="sara-site-logo-caixa mb-2" id="aparenciaLogoCaixa">
-                        <span class="text-body-secondary small" id="aparenciaSemLogo"><?= gettext('Sem logo: o topo mostra o nome do site.') ?></span>
-                        <img alt="" class="d-none" id="aparenciaLogo">
-                    </div>
-                    <div class="d-flex gap-2">
-                        <button type="button" class="btn btn-sm btn-outline-primary" id="aparenciaEscolherLogo"><i class="fa-regular fa-images me-1"></i><?= gettext('Escolher da biblioteca') ?></button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary d-none" id="aparenciaRemoverLogo"><?= gettext('Remover') ?></button>
-                    </div>
-                    <div class="form-text"><?= gettext('Prefira PNG com fundo transparente, mais largo que alto.') ?></div>
-                </div>
+                <p class="form-text mb-0">
+                    <?= gettext('Cores, logo e nome do site vêm da identidade visual da igreja, a mesma do painel.') ?>
+                    <a href="<?= SystemURLs::getRootPath() ?>/admin/identidade-visual"><?= gettext('Mudar a identidade visual') ?></a>
+                </p>
             </div>
             <div class="card-footer d-flex gap-2 align-items-center">
                 <button type="submit" class="btn btn-primary" id="aparenciaSalvar" disabled><?= gettext('Salvar aparência') ?></button>
@@ -53,8 +40,6 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         </div>
     </div>
 </div>
-
-<?php require __DIR__ . '/seletor-midia.php'; ?>
 
 <script nonce="<?= SystemURLs::getCSPNonce() ?>" src="<?= SystemURLs::assetVersioned('/skin/v2/sara-site-editor.min.js') ?>"></script>
 

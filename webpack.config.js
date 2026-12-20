@@ -189,6 +189,7 @@ module.exports = {
     'site-publico': './webpack/site/site-publico.ts',
     // Editor do site no painel (Site da igreja).
     'sara-site-editor': './webpack/site/site-editor.ts',
+    'sara-identidade-visual': './webpack/sara-identidade-visual.ts',
     'site-celulas': './webpack/site/site-celulas.js',
     'site-contribuir': './webpack/site/site-contribuir.ts',
     'sara-contribuicoes': './webpack/contribuicoes/contribuicoes.js',

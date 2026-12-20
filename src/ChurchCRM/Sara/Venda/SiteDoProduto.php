@@ -25,6 +25,9 @@ final class SiteDoProduto
     public const CONTATO = 'quero-conhecer';
     public const PRIVACIDADE = 'privacidade';
 
+    /** Roxo do site de divulgação do Emauz. */
+    private const COR = '#ae3ec9';
+
     public static function atende(string $host): bool
     {
         return SystemConfig::getBooleanValue('bVendaSiteNoAr') && self::ehDoProduto($host);
@@ -197,7 +200,7 @@ final class SiteDoProduto
             'privacidade' => $previa['privacidade'] ?? $raiz . '/' . self::PRIVACIDADE,
             'previa' => $previa !== [],
             'tema' => Aparencia::tema(null),
-            'paleta' => Paleta::da(Aparencia::hex('purple', null)),
+            'paleta' => Paleta::da(self::COR),
             'css' => SystemURLs::assetVersioned('/skin/v2/site-publico.min.css'),
             'js' => SystemURLs::assetVersioned('/skin/v2/site-publico.min.js'),
             'whatsapp' => $whatsapp === '' ? '' : 'https://wa.me/' . (strlen($whatsapp) <= 11 ? '55' . $whatsapp : $whatsapp),

@@ -5,7 +5,6 @@ namespace ChurchCRM\Sara\Igreja;
 use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\Igreja;
-use ChurchCRM\model\ChurchCRM\IgrejaQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\Sara\Brasil\Cep;
@@ -14,40 +13,6 @@ use Propel\Runtime\ActiveQuery\Criteria;
 
 class IgrejaService
 {
-    /**
-     * Cores de destaque do Tabler (data-bs-theme-primary) que a igreja pode escolher.
-     *
-     * @return array<string, string> valor => nome
-     */
-    public static function cores(): array
-    {
-        return [
-            'blue'   => gettext('Blue'),
-            'azure'  => gettext('Azure'),
-            'indigo' => gettext('Indigo'),
-            'purple' => gettext('Purple'),
-            'pink'   => gettext('Pink'),
-            'red'    => gettext('Red'),
-            'orange' => gettext('Orange'),
-            'yellow' => gettext('Yellow'),
-            'lime'   => gettext('Lime'),
-            'green'  => gettext('Green'),
-            'teal'   => gettext('Teal'),
-            'cyan'   => gettext('Cyan'),
-        ];
-    }
-
-    /** Cor de destaque da igreja, ou '' para o padrão do sistema. */
-    public static function corDaAtiva(): string
-    {
-        if (IgrejaContexto::ativaId() === null) {
-            return '';
-        }
-        $cor = (string) IgrejaContexto::semFiltro(fn () => IgrejaQuery::create()->findPk(IgrejaContexto::id())?->getCor());
-
-        return array_key_exists($cor, self::cores()) ? $cor : '';
-    }
-
     /**
      * Valida e grava os dados da igreja. Devolve as mensagens de erro, ou [] quando gravou.
      *
@@ -61,7 +26,6 @@ class IgrejaService
         $uf = strtoupper(trim((string) ($dados['uf'] ?? '')));
         $cep = Cep::digitos((string) ($dados['cep'] ?? ''));
         $email = trim((string) ($dados['email'] ?? ''));
-        $cor = (string) ($dados['cor'] ?? '');
 
         $erros = [];
         if ($nome === '' || mb_strlen($nome) > 100) {
@@ -76,9 +40,6 @@ class IgrejaService
         if ($email !== '' && !EmailAddress::isValid($email)) {
             $erros[] = EmailAddress::validationMessage();
         }
-        if ($cor !== '' && !array_key_exists($cor, self::cores())) {
-            $erros[] = gettext('Cor inválida.');
-        }
         if ($erros !== []) {
             return $erros;
         }
@@ -90,7 +51,6 @@ class IgrejaService
             ->setCep($cep !== '' ? Cep::formatar($cep) : null)
             ->setTelefone(self::textoOuNulo($dados['telefone'] ?? '', 20))
             ->setEmail($email !== '' ? $email : null)
-            ->setCor($cor !== '' ? $cor : null)
             ->setAtiva(true);
         if ($igreja->isNew()) {
             $igreja->setTipo('sede')->setCriadaEm(new \DateTimeImmutable());

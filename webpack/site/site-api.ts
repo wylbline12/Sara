@@ -59,8 +59,6 @@ export interface ItemDoMenu {
 
 export interface DadosDaAparencia {
   tema: string;
-  cor: string;
-  logo: string;
 }
 
 export interface ResumoDoSite {
@@ -79,8 +77,6 @@ export interface ResumoDoSite {
   blocos: Catalogo;
   aparencia: {
     temas: Record<string, { nome: string; descricao: string }>;
-    cores: Record<string, string>;
-    corDaIgreja: string;
     redes: { id: string; nome: string }[];
   };
 }

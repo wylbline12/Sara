@@ -9,7 +9,7 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\UserSetting;
 use ChurchCRM\Plugin\PluginManager;
-use ChurchCRM\Sara\Igreja\IgrejaService;
+use ChurchCRM\Sara\Identidade\IdentidadeVisual;
 use ChurchCRM\Service\NotificationService;
 use ChurchCRM\Service\PersonService;
 use ChurchCRM\Service\SystemService;
@@ -54,15 +54,16 @@ if ($_themeMode === 'dark') {
     $_themeAttrs .= ' data-bs-theme="dark"';
 }
 $_themePrimary = $currentUser->getSettingValue('ui.theme.primary');
-if ($_themePrimary === '') {
-    $_themePrimary = IgrejaService::corDaAtiva();
-}
+$_identidadeCss = IdentidadeVisual::cssDoPainel($_themePrimary === '');
 // Emauz: sem cor escolhida pela pessoa nem pela igreja, o destaque é o verde da marca.
-if ($_themePrimary === '') {
+if ($_themePrimary === '' && IdentidadeVisual::cores()['primaria'] === null) {
     $_themePrimary = 'green';
 }
 if ($_themePrimary !== '') {
     $_themeAttrs .= ' data-bs-theme-primary="' . InputUtils::escapeAttribute($_themePrimary) . '"';
+}
+if ($_identidadeCss !== '') {
+    $_themeAttrs .= ' data-sara-identidade';
 }
 // Top level menu index counter
 $MenuFirst = 1;
@@ -81,7 +82,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
   <script src="<?= SystemURLs::assetVersioned('/skin/v2/theme.min.js') ?>"></script>
   <?php require_once __DIR__ . '/Header-HTML-Scripts.php'; ?>
   <?= PluginManager::getPluginHeadContent() ?>
-  <style nonce="<?= SystemURLs::getCSPNonce() ?>">:root { --currency-symbol: <?= $_currencySymbolCss ?>; }</style>
+  <style nonce="<?= SystemURLs::getCSPNonce() ?>">:root { --currency-symbol: <?= $_currencySymbolCss ?>; }<?= $_identidadeCss ?></style>
 
 </head>
 

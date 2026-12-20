@@ -3,21 +3,12 @@
 namespace ChurchCRM\Sara\Site;
 
 /**
- * Escolhas de aparência do site: estilo (par de fontes), cor e redes sociais do rodapé. O que vem
+ * Escolhas de aparência do site: estilo (par de fontes) e redes sociais do rodapé. O que vem
  * do editor passa por aqui antes de ser gravado; valores desconhecidos voltam ao padrão.
  */
 final class Aparencia
 {
     public const TEMA_PADRAO = 'contemporaneo';
-
-    /** Tons das cores de destaque do Tabler, as mesmas que a igreja pode escolher. */
-    public const CORES = [
-        'blue' => '#066fd1', 'azure' => '#4299e1', 'indigo' => '#4263eb', 'purple' => '#ae3ec9',
-        'pink' => '#d6336c', 'red' => '#d63939', 'orange' => '#f76707', 'yellow' => '#f59f00',
-        'lime' => '#74b816', 'green' => '#2fb344', 'teal' => '#0ca678', 'cyan' => '#17a2b8',
-    ];
-
-    public const COR_PADRAO = '#ae3ec9';
 
     /** Redes na ordem em que aparecem no rodapé. */
     private const REDES = ['instagram', 'youtube', 'facebook', 'tiktok', 'spotify', 'whatsapp'];
@@ -41,32 +32,9 @@ final class Aparencia
         ];
     }
 
-    /** @return array<string, string> nome da cor => rótulo */
-    public static function nomesDasCores(): array
-    {
-        return [
-            'blue' => gettext('Azul'), 'azure' => gettext('Azul-claro'), 'indigo' => gettext('Anil'),
-            'purple' => gettext('Roxo'), 'pink' => gettext('Rosa'), 'red' => gettext('Vermelho'),
-            'orange' => gettext('Laranja'), 'yellow' => gettext('Amarelo'), 'lime' => gettext('Lima'),
-            'green' => gettext('Verde'), 'teal' => gettext('Verde-água'), 'cyan' => gettext('Ciano'),
-        ];
-    }
-
     public static function tema(mixed $valor): string
     {
         return is_string($valor) && isset(self::temas()[$valor]) ? $valor : self::TEMA_PADRAO;
-    }
-
-    /** O nome de uma cor conhecida, ou null para usar a cor da igreja. */
-    public static function cor(mixed $valor): ?string
-    {
-        return is_string($valor) && isset(self::CORES[$valor]) ? $valor : null;
-    }
-
-    /** O tom em hexadecimal: a cor do site, senão a da igreja, senão o padrão. */
-    public static function hex(?string $corDoSite, ?string $corDaIgreja): string
-    {
-        return self::CORES[(string) $corDoSite] ?? self::CORES[(string) $corDaIgreja] ?? self::COR_PADRAO;
     }
 
     /** @return list<string> */

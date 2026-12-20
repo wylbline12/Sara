@@ -109,15 +109,11 @@ function siteResumo(Request $request, Response $response): Response
             'existe' => $site !== null,
             'redes' => (object) SiteService::redesDo($site),
             'tema' => Aparencia::tema($site?->getTema()),
-            'cor' => (string) ($site?->getCor() ?? ''),
-            'logo' => (string) ($site?->getLogo() ?? ''),
             'aoVivo' => (string) ($site?->getAoVivo() ?? ''),
         ],
         'menu' => $servico->itensDoMenu($igrejaId),
         'aparencia' => [
             'temas' => Aparencia::temas(),
-            'cores' => Aparencia::nomesDasCores(),
-            'corDaIgreja' => (string) ($igreja?->getCor() ?? ''),
             'redes' => array_map(fn (string $r): array => ['id' => $r, 'nome' => Aparencia::nomeDaRede($r)], Aparencia::redesConhecidas()),
         ],
         'paginas' => array_map(fn (Pagina $p): array => sitePaginaParaJson($servico, $p, false), $servico->paginas($igrejaId)),
@@ -212,7 +208,7 @@ function siteSalvarAparencia(Request $request, Response $response): Response
     return siteResumo($request, $response);
 }
 
-/** A página inicial com estilo, cor e logo do editor de aparência, sem gravar. */
+/** A página inicial com o estilo do editor de aparência, sem gravar. */
 function sitePreviaAparencia(Request $request, Response $response): Response
 {
     $igrejaId = siteIgrejaDoEditor();

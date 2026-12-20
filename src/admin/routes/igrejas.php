@@ -25,7 +25,7 @@ function igrejaDaInstalacao(): Igreja
 
 function editarIgreja(Request $request, Response $response): Response
 {
-    $flash = FlashService::take();
+    $flash = FlashService::take() ?? [];
 
     return renderizarEditorIgreja($response, igrejaDaInstalacao(), [], [], $flash);
 }
@@ -53,7 +53,7 @@ function renderizarEditorIgreja(Response $response, Igreja $igreja, array $envia
     return (new PhpRenderer(__DIR__ . '/../views/'))->render($response, 'igreja-editor.php', [
         'sRootPath'           => SystemURLs::getRootPath(),
         'sPageTitle'          => gettext('Dados da igreja'),
-        'sPageSubtitle'       => gettext('Nome, endereço, contato e cor da igreja que usa este sistema'),
+        'sPageSubtitle'       => gettext('Nome, endereço e contato da igreja que usa este sistema'),
         'aBreadcrumbs'        => PageHeader::breadcrumbs([
             [gettext('Admin'), '/admin/'],
             [gettext('Dados da igreja')],

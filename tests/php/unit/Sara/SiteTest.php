@@ -104,15 +104,10 @@ Assert::same('', MidiaService::srcset('/Images/Site/1/naoexiste00000000-960.webp
 Assert::same('', Blocos::normalizar([['tipo' => 'imagem', 'imagem' => 'javascript:alert(1)']])[0]['imagem']);
 Assert::same('/Images/Site/1/abcdef0123456789-960.webp', Blocos::normalizar([['tipo' => 'imagem', 'imagem' => '/Images/Site/1/abcdef0123456789-960.webp']])[0]['imagem']);
 
-// Aparência: estilo e cor desconhecidos voltam ao padrão; a cor do site vence a da igreja.
+// Aparência: estilo desconhecido volta ao padrão.
 Assert::same('classico', Aparencia::tema('classico'));
 Assert::same(Aparencia::TEMA_PADRAO, Aparencia::tema('<script>'));
 Assert::same(Aparencia::TEMA_PADRAO, Aparencia::tema(null));
-Assert::null(Aparencia::cor('roxo-neon'));
-Assert::same('teal', Aparencia::cor('teal'));
-Assert::same(Aparencia::CORES['teal'], Aparencia::hex('teal', 'blue'));
-Assert::same(Aparencia::CORES['blue'], Aparencia::hex(null, 'blue'));
-Assert::same(Aparencia::COR_PADRAO, Aparencia::hex(null, null));
 
 // Redes: @perfil vira link, WhatsApp ganha o 55, e o que não é endereço seguro é descartado.
 Assert::same([

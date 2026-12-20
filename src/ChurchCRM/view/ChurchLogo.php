@@ -3,6 +3,7 @@
 namespace ChurchCRM\view;
 
 use ChurchCRM\dto\ChurchMetaData;
+use ChurchCRM\Sara\Identidade\IdentidadeVisual;
 use ChurchCRM\Utils\InputUtils;
 
 class ChurchLogo
@@ -17,7 +18,7 @@ class ChurchLogo
     {
         $attributes = [
             'src' => ChurchMetaData::getChurchLogoPath(),
-            'alt' => ChurchMetaData::getChurchName() ?: 'Emauz',
+            'alt' => IdentidadeVisual::nome(),
         ] + $attributes;
 
         $html = '<img';

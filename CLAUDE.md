@@ -11,7 +11,7 @@ Projeto próprio derivado do ChurchCRM (`wylbline12/sara`). Plano e ordem das fa
 - Equipes (G12): toda tela de pessoas, células, consolidação, Revisão de Vidas e cantina respeita `EscopoDeRede`. Cada líder vê o seu ramo; pastor, secretaria, tesouraria e Master veem a igreja toda.
 - Recursos só do vendedor (gerenciador de licenças, site do produto) existem apenas quando `$bEmauzFornecedor = true` em `Config.php`, ligado só na instalação do vendedor.
 - Alvo de produção: Hostinger compartilhada (PHP 8.4, MySQL). Nada que exija processo contínuo, Node ou Docker no servidor; tarefas em segundo plano rodam por cron.
-- Identidade visual: fonte Sora (texto e títulos) em `src/skin/scss/_sara-identidade.scss`, o único arquivo que pode trocar a fonte do Tabler. A cor de destaque vem de `data-bs-theme-primary`: a da conta do usuário ou, se ele não escolheu, a da igreja ativa.
+- Identidade visual: fonte Sora (texto e títulos) em `src/skin/scss/_sara-identidade.scss`, o único arquivo que pode trocar a fonte do Tabler. Nome de exibição, logo e cores (primária, secundária, destaque) são da igreja, em Admin → Identidade visual (`IdentidadeVisual`), e valem no painel e no site. A primária do painel é a da conta do usuário (`data-bs-theme-primary`) ou, se ele não escolheu, a da igreja (CSS gerado em `Header.php`).
 - Código novo do SARA em módulos próprios para facilitar a sincronização com o upstream (`docs/sara/UPSTREAM.md`).
 
 ## Padrões de código herdados (continuam valendo)

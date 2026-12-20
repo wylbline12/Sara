@@ -1,7 +1,6 @@
 <?php
 
 use ChurchCRM\dto\SystemURLs;
-use ChurchCRM\Sara\Igreja\IgrejaService;
 use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\InputUtils;
 
@@ -10,7 +9,6 @@ include SystemURLs::getDocumentRoot() . '/Include/Header.php';
 $valor = function (string $campo, ?string $atual) use ($enviado): string {
     return InputUtils::escapeAttribute((string) ($enviado !== [] ? ($enviado[$campo] ?? '') : ($atual ?? '')));
 };
-$corAtual = $enviado !== [] ? (string) ($enviado['cor'] ?? '') : (string) $igreja->getCor();
 $acao = SystemURLs::getRootPath() . '/admin/igreja';
 ?>
 
@@ -61,26 +59,7 @@ $acao = SystemURLs::getRootPath() . '/admin/igreja';
               <input type="email" class="form-control" id="email" name="email" maxlength="100" value="<?= $valor('email', $igreja->getEmail()) ?>">
             </div>
             <div class="col-12">
-              <span class="form-label"><?= gettext('Cor da igreja') ?></span>
-              <div class="row g-2" role="radiogroup" aria-label="<?= InputUtils::escapeAttribute(gettext('Cor da igreja')) ?>">
-                <div class="col-auto">
-                  <label class="form-colorinput" title="<?= InputUtils::escapeAttribute(gettext('Padrão do sistema')) ?>">
-                    <input name="cor" type="radio" value="" class="form-colorinput-input"<?= $corAtual === '' ? ' checked' : '' ?>>
-                    <span class="form-colorinput-color bg-white"></span>
-                    <span class="visually-hidden"><?= gettext('Padrão do sistema') ?></span>
-                  </label>
-                </div>
-                <?php foreach (IgrejaService::cores() as $cor => $nomeCor): ?>
-                <div class="col-auto">
-                  <label class="form-colorinput" title="<?= InputUtils::escapeAttribute($nomeCor) ?>">
-                    <input name="cor" type="radio" value="<?= $cor ?>" class="form-colorinput-input"<?= $cor === $corAtual ? ' checked' : '' ?>>
-                    <span class="form-colorinput-color bg-<?= $cor ?>"></span>
-                    <span class="visually-hidden"><?= InputUtils::escapeHTML($nomeCor) ?></span>
-                  </label>
-                </div>
-                <?php endforeach; ?>
-              </div>
-              <div class="form-text"><?= gettext('Usada nos botões, links e destaques do sistema. Cada pessoa ainda pode escolher outra cor na própria conta.') ?></div>
+              <div class="form-text"><?= gettext('Nome de exibição, logo e cores ficam em') ?> <a href="<?= SystemURLs::getRootPath() ?>/admin/identidade-visual"><?= gettext('Identidade visual') ?></a>.</div>
             </div>
           </div>
         </div>

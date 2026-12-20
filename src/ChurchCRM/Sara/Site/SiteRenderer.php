@@ -10,6 +10,7 @@ use ChurchCRM\model\ChurchCRM\Pagina;
 use ChurchCRM\model\ChurchCRM\Questionario;
 use ChurchCRM\model\ChurchCRM\Sermao;
 use ChurchCRM\model\ChurchCRM\Site;
+use ChurchCRM\Sara\Identidade\IdentidadeVisual;
 use ChurchCRM\Sara\Igreja\IgrejaContexto;
 use ChurchCRM\Sara\Pesquisa\QuestionarioService;
 use ChurchCRM\Sara\Privacidade\PoliticaPrivacidade;
@@ -377,11 +378,12 @@ final class SiteRenderer
             'site' => [
                 'titulo' => (string) $site->getTitulo(),
                 'descricao' => (string) $site->getDescricao(),
-                'logo' => (string) $site->getLogo(),
+                'logo' => IdentidadeVisual::logoDoSite($site),
+                'marca' => IdentidadeVisual::nomeDa($igreja),
                 'tema' => Aparencia::tema($site->getTema()),
             ],
             'igreja' => self::dadosDaIgreja($igreja),
-            'paleta' => Paleta::da(Aparencia::hex($site->getCor(), $igreja->getCor())),
+            'paleta' => IdentidadeVisual::paletaDoSite($igreja),
             'menu' => $previa || $site->getPublicado() ? $this->site->menu((int) $igreja->getId()) : [],
             'redes' => $redes,
             'previa' => $previa,
@@ -546,7 +548,7 @@ final class SiteRenderer
         $endereco = implode(', ', $partes);
 
         return [
-            'nome' => (string) $igreja->getNome(),
+            'nome' => IdentidadeVisual::nomeDa($igreja),
             'endereco' => $endereco,
             'telefone' => (string) $igreja->getTelefone() ?: $config('sChurchPhone'),
             'email' => (string) $igreja->getEmail() ?: $config('sChurchEmail'),
