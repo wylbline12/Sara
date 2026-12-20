@@ -2,6 +2,78 @@
 
 .sara-site-bloco .card-header {
     gap: 0.5rem;
+    flex-wrap: nowrap;
+}
+
+.sara-site-bloco-alca {
+    flex: 0 0 auto;
+    padding: 0.25rem;
+    color: var(--tblr-secondary);
+    cursor: grab;
+}
+
+.sara-site-bloco-alca:active {
+    cursor: grabbing;
+}
+
+.sara-site-bloco-titulo {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    padding: 0.25rem 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    text-align: left;
+}
+
+.sara-site-bloco-titulo > .fw-medium {
+    flex: 0 0 auto;
+}
+
+.sara-site-bloco-selecionado {
+    border-color: var(--tblr-primary);
+    box-shadow: 0 0 0 1px var(--tblr-primary);
+}
+
+.sara-site-bloco-oculto .sara-site-bloco-titulo {
+    opacity: 0.6;
+}
+
+.sara-site-bloco.sara-arrastando {
+    opacity: 0.5;
+}
+
+.sara-site-bloco.sara-solte-antes {
+    box-shadow: 0 -3px 0 var(--tblr-primary);
+}
+
+.sara-site-bloco.sara-solte-depois {
+    box-shadow: 0 3px 0 var(--tblr-primary);
+}
+
+.sara-site-item {
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--tblr-border-color);
+    border-radius: var(--tblr-border-radius);
+    background: var(--tblr-bg-surface-secondary);
+}
+
+.sara-site-tipos {
+    max-height: 60vh;
+    overflow-y: auto;
+}
+
+@media (max-width: 575.98px) {
+    .sara-site-bloco .card-header {
+        flex-wrap: wrap;
+    }
+
+    .sara-site-bloco-titulo {
+        flex-basis: calc(100% - 2.5rem);
+    }
 }
 
 .sara-site-previa {
@@ -224,4 +296,8 @@
 // Texto de uma mensagem recebida pelo site: largura de leitura.
 .sara-site-mensagem-texto {
     max-width: 72ch;
+}
+
+.sara-site-bloco-titulo .badge {
+    flex: 0 0 auto;
 }

@@ -1,3 +1,7 @@
+{% set endereco = b.endereco ?: igreja.endereco %}
+{% set telefone = b.telefone ?: igreja.telefone %}
+{% set email = b.email ?: igreja.email %}
+{% set mapa = b.endereco ? 'https://www.google.com/maps/search/?api=1&query=' ~ (igreja.nome ~ ', ' ~ b.endereco)|url_encode : igreja.mapa %}
 <section class="site-bloco site-contato">
     <div class="site-largura site-contato-grade">
         <div class="site-contato-intro">
@@ -5,15 +9,15 @@
             {% if b.texto %}{{ b.texto|paragrafos }}{% endif %}
         </div>
         <dl class="site-contato-lista">
-            {% if igreja.endereco %}
+            {% if endereco %}
                 <div>
                     <dt>{{ gettext('Endereço') }}</dt>
-                    <dd>{{ igreja.endereco }}</dd>
-                    {% if b.mapa and igreja.mapa %}<dd><a class="site-botao site-botao-contorno" href="{{ igreja.mapa }}" target="_blank" rel="noopener">{{ gettext('Como chegar') }}</a></dd>{% endif %}
+                    <dd>{{ endereco }}</dd>
+                    {% if b.mapa and mapa %}<dd><a class="site-botao site-botao-contorno" href="{{ mapa }}" target="_blank" rel="noopener">{{ gettext('Como chegar') }}</a></dd>{% endif %}
                 </div>
             {% endif %}
-            {% if igreja.telefone %}<div><dt>{{ gettext('Telefone') }}</dt><dd><a href="{{ igreja.telefone|tel }}">{{ igreja.telefone }}</a></dd></div>{% endif %}
-            {% if igreja.email %}<div><dt>{{ gettext('E-mail') }}</dt><dd><a href="mailto:{{ igreja.email }}">{{ igreja.email }}</a></dd></div>{% endif %}
+            {% if telefone %}<div><dt>{{ gettext('Telefone') }}</dt><dd><a href="{{ telefone|tel }}">{{ telefone }}</a></dd></div>{% endif %}
+            {% if email %}<div><dt>{{ gettext('E-mail') }}</dt><dd><a href="mailto:{{ email }}">{{ email }}</a></dd></div>{% endif %}
         </dl>
     </div>
 </section>

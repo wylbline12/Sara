@@ -1,0 +1,23 @@
+{% if b.cartoes is not empty %}
+<section class="site-bloco site-cartoes">
+    <div class="site-largura">
+        {% if b.titulo or b.texto %}
+        <div class="site-secao-topo">
+            {% if b.titulo %}<h2>{{ b.titulo }}</h2>{% endif %}
+            {% if b.texto %}{{ b.texto|paragrafos }}{% endif %}
+        </div>
+        {% endif %}
+        <ul class="site-cartoes-grade">
+            {% for c in b.cartoes %}
+            <li class="site-cartao">
+                {% if c.imagem %}{% set conjunto = srcset(c.imagem) %}<img src="{{ c.imagem }}"{% if conjunto %} srcset="{{ conjunto }}" sizes="(max-width: 40rem) 100vw, 33vw"{% endif %} alt="" loading="lazy">{% endif %}
+                <div class="site-cartao-corpo">
+                    {% if c.titulo %}<h3>{% if c.link %}<a href="{{ c.link }}">{{ c.titulo }}</a>{% else %}{{ c.titulo }}{% endif %}</h3>{% endif %}
+                    {% if c.texto %}{{ c.texto|paragrafos }}{% endif %}
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+</section>
+{% endif %}

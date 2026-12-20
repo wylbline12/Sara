@@ -30,7 +30,13 @@ final class SiteRenderer
 
     public function pagina(Site $site, Igreja $igreja, Pagina $pagina, bool $previa = false): string
     {
-        return $this->render('pagina.html.twig', $this->comum($site, $igreja, $previa) + [
+        $blocos = $this->site->blocosDa($pagina);
+        $dados = $this->comum($site, $igreja, $previa);
+        if ($pagina->getInicial()) {
+            $dados['menu'] = array_merge($dados['menu'], self::ancorasDoMenu($blocos, ''));
+        }
+
+        return $this->render('pagina.html.twig', $dados + [
             'pagina' => [
                 'titulo' => (string) $pagina->getTitulo(),
                 'slug' => (string) $pagina->getSlug(),
@@ -38,8 +44,28 @@ final class SiteRenderer
                 'seoTitulo' => (string) ($pagina->getSeoTitulo() ?: ''),
                 'seoDescricao' => (string) ($pagina->getSeoDescricao() ?: $site->getDescricao() ?: ''),
             ],
-            'blocos' => (new ConteudoDoSite($this->site))->preencher((int) $igreja->getId(), $this->site->blocosDa($pagina)),
+            'blocos' => (new ConteudoDoSite($this->site))->preencher((int) $igreja->getId(), $blocos),
+            'nomes' => $previa ? array_map(static fn (array $tipo): string => $tipo['nome'], Blocos::catalogo()) : [],
         ]);
+    }
+
+    /**
+     * Links do menu para os blocos da página inicial que têm "Nome no menu".
+     *
+     * @param list<array<string, mixed>> $blocos
+     *
+     * @return list<array{titulo: string, url: string, slug: string, externo: bool}>
+     */
+    public static function ancorasDoMenu(array $blocos, string $prefixo): array
+    {
+        $ancoras = [];
+        foreach ($blocos as $bloco) {
+            if (($bloco['menu'] ?? '') !== '' && ($bloco['ancora'] ?? '') !== '' && !($bloco['oculto'] ?? false)) {
+                $ancoras[] = ['titulo' => (string) $bloco['menu'], 'url' => $prefixo . '#' . $bloco['ancora'], 'slug' => '', 'externo' => false];
+            }
+        }
+
+        return $ancoras;
     }
 
     /** A lista do blog, 9 posts por vez; null quando a página pedida não existe. */
@@ -232,21 +258,21 @@ final class SiteRenderer
     }
 
     /**
-     * A página inicial completa da igreja enquanto ela não montou a própria no editor do site:
-     * seções feitas com os dados do sistema e um menu que leva a cada uma delas.
+     * A página inicial completa da igreja enquanto ela não publicou a própria no editor do site:
+     * os mesmos blocos que o editor oferece para começar a página inicial, com os dados do sistema.
      */
     public function inicio(Site $site, Igreja $igreja): string
     {
         $dados = $this->comum($site, $igreja, false);
-        $inicio = (new InicioDaIgreja($this->site))->montar($site, (int) $igreja->getId(), (string) $site->getTitulo() ?: (string) $igreja->getNome());
+        $blocos = (new InicioDaIgreja($this->site))->montar($site, (int) $igreja->getId(), (string) $site->getTitulo() ?: (string) $igreja->getNome());
         if ($dados['menu'] === []) {
-            $dados['menu'] = $inicio['ancoras'];
+            $dados['menu'] = self::ancorasDoMenu($blocos, '');
         }
 
-        return $this->render('inicio.html.twig', $dados + [
+        return $this->render('pagina.html.twig', $dados + [
             'pagina' => ['titulo' => (string) $site->getTitulo(), 'slug' => '', 'inicial' => true, 'seoTitulo' => '', 'seoDescricao' => (string) $site->getDescricao()],
-            'blocos' => $inicio['blocos'],
-            'fotos' => $inicio['fotos'],
+            'blocos' => $blocos,
+            'nomes' => [],
         ]);
     }
 

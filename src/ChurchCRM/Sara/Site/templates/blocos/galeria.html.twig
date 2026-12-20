@@ -1,0 +1,20 @@
+{% if b.fotos is not empty %}
+<section class="site-bloco site-galeria">
+    <div class="site-largura">
+        {% if b.titulo or b.texto %}
+        <div class="site-secao-topo">
+            {% if b.titulo %}<h2>{{ b.titulo }}</h2>{% endif %}
+            {% if b.texto %}{{ b.texto|paragrafos }}{% endif %}
+        </div>
+        {% endif %}
+        <ul class="site-galeria-grade">
+            {% for foto in b.fotos %}
+            {% if foto.imagem %}
+            {% set conjunto = srcset(foto.imagem) %}
+            <li><img src="{{ foto.imagem }}"{% if conjunto %} srcset="{{ conjunto }}" sizes="(max-width: 40rem) 100vw, 33vw"{% endif %} alt="{{ foto.alt }}" loading="lazy"></li>
+            {% endif %}
+            {% endfor %}
+        </ul>
+    </div>
+</section>
+{% endif %}

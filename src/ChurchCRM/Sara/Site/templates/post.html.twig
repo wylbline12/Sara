@@ -14,7 +14,7 @@
         </div>
         {% endif %}
     </header>
-    {% for bloco in blocos %}
+    {% for bloco in blocos|filter(b => previa or not b.oculto) %}
         {% include 'blocos/' ~ bloco.tipo ~ '.html.twig' with {b: bloco, primeiro: false, igreja: igreja, previa: previa} only %}
     {% endfor %}
 </article>

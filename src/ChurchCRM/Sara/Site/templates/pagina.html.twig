@@ -1,6 +1,7 @@
 {% extends 'base.html.twig' %}
 {% block conteudo %}
-    {% if blocos is empty %}
+    {% set visiveis = blocos|filter(b => previa or not b.oculto) %}
+    {% if visiveis is empty %}
         <section class="site-bloco site-texto">
             <div class="site-largura">
                 <div class="site-coluna">
@@ -9,11 +10,16 @@
             </div>
         </section>
     {% endif %}
-    {% set primeiro = blocos|first %}
-    {% if blocos is not empty and not (primeiro.tipo == 'destaque' and primeiro.titulo) and not (primeiro.tipo == 'texto' and primeiro.titulo) %}
+    {% set primeiro = visiveis|first %}
+    {% if visiveis is not empty and not (primeiro.tipo in ['destaque', 'texto', 'texto-imagem'] and primeiro.titulo) %}
         <h1 class="site-oculto">{{ pagina.titulo }}</h1>
     {% endif %}
-    {% for bloco in blocos %}
-        {% include 'blocos/' ~ bloco.tipo ~ '.html.twig' with {b: bloco, primeiro: loop.first, igreja: igreja, previa: previa} only %}
+    {% for indice, bloco in blocos %}
+        {% if previa or not bloco.oculto %}
+        {# Os formulários já levam o id #formulario-…: o mesmo id no invólucro ficaria repetido. #}
+        <div class="site-ancora{% if bloco.oculto %} site-bloco-oculto{% endif %}"{% if bloco.ancora and bloco.ancora != bloco.tipo %} id="{{ bloco.ancora }}"{% endif %}{% if previa %} data-bloco="{{ indice }}" data-bloco-nome="{{ nomes[bloco.tipo] ?? bloco.tipo }}"{% endif %}>
+            {% include 'blocos/' ~ bloco.tipo ~ '.html.twig' with {b: bloco, primeiro: bloco is same as(primeiro), igreja: igreja, previa: previa} only %}
+        </div>
+        {% endif %}
     {% endfor %}
 {% endblock %}

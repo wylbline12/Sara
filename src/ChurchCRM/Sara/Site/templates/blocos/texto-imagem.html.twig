@@ -1,0 +1,13 @@
+<section class="site-bloco site-texto-imagem">
+    <div class="site-largura site-texto-imagem-grade{% if b.lado == 'esquerda' %} site-texto-imagem-esquerda{% endif %}">
+        <div class="site-texto-imagem-texto">
+            {% if b.titulo %}{% if primeiro %}<h1>{{ b.titulo }}</h1>{% else %}<h2>{{ b.titulo }}</h2>{% endif %}{% endif %}
+            {% if b.texto %}<div class="site-prosa">{{ b.texto|paragrafos }}</div>{% endif %}
+            {% if b.botaoTexto and b.botaoLink %}<a class="site-botao" href="{{ b.botaoLink }}">{{ b.botaoTexto }}</a>{% endif %}
+        </div>
+        {% if b.imagem %}
+        {% set conjunto = srcset(b.imagem) %}
+        <img class="site-texto-imagem-foto" src="{{ b.imagem }}"{% if conjunto %} srcset="{{ conjunto }}" sizes="(min-width: 60rem) 50vw, 100vw"{% endif %} alt="{{ b.alt }}" loading="lazy">
+        {% endif %}
+    </div>
+</section>

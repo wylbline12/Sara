@@ -227,3 +227,37 @@ $querCelula = ['nome' => 'Ana', 'telefone' => '(11) 98888-7777', 'consentimento'
 Assert::same(['celula' => 4, 'bairro' => 'Centro'], FormularioService::validar('celula', $querCelula + ['celula' => '4', 'bairro' => 'Centro'], [], [4, 9])['dados']);
 Assert::same([], FormularioService::validar('celula', $querCelula + ['celula' => '0'], [], [4])['dados'], 'quem pede ajuda para escolher não leva célula');
 Assert::exception(fn () => FormularioService::validar('celula', $querCelula + ['celula' => '7'], [], [4]), InvalidArgumentException::class, 'Escolha uma célula da lista.');
+
+// Opções de todo bloco: o nome no menu gera o identificador, que vira um id seguro; só o preenchido fica guardado.
+Assert::same(
+    ['tipo' => 'chamada', 'titulo' => '', 'texto' => '', 'botaoTexto' => '', 'botaoLink' => '', 'menu' => 'Quem somos', 'ancora' => 'quem-somos', 'oculto' => true],
+    Blocos::normalizar([['tipo' => 'chamada', 'menu' => ' Quem somos ', 'oculto' => '1']])[0]
+);
+Assert::same('contato', Blocos::normalizar([['tipo' => 'texto', 'ancora' => '#Contato', 'menu' => 'Fale conosco']])[0]['ancora']);
+Assert::same('script', Blocos::ancora('"><script>'), 'só letras, números e hífens sobram');
+Assert::same('', Blocos::ancora('123'));
+Assert::same('a-b', Blocos::ancora('A  b!'));
+
+// Listas: cada item só com os campos do tipo, endereços seguros e itens vazios fora.
+Assert::same(
+    [['imagem' => '/Images/Site/1/a.webp', 'alt' => 'Culto']],
+    Blocos::normalizar([['tipo' => 'galeria', 'fotos' => [
+        ['imagem' => '/Images/Site/1/a.webp', 'alt' => 'Culto', 'extra' => 'x'],
+        ['imagem' => 'javascript:alert(1)', 'alt' => ''],
+        'lixo',
+    ]]])[0]['fotos']
+);
+Assert::same(
+    [['pergunta' => 'Tem estacionamento?', 'resposta' => "Sim.\n\nGratuito."]],
+    Blocos::normalizar([['tipo' => 'perguntas', 'perguntas' => [['pergunta' => 'Tem estacionamento?', 'resposta' => "Sim.\r\n\r\nGratuito."]]]])[0]['perguntas']
+);
+Assert::same('', Blocos::normalizar([['tipo' => 'cartoes', 'cartoes' => [['titulo' => 'Visão', 'link' => 'javascript:x']]]])[0]['cartoes'][0]['link']);
+
+// Opção fora da lista volta para a primeira.
+Assert::same('esquerda', Blocos::normalizar([['tipo' => 'texto-imagem', 'lado' => 'esquerda']])[0]['lado']);
+Assert::same('direita', Blocos::normalizar([['tipo' => 'texto-imagem', 'lado' => 'cima']])[0]['lado']);
+
+// Todo bloco do catálogo tem um modelo para o site.
+foreach (array_keys(Blocos::catalogo()) as $tipo) {
+    Assert::true(is_file(dirname(__DIR__, 4) . '/src/ChurchCRM/Sara/Site/templates/blocos/' . $tipo . '.html.twig'), $tipo);
+}

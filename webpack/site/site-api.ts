@@ -1,15 +1,20 @@
 /** Chamadas do editor do site público (SARA) para /api/site. */
 
-export type Campo = { rotulo: string; tipo: "texto" | "area" | "longo" | "url" | "imagem" | "sim" | "horarios" };
+export interface Campo {
+  rotulo: string;
+  tipo: "texto" | "area" | "longo" | "url" | "imagem" | "sim" | "opcao" | "lista" | "ancora";
+  ajuda?: string;
+  exemplo?: string;
+  opcoes?: Record<string, string>;
+  /** Campos de cada item de uma lista (horários, fotos, cartões, perguntas). */
+  itens?: Record<string, Campo>;
+  adicionar?: string;
+}
 export type Catalogo = Record<string, { nome: string; ajuda?: string; campos: Record<string, Campo> }>;
 
-export interface Horario {
-  dia: string;
-  hora: string;
-  descricao: string;
-}
+export type Item = Record<string, string>;
 
-export type Bloco = { tipo: string } & Record<string, string | boolean | Horario[]>;
+export type Bloco = { tipo: string } & Record<string, string | boolean | Item[]>;
 
 export interface PaginaResumo {
   id: number;
@@ -75,6 +80,7 @@ export interface ResumoDoSite {
   paginas: PaginaResumo[];
   menu: ItemDoMenu[];
   blocos: Catalogo;
+  comuns: Record<string, Campo>;
   aparencia: {
     temas: Record<string, { nome: string; descricao: string }>;
     redes: { id: string; nome: string }[];
@@ -135,6 +141,8 @@ export const previaDaAparencia = (dados: DadosDaAparencia): Promise<{ html: stri
   pedir("/previa-aparencia", "POST", dados);
 
 export const listarPosts = (): Promise<{ posts: PaginaResumo[]; site: { existe: boolean } }> => pedir("/posts");
+
+export const carregarModeloDoInicio = (): Promise<{ titulo: string; blocos: Bloco[] }> => pedir("/inicio-modelo");
 
 export const carregarPagina = (id: number): Promise<{ pagina: Pagina }> => pedir(`/paginas/${id}`);
 
