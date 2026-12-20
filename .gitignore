@@ -24,6 +24,7 @@ src/Images/Family/*
 src/Images/Person/*
 # Uploaded church logo (Admin -> Church Information)
 src/Images/church-logo.png
+src/Images/church-logo-escuro.png
 # Private giving-statement signature (Admin -> Report Settings)
 src/Images/TaxSignatures/*
 src/Images/Site/*

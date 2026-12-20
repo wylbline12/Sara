@@ -625,7 +625,7 @@ class AppIntegrityService
             '/^Images\/Person\/thumbnails\//',
             // Uploaded church logo — runtime data, never part of signatures.json.
             // Keep in sync with scripts/build/generate-signatures-node.js and package-release.js.
-            '/^Images\/church-logo\.png$/',
+            '/^Images\/church-logo(-escuro)?\.png$/',
             '/^vendor\/.*\/example\//',
             '/^vendor\/.*\/examples\//',
             '/^vendor\/.*\/tests\//',

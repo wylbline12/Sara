@@ -28,7 +28,7 @@ const excludes = [
   /^Images\/Person\/thumbnails\//,
   // Uploaded church logo — runtime data, must never be signed or reported as an orphan.
   // Keep in sync with AppIntegrityService::isExcludedFromOrphanDetection().
-  /^Images\/church-logo\.png$/,
+  /^Images\/church-logo(-escuro)?\.png$/,
   /^vendor\/.*\/example\//,
   /^vendor\/.*\/tests\//,
   /^vendor\/.*\/_test\//,
