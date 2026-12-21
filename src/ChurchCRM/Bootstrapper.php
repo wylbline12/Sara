@@ -731,6 +731,27 @@ class Bootstrapper
     }
 
     /**
+     * Reopens the database connection when MySQL dropped it during a long wait
+     * on another server (an SMTP exchange, for example). Shared hosting closes
+     * idle connections after a few seconds, and every query later in the same
+     * request would otherwise fail with "MySQL server has gone away".
+     */
+    public static function reconnectDatabaseIfLost(): void
+    {
+        if (self::$manager === null) {
+            return;
+        }
+        try {
+            Propel::getConnection()->query('SELECT 1');
+        } catch (\Throwable $e) {
+            self::$manager->closeConnections();
+            LoggerUtils::getAppLogger()->warning('Database connection lost, reconnecting', [
+                'error' => $e->getMessage(),
+            ]);
+        }
+    }
+
+    /**
      * Generate database DSN string
      * 
      * @return string Database connection string

@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\Emails;
 
+use ChurchCRM\Bootstrapper;
 use ChurchCRM\dto\ChurchMetaData;
 use ChurchCRM\data\Countries;
 use ChurchCRM\dto\SystemConfig;
@@ -130,6 +131,7 @@ abstract class BaseEmail
             $this->applyReplyTo();
             $sent = $this->mail->send();
         } finally {
+            Bootstrapper::reconnectDatabaseIfLost();
             $this->logSend($sent ? EmailLogService::STATUS_SENT : EmailLogService::STATUS_FAILED);
         }
 
