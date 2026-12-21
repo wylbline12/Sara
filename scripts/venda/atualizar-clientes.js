@@ -22,6 +22,7 @@ const NAO_TROCAR = [
     '/Images/Family/',
     '/Images/Person/',
     '/Images/church-logo.png',
+    '/Images/church-logo-escuro.png',
     '/Images/TaxSignatures/',
     '/Images/Site/',
     '/logs/',

@@ -55,6 +55,21 @@ $nomeDeExibicao = $valores['nomeExibicao'] !== '' ? $valores['nomeExibicao'] : (
             </label>
             <?php endif; ?>
           </div>
+          <div class="mt-4">
+            <span class="form-label"><?= gettext('Logo para fundo escuro') ?></span>
+            <div class="sara-iv-logo-caixa sara-iv-logo-caixa-escura mb-2">
+              <img src="<?= InputUtils::escapeAttribute((string) $logoEscura) ?>" alt="<?= InputUtils::escapeAttribute(gettext('Logo atual para fundo escuro')) ?>" class="sara-iv-logo<?= $logoEscura === null ? ' d-none' : '' ?>" id="identidadeLogoEscuraAtual">
+              <span class="small<?= $logoEscura === null ? '' : ' d-none' ?>" id="identidadeSemLogoEscura"><?= gettext('Sem esta versão: o tema escuro usa a logo normal.') ?></span>
+            </div>
+            <input type="file" class="form-control" id="logoEscura" name="logoEscura" accept="image/png,image/jpeg,image/gif,image/webp" aria-describedby="logoEscuraAjuda">
+            <div class="form-text" id="logoEscuraAjuda"><?= gettext('A mesma logo em cores claras, para o painel no tema escuro. Mesmo formato e tamanho da logo normal.') ?></div>
+            <?php if ($logoEscura !== null): ?>
+            <label class="form-check mt-2">
+              <input class="form-check-input" type="checkbox" name="removerLogoEscura" value="1" id="removerLogoEscura">
+              <span class="form-check-label"><?= gettext('Remover a logo para fundo escuro') ?></span>
+            </label>
+            <?php endif; ?>
+          </div>
         </div>
       </div>
 

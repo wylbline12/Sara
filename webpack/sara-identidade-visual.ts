@@ -136,6 +136,32 @@ function iniciar(): void {
     mostrarLogo(remover.checked ? null : logoSalva);
   });
 
+  const arquivoEscuro = form.querySelector<HTMLInputElement>("#logoEscura");
+  const removerEscura = form.querySelector<HTMLInputElement>("#removerLogoEscura");
+  const logoEscura = form.querySelector<HTMLImageElement>("#identidadeLogoEscuraAtual");
+  const semLogoEscura = form.querySelector<HTMLElement>("#identidadeSemLogoEscura");
+  const logoEscuraSalva = logoEscura && !logoEscura.classList.contains("d-none") ? logoEscura.src : null;
+  const mostrarLogoEscura = (url: string | null): void => {
+    if (!logoEscura || !semLogoEscura) {
+      return;
+    }
+    if (url) {
+      logoEscura.src = url;
+    }
+    logoEscura.classList.toggle("d-none", !url);
+    semLogoEscura.classList.toggle("d-none", Boolean(url));
+  };
+  arquivoEscuro?.addEventListener("change", () => {
+    const escolhido = arquivoEscuro.files?.[0];
+    if (removerEscura) {
+      removerEscura.checked = false;
+    }
+    mostrarLogoEscura(escolhido ? URL.createObjectURL(escolhido) : logoEscuraSalva);
+  });
+  removerEscura?.addEventListener("change", () => {
+    mostrarLogoEscura(removerEscura.checked ? null : logoEscuraSalva);
+  });
+
   repintar();
 }
 

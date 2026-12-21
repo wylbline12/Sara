@@ -26,17 +26,21 @@ $app->post('/identidade-visual', function (Request $request, Response $response)
         return renderizarIdentidadeVisual($response, $igreja, $dados, [gettext('Cadastre os dados da igreja antes da identidade visual.')], []);
     }
     $erros = IdentidadeVisual::salvar($igreja, $dados);
-    $arquivo = $request->getUploadedFiles()['logo'] ?? null;
-    if ($erros === [] && $arquivo instanceof UploadedFileInterface && $arquivo->getError() !== UPLOAD_ERR_NO_FILE) {
-        $erro = IdentidadeVisual::salvarLogo($arquivo);
-        if ($erro !== null) {
-            $erros[] = $erro;
+    if ($erros === []) {
+        $arquivos = $request->getUploadedFiles();
+        $logos = [
+            ['logo', 'removerLogo', IdentidadeVisual::salvarLogo(...), IdentidadeVisual::removerLogo(...)],
+            ['logoEscura', 'removerLogoEscura', IdentidadeVisual::salvarLogoEscura(...), IdentidadeVisual::removerLogoEscura(...)],
+        ];
+        foreach ($logos as [$campo, $remover, $salvarLogo, $removerLogo]) {
+            $arquivo = $arquivos[$campo] ?? null;
+            if ($arquivo instanceof UploadedFileInterface && $arquivo->getError() !== UPLOAD_ERR_NO_FILE) {
+                $erros[] = $salvarLogo($arquivo);
+            } elseif (($dados[$remover] ?? '') === '1') {
+                $erros[] = $removerLogo();
+            }
         }
-    } elseif ($erros === [] && ($dados['removerLogo'] ?? '') === '1') {
-        $erro = IdentidadeVisual::removerLogo();
-        if ($erro !== null) {
-            $erros[] = $erro;
-        }
+        $erros = array_values(array_filter($erros, fn (?string $erro): bool => $erro !== null));
     }
     if ($erros !== []) {
         return renderizarIdentidadeVisual($response, $igreja, $dados, $erros, []);
@@ -80,6 +84,7 @@ function renderizarIdentidadeVisual(Response $response, Igreja $igreja, array $e
         'nomeDaIgreja'        => (string) $igreja->getNome(),
         'logo'                => IdentidadeVisual::logo(),
         'temLogo'             => ChurchLogoService::hasCustomLogo(),
+        'logoEscura'          => IdentidadeVisual::logoEscura(),
         'limiteDeEnvio'       => SystemService::getMaxUploadFileSize(true),
         'erros'               => $erros,
     ]);

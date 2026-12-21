@@ -229,6 +229,7 @@ jobs:
             --exclude=/Images/Family/ \
             --exclude=/Images/Person/ \
             --exclude=/Images/church-logo.png \
+            --exclude=/Images/church-logo-escuro.png \
             --exclude=/Images/TaxSignatures/ \
             --exclude=/Images/Site/ \
             --exclude=/logs/ \

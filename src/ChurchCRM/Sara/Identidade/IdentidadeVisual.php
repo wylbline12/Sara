@@ -19,7 +19,8 @@ use Psr\Http\Message\UploadedFileInterface;
  * Identidade visual da igreja: o nome que aparece no topo, a logo e três cores. A primária pinta
  * botões, links e faixas; a secundária, o menu do painel e as chamadas e o rodapé do site; a de
  * destaque, o item ativo do menu e os sublinhados. Cor vazia segue a primária (ou o padrão).
- * Nomes e cores ficam em igreja_igr; a logo é o arquivo único de ChurchLogoService.
+ * Nomes e cores ficam em igreja_igr; a logo é o arquivo único de ChurchLogoService e a versão
+ * para fundo escuro, o de LogoParaFundoEscuro.
  */
 final class IdentidadeVisual
 {
@@ -84,6 +85,14 @@ final class IdentidadeVisual
         return $caminho === null ? null : SystemURLs::getRootPath() . $caminho;
     }
 
+    /** Endereço da logo para fundo escuro, com a raiz do sistema; null quando não foi enviada. */
+    public static function logoEscura(): ?string
+    {
+        $caminho = LogoParaFundoEscuro::url();
+
+        return $caminho === null ? null : SystemURLs::getRootPath() . $caminho;
+    }
+
     /** A logo do site: a da identidade ou, sem ela, a escolhida antes na aparência do site. */
     public static function logoDoSite(?Site $site): string
     {
@@ -130,6 +139,28 @@ final class IdentidadeVisual
     /** Grava a logo enviada pelo formulário. Devolve a mensagem de erro, ou null quando gravou. */
     public static function salvarLogo(UploadedFileInterface $arquivo): ?string
     {
+        $erro = self::gravarImagem($arquivo, ChurchLogoService::setImageFromBase64(...));
+        if ($erro === null) {
+            CacheDoSite::limpar(IgrejaContexto::id());
+        }
+
+        return $erro;
+    }
+
+    /** Grava a logo para fundo escuro. Devolve a mensagem de erro, ou null quando gravou. */
+    public static function salvarLogoEscura(UploadedFileInterface $arquivo): ?string
+    {
+        return self::gravarImagem($arquivo, LogoParaFundoEscuro::gravar(...));
+    }
+
+    public static function removerLogoEscura(): ?string
+    {
+        return LogoParaFundoEscuro::remover() ? null : gettext('Não foi possível remover a logo para fundo escuro.');
+    }
+
+    /** @param \Closure(string): void $gravar recebe a imagem como data URI */
+    private static function gravarImagem(UploadedFileInterface $arquivo, \Closure $gravar): ?string
+    {
         if ($arquivo->getError() === UPLOAD_ERR_INI_SIZE || $arquivo->getError() === UPLOAD_ERR_FORM_SIZE) {
             return gettext('A imagem é maior do que o servidor aceita.');
         }
@@ -139,13 +170,12 @@ final class IdentidadeVisual
         $bytes = (string) $arquivo->getStream();
         $tipo = (new \finfo(FILEINFO_MIME_TYPE))->buffer($bytes) ?: '';
         try {
-            ChurchLogoService::setImageFromBase64('data:' . $tipo . ';base64,' . base64_encode($bytes));
+            $gravar('data:' . $tipo . ';base64,' . base64_encode($bytes));
         } catch (PhotoSizeException $erro) {
             return $erro->getMessage();
         } catch (\Throwable) {
             return gettext('Envie a logo em PNG, JPG, GIF ou WebP.');
         }
-        CacheDoSite::limpar(IgrejaContexto::id());
 
         return null;
     }

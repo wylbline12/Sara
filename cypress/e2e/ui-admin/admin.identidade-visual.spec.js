@@ -36,6 +36,31 @@ describe("Admin Identidade visual", () => {
         });
     });
 
+    it("stores a logo for dark backgrounds and shows it in the dark panel theme", () => {
+        const png = Cypress.Buffer.from(
+            "iVBORw0KGgoAAAANSUhEUgAAAAYAAAACCAIAAAD0PzoJAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAAEklEQVQImWP8//8/AypgYsAAAGwGAwGFlczQAAAAAElFTkSuQmCC",
+            "base64",
+        );
+        cy.visit("admin/identidade-visual");
+        cy.get("#identidadeLogoEscuraAtual").should("have.class", "d-none");
+        cy.get("#logoEscura").selectFile({ contents: png, fileName: "logo-escura.png", mimeType: "image/png" });
+        cy.get("#identidadeLogoEscuraAtual").should("not.have.class", "d-none");
+        cy.get("#identidadeForm button[type=submit]").click();
+
+        cy.get("#crm-global-message").should("have.attr", "data-message", "Identidade visual salva.");
+        cy.get("#identidadeLogoEscuraAtual").should("have.attr", "src").and("contain", "/Images/church-logo-escuro.png?v=");
+        cy.get(".navbar-brand img.crm-brand-logo-dark")
+            .first()
+            .should("have.attr", "src")
+            .and("contain", "/Images/church-logo-escuro.png?v=");
+
+        cy.get("#removerLogoEscura").check();
+        cy.get("#identidadeForm button[type=submit]").click();
+        cy.get("#crm-global-message").should("have.attr", "data-message", "Identidade visual salva.");
+        cy.get("#identidadeLogoEscuraAtual").should("have.class", "d-none");
+        cy.get("#removerLogoEscura").should("not.exist");
+    });
+
     it("rejects a color that is not #RRGGBB", () => {
         cy.visit("admin/identidade-visual");
         cy.get("#primaria").clear().type("vermelho");
