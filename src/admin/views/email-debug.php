@@ -145,6 +145,10 @@ $sendTestEmailForm = static function (string $label, string $icon, string $butto
                             <td><code><?= InputUtils::escapeHTML($smtpSettings['host']) ?></code></td>
                         </tr>
                         <tr>
+                            <td class="text-body-secondary"><?= gettext('Port') ?></td>
+                            <td><code><?= (int) $smtpSettings['port'] ?></code></td>
+                        </tr>
+                        <tr>
                             <td class="text-body-secondary"><?= gettext('Encryption') ?></td>
                             <td><code><?= InputUtils::escapeHTML($smtpSettings['secure']) ?></code></td>
                         </tr>

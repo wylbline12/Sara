@@ -12,6 +12,7 @@ use ChurchCRM\Service\FlashService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\Middleware\InputSanitizationMiddleware;
 use ChurchCRM\Utils\CSRFUtils;
+use ChurchCRM\Utils\SmtpPort;
 use ChurchCRM\view\PageHeader;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -201,6 +202,7 @@ function renderAdminEmailDebug(Response $response, bool $send): Response
     // summary of what IS configured.
     $smtpSettings = [
         'host'     => SystemConfig::getValue('sSMTPHost') ?: '(not set)',
+        'port'     => SmtpPort::resolve((string) SystemConfig::getValue('sSMTPHost'), (string) SystemConfig::getValue('sPHPMailerSMTPSecure')),
         'secure'   => SystemConfig::getValue('sPHPMailerSMTPSecure') ?: gettext('(none)'),
         'auth'     => SystemConfig::getBooleanValue('bSMTPAuth') ? gettext('Yes') : gettext('No'),
         'username' => SystemConfig::getBooleanValue('bSMTPAuth') ? SystemConfig::getValue('sSMTPUser') : null,
