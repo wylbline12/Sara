@@ -142,7 +142,7 @@ Notice colours are `--portal-success`, `--portal-warning`, `--portal-danger`, `-
 
 Every portal notice is a toast in the fixed `#portal-toasts` container (rendered by `partials/flash.html.twig`, filled by server `flash` messages and `window.CRM.portalToast(message, type)`), so the page never shifts under the member. `.portal-container` appears in the header, the nav and `<main>`; a bundle that places a notice by that selector lands in the header.
 
-Dark mode: the default `theme.css` has a `[data-bs-theme="dark"]` block that a theme may override. Fonts come from `self`, `fonts.googleapis.com` or `fonts.gstatic.com` (the CSP). Portal CSS uses logical properties, so RTL needs no extra stylesheet.
+Dark mode: the default `theme.css` has a `[data-bs-theme="dark"]` block that a theme may override. Fonts come from `self`, `fonts.googleapis.com`, `fonts.gstatic.com` or `use.typekit.net` (the CSP). Portal CSS uses logical properties, so RTL needs no extra stylesheet.
 
 ### Buttons and spacing
 

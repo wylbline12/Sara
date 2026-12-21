@@ -46,7 +46,8 @@ $csp = [
     "frame-src 'self'",
     // heic2any converts iPhone photos in a worker it starts from a blob: URL.
     "worker-src 'self' blob:",
-    "font-src 'self' data: fonts.gstatic.com",
+    // use.typekit.net: Adobe Fonts (Typekit) web fonts.
+    "font-src 'self' data: fonts.gstatic.com https://use.typekit.net",
     // viacep.com.br: address lookup by CEP in the Brazilian address forms.
     "connect-src 'self' blob: https://www.google-analytics.com https://viacep.com.br"
         . ($telemetryEnabled ? ' ' . TelemetryService::POSTHOG_ENDPOINT . ' ' . $posthogAssetsDomain : ''),
