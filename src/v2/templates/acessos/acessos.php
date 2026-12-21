@@ -86,7 +86,7 @@ $caixas = static function (array $papeis, array $atribuiveis, array $marcados, s
       <div class="col-md-6">
         <label class="form-label" for="acessoSenha"><?= gettext('Senha provisória (opcional)') ?></label>
         <input class="form-control" type="text" name="senha" id="acessoSenha" minlength="<?= (int) $senhaMinima ?>" maxlength="100" autocomplete="off">
-        <div class="form-hint"><?= sprintf(gettext('Mínimo de %d caracteres. Em branco, o sistema sorteia uma. A pessoa troca no primeiro acesso.'), (int) $senhaMinima) ?></div>
+        <div class="form-text"><?= sprintf(gettext('Mínimo de %d caracteres. Em branco, o sistema sorteia uma. A pessoa troca no primeiro acesso.'), (int) $senhaMinima) ?></div>
       </div>
       <div class="col-12">
         <div class="form-label"><?= gettext('Papéis (pode marcar vários)') ?></div>
