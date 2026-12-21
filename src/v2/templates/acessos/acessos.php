@@ -28,6 +28,9 @@ $caixas = static function (array $papeis, array $atribuiveis, array $marcados, s
   <div class="alert alert-warning" id="acessoSenhaNova">
     <strong><?= gettext('Senha provisória') ?>:</strong>
     <?= InputUtils::escapeHTML($senhaNova['login']) ?> / <code><?= InputUtils::escapeHTML($senhaNova['senha']) ?></code>
+    <?php if (!empty($senhaNova['email'])) : ?>
+      <div class="small" id="acessoSenhaEmail"><?= InputUtils::escapeHTML($senhaNova['email']) ?></div>
+    <?php endif; ?>
     <div class="small"><?= gettext('Passe para a pessoa agora. Ela troca a senha no primeiro acesso e esta tela não mostra de novo.') ?></div>
   </div>
 <?php endif; ?>
@@ -79,6 +82,11 @@ $caixas = static function (array $papeis, array $atribuiveis, array $marcados, s
       <div class="col-md-6">
         <label class="form-label" for="acessoLogin"><?= gettext('Login (3 a 50 letras ou números)') ?></label>
         <input class="form-control" name="login" id="acessoLogin" required minlength="3" maxlength="50" autocomplete="off">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="acessoSenha"><?= gettext('Senha provisória (opcional)') ?></label>
+        <input class="form-control" type="text" name="senha" id="acessoSenha" minlength="<?= (int) $senhaMinima ?>" maxlength="100" autocomplete="off">
+        <div class="form-text"><?= sprintf(gettext('Mínimo de %d caracteres. Em branco, o sistema sorteia uma. A pessoa troca no primeiro acesso.'), (int) $senhaMinima) ?></div>
       </div>
       <div class="col-12">
         <div class="form-label"><?= gettext('Papéis (pode marcar vários)') ?></div>

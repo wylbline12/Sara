@@ -45,7 +45,7 @@ $accessMode = $perms['admin'] ? 'admin' : 'custom';
     <i class="fa-solid fa-triangle-exclamation me-2 fs-3"></i>
     <div class="flex-grow-1">
         <strong><?= gettext('Email is disabled') ?></strong>
-        <div class="text-secondary"><?= gettext('New users will not receive a welcome email, and the generated password is never displayed. After creating the account, set one from System Users using Change Password — or configure email first.') ?></div>
+        <div class="text-secondary"><?= gettext('Novos usuários não recebem o email de boas-vindas. Depois de criar a conta, a tela Change Password abre para você definir a senha provisória — ou configure o email antes.') ?></div>
     </div>
     <a href="<?= SystemURLs::getRootPath() ?>/admin/email" class="btn btn-warning ms-3">
         <i class="fa-solid fa-envelope me-1"></i><?= gettext('Set Up Email') ?>

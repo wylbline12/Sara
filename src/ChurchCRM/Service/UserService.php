@@ -31,6 +31,11 @@ class UserService
      */
     public const MAX_USERNAME_LENGTH = 50;
 
+    public const EMAIL_SENT = 'sent';
+    public const EMAIL_DISABLED = 'disabled';
+    public const EMAIL_NO_ADDRESS = 'no-address';
+    public const EMAIL_FAILED = 'failed';
+
     public static function saveLocale(int $userId, string $locale, bool $onlyIfUnset = false): void
     {
         $connection = Propel::getWriteConnection(UserSettingTableMap::DATABASE_NAME);
@@ -294,16 +299,18 @@ class UserService
      * Create a new user account for the given person.
      *
      * Validates username length (3-50 chars) and uniqueness, then creates the
-     * account with a random password. Sends a NewAccountEmail when email is
-     * configured.
+     * account with the given password, or a random one when none is given, and
+     * tries to send it in a NewAccountEmail. The caller gets the password back
+     * so it can show it when the email did not go out.
      *
-     * @param int    $personId Person this account belongs to
-     * @param array  $perms    Normalized perms from normalizeAccessMode()
-     * @param string $userName Desired login name
-     * @return User The newly created user
-     * @throws \RuntimeException on validation failure (duplicate username, too short/long)
+     * @param int         $personId Person this account belongs to
+     * @param array       $perms    Normalized perms from normalizeAccessMode()
+     * @param string      $userName Desired login name
+     * @param string|null $password Temporary password; null or empty draws a random one
+     * @return array{user: User, password: string, email: string} email is one of the EMAIL_* constants
+     * @throws \RuntimeException on validation failure (duplicate username, too short/long, short password)
      */
-    public function createUser(int $personId, array $perms, string $userName): User
+    public function createUser(int $personId, array $perms, string $userName, ?string $password = null): array
     {
         if ($personId <= 0) {
             throw new \RuntimeException(gettext('A valid person must be selected.'));
@@ -334,7 +341,12 @@ class UserService
             throw new \RuntimeException(gettext('Login already in use, please select a different login!'));
         }
 
-        $rawPassword = User::randomPassword();
+        $password = (string) $password;
+        $minLength = SystemConfig::getIntValue('iMinPasswordLength');
+        if ($password !== '' && strlen($password) < $minLength) {
+            throw new \RuntimeException(sprintf(gettext('A senha provisória precisa ter pelo menos %d caracteres.'), $minLength));
+        }
+        $rawPassword = $password !== '' ? $password : User::randomPassword();
         $defaultFY   = FiscalYearUtils::getCurrentFiscalYearId();
 
         $con = \Propel\Runtime\Propel::getWriteConnection('default');
@@ -370,16 +382,32 @@ class UserService
             throw $e;
         }
 
-        if (SystemConfig::isEmailEnabled()) {
-            $email = new NewAccountEmail($newUser, $rawPassword);
-            if (!$email->send()) {
-                LoggerUtils::getAppLogger()->warning(
-                    'New account email failed for user ' . $userName . ': ' . $email->getError()
-                );
-            }
+        return [
+            'user'     => $newUser,
+            'password' => $rawPassword,
+            'email'    => $this->sendNewAccountEmail($newUser, $rawPassword),
+        ];
+    }
+
+    /** @return string one of the EMAIL_* constants */
+    private function sendNewAccountEmail(User $user, string $rawPassword): string
+    {
+        if (!SystemConfig::isEmailEnabled()) {
+            return self::EMAIL_DISABLED;
+        }
+        if (trim((string) $user->getEmail()) === '') {
+            return self::EMAIL_NO_ADDRESS;
+        }
+        $email = new NewAccountEmail($user, $rawPassword);
+        if (!$email->send()) {
+            LoggerUtils::getAppLogger()->warning(
+                'New account email failed for user ' . $user->getUserName() . ': ' . $email->getError()
+            );
+
+            return self::EMAIL_FAILED;
         }
 
-        return $newUser;
+        return self::EMAIL_SENT;
     }
 
     /**

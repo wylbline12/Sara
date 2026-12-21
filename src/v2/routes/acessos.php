@@ -1,11 +1,13 @@
 <?php
 
 use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Sara\Acesso\AcessoService;
 use ChurchCRM\Sara\Acesso\AcessosDaIgreja;
 use ChurchCRM\Sara\Acesso\Papeis;
 use ChurchCRM\Service\FlashService;
+use ChurchCRM\Service\UserService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -47,6 +49,7 @@ function verAcessos(Request $request, Response $response): Response
         'papeis'        => Papeis::rotulos(),
         'atribuiveis'   => $operador->isAdmin() ? array_keys(Papeis::permissoes()) : Papeis::atribuiveis(AcessoService::permissoesDe($operador)),
         'senhaNova'     => $senhaNova,
+        'senhaMinima'   => SystemConfig::getIntValue('iMinPasswordLength'),
     ]);
 }
 
@@ -55,8 +58,23 @@ function criarAcesso(Request $request, Response $response): Response
     $dados = (array) $request->getParsedBody();
     $operador = AuthenticationManager::getCurrentUser();
     try {
-        $resultado = AcessosDaIgreja::criar($operador, (int) ($dados['pessoa'] ?? 0), (string) ($dados['login'] ?? ''), array_map('strval', (array) ($dados['papeis'] ?? [])));
-        $_SESSION['sara_senha_nova'] = ['login' => $resultado['usuario']->getUserName(), 'senha' => $resultado['senha']];
+        $resultado = AcessosDaIgreja::criar(
+            $operador,
+            (int) ($dados['pessoa'] ?? 0),
+            (string) ($dados['login'] ?? ''),
+            array_map('strval', (array) ($dados['papeis'] ?? [])),
+            (string) ($dados['senha'] ?? ''),
+        );
+        $_SESSION['sara_senha_nova'] = [
+            'login' => $resultado['usuario']->getUserName(),
+            'senha' => $resultado['senha'],
+            'email' => match ($resultado['email']) {
+                UserService::EMAIL_SENT       => sprintf(gettext('A senha também foi enviada para %s.'), (string) $resultado['usuario']->getEmail()),
+                UserService::EMAIL_NO_ADDRESS => gettext('O email não foi enviado: a pessoa não tem email no cadastro.'),
+                UserService::EMAIL_DISABLED   => gettext('O email não foi enviado: o envio de emails do sistema não está configurado.'),
+                default                       => gettext('O email não foi enviado: o servidor de email recusou a mensagem.'),
+            },
+        ];
         FlashService::set(gettext('Usuário criado. Anote a senha provisória: ela aparece só uma vez.'));
     } catch (\RuntimeException | \InvalidArgumentException $e) {
         FlashService::set($e->getMessage(), 'danger');

@@ -1033,8 +1033,14 @@ function adminUserEditorNew(Request $request, Response $response): Response
         }
 
         try {
-            $userService->createUser($personId, $perms, $userName);
-            return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/admin/system/users');
+            $created = $userService->createUser($personId, $perms, $userName);
+            if ($created['email'] === UserService::EMAIL_SENT) {
+                return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/admin/system/users');
+            }
+            // The random password never reached the person: send the admin straight to the one place that sets it.
+            FlashService::set(gettext('Usuário criado, mas o email com a senha não foi enviado. Defina a senha provisória agora e passe para a pessoa.'), 'warning');
+
+            return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/admin/system/user/' . (int) $created['user']->getId() . '/changePassword');
         } catch (\Throwable $e) {
             \ChurchCRM\Utils\LoggerUtils::getAppLogger()->error('createUser failed: ' . $e->getMessage(), [
                 'personId'  => $personId,

@@ -66,13 +66,15 @@ class AcessosDaIgreja
     }
 
     /**
-     * Cria o usuário de uma pessoa, com os papéis escolhidos e uma senha provisória.
+     * Cria o usuário de uma pessoa, com os papéis escolhidos e uma senha provisória:
+     * a digitada pelo operador ou, sem ela, uma sorteada. A mesma senha vai no email
+     * e volta para a tela, porque o email pode não chegar.
      *
      * @param list<string> $papeis
      *
-     * @return array{usuario: User, senha: string}
+     * @return array{usuario: User, senha: string, email: string} email é uma das constantes UserService::EMAIL_*
      */
-    public static function criar(User $operador, int $pessoaId, string $login, array $papeis): array
+    public static function criar(User $operador, int $pessoaId, string $login, array $papeis, ?string $senha = null): array
     {
         self::exigirGestor($operador);
         if (!$operador->isAdmin() && !Papeis::podeAtribuir(AcessoService::permissoesDe($operador), $papeis)) {
@@ -86,14 +88,10 @@ class AcessosDaIgreja
             ['addRecords', 'editRecords', 'deleteRecords', 'manageGroups', 'finance', 'manageFundraisers', 'manageMinistries', 'manageMyMinistries', 'notes', 'admin', 'addEvent', 'editarSite', 'pesquisas', 'pastoral'],
             false,
         );
-        $usuario = (new UserService())->createUser($pessoaId, $semPermissoes, trim($login));
-        $senha = User::randomPassword();
-        $usuario->updatePassword($senha);
-        $usuario->setNeedPasswordChange(true);
-        $usuario->save();
-        AcessoService::definir($usuario, $papeis, $operador);
+        $criado = (new UserService())->createUser($pessoaId, $semPermissoes, trim($login), $senha);
+        AcessoService::definir($criado['user'], $papeis, $operador);
 
-        return ['usuario' => $usuario, 'senha' => $senha];
+        return ['usuario' => $criado['user'], 'senha' => $criado['password'], 'email' => $criado['email']];
     }
 
     /** @param list<string> $papeis */
