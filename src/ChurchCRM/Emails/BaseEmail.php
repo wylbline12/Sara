@@ -10,6 +10,7 @@ use ChurchCRM\model\ChurchCRM\EmailLog;
 use ChurchCRM\Service\EmailLogService;
 use ChurchCRM\Service\SystemService;
 use ChurchCRM\Utils\LoggerUtils;
+use ChurchCRM\Utils\SmtpPort;
 use Twig\Loader\FilesystemLoader;
 use Twig\Environment;
 use PHPMailer\PHPMailer\PHPMailer;
@@ -62,7 +63,8 @@ abstract class BaseEmail
         $this->mail->Timeout = SystemConfig::getIntValue('iSMTPTimeout');
         $this->mail->Host = SystemConfig::getValue('sSMTPHost');
         $this->mail->SMTPAutoTLS = SystemConfig::getBooleanValue('bPHPMailerAutoTLS');
-        $this->mail->SMTPSecure = SystemConfig::getValue('sPHPMailerSMTPSecure');
+        $this->mail->SMTPSecure = trim((string) SystemConfig::getValue('sPHPMailerSMTPSecure'));
+        $this->mail->Port = SmtpPort::resolve((string) $this->mail->Host, $this->mail->SMTPSecure);
         if (SystemConfig::getBooleanValue('bSMTPAuth')) {
             $this->mail->SMTPAuth = true;
             $this->mail->Username = SystemConfig::getValue('sSMTPUser');

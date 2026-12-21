@@ -128,6 +128,10 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                                 data-email-preset data-smtp-host="smtp.office365.com:587" data-smtp-timeout="10" data-smtp-secure="tls" data-smtp-auto-tls="1" data-smtp-auth="1">
                             <i class="fa-brands fa-microsoft me-1"></i>Outlook / Microsoft 365
                         </button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm"
+                                data-email-preset data-smtp-host="smtp.hostinger.com:465" data-smtp-timeout="10" data-smtp-secure="ssl" data-smtp-auto-tls="0" data-smtp-auth="1">
+                            <i class="fa-solid fa-server me-1"></i>Hostinger
+                        </button>
                     </div>
 
                     <div class="mb-3">
