@@ -1,0 +1,17 @@
+<section class="site-bloco site-bloco-video">
+    <div class="site-largura site-coluna-larga">
+        {% if b.titulo or b.texto %}
+        <div class="site-secao-topo">
+            {% if b.titulo %}<h2>{{ b.titulo }}</h2>{% endif %}
+            {% if b.texto %}{{ b.texto|paragrafos }}{% endif %}
+        </div>
+        {% endif %}
+        {% if b.player and previa %}
+        <div class="site-video site-midia-previa"><p>{{ gettext('O vídeo aparece aqui no site publicado.') }}</p></div>
+        {% elseif b.player %}
+        <div class="site-video"><iframe src="{{ b.player }}" title="{{ b.titulo ?: gettext('Vídeo') }}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+        {% elseif b.video %}
+        <a class="site-botao site-botao-contorno" href="{{ b.video }}" rel="noopener">{{ gettext('Assistir ao vídeo') }}</a>
+        {% endif %}
+    </div>
+</section>

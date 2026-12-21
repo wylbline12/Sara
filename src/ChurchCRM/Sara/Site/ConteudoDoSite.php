@@ -62,6 +62,8 @@ final class ConteudoDoSite
                 $blocos[$i]['pontos'] = array_values(array_filter($celulas, static fn (array $c): bool => $c['lat'] !== null));
                 $blocos[$i]['mapaJs'] = SystemURLs::assetVersioned('/skin/v2/site-celulas.min.js');
                 $blocos[$i]['mapaCss'] = SystemURLs::assetVersioned('/skin/v2/site-celulas.min.css');
+            } elseif ($bloco['tipo'] === 'video') {
+                $blocos[$i]['player'] = Video::player((string) ($bloco['video'] ?? ''))['player'] ?? '';
             } elseif (str_starts_with($bloco['tipo'], 'formulario-')) {
                 $blocos[$i]['formulario'] = substr($bloco['tipo'], strlen('formulario-'));
                 $blocos[$i]['acao'] = SystemURLs::getRootPath() . '/formulario';

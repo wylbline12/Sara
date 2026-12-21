@@ -1,0 +1,13 @@
+{% if b.perguntas is not empty %}
+<section class="site-bloco site-perguntas">
+    <div class="site-largura site-coluna">
+        {% if b.titulo %}<h2>{{ b.titulo }}</h2>{% endif %}
+        {% for p in b.perguntas %}
+        <details class="site-pergunta">
+            <summary>{{ p.pergunta }}</summary>
+            {% if p.resposta %}<div class="site-prosa">{{ p.resposta|paragrafos }}</div>{% endif %}
+        </details>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}

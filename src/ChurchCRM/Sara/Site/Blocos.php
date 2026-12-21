@@ -19,7 +19,7 @@ final class Blocos
     /**
      * Tipos de bloco na ordem do menu "Adicionar bloco".
      *
-     * @return array<string, array{nome: string, ajuda?: string, campos: array<string, array{rotulo: string, tipo: string}>}>
+     * @return array<string, array{nome: string, ajuda?: string, campos: array<string, array<string, mixed>>}>
      */
     public static function catalogo(): array
     {
@@ -49,6 +49,77 @@ final class Blocos
                     'legenda' => ['rotulo' => gettext('Legenda'), 'tipo' => 'texto'],
                 ],
             ],
+            'texto-imagem' => [
+                'nome' => gettext('Texto com imagem'),
+                'campos' => [
+                    'titulo' => ['rotulo' => gettext('Título'), 'tipo' => 'texto'],
+                    'texto' => ['rotulo' => gettext('Texto'), 'tipo' => 'longo'],
+                    'imagem' => ['rotulo' => gettext('Imagem'), 'tipo' => 'imagem'],
+                    'alt' => ['rotulo' => gettext('Descrição da imagem'), 'tipo' => 'texto'],
+                    'lado' => ['rotulo' => gettext('Imagem do lado'), 'tipo' => 'opcao', 'opcoes' => ['direita' => gettext('Direito'), 'esquerda' => gettext('Esquerdo')]],
+                    'botaoTexto' => ['rotulo' => gettext('Texto do botão'), 'tipo' => 'texto'],
+                    'botaoLink' => ['rotulo' => gettext('Link do botão'), 'tipo' => 'url'],
+                ],
+            ],
+            'galeria' => [
+                'nome' => gettext('Galeria de fotos'),
+                'campos' => [
+                    'titulo' => ['rotulo' => gettext('Título'), 'tipo' => 'texto'],
+                    'texto' => ['rotulo' => gettext('Texto'), 'tipo' => 'area'],
+                    'fotos' => [
+                        'rotulo' => gettext('Fotos'),
+                        'tipo' => 'lista',
+                        'adicionar' => gettext('Adicionar foto'),
+                        'itens' => [
+                            'imagem' => ['rotulo' => gettext('Foto'), 'tipo' => 'imagem'],
+                            'alt' => ['rotulo' => gettext('Descrição da foto'), 'tipo' => 'texto'],
+                        ],
+                    ],
+                ],
+            ],
+            'video' => [
+                'nome' => gettext('Vídeo'),
+                'ajuda' => gettext('Cole o link de um vídeo do YouTube ou do Vimeo.'),
+                'campos' => [
+                    'titulo' => ['rotulo' => gettext('Título'), 'tipo' => 'texto'],
+                    'texto' => ['rotulo' => gettext('Texto'), 'tipo' => 'area'],
+                    'video' => ['rotulo' => gettext('Link do vídeo'), 'tipo' => 'url'],
+                ],
+            ],
+            'cartoes' => [
+                'nome' => gettext('Cartões'),
+                'ajuda' => gettext('Uma grade de cartões com imagem, título e texto: valores da igreja, pastores, depoimentos, próximos passos.'),
+                'campos' => [
+                    'titulo' => ['rotulo' => gettext('Título'), 'tipo' => 'texto'],
+                    'texto' => ['rotulo' => gettext('Texto'), 'tipo' => 'area'],
+                    'cartoes' => [
+                        'rotulo' => gettext('Cartões'),
+                        'tipo' => 'lista',
+                        'adicionar' => gettext('Adicionar cartão'),
+                        'itens' => [
+                            'imagem' => ['rotulo' => gettext('Imagem'), 'tipo' => 'imagem'],
+                            'titulo' => ['rotulo' => gettext('Título'), 'tipo' => 'texto'],
+                            'texto' => ['rotulo' => gettext('Texto'), 'tipo' => 'area'],
+                            'link' => ['rotulo' => gettext('Link'), 'tipo' => 'url'],
+                        ],
+                    ],
+                ],
+            ],
+            'perguntas' => [
+                'nome' => gettext('Perguntas frequentes'),
+                'campos' => [
+                    'titulo' => ['rotulo' => gettext('Título'), 'tipo' => 'texto'],
+                    'perguntas' => [
+                        'rotulo' => gettext('Perguntas'),
+                        'tipo' => 'lista',
+                        'adicionar' => gettext('Adicionar pergunta'),
+                        'itens' => [
+                            'pergunta' => ['rotulo' => gettext('Pergunta'), 'tipo' => 'texto'],
+                            'resposta' => ['rotulo' => gettext('Resposta'), 'tipo' => 'area'],
+                        ],
+                    ],
+                ],
+            ],
             'chamada' => [
                 'nome' => gettext('Chamada para ação'),
                 'campos' => [
@@ -62,7 +133,16 @@ final class Blocos
                 'nome' => gettext('Horários de culto'),
                 'campos' => [
                     'titulo' => ['rotulo' => gettext('Título'), 'tipo' => 'texto'],
-                    'itens' => ['rotulo' => gettext('Horários'), 'tipo' => 'horarios'],
+                    'itens' => [
+                        'rotulo' => gettext('Horários'),
+                        'tipo' => 'lista',
+                        'adicionar' => gettext('Adicionar horário'),
+                        'itens' => [
+                            'dia' => ['rotulo' => gettext('Dia'), 'tipo' => 'texto', 'max' => 40, 'exemplo' => gettext('Domingo')],
+                            'hora' => ['rotulo' => gettext('Hora'), 'tipo' => 'texto', 'max' => 20, 'exemplo' => '19h'],
+                            'descricao' => ['rotulo' => gettext('Descrição'), 'tipo' => 'texto', 'max' => 100, 'exemplo' => gettext('Culto')],
+                        ],
+                    ],
                 ],
             ],
             'contato' => [
@@ -70,6 +150,9 @@ final class Blocos
                 'campos' => [
                     'titulo' => ['rotulo' => gettext('Título'), 'tipo' => 'texto'],
                     'texto' => ['rotulo' => gettext('Texto'), 'tipo' => 'area'],
+                    'endereco' => ['rotulo' => gettext('Endereço'), 'tipo' => 'texto', 'exemplo' => gettext('Vazio, usa o endereço do cadastro da igreja')],
+                    'telefone' => ['rotulo' => gettext('Telefone'), 'tipo' => 'texto', 'exemplo' => gettext('Vazio, usa o telefone do cadastro da igreja')],
+                    'email' => ['rotulo' => gettext('E-mail'), 'tipo' => 'texto', 'exemplo' => gettext('Vazio, usa o e-mail do cadastro da igreja')],
                     'mapa' => ['rotulo' => gettext('Mostrar link para o mapa'), 'tipo' => 'sim'],
                 ],
             ],
@@ -161,6 +244,21 @@ final class Blocos
     }
 
     /**
+     * Opções que todo bloco tem, além dos campos do tipo: nome no menu, identificador para links
+     * (#identificador) e esconder sem apagar.
+     *
+     * @return array<string, array{rotulo: string, tipo: string, ajuda?: string}>
+     */
+    public static function comuns(): array
+    {
+        return [
+            'menu' => ['rotulo' => gettext('Nome no menu'), 'tipo' => 'texto', 'ajuda' => gettext('Preenchido, o menu do site ganha um link que rola a página até este bloco.')],
+            'ancora' => ['rotulo' => gettext('Identificador para links'), 'tipo' => 'ancora', 'ajuda' => gettext('Um botão com o link #identificador leva até este bloco. Só letras minúsculas, números e hífens.')],
+            'oculto' => ['rotulo' => gettext('Esconder do site'), 'tipo' => 'sim', 'ajuda' => gettext('O bloco continua guardado e aparece só na pré-visualização.')],
+        ];
+    }
+
+    /**
      * @param mixed $blocos o que veio do editor
      *
      * @return list<array<string, mixed>> blocos válidos, cada um com 'tipo'
@@ -182,8 +280,19 @@ final class Blocos
             }
             $limpo = ['tipo' => $tipo];
             foreach ($catalogo[$tipo]['campos'] as $campo => $definicao) {
-                $limpo[$campo] = self::campo($definicao['tipo'], $bloco[$campo] ?? null);
+                $limpo[$campo] = self::campo($definicao, $bloco[$campo] ?? null);
             }
+            $menu = self::texto($bloco['menu'] ?? '', 40);
+            $ancora = self::ancora($bloco['ancora'] ?? '');
+            if ($ancora === '' && $menu !== '') {
+                $ancora = self::ancora(SiteService::slug($menu));
+            }
+            // Só o que foi preenchido fica guardado: os blocos antigos e os novos continuam iguais.
+            $limpo += array_filter([
+                'menu' => $menu,
+                'ancora' => $ancora,
+                'oculto' => filter_var($bloco['oculto'] ?? false, FILTER_VALIDATE_BOOLEAN),
+            ]);
             $resultado[] = $limpo;
         }
 
@@ -207,15 +316,27 @@ final class Blocos
         return '';
     }
 
-    private static function campo(string $tipo, mixed $valor): mixed
+    /** Identificador de um bloco para links (#identificador): letras minúsculas, números e hífens. */
+    public static function ancora(mixed $valor): string
     {
-        return match ($tipo) {
-            'texto' => self::texto($valor, self::CURTO),
+        $texto = strtolower(self::texto($valor, 60));
+        $texto = preg_replace('/[^a-z0-9-]+/', '-', ltrim($texto, '#')) ?? '';
+        $texto = trim(preg_replace('/-+/', '-', $texto) ?? '', '-');
+
+        return preg_match('/^[a-z]/', $texto) === 1 ? $texto : '';
+    }
+
+    /** @param array<string, mixed> $definicao */
+    private static function campo(array $definicao, mixed $valor): mixed
+    {
+        return match ($definicao['tipo']) {
+            'texto' => self::texto($valor, (int) ($definicao['max'] ?? self::CURTO)),
             'area' => self::texto($valor, self::MEDIO, true),
             'longo' => self::texto($valor, self::LONGO, true),
             'url', 'imagem' => self::url($valor),
             'sim' => filter_var($valor, FILTER_VALIDATE_BOOLEAN),
-            'horarios' => self::horarios($valor),
+            'opcao' => is_string($valor) && isset($definicao['opcoes'][$valor]) ? $valor : (string) array_key_first($definicao['opcoes']),
+            'lista' => self::lista($definicao['itens'], $valor),
             default => '',
         };
     }
@@ -234,8 +355,14 @@ final class Blocos
         return mb_substr(trim($texto), 0, $max);
     }
 
-    /** @return list<array{dia: string, hora: string, descricao: string}> */
-    private static function horarios(mixed $valor): array
+    /**
+     * Itens de um campo de lista (horários, fotos, cartões, perguntas). Itens vazios saem.
+     *
+     * @param array<string, array<string, mixed>> $campos
+     *
+     * @return list<array<string, string>>
+     */
+    private static function lista(array $campos, mixed $valor): array
     {
         if (!is_array($valor)) {
             return [];
@@ -245,12 +372,11 @@ final class Blocos
             if (!is_array($item) || count($itens) >= self::MAX_ITENS) {
                 continue;
             }
-            $linha = [
-                'dia' => self::texto($item['dia'] ?? '', 40),
-                'hora' => self::texto($item['hora'] ?? '', 20),
-                'descricao' => self::texto($item['descricao'] ?? '', 100),
-            ];
-            if ($linha['dia'] !== '' || $linha['hora'] !== '' || $linha['descricao'] !== '') {
+            $linha = [];
+            foreach ($campos as $nome => $definicao) {
+                $linha[$nome] = (string) self::campo($definicao, $item[$nome] ?? '');
+            }
+            if (implode('', $linha) !== '') {
                 $itens[] = $linha;
             }
         }

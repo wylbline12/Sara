@@ -98,6 +98,16 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         </div>
     </div>
     <div class="col-12 col-lg-7 order-lg-1">
+        <div class="card mb-3 d-none" id="siteInicial">
+            <div class="card-body d-flex flex-wrap align-items-center gap-3">
+                <span class="avatar bg-primary-lt"><i class="fa-solid fa-house" aria-hidden="true"></i></span>
+                <div class="flex-grow-1">
+                    <h3 class="card-title mb-1"><?= gettext('Página inicial') ?></h3>
+                    <p class="text-body-secondary mb-0" id="siteInicialTexto"></p>
+                </div>
+                <a class="btn btn-primary" id="siteInicialEditar"><i class="fa-solid fa-pen me-1"></i><?= gettext('Editar a página inicial') ?></a>
+            </div>
+        </div>
         <div class="card" id="sitePaginas">
             <div class="card-header flex-wrap gap-2">
                 <h3 class="card-title"><?= gettext('Páginas') ?></h3>

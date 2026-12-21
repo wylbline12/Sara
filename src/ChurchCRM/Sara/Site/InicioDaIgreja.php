@@ -7,9 +7,9 @@ use ChurchCRM\model\ChurchCRM\Site;
 
 /**
  * A página inicial completa que a igreja ganha enquanto não monta a própria no editor do site:
- * apresentação, quem somos, cultos, fotos, ministérios, células, agenda, pregações, visita,
- * pedido de oração e contato. Os textos fixos são um ponto de partida; o resto vem do cadastro.
- * Seções sem dados não aparecem, nem no menu.
+ * apresentação, quem somos, fotos, cultos, ministérios, células, agenda, pregações, visita,
+ * pedido de oração e contato. São blocos comuns do editor, e o editor começa a página inicial
+ * por eles, então tudo o que aparece aqui pode ser mudado. Seções sem dados não aparecem.
  */
 final class InicioDaIgreja
 {
@@ -25,7 +25,10 @@ final class InicioDaIgreja
     }
 
     /**
-     * @return array{blocos: list<array<string, mixed>>, fotos: list<array{url: string, alt: string}>, ancoras: list<array{titulo: string, url: string, slug: string, externo: bool}>}
+     * Os blocos da página, já com os dados do sistema preenchidos (ConteudoDoSite). Para o editor,
+     * Blocos::normalizar() tira esses dados e deixa só o que a igreja edita.
+     *
+     * @return list<array<string, mixed>>
      */
     public function montar(Site $site, int $igrejaId, string $nome): array
     {
@@ -47,6 +50,14 @@ final class InicioDaIgreja
                 'menu' => gettext('Quem somos'),
                 'titulo' => gettext('Quem somos'),
                 'texto' => sprintf(gettext("%s é uma família que vive o evangelho em comunidade: nos cultos de celebração e, durante a semana, nas células, pequenos grupos que se reúnem nas casas para orar, estudar a Bíblia e cuidar uns dos outros.\n\nAqui ninguém caminha sozinho. Cada pessoa é acompanhada de perto por um líder, do primeiro contato aos próximos passos de fé, até também cuidar de outras vidas."), $nome),
+            ],
+            [
+                'tipo' => 'galeria',
+                'ancora' => 'fotos',
+                'menu' => gettext('Fotos'),
+                'titulo' => gettext('Fotos'),
+                'texto' => '',
+                'fotos' => array_map(static fn (array $foto): array => ['imagem' => $foto['url'], 'alt' => $foto['alt']], $fotos),
             ],
             [
                 'tipo' => 'horarios',
@@ -128,22 +139,10 @@ final class InicioDaIgreja
             ],
         ];
 
-        $blocos = array_values(array_filter(
+        return array_values(array_filter(
             (new ConteudoDoSite($this->site))->preencher($igrejaId, $blocos),
             self::temConteudo(...)
         ));
-
-        $ancoras = [];
-        foreach ($blocos as $bloco) {
-            if (isset($bloco['menu'])) {
-                $ancoras[] = ['titulo' => $bloco['menu'], 'url' => '#' . $bloco['ancora'], 'slug' => '', 'externo' => false];
-            }
-            if ($bloco['ancora'] === 'sobre' && count($fotos) > 1) {
-                $ancoras[] = ['titulo' => gettext('Fotos'), 'url' => '#fotos', 'slug' => '', 'externo' => false];
-            }
-        }
-
-        return ['blocos' => $blocos, 'fotos' => count($fotos) > 1 ? $fotos : [], 'ancoras' => $ancoras];
     }
 
     /** Um bloco que mostraria só o título fica de fora, e o formulário de um bloco que saiu também. */
@@ -151,6 +150,7 @@ final class InicioDaIgreja
     {
         return match ($bloco['tipo']) {
             'horarios' => $bloco['itens'] !== [],
+            'galeria' => count($bloco['fotos']) > 1,
             'ministerios', 'formulario-ministerio' => ($bloco['ministerios'] ?? []) !== [],
             'celulas', 'formulario-celula' => ($bloco['celulas'] ?? []) !== [],
             'eventos' => ($bloco['eventos'] ?? []) !== [],

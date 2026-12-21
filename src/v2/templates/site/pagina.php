@@ -70,12 +70,19 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         <div class="card">
             <div class="card-header">
                 <h3 class="card-title"><?= gettext('Blocos') ?></h3>
-                <div class="card-actions dropdown">
-                    <button type="button" class="btn btn-sm btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown" id="paginaAdicionar"><i class="fa-solid fa-plus me-1"></i><?= gettext('Adicionar bloco') ?></button>
-                    <div class="dropdown-menu dropdown-menu-end" id="paginaTiposDeBloco"></div>
+                <div class="card-actions d-flex gap-1">
+                    <div class="btn-group btn-group-sm">
+                        <button type="button" class="btn btn-ghost-secondary" id="paginaAbrirTodos" title="<?= InputUtils::escapeAttribute(gettext('Abrir todos')) ?>" aria-label="<?= InputUtils::escapeAttribute(gettext('Abrir todos')) ?>"><i class="fa-solid fa-angles-down"></i></button>
+                        <button type="button" class="btn btn-ghost-secondary" id="paginaFecharTodos" title="<?= InputUtils::escapeAttribute(gettext('Fechar todos')) ?>" aria-label="<?= InputUtils::escapeAttribute(gettext('Fechar todos')) ?>"><i class="fa-solid fa-angles-up"></i></button>
+                    </div>
+                    <div class="dropdown">
+                        <button type="button" class="btn btn-sm btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown" id="paginaAdicionar"><i class="fa-solid fa-plus me-1"></i><?= gettext('Adicionar bloco') ?></button>
+                        <div class="dropdown-menu dropdown-menu-end sara-site-tipos" id="paginaTiposDeBloco"></div>
+                    </div>
                 </div>
             </div>
-            <div class="card-body d-flex flex-column gap-3" id="paginaBlocos">
+            <p class="form-text px-3 pt-2 mb-0"><?= gettext('Arraste os blocos pela alça para mudar a ordem. Clique num bloco da pré-visualização para editá-lo.') ?></p>
+            <div class="card-body d-flex flex-column gap-2" id="paginaBlocos">
                 <div class="text-body-secondary"><?= gettext('Carregando…') ?></div>
             </div>
         </div>

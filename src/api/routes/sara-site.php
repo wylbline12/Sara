@@ -10,8 +10,10 @@ use ChurchCRM\Sara\Igreja\IgrejaContexto;
 use ChurchCRM\Sara\Site\Aparencia;
 use ChurchCRM\Sara\Site\Blocos;
 use ChurchCRM\Sara\Site\FormularioService;
+use ChurchCRM\Sara\Site\InicioDaIgreja;
 use ChurchCRM\Sara\Site\MidiaService;
 use ChurchCRM\Sara\Site\SermaoService;
+use ChurchCRM\Sara\Site\SitePublico;
 use ChurchCRM\Sara\Site\SiteRenderer;
 use ChurchCRM\Sara\Site\SiteService;
 use ChurchCRM\Sara\Site\VersoesDaPagina;
@@ -43,6 +45,7 @@ $app->group('/site', function (RouteCollectorProxy $group): void {
     $group->put('/pregacoes/{id:[0-9]+}', 'siteSalvarSermao');
     $group->delete('/pregacoes/{id:[0-9]+}', 'siteExcluirSermao');
     $group->post('/previa-pregacao', 'sitePreviaSermao');
+    $group->get('/inicio-modelo', 'siteModeloDoInicio');
     $group->get('/paginas/{id:[0-9]+}', 'sitePagina');
     $group->get('/paginas/{id:[0-9]+}/versoes', 'siteVersoesDaPagina');
     $group->get('/paginas/{id:[0-9]+}/versoes/{versao:[0-9]+}', 'siteVersaoDaPagina');
@@ -118,6 +121,7 @@ function siteResumo(Request $request, Response $response): Response
         ],
         'paginas' => array_map(fn (Pagina $p): array => sitePaginaParaJson($servico, $p, false), $servico->paginas($igrejaId)),
         'blocos' => Blocos::catalogo(),
+        'comuns' => Blocos::comuns(),
     ]);
 }
 
@@ -154,6 +158,27 @@ function sitePagina(Request $request, Response $response, array $args): Response
     }
 
     return SlimUtils::renderJSON($response, ['pagina' => sitePaginaParaJson($servico, $pagina, true)]);
+}
+
+/**
+ * Os blocos da página inicial que o site mostra enquanto a igreja não tem a própria, para o
+ * editor começar a página inicial exatamente como ela aparece hoje.
+ */
+function siteModeloDoInicio(Request $request, Response $response): Response
+{
+    $igrejaId = siteIgrejaDoEditor();
+    $servico = new SiteService();
+    $igreja = $servico->igreja($igrejaId);
+    if ($igreja === null) {
+        return siteSemIgreja($response);
+    }
+    $site = $servico->site($igrejaId) ?? SitePublico::siteProvisorio($igreja);
+    $nome = (string) $site->getTitulo() ?: (string) $igreja->getNome();
+
+    return SlimUtils::renderJSON($response, [
+        'titulo' => gettext('Início'),
+        'blocos' => Blocos::normalizar((new InicioDaIgreja($servico))->montar($site, $igrejaId, $nome)),
+    ]);
 }
 
 function siteSalvarPagina(Request $request, Response $response, array $args): Response
