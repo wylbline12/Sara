@@ -48,6 +48,7 @@ $categoriasReceber = FinanceiroService::categorias('receber');
             <h2 class="h3 mb-0 financeiro-mes"><?= InputUtils::escapeHTML($nomeDoMes) ?></h2>
             <div class="btn-list ms-auto">
                 <a class="btn btn-outline-secondary" href="<?= $raiz ?>/v2/financeiro/centros"><i class="fa-solid fa-sitemap me-1"></i><?= gettext('Centros e orçamento') ?></a>
+                <a class="btn btn-outline-secondary" href="<?= $raiz ?>/v2/financeiro/conciliacao"><i class="fa-solid fa-building-columns me-1"></i><?= gettext('Conciliação bancária') ?></a>
                 <a class="btn btn-outline-secondary" href="<?= $raiz ?>/v2/financeiro/contador"><i class="fa-solid fa-file-invoice me-1"></i><?= gettext('Relatório para o contador') ?></a>
                 <a class="btn btn-outline-success" href="<?= $raiz ?>/v2/financeiro/nova?tipo=receber"><i class="fa-solid fa-arrow-down me-1"></i><?= gettext('A receber') ?></a>
                 <a class="btn btn-primary" href="<?= $raiz ?>/v2/financeiro/nova"><i class="fa-solid fa-circle-plus me-1"></i><?= gettext('Conta a pagar') ?></a>
