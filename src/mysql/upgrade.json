@@ -643,6 +643,11 @@
     "scripts": ["/mysql/upgrade/7.9.1.4-sara-identidade-visual.sql"],
     "dbVersion": "7.9.1.4"
   },
+  "sara-7.9.1.5": {
+    "versions": ["7.9.1.4"],
+    "scripts": ["/mysql/upgrade/7.9.1.5-sara-conciliacao-bancaria.sql"],
+    "dbVersion": "7.9.1.5"
+  },
   "current": {
     "versions": ["7.9.0.46"],
     "scripts": [

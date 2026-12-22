@@ -3586,6 +3586,59 @@
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
     </table>
+    <table name="extrato_ext" idMethod="native" phpName="Extrato" description="Um extrato bancário importado (OFX ou CSV) para conciliar com o financeiro">
+        <column name="ext_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="ext_igr_ID" phpName="IgrejaId" type="INTEGER" required="true"/>
+        <column name="ext_Arquivo" phpName="Arquivo" type="VARCHAR" size="150" required="true" defaultValue=""/>
+        <column name="ext_Formato" phpName="Formato" type="CHAR" sqlType="enum('ofx','csv')" required="true"/>
+        <column name="ext_Banco" phpName="Banco" type="VARCHAR" size="60" required="true" defaultValue=""/>
+        <column name="ext_Conta" phpName="Conta" type="VARCHAR" size="40" required="true" defaultValue=""/>
+        <column name="ext_Inicio" phpName="Inicio" type="DATE" required="true"/>
+        <column name="ext_Fim" phpName="Fim" type="DATE" required="true"/>
+        <column name="ext_Saldo" phpName="Saldo" type="DECIMAL" size="12" scale="2" description="Saldo final informado pelo banco, quando o arquivo traz"/>
+        <column name="ext_ImportadoPor" phpName="ImportadoPor" type="INTEGER"/>
+        <column name="ext_ImportadoEm" phpName="ImportadoEm" type="TIMESTAMP" required="true"/>
+        <index name="ext_igreja">
+            <index-column name="ext_igr_ID"/>
+            <index-column name="ext_Fim"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+    <table name="extrato_item_exi" idMethod="native" phpName="ExtratoItem" description="Uma linha do extrato e o lançamento ou depósito do sistema a que ela corresponde">
+        <column name="exi_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="exi_igr_ID" phpName="IgrejaId" type="INTEGER" required="true"/>
+        <column name="exi_ext_ID" phpName="ExtratoId" type="INTEGER" required="true"/>
+        <column name="exi_Data" phpName="Data" type="DATE" required="true"/>
+        <column name="exi_Valor" phpName="Valor" type="DECIMAL" size="12" scale="2" required="true" description="Positivo é crédito (entrou), negativo é débito (saiu)"/>
+        <column name="exi_Descricao" phpName="Descricao" type="VARCHAR" size="255" required="true" defaultValue=""/>
+        <column name="exi_Documento" phpName="Documento" type="VARCHAR" size="60" required="true" defaultValue=""/>
+        <column name="exi_Chave" phpName="Chave" type="CHAR" size="40" required="true" description="Identifica a linha para não importar a mesma transação duas vezes"/>
+        <column name="exi_Situacao" phpName="Situacao" type="CHAR" sqlType="enum('pendente','conciliado','ignorado')" required="true" defaultValue="pendente"/>
+        <column name="exi_lan_ID" phpName="LancamentoId" type="INTEGER"/>
+        <column name="exi_dep_ID" phpName="DepositoId" type="INTEGER"/>
+        <column name="exi_Baixou" phpName="Baixou" type="BOOLEAN" size="1" required="true" defaultValue="false" description="A conciliação deu baixa numa conta em aberto; desfazer a conciliação reabre a conta"/>
+        <column name="exi_ConciliadoPor" phpName="ConciliadoPor" type="INTEGER"/>
+        <column name="exi_ConciliadoEm" phpName="ConciliadoEm" type="TIMESTAMP"/>
+        <unique name="exi_chave">
+            <unique-column name="exi_igr_ID"/>
+            <unique-column name="exi_Chave"/>
+        </unique>
+        <index name="exi_extrato">
+            <index-column name="exi_ext_ID"/>
+            <index-column name="exi_Data"/>
+        </index>
+        <index name="exi_lancamento">
+            <index-column name="exi_lan_ID"/>
+        </index>
+        <index name="exi_deposito">
+            <index-column name="exi_dep_ID"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
     <table name="pedido_titular_ptt" idMethod="native" phpName="PedidoTitular" description="Pedido de uma pessoa sobre os próprios dados (LGPD, art. 18)">
         <column name="ptt_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
         <column name="ptt_igr_ID" phpName="IgrejaId" type="INTEGER" required="true"/>

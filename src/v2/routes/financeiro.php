@@ -2,7 +2,9 @@
 
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\model\ChurchCRM\Extrato;
 use ChurchCRM\model\ChurchCRM\Lancamento;
+use ChurchCRM\Sara\Financeiro\ConciliacaoService;
 use ChurchCRM\Sara\Financeiro\FinanceiroService;
 use ChurchCRM\Sara\Igreja\IgrejaContexto;
 use ChurchCRM\Service\FlashService;
@@ -12,6 +14,7 @@ use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\view\PageHeader;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
+use Psr\Http\Message\UploadedFileInterface;
 use Slim\Exception\HttpForbiddenException;
 use Slim\Exception\HttpNotFoundException;
 use Slim\Routing\RouteCollectorProxy;
@@ -28,6 +31,13 @@ $app->group('/financeiro', function (RouteCollectorProxy $group): void {
     $group->post('/centros/{centro:[0-9]+}', 'financeiroSalvarCentro')->add(new CSRFMiddleware());
     $group->post('/orcamento', 'financeiroSalvarOrcamento')->add(new CSRFMiddleware());
     $group->get('/contador', 'financeiroContador');
+    $group->get('/conciliacao', 'financeiroConciliacao');
+    $group->post('/conciliacao', 'financeiroImportarExtrato')->add(new CSRFMiddleware());
+    $group->get('/conciliacao/{extrato:[0-9]+}', 'financeiroExtrato');
+    $group->get('/conciliacao/{extrato:[0-9]+}/relatorio', 'financeiroRelatorioDoExtrato');
+    $group->post('/conciliacao/{extrato:[0-9]+}/sugestoes', 'financeiroConfirmarSugestoes')->add(new CSRFMiddleware());
+    $group->post('/conciliacao/{extrato:[0-9]+}/excluir', 'financeiroExcluirExtrato')->add(new CSRFMiddleware());
+    $group->post('/conciliacao/{extrato:[0-9]+}/{item:[0-9]+}/{acao:vincular|lancar|ignorar|desfazer}', 'financeiroAcaoNoExtrato')->add(new CSRFMiddleware());
     $group->get('/{conta:[0-9]+}', 'financeiroConta');
     $group->post('/{conta:[0-9]+}', 'financeiroAtualizar')->add(new CSRFMiddleware());
     $group->post('/{conta:[0-9]+}/{acao:baixar|estornar|cancelar|conferir}', 'financeiroAcao')->add(new CSRFMiddleware());
@@ -339,4 +349,177 @@ function financeiroCsv(Response $response, array $movimentos, \DateTimeImmutable
 function financeiroCelula(string $texto): string
 {
     return $texto !== '' && in_array($texto[0], ['=', '+', '-', '@', "\t", "\r"], true) ? "'" . $texto : $texto;
+}
+
+// ----------------------------------------------------------- conciliação bancária
+
+function financeiroExtratoDe(Request $request, array $args): Extrato
+{
+    return (new ConciliacaoService())->extrato(financeiroIgrejaOu404($request), (int) $args['extrato']) ?? throw new HttpNotFoundException($request);
+}
+
+function financeiroConciliacao(Request $request, Response $response, array $args = [], string $erro = ''): Response
+{
+    return financeiroRender($response, 'conciliacao.php', financeiroPagina(
+        gettext('Conciliação bancária'),
+        gettext('Importe o extrato do banco e confira com o que foi lançado no sistema'),
+        [[gettext('Conciliação bancária')]]
+    ) + [
+        'extratos' => (new ConciliacaoService())->extratos(financeiroIgreja()),
+        'erro' => $erro,
+    ]);
+}
+
+function financeiroImportarExtrato(Request $request, Response $response): Response
+{
+    $igreja = financeiroIgrejaOu404($request);
+    $arquivo = $request->getUploadedFiles()['extrato'] ?? null;
+    if (!$arquivo instanceof UploadedFileInterface || $arquivo->getError() !== UPLOAD_ERR_OK) {
+        return financeiroConciliacao($request, $response->withStatus(400), [], gettext('Escolha o arquivo do extrato (OFX ou CSV).'));
+    }
+    $nome = (string) $arquivo->getClientFilename();
+    if (preg_match('/\.(ofx|csv|txt)$/i', $nome) !== 1) {
+        return financeiroConciliacao($request, $response->withStatus(400), [], gettext('O arquivo precisa ser OFX ou CSV.'));
+    }
+    if ((int) $arquivo->getSize() > ConciliacaoService::TAMANHO_MAXIMO) {
+        return financeiroConciliacao($request, $response->withStatus(400), [], gettext('O arquivo passa de 5 MB. Exporte um período menor.'));
+    }
+    $resultado = (new ConciliacaoService())->importar($igreja, $nome, (string) $arquivo->getStream(), (int) AuthenticationManager::getCurrentUser()->getId());
+    if ($resultado['extrato'] === null) {
+        return financeiroConciliacao($request, $response->withStatus(400), [], (string) $resultado['erro']);
+    }
+    $mensagem = sprintf(ngettext('%d transação importada.', '%d transações importadas.', $resultado['novas']), $resultado['novas']);
+    if ($resultado['repetidas'] > 0) {
+        $mensagem .= ' ' . sprintf(ngettext('%d já tinha vindo em outro extrato e ficou de fora.', '%d já tinham vindo em outro extrato e ficaram de fora.', $resultado['repetidas']), $resultado['repetidas']);
+    }
+    FlashService::set($mensagem);
+
+    return financeiroRedirecionar($response, '/v2/financeiro/conciliacao/' . (int) $resultado['extrato']->getId());
+}
+
+function financeiroExtrato(Request $request, Response $response, array $args, array $erros = []): Response
+{
+    $extrato = financeiroExtratoDe($request, $args);
+    $aba = in_array($request->getQueryParams()['aba'] ?? '', [ConciliacaoService::CONCILIADO, ConciliacaoService::IGNORADO, 'todas'], true) ? $request->getQueryParams()['aba'] : ConciliacaoService::PENDENTE;
+    $servico = new FinanceiroService();
+    $igreja = (int) $extrato->getIgrejaId();
+
+    return financeiroRender($response, 'extrato.php', financeiroPagina(
+        sprintf(gettext('Extrato de %s a %s'), $extrato->getInicio()->format('d/m/Y'), $extrato->getFim()->format('d/m/Y')),
+        trim(implode(' · ', array_filter([(string) $extrato->getBanco(), (string) $extrato->getConta() !== '' ? sprintf(gettext('conta %s'), $extrato->getConta()) : '', (string) $extrato->getArquivo()]))),
+        [[gettext('Conciliação bancária'), '/v2/financeiro/conciliacao'], [$extrato->getFim()->format('m/Y')]]
+    ) + [
+        'extrato' => $extrato,
+        'aba' => $aba,
+        'erros' => $erros,
+        'conciliacao' => (new ConciliacaoService())->linhas($extrato),
+        'categoriasPagar' => FinanceiroService::categorias(FinanceiroService::PAGAR),
+        'categoriasReceber' => FinanceiroService::categorias(FinanceiroService::RECEBER),
+        'centros' => $servico->centros($igreja, true),
+    ]);
+}
+
+function financeiroConfirmarSugestoes(Request $request, Response $response, array $args): Response
+{
+    $extrato = financeiroExtratoDe($request, $args);
+    $quantas = (new ConciliacaoService())->confirmarSugestoes($extrato, (int) AuthenticationManager::getCurrentUser()->getId());
+    FlashService::set(sprintf(ngettext('%d sugestão confirmada.', '%d sugestões confirmadas.', $quantas), $quantas));
+
+    return financeiroRedirecionar($response, '/v2/financeiro/conciliacao/' . (int) $extrato->getId());
+}
+
+function financeiroExcluirExtrato(Request $request, Response $response, array $args): Response
+{
+    (new ConciliacaoService())->excluir(financeiroExtratoDe($request, $args));
+    FlashService::set(gettext('Extrato excluído. As conciliações feitas com ele foram desfeitas.'));
+
+    return financeiroRedirecionar($response, '/v2/financeiro/conciliacao');
+}
+
+function financeiroAcaoNoExtrato(Request $request, Response $response, array $args): Response
+{
+    $extrato = financeiroExtratoDe($request, $args);
+    $servico = new ConciliacaoService();
+    $item = $servico->item($extrato, (int) $args['item']) ?? throw new HttpNotFoundException($request);
+    $dados = (array) $request->getParsedBody();
+    $usuario = (int) AuthenticationManager::getCurrentUser()->getId();
+    $aba = in_array($dados['aba'] ?? '', [ConciliacaoService::CONCILIADO, ConciliacaoService::IGNORADO, 'todas'], true) ? '?aba=' . $dados['aba'] : '';
+    $pagina = '/v2/financeiro/conciliacao/' . (int) $extrato->getId() . $aba . '#linha-' . (int) $item->getId();
+    switch ($args['acao']) {
+        case 'vincular':
+            $erro = $servico->vincular($item, (string) ($dados['candidato'] ?? ''), $usuario);
+            FlashService::set($erro ?? gettext('Linha conciliada.'), $erro === null ? 'success' : 'danger');
+            break;
+        case 'lancar':
+            $erros = $servico->lancar($item, $dados, $usuario);
+            if ($erros !== []) {
+                return financeiroExtrato($request, $response->withStatus(400), $args, [(int) $item->getId() => $erros]);
+            }
+            FlashService::set(gettext('Lançado no financeiro e conciliado.'));
+            break;
+        case 'ignorar':
+            $servico->ignorar($item, $usuario);
+            FlashService::set(gettext('Linha ignorada.'));
+            break;
+        default:
+            $servico->desfazer($item);
+            FlashService::set(gettext('Conciliação desfeita. A linha voltou para as pendentes.'));
+    }
+
+    return financeiroRedirecionar($response, $pagina);
+}
+
+function financeiroRelatorioDoExtrato(Request $request, Response $response, array $args): Response
+{
+    $extrato = financeiroExtratoDe($request, $args);
+    $relatorio = (new ConciliacaoService())->relatorio($extrato);
+    if (($request->getQueryParams()['formato'] ?? '') === 'csv') {
+        return financeiroCsvDaConciliacao($response, $extrato, $relatorio);
+    }
+
+    return financeiroRender($response, 'conciliacao-relatorio.php', financeiroPagina(
+        gettext('Relatório de conciliação'),
+        sprintf(gettext('Extrato de %s a %s'), $extrato->getInicio()->format('d/m/Y'), $extrato->getFim()->format('d/m/Y')),
+        [[gettext('Conciliação bancária'), '/v2/financeiro/conciliacao'], [$extrato->getFim()->format('m/Y'), '/v2/financeiro/conciliacao/' . (int) $extrato->getId()], [gettext('Relatório')]]
+    ) + [
+        'extrato' => $extrato,
+        'relatorio' => $relatorio,
+    ]);
+}
+
+/** @param array<string, mixed> $relatorio */
+function financeiroCsvDaConciliacao(Response $response, Extrato $extrato, array $relatorio): Response
+{
+    $situacoes = [ConciliacaoService::PENDENTE => gettext('Pendente'), ConciliacaoService::CONCILIADO => gettext('Conciliada'), ConciliacaoService::IGNORADO => gettext('Ignorada')];
+    $saida = fopen('php://temp', 'r+');
+    fwrite($saida, "\xEF\xBB\xBF");
+    fputcsv($saida, [gettext('Data'), gettext('Descrição no banco'), gettext('Documento'), gettext('Valor'), gettext('Situação'), gettext('No sistema')], ';', '"', '');
+    foreach ($relatorio['linhas'] as ['item' => $item, 'vinculo' => $vinculo]) {
+        fputcsv($saida, [
+            $item->getData()->format('d/m/Y'),
+            financeiroCelula((string) $item->getDescricao()),
+            financeiroCelula((string) $item->getDocumento()),
+            number_format((float) $item->getValor(), 2, ',', ''),
+            $situacoes[(string) $item->getSituacao()] ?? '',
+            $vinculo !== null ? financeiroCelula($vinculo['titulo'] . ' (' . $vinculo['detalhe'] . ')') : '',
+        ], ';', '"', '');
+    }
+    foreach ($relatorio['soNoSistema'] as $c) {
+        fputcsv($saida, [
+            (new \DateTimeImmutable($c['data']))->format('d/m/Y'),
+            '',
+            '',
+            number_format((float) $c['valor'], 2, ',', ''),
+            gettext('Só no sistema'),
+            financeiroCelula($c['titulo'] . ' (' . $c['detalhe'] . ')'),
+        ], ';', '"', '');
+    }
+    rewind($saida);
+    $response->getBody()->write((string) stream_get_contents($saida));
+    fclose($saida);
+    $nome = sprintf('conciliacao-%s-a-%s.csv', $extrato->getInicio()->format('Y-m-d'), $extrato->getFim()->format('Y-m-d'));
+
+    return $response
+        ->withHeader('Content-Type', 'text/csv; charset=utf-8')
+        ->withHeader('Content-Disposition', 'attachment; filename="' . $nome . '"');
 }

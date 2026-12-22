@@ -269,6 +269,7 @@ class FinanceiroService
     public function estornar(Lancamento $lancamento): void
     {
         $lancamento->setStatus(self::ABERTO)->setPagoEm(null)->setValorPago(null)->setForma(null)->setConciliado(false)->setAtualizadoEm(new \DateTimeImmutable())->save();
+        ConciliacaoService::soltarLancamento($lancamento);
     }
 
     /** Cancela a conta e, se pedido, as parcelas seguintes ainda em aberto. Devolve quantas. */
@@ -288,6 +289,9 @@ class FinanceiroService
     {
         if ($lancamento->getStatus() === self::PAGO) {
             $lancamento->setConciliado($conferido)->setAtualizadoEm(new \DateTimeImmutable())->save();
+            if (!$conferido) {
+                ConciliacaoService::soltarLancamento($lancamento);
+            }
         }
     }
 
