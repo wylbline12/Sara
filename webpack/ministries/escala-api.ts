@@ -122,10 +122,22 @@ export interface SimulacaoDeEscala {
   lacunas: Array<{ ocorrenciaId: number; data: string; posicaoId: number; posicao: string; motivo: string }>;
   carga: Array<{ pessoaId: number; nome: string; historico: number; propostas: number }>;
   semanasDeHistorico: number;
+  /** O assistente com IA está ligado nesta instalação. */
+  assistente: boolean;
 }
 
 export function simularGerador(ministerioId: number, de: string, semanas: number): Promise<SimulacaoDeEscala> {
   return request(`/ministries/${ministerioId}/gerador?de=${encodeURIComponent(de)}&semanas=${semanas}`);
+}
+
+export interface RevisaoDaEscala {
+  resumo: string;
+  atencao: string[];
+  mensagem: string;
+}
+
+export function revisarGerador(ministerioId: number, de: string, semanas: number): Promise<RevisaoDaEscala> {
+  return request(`/ministries/${ministerioId}/gerador/revisao?de=${encodeURIComponent(de)}&semanas=${semanas}`);
 }
 
 export function publicarGerador(

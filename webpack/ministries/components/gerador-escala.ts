@@ -5,8 +5,15 @@
  */
 
 import { confirmAction } from "../../common/confirm-action";
+import { copyText } from "../../common/copy-to-clipboard";
 import { errorMessage, notifyError, notifySuccess, notifyWarning } from "../api";
-import { publicarGerador, type SimulacaoDeEscala, simularGerador } from "../escala-api";
+import {
+  publicarGerador,
+  type RevisaoDaEscala,
+  revisarGerador,
+  type SimulacaoDeEscala,
+  simularGerador,
+} from "../escala-api";
 import { escapeAttribute, escapeHtml, shortDate } from "./ui";
 
 export interface Periodo {
@@ -85,6 +92,25 @@ function carga(sim: SimulacaoDeEscala): string {
     <div class="list-group list-group-flush border rounded">${itens}</div>`;
 }
 
+function revisao(r: RevisaoDaEscala): string {
+  const pontos =
+    r.atencao.length === 0
+      ? ""
+      : `<h4 class="mt-3">${escapeHtml(i18next.t("Para conferir"))}</h4>
+        <ul class="ps-3">${r.atencao.map((p) => `<li class="mb-1">${escapeHtml(p)}</li>`).join("")}</ul>`;
+  return `<div class="alert alert-info mt-3 mb-0" id="gerador-revisao-ia">
+    <h4 class="alert-title"><i class="fa-solid fa-wand-magic-sparkles me-1"></i>${escapeHtml(i18next.t("Revisão com IA"))}</h4>
+    <p class="mb-0">${escapeHtml(r.resumo)}</p>
+    ${pontos}
+    <label class="form-label mt-3" for="gerador-mensagem">${escapeHtml(i18next.t("Mensagem para a equipe"))}</label>
+    <textarea class="form-control" id="gerador-mensagem" rows="8">${escapeHtml(r.mensagem)}</textarea>
+    <div class="d-flex flex-wrap gap-2 mt-2 align-items-center">
+      <button type="button" class="btn btn-outline-secondary btn-sm" id="gerador-copiar-mensagem"><i class="fa-regular fa-copy me-1"></i>${escapeHtml(i18next.t("Copiar"))}</button>
+      <span class="small text-body-secondary">${escapeHtml(i18next.t("Textos escritos por IA podem ter erros. Revise antes de enviar."))}</span>
+    </div>
+  </div>`;
+}
+
 export function montarGerador(
   botao: HTMLButtonElement,
   saida: HTMLElement,
@@ -123,11 +149,16 @@ export function montarGerador(
           ),
         )}</p>
         <div class="row g-3">
-          <div class="col-12 col-lg-8">${tabelaDePropostas(sim)}${lacunas(sim)}</div>
+          <div class="col-12 col-lg-8">${tabelaDePropostas(sim)}${lacunas(sim)}<div id="gerador-revisao"></div></div>
           <div class="col-12 col-lg-4">${carga(sim)}</div>
         </div>
       </div>
       <div class="card-footer d-flex flex-wrap gap-2 justify-content-end">
+        ${
+          sim.assistente && (sim.propostas.length > 0 || sim.lacunas.length > 0)
+            ? `<button type="button" class="btn btn-outline-primary me-auto" id="gerador-revisar"><i class="fa-solid fa-wand-magic-sparkles me-1"></i>${escapeHtml(i18next.t("Revisar com IA"))}</button>`
+            : ""
+        }
         <button type="button" class="btn btn-link" id="gerador-descartar">${escapeHtml(i18next.t("Descartar"))}</button>
         <button type="button" class="btn btn-primary" id="gerador-publicar"></button>
       </div>
@@ -210,6 +241,28 @@ export function montarGerador(
     );
   };
 
+  const revisar = (alvo: HTMLButtonElement): void => {
+    const lugar = saida.querySelector<HTMLElement>("#gerador-revisao");
+    if (!simulacao || !lugar) {
+      return;
+    }
+    const { de, semanas } = periodo();
+    const original = alvo.innerHTML;
+    alvo.disabled = true;
+    alvo.innerHTML = `<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>${escapeHtml(i18next.t("Revisando…"))}`;
+    revisarGerador(ministerioId, de, semanas)
+      .then((r) => {
+        lugar.innerHTML = revisao(r);
+      })
+      .catch((e: unknown) =>
+        notifyError(errorMessage(e, i18next.t("O assistente não conseguiu revisar a escala agora"))),
+      )
+      .finally(() => {
+        alvo.disabled = false;
+        alvo.innerHTML = original;
+      });
+  };
+
   botao.addEventListener("click", simular);
   saida.addEventListener("change", (evento) => {
     const alvo = evento.target as HTMLInputElement;
@@ -226,6 +279,15 @@ export function montarGerador(
       publicar();
     } else if (alvo?.id === "gerador-descartar" || alvo?.id === "gerador-fechar") {
       fechar();
+    } else if (alvo?.id === "gerador-revisar") {
+      revisar(alvo);
+    } else if (alvo?.id === "gerador-copiar-mensagem") {
+      const texto = saida.querySelector<HTMLTextAreaElement>("#gerador-mensagem")?.value ?? "";
+      void copyText(texto).then((ok) =>
+        ok
+          ? notifySuccess(i18next.t("Texto copiado."))
+          : notifyError(i18next.t("Não foi possível copiar. Selecione o texto e copie.")),
+      );
     }
   });
 }
