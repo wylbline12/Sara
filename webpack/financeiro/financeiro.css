@@ -32,3 +32,13 @@
     break-inside: avoid;
   }
 }
+
+.financeiro-arquivo {
+  max-width: 16rem;
+}
+
+@media print {
+  #conciliacaoRelatorioPagina .card {
+    break-inside: avoid;
+  }
+}
