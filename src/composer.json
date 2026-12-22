@@ -33,6 +33,7 @@
     "ext-session": "*",
     "ext-zip": "*",
     "ext-zlib": "*",
+    "anthropic-ai/sdk": "^1.25",
     "azuyalabs/yasumi": "^2.7.0",
     "defuse/php-encryption": "^2.4.0",
     "drewm/mailchimp-api": "^2.5.4",

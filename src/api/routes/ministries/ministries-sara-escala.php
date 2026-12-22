@@ -4,6 +4,8 @@ use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\model\ChurchCRM\IndisponibilidadeQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerMinistry;
+use ChurchCRM\Sara\Assistente\AssistenteService;
+use ChurchCRM\Sara\Assistente\FalhaNoAssistente;
 use ChurchCRM\Sara\Escala\GeradorDeEscala;
 use ChurchCRM\Sara\Escala\Indisponibilidades;
 use ChurchCRM\Sara\Escala\MatrizDeEscala;
@@ -41,6 +43,7 @@ $app->group('/ministries/ministries/{ministryId:[0-9]+}/indisponibilidades', fun
 $app->group('/ministries/ministries/{ministryId:[0-9]+}', function (RouteCollectorProxy $group): void {
     $group->get('/matriz', 'matrizDeEscalaDoMinisterio');
     $group->get('/gerador', 'simularGeradorDeEscala');
+    $group->get('/gerador/revisao', 'revisarGeradorDeEscalaComIa');
     $group->post('/gerador/publicar', 'publicarGeradorDeEscala');
 })->add(new VolunteerMinistryMiddleware())->add(VolunteerCoordinatorRoleAuthMiddleware::class);
 
@@ -264,7 +267,7 @@ function matrizDeEscalaDoMinisterio(Request $request, Response $response): Respo
  *     @OA\Parameter(name="ministryId", in="path", required=true, @OA\Schema(type="integer")),
  *     @OA\Parameter(name="de", in="query", required=false, @OA\Schema(type="string", format="date")),
  *     @OA\Parameter(name="semanas", in="query", required=false, @OA\Schema(type="integer", minimum=1, maximum=26)),
- *     @OA\Response(response=200, description="{de, ate, propostas, lacunas, carga, semanasDeHistorico}"),
+ *     @OA\Response(response=200, description="{de, ate, assistente, propostas, lacunas, carga, semanasDeHistorico}"),
  *     @OA\Response(response=403, description="Não coordena este ministério")
  * )
  */
@@ -274,7 +277,40 @@ function simularGeradorDeEscala(Request $request, Response $response): Response
     $ministerio = $request->getAttribute('volunteerMinistry');
     [$de, $ate] = escalaPeriodoPedido($request);
 
-    return SlimUtils::renderJSON($response, ['de' => $de, 'ate' => $ate] + (new GeradorDeEscala())->simular((int) $ministerio->getId(), $de, $ate));
+    return SlimUtils::renderJSON($response, ['de' => $de, 'ate' => $ate, 'assistente' => AssistenteService::ativo()] + (new GeradorDeEscala())->simular((int) $ministerio->getId(), $de, $ate));
+}
+
+/**
+ * @OA\Get(
+ *     path="/ministries/ministries/{ministryId}/gerador/revisao",
+ *     operationId="revisarGeradorDeEscalaComIa",
+ *     summary="Revisão com IA da simulação do gerador",
+ *     description="Refaz a simulação do período e pede ao assistente com IA um resumo, os pontos a conferir e uma mensagem para a equipe. Não grava nada.",
+ *     tags={"Volunteer"},
+ *     security={{"ApiKeyAuth":{}}},
+ *     @OA\Parameter(name="ministryId", in="path", required=true, @OA\Schema(type="integer")),
+ *     @OA\Parameter(name="de", in="query", required=false, @OA\Schema(type="string", format="date")),
+ *     @OA\Parameter(name="semanas", in="query", required=false, @OA\Schema(type="integer", minimum=1, maximum=26)),
+ *     @OA\Response(response=200, description="{resumo, atencao, mensagem}"),
+ *     @OA\Response(response=400, description="Nada a revisar"),
+ *     @OA\Response(response=503, description="Assistente desligado ou indisponível")
+ * )
+ */
+function revisarGeradorDeEscalaComIa(Request $request, Response $response): Response
+{
+    /** @var VolunteerMinistry $ministerio */
+    $ministerio = $request->getAttribute('volunteerMinistry');
+    [$de, $ate] = escalaPeriodoPedido($request);
+    $simulacao = (new GeradorDeEscala())->simular((int) $ministerio->getId(), $de, $ate);
+    try {
+        $revisao = (new AssistenteService())->revisaoDeEscala((string) $ministerio->getName(), $de, $ate, $simulacao);
+    } catch (\InvalidArgumentException $erro) {
+        return SlimUtils::renderErrorJSON($response, $erro->getMessage(), [], 400);
+    } catch (FalhaNoAssistente $erro) {
+        return SlimUtils::renderErrorJSON($response, $erro->getMessage(), [], 503);
+    }
+
+    return SlimUtils::renderJSON($response, $revisao);
 }
 
 /**

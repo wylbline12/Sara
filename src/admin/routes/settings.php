@@ -111,6 +111,16 @@ $app->get('/settings', function (Request $request, Response $response): Response
 
             return $setting;
         }, SystemConfig::getSettingsConfig(array_keys($calendarLabels)))]] : []),
+        ['id' => 'assistenteSettings', 'title' => gettext('Assistente com IA'), 'icon' => 'fa-solid fa-wand-magic-sparkles', 'settings' => array_map(static function (array $setting): array {
+            if ($setting['name'] === 'bAssistenteAtivo') {
+                $setting['label'] = gettext('Ligar o assistente');
+            } else {
+                $setting['label'] = gettext('Chave da API da Anthropic');
+                $setting['dependsOn'] = 'bAssistenteAtivo';
+            }
+
+            return $setting;
+        }, SystemConfig::getSettingsConfig(['bAssistenteAtivo', 'sAssistenteChaveApi']))],
         ['id' => 'reportingSettings', 'title' => gettext('Reporting'), 'icon' => 'fa-solid fa-file-pdf', 'settings' => array_map(static function (array $setting): array {
             $setting['label'] = gettext('PDF Temporary Directory');
 

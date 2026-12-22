@@ -163,6 +163,7 @@ class Menu
         $siteMenu->addSubMenu(new MenuItem(gettext('Mensagens'), 'v2/site/mensagens', true, 'fa-inbox'));
         $siteMenu->addSubMenu(new MenuItem(gettext('Biblioteca de mídia'), 'v2/site/midia', true, 'fa-images'));
         $siteMenu->addSubMenu(new MenuItem(gettext('Aparência'), 'v2/site/aparencia', true, 'fa-palette'));
+        $siteMenu->addSubMenu(new MenuItem(gettext('Assistente com IA'), 'v2/site/assistente', true, 'fa-wand-magic-sparkles'));
 
         return $siteMenu;
     }

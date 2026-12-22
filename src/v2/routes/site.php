@@ -1,6 +1,9 @@
 <?php
 
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Sara\Assistente\AssistenteService;
+use ChurchCRM\Sara\Site\SermaoService;
 use ChurchCRM\Sara\Igreja\IgrejaContexto;
 use ChurchCRM\Slim\Middleware\Request\Auth\EditarSiteRoleAuthMiddleware;
 use ChurchCRM\view\PageHeader;
@@ -20,6 +23,7 @@ $app->group('/site', function (RouteCollectorProxy $group): void {
     $group->get('/pregacoes/nova', 'editarPregacaoDoSite');
     $group->get('/pregacoes/{id:[0-9]+}', 'editarPregacaoDoSite');
     $group->get('/mensagens', 'verMensagensDoSite');
+    $group->get('/assistente', 'verAssistenteDoSite');
     $group->get('/posts/novo', 'editarPostDoSite');
     $group->get('/posts/{id:[0-9]+}', 'editarPostDoSite');
 })->add(EditarSiteRoleAuthMiddleware::class);
@@ -122,3 +126,30 @@ function verMensagensDoSite(Request $request, Response $response): Response
         'aBreadcrumbs' => PageHeader::breadcrumbs([[gettext('Site da igreja'), '/v2/site'], [gettext('Mensagens')]]),
     ]);
 }
+
+function verAssistenteDoSite(Request $request, Response $response): Response
+{
+    $pregacoes = [];
+    foreach ((new SermaoService())->todas(IgrejaContexto::id()) as $sermao) {
+        $pregacoes[] = [
+            'id' => (int) $sermao->getId(),
+            'titulo' => (string) $sermao->getTitulo(),
+            'data' => $sermao->getData('Y-m-d'),
+            'pregador' => (string) ($sermao->getPregador() ?? ''),
+            'passagem' => (string) ($sermao->getPassagem() ?? ''),
+            'serie' => (string) ($sermao->getSerie() ?? ''),
+        ];
+    }
+
+    return (new PhpRenderer('templates/site/'))->render($response, 'assistente.php', [
+        'sRootPath'  => SystemURLs::getRootPath(),
+        'sPageTitle' => gettext('Assistente com IA'),
+        'sPageSubtitle' => gettext('Rascunhos de textos para o site, o blog e as redes sociais'),
+        'aBreadcrumbs' => PageHeader::breadcrumbs([[gettext('Site da igreja'), '/v2/site'], [gettext('Assistente com IA')]]),
+        'ativo' => AssistenteService::ativo(),
+        'admin' => AuthenticationManager::getCurrentUser()->isAdmin(),
+        'pregacoes' => array_slice($pregacoes, 0, 200),
+        'redes' => AssistenteService::REDES,
+    ]);
+}
+
