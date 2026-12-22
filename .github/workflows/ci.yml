@@ -209,8 +209,22 @@ jobs:
             ssh-keyscan -p "$PORTA" "$HOST" 2> /dev/null | sed "s/^[^ ]*/[SEU_HOST]:$PORTA/" || true
             exit 1
           fi
-          printf 'Host sara\n  HostName %s\n  Port %s\n  User %s\n  IdentityFile %s\n  UserKnownHostsFile %s\n  IdentitiesOnly yes\n  BatchMode yes\n  StrictHostKeyChecking yes\n' \
-            "$HOST" "$PORTA" "$USUARIO" "$HOME/.ssh/id_deploy" "$HOME/.ssh/known_hosts" > ~/.ssh/config
+          printf 'Host sara\n  HostName %s\n  Port %s\n  User %s\n  IdentityFile %s\n  UserKnownHostsFile %s\n  IdentitiesOnly yes\n  BatchMode yes\n  StrictHostKeyChecking yes\n  ConnectTimeout 30\n  ServerAliveInterval 15\n  ControlMaster auto\n  ControlPath %s\n  ControlPersist 30m\n' \
+            "$HOST" "$PORTA" "$USUARIO" "$HOME/.ssh/id_deploy" "$HOME/.ssh/known_hosts" "$HOME/.ssh/cm-%C" > ~/.ssh/config
+
+      # A Hostinger às vezes derruba a conexão de IPs do GitHub antes do SSH responder
+      # ("kex_exchange_identification: Connection reset by peer"). Uma só conexão, aberta
+      # com novas tentativas, é reaproveitada pelo scp, ssh e rsync seguintes.
+      - name: Conectar ao servidor
+        run: |
+          for espera in 15 30 60 90 120 0; do
+            if ssh -F ~/.ssh/config sara true; then exit 0; fi
+            [ "$espera" -eq 0 ] && break
+            echo "::warning::O servidor recusou a conexão SSH; nova tentativa em ${espera}s"
+            sleep "$espera"
+          done
+          echo "::error::O servidor da Hostinger recusou todas as conexões SSH. Nada foi enviado; use Re-run jobs mais tarde (docs/sara/DEPLOY-AUTOMATICO.md)."
+          exit 1
 
       - name: Backup do banco e dos arquivos no servidor
         run: |

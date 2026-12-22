@@ -86,3 +86,4 @@ O ambiente `producao` aparece ali depois do primeiro deploy, ou você pode criá
   - `banco-DATA.sql.gz`: importe pelo phpMyAdmin (*Bancos de dados → phpMyAdmin → Importar*).
   - `site-DATA.tar.gz`: extraia por cima da pasta do site.
 - **Refazer um deploy:** na aba Actions, abra a execução da versão e use *Re-run jobs*.
+- **"Connection reset by peer" / "kex_exchange_identification" no passo "Conectar ao servidor":** a Hostinger recusou a conexão SSH do GitHub antes de qualquer login (bloqueio temporário do firewall, não é a chave nem o known_hosts). O job tenta por uns 5 minutos e não envia nada se não conseguir. Espere alguns minutos e use *Re-run jobs*; se repetir por horas, peça ao suporte da Hostinger para liberar SSH dos IPs do GitHub Actions na porta 65002.
