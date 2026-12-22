@@ -1,0 +1,47 @@
+{% extends "layout.html.twig" %}
+
+{#
+  SARA — carteirinha digital do membro.
+  Variáveis: `pageTitle`, `carteirinha` {nome, classificacao, membroDesde, ativo, igreja, numero,
+  fotoUrl, iniciais, nascimento, logo, qrCode, validacao}.
+#}
+
+{% block content %}
+<div class="portal-carteirinha">
+    <h1 class="portal-page-title">{{ gettext('Carteirinha') }}</h1>
+
+    <article class="sara-carteirinha" id="saraCarteirinha" data-validacao="{{ carteirinha.validacao }}" aria-label="{{ gettext('Carteirinha de membro') }}">
+        <header class="sara-carteirinha-topo">
+            {% if carteirinha.logo %}
+            <img class="sara-carteirinha-logo" src="{{ carteirinha.logo }}" alt="">
+            {% endif %}
+            <span class="sara-carteirinha-igreja">{{ carteirinha.igreja }}</span>
+        </header>
+        <div class="sara-carteirinha-corpo">
+            {% if carteirinha.fotoUrl %}
+            <img class="sara-carteirinha-foto" src="{{ carteirinha.fotoUrl }}" alt="{{ gettext('Sua foto') }}">
+            {% else %}
+            <span class="sara-carteirinha-foto sara-carteirinha-iniciais" aria-hidden="true">{{ carteirinha.iniciais }}</span>
+            {% endif %}
+            <div class="sara-carteirinha-dados">
+                <strong class="sara-carteirinha-nome">{{ carteirinha.nome }}</strong>
+                {% if carteirinha.classificacao %}<span>{{ carteirinha.classificacao }}</span>{% endif %}
+                <dl>
+                    <div><dt>{{ gettext('Nº') }}</dt><dd>{{ carteirinha.numero }}</dd></div>
+                    {% if carteirinha.membroDesde %}<div><dt>{{ gettext('Membro desde') }}</dt><dd>{{ carteirinha.membroDesde }}</dd></div>{% endif %}
+                    {% if carteirinha.nascimento %}<div><dt>{{ gettext('Nascimento') }}</dt><dd>{{ carteirinha.nascimento }}</dd></div>{% endif %}
+                </dl>
+            </div>
+        </div>
+        <div class="sara-carteirinha-qr">
+            <img src="{{ carteirinha.qrCode }}" alt="{{ gettext('QR Code para conferir a carteirinha') }}" width="180" height="180">
+        </div>
+    </article>
+
+    {% if not carteirinha.ativo %}
+    <div class="alert alert-warning mt-3" role="status">{{ gettext('Seu cadastro está inativo. Fale com a secretaria da igreja.') }}</div>
+    {% endif %}
+
+    <p class="portal-card-text mt-3">{{ gettext('Mostre o QR Code na recepção ou em eventos da igreja. Quem ler vê só o seu nome, a classificação e se o cadastro está ativo.') }}</p>
+</div>
+{% endblock %}

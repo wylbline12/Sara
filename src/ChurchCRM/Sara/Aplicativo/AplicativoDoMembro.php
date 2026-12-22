@@ -57,6 +57,7 @@ class AplicativoDoMembro
             'shortcuts' => [
                 ['name' => gettext('Minhas escalas'), 'url' => $raiz . '/portal/volunteer/schedule?origem=app'],
                 ['name' => gettext('Indisponibilidade'), 'url' => $raiz . '/portal/volunteer/indisponibilidade?origem=app'],
+                ['name' => gettext('Carteirinha'), 'url' => $raiz . '/portal/carteirinha?origem=app'],
             ],
         ];
     }

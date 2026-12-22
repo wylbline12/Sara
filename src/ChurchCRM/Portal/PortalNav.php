@@ -50,6 +50,7 @@ class PortalNav
     public const GABINETE = 'gabinete';
     public const CONTRIBUIR = 'contribuir';
     public const MEUS_DADOS = 'meus-dados';
+    public const CARTEIRINHA = 'carteirinha';
 
     /**
      * @return array<int, array{id: string, label: string, url: string, icon: string, capability: string|string[]|null, active: bool, badge: string}>
@@ -200,6 +201,18 @@ class PortalNav
                 'label' => gettext('Falar com um pastor'),
                 'url' => $rootPath . '/portal/gabinete',
                 'icon' => 'fa-solid fa-user-tie',
+                'capability' => null,
+                'badge' => '',
+            ]]);
+        }
+
+        // SARA: a carteirinha digital, logo depois do perfil.
+        if ($pessoa !== null) {
+            array_splice($entries, (int) array_search(self::PROFILE, array_column($entries, 'id'), true) + 1, 0, [[
+                'id' => self::CARTEIRINHA,
+                'label' => gettext('Carteirinha'),
+                'url' => $rootPath . '/portal/carteirinha',
+                'icon' => 'fa-solid fa-id-card',
                 'capability' => null,
                 'badge' => '',
             ]]);
