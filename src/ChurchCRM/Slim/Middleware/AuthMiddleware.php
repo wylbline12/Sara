@@ -136,6 +136,8 @@ class AuthMiddleware implements MiddlewareInterface
      *    sign-in design §9); the token in the link is what identifies the request.
      *  - /portal/app/… — what a phone needs to install the portal: manifest,
      *    icons, service worker and offline page. None of it shows personal data.
+     *  - /portal/carteirinha/validar/… — what the member card QR Code opens; the
+     *    signed code identifies the person and the page shows only name and status.
      *
      * Each is built with the install's root path, so a subdirectory install
      * ('/crm/api/public') matches exactly as a root install does.
@@ -145,7 +147,7 @@ class AuthMiddleware implements MiddlewareInterface
         $path = $request->getUri()->getPath();
         $rootPath = SystemURLs::getRootPath();
 
-        foreach (['/api/public', '/portal/theme', '/portal/login', '/portal/register', '/portal/email/confirm', '/portal/privacidade', '/portal/app'] as $publicPrefix) {
+        foreach (['/api/public', '/portal/theme', '/portal/login', '/portal/register', '/portal/email/confirm', '/portal/privacidade', '/portal/app', '/portal/carteirinha/validar'] as $publicPrefix) {
             $publicPath = $rootPath . $publicPrefix;
             if ($path === $publicPath || str_starts_with($path, $publicPath . '/')) {
                 return true;

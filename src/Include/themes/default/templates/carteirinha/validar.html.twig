@@ -1,0 +1,31 @@
+{% extends "layout.html.twig" %}
+{#
+  SARA — página pública que o QR Code da carteirinha abre.
+  Variáveis: `pageTitle`, `membro` {nome, classificacao, membroDesde, ativo, igreja} ou null.
+#}
+{% block nav %}{% endblock %}
+{% block content %}
+<div class="portal-register">
+    <div class="portal-signin-welcome">
+        <h1 class="portal-signin-title">{{ pageTitle }}</h1>
+    </div>
+    <article class="portal-card sara-carteirinha-conferencia" id="saraConferencia" data-situacao="{{ membro is null ? 'desconhecida' : (membro.ativo ? 'ativo' : 'inativo') }}">
+        {% if membro is null %}
+        <p class="sara-carteirinha-situacao text-danger"><i class="fa-solid fa-circle-xmark me-2" aria-hidden="true"></i>{{ gettext('Carteirinha não encontrada') }}</p>
+        <p class="portal-card-text">{{ gettext('Este código não é de um membro desta igreja.') }}</p>
+        {% else %}
+        {% if membro.ativo %}
+        <p class="sara-carteirinha-situacao text-success"><i class="fa-solid fa-circle-check me-2" aria-hidden="true"></i>{{ gettext('Cadastro ativo') }}</p>
+        {% else %}
+        <p class="sara-carteirinha-situacao text-warning"><i class="fa-solid fa-circle-exclamation me-2" aria-hidden="true"></i>{{ gettext('Cadastro inativo') }}</p>
+        {% endif %}
+        <dl class="sara-carteirinha-campos">
+            <div><dt>{{ gettext('Nome') }}</dt><dd>{{ membro.nome }}</dd></div>
+            {% if membro.classificacao %}<div><dt>{{ gettext('Classificação') }}</dt><dd>{{ membro.classificacao }}</dd></div>{% endif %}
+            {% if membro.membroDesde %}<div><dt>{{ gettext('Membro desde') }}</dt><dd>{{ membro.membroDesde }}</dd></div>{% endif %}
+            <div><dt>{{ gettext('Igreja') }}</dt><dd>{{ membro.igreja }}</dd></div>
+        </dl>
+        {% endif %}
+    </article>
+</div>
+{% endblock %}

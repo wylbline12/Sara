@@ -45,6 +45,9 @@ require __DIR__ . '/routes/privacidade.php';
 // Public: manifest, icons, service worker and offline page of the installable portal.
 require __DIR__ . '/routes/app.php';
 
+// Public: the page the member card QR Code opens; the signed code alone identifies the person.
+require __DIR__ . '/routes/carteirinha-validar.php';
+
 PluginManager::init(SystemURLs::getDocumentRoot() . '/plugins');
 
 // Public: member sign-in by email (member sign-in design §6.1). AuthMiddleware
@@ -74,6 +77,7 @@ $app->group('', function (RouteCollectorProxy $group): void {
     require __DIR__ . '/routes/revisao.php';
     require __DIR__ . '/routes/gabinete.php';
     require __DIR__ . '/routes/meus-dados.php';
+    require __DIR__ . '/routes/carteirinha.php';
     require __DIR__ . '/routes/contribuir.php';
     require __DIR__ . '/routes/notificacoes.php';
     require __DIR__ . '/routes/login-as-person.php';

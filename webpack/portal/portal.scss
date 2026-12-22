@@ -15,6 +15,7 @@
 @use "../../src/skin/scss/sara-portal-gabinete";
 @use "../../src/skin/scss/sara-portal-meus-dados";
 @use "../../src/skin/scss/sara-portal-app";
+@use "../../src/skin/scss/sara-portal-carteirinha";
 // The two rules the shared volunteer components depend on — the sideways-scrolling
 // table wrapper and the viewport-anchored row menu that wrapper would otherwise
 // clip. They live in `_volunteer.scss` because the admin ministry page needs them
