@@ -48,6 +48,18 @@ $controles = static function (array $cartao) use ($a): string {
     </div>
 </div>
 
+<?php if (!empty($onboardingPendente)) : ?>
+<div class="card bg-primary-lt mb-3" id="painelOnboarding">
+    <div class="card-body d-flex flex-wrap align-items-center gap-3">
+        <div class="flex-fill">
+            <div class="fw-bold"><?= gettext("Configuração inicial") ?></div>
+            <div class="text-body-secondary"><?= gettext("Dados da igreja, cultos, pastor titular, e-mail e cores, em cinco passos.") ?></div>
+        </div>
+        <a class="btn btn-primary" href="<?= $a($sRootPath . "/v2/onboarding") ?>"><?= gettext("Abrir o assistente") ?></a>
+    </div>
+</div>
+<?php endif; ?>
+
 <?php if (!empty($primeirosPassos)) : ?>
 <div class="card mb-3" id="painelPrimeirosPassos">
     <div class="card-body d-flex flex-wrap align-items-center gap-3">

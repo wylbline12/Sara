@@ -11,6 +11,7 @@ require __DIR__ . '/routes/common/mvc-helper.php';
 require __DIR__ . '/routes/search.php';
 require __DIR__ . '/routes/root.php';
 require __DIR__ . '/routes/painel.php';
+require __DIR__ . '/routes/onboarding.php';
 require __DIR__ . '/routes/acessos.php';
 require __DIR__ . '/routes/rede.php';
 require __DIR__ . '/routes/cantina.php';
