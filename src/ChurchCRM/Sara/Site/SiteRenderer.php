@@ -377,7 +377,7 @@ final class SiteRenderer
     }
 
     /**
-     * A ficha de inscrição da Revisão de Vidas no link do líder.
+     * A ficha de inscrição da Revisão de Vidas, no link do líder ou no link aberto da Revisão.
      *
      * @param array<string, mixed> $tela
      */
@@ -386,7 +386,14 @@ final class SiteRenderer
         $dados = $this->comum($site, $igreja, false);
 
         return $this->render('ficha-revisao.html.twig', $dados + [
-            'pagina' => ['titulo' => sprintf(gettext('Ficha de inscrição: %s'), (string) ($tela['revisao'] ?? '')), 'slug' => 'revisao', 'inicial' => false, 'seoTitulo' => '', 'seoDescricao' => '', 'semIndice' => true],
+            'pagina' => [
+                'titulo' => sprintf(($tela['aberta'] ?? false) ? gettext('Inscrição: %s') : gettext('Ficha de inscrição: %s'), (string) ($tela['revisao'] ?? '')),
+                'slug' => 'revisao',
+                'inicial' => false,
+                'seoTitulo' => '',
+                'seoDescricao' => '',
+                'semIndice' => !($tela['aberta'] ?? false),
+            ],
             'blocos' => [],
             'tela' => $tela,
         ]);

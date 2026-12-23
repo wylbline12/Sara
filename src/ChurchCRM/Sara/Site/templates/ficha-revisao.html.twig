@@ -3,11 +3,22 @@
 <section class="site-bloco site-contribuir site-inscricao site-ficha-revisao">
     <div class="site-largura site-coluna">
         <header class="site-questionario-topo">
-            <p class="site-questionario-rotulo">{{ gettext('Ficha de inscrição') }}</p>
+            <p class="site-questionario-rotulo">{{ tela.aberta ? gettext('Inscrição') : gettext('Ficha de inscrição') }}</p>
             <h1>{{ tela.revisao }}</h1>
             <p class="site-inscricao-quando">{{ tela.quando }}{% if tela.local %} · {{ tela.local }}{% endif %}</p>
+            {% if tela.aberta and (tela.valor or tela.ate) %}
+                <p class="site-form-dica">
+                    {% if tela.valor %}{{ gettext('Inscrição: R$ %s.')|format(tela.valor) }}{% endif %}
+                    {% if tela.ate %}{{ gettext('Inscrições até %s.')|format(tela.ate) }}{% endif %}
+                </p>
+            {% endif %}
         </header>
 
+        {% if tela.recebida %}
+            <div class="site-questionario-fim" role="status">
+                <p>{{ gettext('Inscrição recebida, %s! Guarde este link: por ele você acompanha a inscrição e, quando ela estiver confirmada, recebe o QR Code da chegada.')|format(tela.nome) }}</p>
+            </div>
+        {% endif %}
         {% if tela.qr %}
             <div class="site-contribuir-pagar site-ingresso">
                 <p>{{ gettext('Você está inscrito, %s! Mostre este QR Code na chegada ao sítio.')|format(tela.nome) }}</p>
@@ -47,14 +58,18 @@
             </div>
         {% elseif tela.fechada %}
             <div class="site-questionario-fim">
-                <p>{{ gettext('Esta ficha não está mais aberta. Fale com o seu líder.') }}</p>
+                <p>{{ tela.aberta ? tela.fechada : gettext('Esta ficha não está mais aberta. Fale com o seu líder.') }}</p>
             </div>
-        {% else %}
+        {% elseif not tela.recebida %}
             {% set v = tela.valores %}
+            {% if tela.aberta %}
+            <p class="site-form-dica">{{ gettext('Preencha seus dados e a ficha. Depois de enviar, você recebe um link para pagar a inscrição.') }}</p>
+            {% else %}
             <p class="site-form-dica">
                 {{ gettext('Ficha de %s.')|format(tela.nome) }}
                 {% if tela.jaPreenchida %}{{ gettext('Já recebemos esta ficha. Se precisar corrigir algo, preencha de novo e envie: a nova substitui a anterior.') }}{% endif %}
             </p>
+            {% endif %}
             <form class="site-form site-questionario-form" method="post" action="{{ tela.acao }}">
                 <input type="hidden" name="token" value="{{ tela.token }}">
                 <div class="site-form-isca" aria-hidden="true">
@@ -64,6 +79,22 @@
 
                 <fieldset class="site-pergunta">
                     <legend>{{ gettext('Seus dados') }}</legend>
+                    {% if tela.aberta %}
+                    <div class="site-campo">
+                        <label for="f-nome">{{ gettext('Nome completo') }}</label>
+                        <input id="f-nome" name="nome" type="text" maxlength="100" autocomplete="name" value="{{ v.nome }}" required>
+                    </div>
+                    <div class="site-campo-par">
+                        <div class="site-campo">
+                            <label for="f-celular">{{ gettext('Celular ou WhatsApp, com DDD') }}</label>
+                            <input id="f-celular" name="celular" type="tel" maxlength="30" autocomplete="tel" inputmode="tel" value="{{ v.celular }}" required>
+                        </div>
+                        <div class="site-campo">
+                            <label for="f-email">{{ gettext('E-mail') }} <span class="site-opcional">{{ gettext('opcional') }}</span></label>
+                            <input id="f-email" name="email" type="email" maxlength="100" autocomplete="email" value="{{ v.email }}">
+                        </div>
+                    </div>
+                    {% endif %}
                     <div class="site-campo-par">
                         <div class="site-campo">
                             <label for="f-nascimento">{{ gettext('Data de nascimento') }} <span class="site-opcional">{{ gettext('opcional') }}</span></label>
@@ -77,6 +108,12 @@
                             </select>
                         </div>
                     </div>
+                    {% if tela.aberta %}
+                    <div class="site-campo">
+                        <label for="f-convidou">{{ gettext('Quem te convidou? Seu líder ou discipulador') }} <span class="site-opcional">{{ gettext('opcional') }}</span></label>
+                        <input id="f-convidou" name="convidou" type="text" maxlength="100" value="{{ v.convidou }}">
+                    </div>
+                    {% else %}
                     <div class="site-campo-par">
                         <div class="site-campo">
                             <label for="f-telefone">{{ gettext('Telefone ou WhatsApp') }} <span class="site-opcional">{{ gettext('opcional') }}</span></label>
@@ -87,6 +124,7 @@
                             <input id="f-email" name="email" type="email" maxlength="100" autocomplete="email" value="{{ v.email }}">
                         </div>
                     </div>
+                    {% endif %}
                 </fieldset>
 
                 <fieldset class="site-pergunta">
@@ -136,7 +174,7 @@
                     <label class="site-marcar"><input type="checkbox" name="aceite" value="1" required> <span>{{ gettext('Autorizo a igreja a guardar estes dados, inclusive os de saúde, para organizar a Revisão de Vidas e cuidar de mim durante o encontro.') }} <a href="{{ tela.privacidade }}" target="_blank" rel="noopener">{{ gettext('Política de privacidade') }}</a></span></label>
                 </fieldset>
                 <div class="site-form-fim">
-                    <button type="submit" class="site-botao">{{ gettext('Enviar a ficha') }}</button>
+                    <button type="submit" class="site-botao">{{ tela.aberta ? gettext('Fazer a inscrição') : gettext('Enviar a ficha') }}</button>
                 </div>
             </form>
         {% endif %}
