@@ -58,3 +58,10 @@ Assert::null(LimitesPublicos::balde('POST', 'assinaturas/aviso', true));
 Assert::null(LimitesPublicos::balde('POST', 'api/public/csp-report', false));
 Assert::null(LimitesPublicos::balde('GET', 'v2/dashboard', false), 'telas da equipe não têm este limite');
 Assert::null(LimitesPublicos::balde('POST', 'api/persons/1/note', false), 'a API de quem entrou não tem este limite');
+
+Assert::true(LimitesPublicos::enderecoPublico('203.0.113.7'));
+Assert::true(LimitesPublicos::enderecoPublico('2804:14c::1'));
+Assert::false(LimitesPublicos::enderecoPublico('127.0.0.1'), 'o próprio servidor não conta');
+Assert::false(LimitesPublicos::enderecoPublico('172.18.0.1'), 'a rede interna (Docker, proxy não confiável) não conta');
+Assert::false(LimitesPublicos::enderecoPublico('::1'));
+Assert::false(LimitesPublicos::enderecoPublico(''));

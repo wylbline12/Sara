@@ -6,6 +6,7 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\RateLimiter;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\LoggerUtils;
+use ChurchCRM\Utils\RequestUtils;
 
 /**
  * Limite de pedidos por endereço nas rotas que qualquer pessoa alcança sem entrar:
@@ -16,7 +17,7 @@ use ChurchCRM\Utils\LoggerUtils;
  * Cada pedido conta num balde só, o da primeira regra que casa. As travas que já
  * existiam (conta bloqueada, envios por hora de cada formulário) continuam valendo.
  * Os limites são por endereço: numa rede compartilhada (Wi-Fi da igreja, internet
- * móvel com CGNAT) as pessoas dividem o mesmo limite.
+ * móvel com CGNAT) as pessoas dividem o mesmo limite. Endereços internos não contam.
  */
 final class LimitesPublicos
 {
@@ -92,9 +93,12 @@ final class LimitesPublicos
         if ($balde === null) {
             return;
         }
+        if (!self::enderecoPublico(RequestUtils::clientAddress())) {
+            return;
+        }
         $pasta = self::pasta();
         $chave = RateLimiter::clientIpKey();
-        if ($pasta === null || $chave === '') {
+        if ($pasta === null) {
             return;
         }
         [$limite, $janela] = self::LIMITES[$balde];
@@ -107,6 +111,16 @@ final class LimitesPublicos
         }
         self::recusar($resultado['espera'], str_starts_with(self::normalizar($caminho), 'api/'), $raiz . '/' . ltrim($caminho, '/'));
         exit;
+    }
+
+    /**
+     * Endereços da rede interna e de loopback não são contados: são o próprio servidor, a
+     * rede de teste ou um proxy que não está em CHURCHCRM_TRUSTED_PROXIES. Neste último
+     * caso todos os visitantes chegariam com o mesmo endereço e dividiriam um limite só.
+     */
+    public static function enderecoPublico(string $endereco): bool
+    {
+        return filter_var($endereco, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) !== false;
     }
 
     private static function normalizar(string $caminho): string
