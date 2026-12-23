@@ -19,6 +19,7 @@
  */
 
 import { reloadWhenSignedOut } from "../portal/portal-session";
+import type { ConflitoEntreMinisterios } from "./escala-api";
 
 /** One ministry as `volunteerMinistryToArray()` shapes it. */
 export interface VolunteerMinistry {
@@ -1460,6 +1461,7 @@ export interface VolunteerDashboard {
   gaps: VolunteerDashboardGap[];
   pendingResponses: VolunteerDashboardPending[];
   proposedSwaps: VolunteerDashboardSwap[];
+  conflitos: ConflitoEntreMinisterios[];
   failedNotifications: number;
   scope: {
     isAdmin: boolean;

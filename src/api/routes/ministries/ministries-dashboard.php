@@ -14,6 +14,7 @@ use ChurchCRM\model\ChurchCRM\VolunteerSchedule;
 use ChurchCRM\model\ChurchCRM\VolunteerScheduleQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerSwap;
 use ChurchCRM\model\ChurchCRM\VolunteerTeamQuery;
+use ChurchCRM\Sara\Escala\ConflitosEntreMinisterios;
 use ChurchCRM\Volunteer\Service\VolunteerAssignmentService;
 use ChurchCRM\Volunteer\Service\VolunteerAuthorizationService;
 use ChurchCRM\Volunteer\Service\VolunteerScheduleService;
@@ -87,6 +88,7 @@ const VOLUNTEER_DASHBOARD_PANEL_LIMIT = 100;
  *             @OA\Property(property="gaps", type="array", @OA\Items(type="object")),
  *             @OA\Property(property="pendingResponses", type="array", @OA\Items(type="object")),
  *             @OA\Property(property="proposedSwaps", type="array", @OA\Items(type="object")),
+ *             @OA\Property(property="conflitos", type="array", description="Pessoas escaladas em dois ministérios no mesmo horário (ou no mesmo dia, sem horário para comparar)", @OA\Items(type="object")),
  *             @OA\Property(property="failedNotifications", type="integer"),
  *             @OA\Property(property="scope", type="object"),
  *             @OA\Property(property="capped", type="boolean")
@@ -134,6 +136,7 @@ function getVolunteerDashboard(Request $request, Response $response): Response
             'gaps' => [],
             'pendingResponses' => [],
             'proposedSwaps' => [],
+            'conflitos' => [],
             'failedNotifications' => 0,
             'scope' => $scope,
             'limit' => VOLUNTEER_DASHBOARD_PANEL_LIMIT,
@@ -315,6 +318,20 @@ function getVolunteerDashboard(Request $request, Response $response): Response
             : $row + volunteerDashboardContext($occurrence, $schedule, $schedules, $ministryNames, $teamNames);
     }
 
+    // ── SARA: a mesma pessoa em dois ministérios no mesmo horário ou dia ─────
+    $conflitos = (new ConflitosEntreMinisterios())->nasOcorrencias(array_keys($occurrences));
+    if (count($conflitos) > VOLUNTEER_DASHBOARD_PANEL_LIMIT) {
+        $conflitos = array_slice($conflitos, 0, VOLUNTEER_DASHBOARD_PANEL_LIMIT);
+        $capped = true;
+    }
+    foreach ($conflitos as &$conflito) {
+        foreach ($conflito['escalas'] as &$escala) {
+            $escala['podeAbrir'] = isset($occurrences[$escala['ocorrenciaId']]);
+        }
+        unset($escala);
+    }
+    unset($conflito);
+
     return SlimUtils::renderJSON($response, [
         'days' => $days,
         'from' => $from,
@@ -323,6 +340,7 @@ function getVolunteerDashboard(Request $request, Response $response): Response
         'gaps' => $gaps,
         'pendingResponses' => $pendingResponses,
         'proposedSwaps' => $proposedSwaps,
+        'conflitos' => $conflitos,
         'failedNotifications' => volunteerDashboardFailedNotifications(array_keys($occurrences)),
         'scope' => $scope,
         'limit' => VOLUNTEER_DASHBOARD_PANEL_LIMIT,

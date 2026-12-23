@@ -4,8 +4,11 @@ use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\model\ChurchCRM\IndisponibilidadeQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerMinistry;
+use ChurchCRM\model\ChurchCRM\VolunteerOccurrence;
+use ChurchCRM\model\ChurchCRM\VolunteerOccurrenceQuery;
 use ChurchCRM\Sara\Assistente\AssistenteService;
 use ChurchCRM\Sara\Assistente\FalhaNoAssistente;
+use ChurchCRM\Sara\Escala\ConflitosEntreMinisterios;
 use ChurchCRM\Sara\Escala\GeradorDeEscala;
 use ChurchCRM\Sara\Escala\Indisponibilidades;
 use ChurchCRM\Sara\Escala\MatrizDeEscala;
@@ -14,6 +17,8 @@ use ChurchCRM\Slim\Middleware\InputSanitizationMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Volunteer\Middleware\VolunteerCoordinatorRoleAuthMiddleware;
 use ChurchCRM\Volunteer\Middleware\VolunteerMinistryMiddleware;
+use ChurchCRM\Volunteer\Middleware\VolunteerOccurrenceMiddleware;
+use ChurchCRM\Volunteer\Service\VolunteerAuthorizationService;
 use ChurchCRM\Volunteer\Service\VolunteerMinistryService;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -46,6 +51,9 @@ $app->group('/ministries/ministries/{ministryId:[0-9]+}', function (RouteCollect
     $group->get('/gerador/revisao', 'revisarGeradorDeEscalaComIa');
     $group->post('/gerador/publicar', 'publicarGeradorDeEscala');
 })->add(new VolunteerMinistryMiddleware())->add(VolunteerCoordinatorRoleAuthMiddleware::class);
+
+$app->get('/ministries/occurrences/{occurrenceId:[0-9]+}/conflitos-da-equipe', 'conflitosDaEquipeDaOcorrencia')
+    ->add(new VolunteerOccurrenceMiddleware())->add(VolunteerCoordinatorRoleAuthMiddleware::class);
 
 /**
  * @OA\Get(
@@ -367,4 +375,45 @@ function escalaPeriodoPedido(Request $request): array
     $semanas = max(1, min(MatrizDeEscala::MAX_SEMANAS, (int) ($parametros['semanas'] ?? 8)));
 
     return [$de, (new \DateTimeImmutable($de))->modify('+' . ($semanas * 7 - 1) . ' days')->format('Y-m-d')];
+}
+
+/**
+ * @OA\Get(
+ *     path="/ministries/occurrences/{occurrenceId}/conflitos-da-equipe",
+ *     operationId="conflitosDaEquipeDaOcorrencia",
+ *     summary="Quem desta ocorrência também está escalado em outro ministério no mesmo horário",
+ *     description="Olha as escalas que já existem. Mesmo horário segue a severidade da regra de sobreposição; mesmo dia sem horário para comparar é só alerta. podeAbrir diz se quem pediu coordena a outra ocorrência.",
+ *     tags={"Volunteer"},
+ *     security={{"ApiKeyAuth":{}}},
+ *     @OA\Parameter(name="occurrenceId", in="path", required=true, @OA\Schema(type="integer")),
+ *     @OA\Response(response=200, description="{conflitos: [{pessoaId, pessoa, data, severidade, mesmoHorario, escalas: [{ocorrenciaId, ministerioId, descricao, posicao, status, podeAbrir}]}]}"),
+ *     @OA\Response(response=403, description="Sem permissão para esta ocorrência")
+ * )
+ */
+function conflitosDaEquipeDaOcorrencia(Request $request, Response $response): Response
+{
+    /** @var VolunteerOccurrence $ocorrencia */
+    $ocorrencia = $request->getAttribute('volunteerOccurrence');
+    $usuario = AuthenticationManager::getCurrentUser();
+    $autorizacao = new VolunteerAuthorizationService();
+    if (!$autorizacao->canManageOccurrence($usuario, $ocorrencia)) {
+        return SlimUtils::renderErrorJSON($response, gettext('Not authorized for this occurrence'), [], 403, null, $request);
+    }
+
+    $conflitos = (new ConflitosEntreMinisterios())->nasOcorrencias([(int) $ocorrencia->getId()]);
+    $outras = [];
+    foreach ($conflitos as &$conflito) {
+        foreach ($conflito['escalas'] as &$escala) {
+            $id = $escala['ocorrenciaId'];
+            if (!array_key_exists($id, $outras)) {
+                $outra = $id === (int) $ocorrencia->getId() ? $ocorrencia : VolunteerOccurrenceQuery::create()->findPk($id);
+                $outras[$id] = $outra !== null && $autorizacao->canManageOccurrence($usuario, $outra);
+            }
+            $escala['podeAbrir'] = $outras[$id];
+        }
+        unset($escala);
+    }
+    unset($conflito);
+
+    return SlimUtils::renderJSON($response, ['conflitos' => $conflitos]);
 }

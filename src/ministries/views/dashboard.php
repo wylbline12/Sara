@@ -96,6 +96,37 @@ $sRootPath = $sRootPath ?? SystemURLs::getRootPath();
         </div>
       </div>
 
+      <!-- SARA: a mesma pessoa escalada em dois ministérios no mesmo horário ou dia. -->
+      <div class="card mb-3" id="volunteer-conflitos-card">
+        <div class="card-header d-flex flex-wrap gap-2 align-items-center justify-content-between">
+          <h3 class="card-title mb-0">
+            <i class="fa-solid fa-people-arrows me-2 text-danger"></i><?= gettext('Conflitos entre ministérios') ?>
+          </h3>
+          <span class="badge bg-danger-lt text-danger d-none" id="volunteer-conflitos-badge">0</span>
+        </div>
+        <div class="card-body">
+          <div class="volunteer-loading text-center py-4" id="volunteer-conflitos-loading">
+            <span class="spinner-border spinner-border-sm text-secondary me-2" role="status" aria-hidden="true"></span>
+            <?= gettext('Loading') ?>
+          </div>
+          <div class="alert alert-danger d-none" role="alert" id="volunteer-conflitos-error">
+            <i class="fa-solid fa-circle-exclamation me-1"></i>
+            <span class="volunteer-error-text"></span>
+            <button type="button" class="btn btn-sm btn-outline-danger ms-2 volunteer-retry"><?= gettext('Retry') ?></button>
+          </div>
+          <div class="empty d-none" id="volunteer-conflitos-empty">
+            <div class="empty-icon"><i class="fa-solid fa-circle-check fa-2x text-body-secondary"></i></div>
+            <p class="empty-title"><?= gettext('Nenhum conflito entre ministérios') ?></p>
+            <p class="empty-subtitle text-body-secondary">
+              <?= gettext('Ninguém neste período está escalado em dois ministérios ao mesmo tempo.') ?>
+            </p>
+          </div>
+          <div class="d-none" id="volunteer-conflitos-content">
+            <div class="list-group list-group-flush" id="volunteer-conflitos-list"></div>
+          </div>
+        </div>
+      </div>
+
       <!-- 2. Assignments still awaiting a reply (§5.2 item 2). -->
       <div class="card mb-3" id="volunteer-pending-card">
         <div class="card-header d-flex flex-wrap gap-2 align-items-center justify-content-between">
