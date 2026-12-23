@@ -6,7 +6,7 @@
 
 $abas = [
     'pedidos' => [gettext('Pedidos'), '/v2/privacidade', 'fa-inbox'],
-    'acessos' => [gettext('Registro de acessos'), '/v2/privacidade/acessos', 'fa-eye'],
+    'acessos' => [gettext('Auditoria'), '/v2/privacidade/acessos', 'fa-eye'],
     'base-legal' => [gettext('Base legal'), '/v2/privacidade/base-legal', 'fa-scale-balanced'],
 ];
 ?>

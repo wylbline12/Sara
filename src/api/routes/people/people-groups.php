@@ -29,6 +29,7 @@ use ChurchCRM\Slim\Middleware\Request\Auth\EmailRoleAuthMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupRoleAuthMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Setting\SundaySchoolEnabledMiddleware;
 use ChurchCRM\Slim\SlimUtils;
+use ChurchCRM\Sara\Privacidade\RegistroDeAcesso;
 use ChurchCRM\Utils\CsvExporter;
 use ChurchCRM\Volunteer\Service\VolunteerClassLinkService;
 use ChurchCRM\Volunteer\VolunteerException;
@@ -740,6 +741,7 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
             }
             $exporter->insertRow($row);
         }
+        RegistroDeAcesso::exportacao(sprintf(ngettext('E-mails e grupos em planilha: %d pessoa', 'E-mails e grupos em planilha: %d pessoas', count($allPeopleWithGroups)), count($allPeopleWithGroups)));
 
         $response = $response->withHeader('Content-Type', 'text/csv; charset=UTF-8');
         $response = $response->withHeader('Content-Disposition', 'attachment; filename="' . $filename . '"');
@@ -861,6 +863,7 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
         $exporter = new CsvExporter();
         $exporter->insertHeaders($headers);
         $exporter->insertRows($rows);
+        RegistroDeAcesso::exportacao(sprintf(ngettext('Escola dominical em planilha: %d linha', 'Escola dominical em planilha: %d linhas', count($rows)), count($rows)));
 
         $response = $response->withHeader('Content-Type', 'text/csv; charset=UTF-8');
         $response = $response->withHeader('Content-Disposition', 'attachment; filename="' . $filename . '"');

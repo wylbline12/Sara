@@ -15,6 +15,8 @@ use ChurchCRM\model\ChurchCRM\PersonSigninQuery;
 use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\Portal\PortalExtension;
+use ChurchCRM\Sara\Igreja\IgrejaContexto;
+use ChurchCRM\Sara\Privacidade\RegistroDeAcesso;
 use ChurchCRM\Service\FlashService;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\LoggerUtils;
@@ -127,6 +129,7 @@ final class LoginAsPerson
             'actorUserId' => $principal->actorUserId,
             'staffSession' => $staffSession,
         ];
+        RegistroDeAcesso::registrar(RegistroDeAcesso::TIPO_ENTRAR_COMO, RegistroDeAcesso::ENTRAR, IgrejaContexto::id(), $principal->personId, (int) $history->getId(), '', $principal->actorUserId);
         LoggerUtils::getAuthLogger()->info('Login as Person started', [
             'admin' => $principal->actorUserId,
             'person' => $principal->personId,
@@ -334,6 +337,15 @@ final class LoginAsPerson
             ]);
         }
 
+        RegistroDeAcesso::registrar(
+            RegistroDeAcesso::TIPO_ENTRAR_COMO,
+            RegistroDeAcesso::SAIR,
+            IgrejaContexto::id(),
+            (int) ($record['personId'] ?? 0),
+            (int) ($record['historyId'] ?? 0),
+            $reason->label(),
+            (int) ($record['actorUserId'] ?? 0)
+        );
         LoggerUtils::getAuthLogger()->info('Login as Person ended', [
             'admin' => $record['actorUserId'] ?? null,
             'person' => $record['personId'] ?? null,

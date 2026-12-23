@@ -6,6 +6,7 @@ use ChurchCRM\Sara\Igreja\IgrejaContexto;
 use ChurchCRM\Sara\Pesquisa\QuestionarioService;
 use ChurchCRM\Sara\Pesquisa\ResultadosDoQuestionario;
 use ChurchCRM\Sara\Pesquisa\SugestoesDeMinisterio;
+use ChurchCRM\Sara\Privacidade\RegistroDeAcesso;
 use ChurchCRM\Volunteer\VolunteerException;
 use ChurchCRM\Slim\Middleware\Request\Auth\PesquisasRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
@@ -184,6 +185,7 @@ function questionariosPlanilha(Request $request, Response $response, array $args
     $linhas = (new ResultadosDoQuestionario())->planilha($questionario, ResultadosDoQuestionario::normalizarFiltro($request->getQueryParams()));
     $arquivo = 'respostas-' . $questionario->getSlug() . '-' . date('Y-m-d') . '.csv';
     $response->getBody()->write(ResultadosDoQuestionario::csv($linhas));
+    RegistroDeAcesso::exportacao(sprintf(ngettext('Respostas do questionário "%s" em planilha: %d linha', 'Respostas do questionário "%s" em planilha: %d linhas', count($linhas)), (string) $questionario->getSlug(), count($linhas)));
 
     return $response
         ->withHeader('Content-Type', 'text/csv; charset=utf-8')

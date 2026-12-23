@@ -3,6 +3,7 @@
 namespace ChurchCRM\model\ChurchCRM;
 
 use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\Sara\Privacidade\AuditaAlteracaoFinanceira;
 use ChurchCRM\model\ChurchCRM\Base\Deposit as BaseDeposit;
 use ChurchCRM\model\ChurchCRM\DepositQuery;
 use ChurchCRM\model\ChurchCRM\Map\DonationFundTableMap;
@@ -26,9 +27,15 @@ use ChurchCRM\model\ChurchCRM\Map\DepositTableMap;
  */
 class Deposit extends BaseDeposit
 {
+    use AuditaAlteracaoFinanceira;
     use PertenceAIgreja;
 
     public const COLUNA_IGREJA = DepositTableMap::COL_DEP_IGR_ID;
+
+    protected function rotuloNaAuditoria(): string
+    {
+        return gettext('Depósito');
+    }
 
     public function preInsert(?ConnectionInterface $con = null): bool
     {

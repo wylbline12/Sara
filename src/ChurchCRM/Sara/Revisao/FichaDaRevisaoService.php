@@ -8,6 +8,8 @@ use ChurchCRM\model\ChurchCRM\CandidatoDaRevisao;
 use ChurchCRM\model\ChurchCRM\FichaDaRevisao;
 use ChurchCRM\model\ChurchCRM\FichaDaRevisaoQuery;
 use ChurchCRM\Sara\Contribuicao\ContribuicaoService;
+use ChurchCRM\Sara\Igreja\IgrejaContexto;
+use ChurchCRM\Sara\Privacidade\RegistroDeAcesso;
 use ChurchCRM\Utils\DateTimeUtils;
 
 /**
@@ -81,6 +83,17 @@ final class FichaDaRevisaoService
     public function fichaDo(CandidatoDaRevisao $candidato): ?FichaDaRevisao
     {
         return FichaDaRevisaoQuery::create()->findOneByCandidatoId((int) $candidato->getId());
+    }
+
+    /** A ficha para alguém da equipe ler: saúde, alergias e remédios são dado sensível, e a leitura fica na auditoria. */
+    public function lerFichaDo(CandidatoDaRevisao $candidato): ?FichaDaRevisao
+    {
+        $ficha = $this->fichaDo($candidato);
+        if ($ficha !== null && $ficha->getPreenchidaEm() !== null) {
+            RegistroDeAcesso::registrar(RegistroDeAcesso::TIPO_FICHA_DA_REVISAO, RegistroDeAcesso::VER, IgrejaContexto::id(), (int) $candidato->getPessoaId(), (int) $ficha->getId());
+        }
+
+        return $ficha;
     }
 
     /** A ficha do candidato, criada com um código novo na primeira vez. */

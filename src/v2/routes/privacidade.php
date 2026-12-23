@@ -232,7 +232,8 @@ function privacidadeAcessos(Request $request, Response $response): Response
         'de' => privacidadeData($p['de'] ?? ''),
         'ate' => privacidadeData($p['ate'] ?? ''),
         'tipo' => array_key_exists((string) ($p['tipo'] ?? ''), RegistroDeAcesso::tipos()) ? (string) $p['tipo'] : '',
-        'usuario' => (int) ($p['usuario'] ?? 0),
+        'acao' => array_key_exists((string) ($p['acao'] ?? ''), RegistroDeAcesso::acoes()) ? (string) $p['acao'] : '',
+        'usuario' => is_numeric($p['usuario'] ?? null) ? (int) $p['usuario'] : null,
         'pessoa' => (int) ($p['pessoa'] ?? 0),
     ];
     $pagina = max(1, (int) ($p['pagina'] ?? 1));
@@ -242,13 +243,14 @@ function privacidadeAcessos(Request $request, Response $response): Response
         $usuarios[(int) $usuario->getId()] = $nome;
     }
     asort($usuarios, SORT_LOCALE_STRING);
+    $usuarios = [RegistroDeAcesso::SISTEMA => gettext('Sistema (sem usuário)')] + $usuarios;
     $pessoaFiltrada = $filtros['pessoa'] > 0 ? PersonQuery::create()->findPk($filtros['pessoa']) : null;
 
     return privacidadeRender($response, 'acessos.php', privacidadePagina(
-        gettext('Registro de acessos'),
-        gettext('Quem leu, mudou, exportou ou apagou dado sensível'),
+        gettext('Auditoria'),
+        gettext('Quem leu ou mudou dado sensível, mexeu no financeiro, exportou dados de membros ou entrou como outra pessoa'),
         'acessos',
-        [[gettext('Registro de acessos')]]
+        [[gettext('Auditoria')]]
     ) + [
         'filtros' => $filtros,
         'pagina' => $pagina,

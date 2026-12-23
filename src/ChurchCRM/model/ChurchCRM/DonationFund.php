@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\model\ChurchCRM;
 
+use ChurchCRM\Sara\Privacidade\AuditaAlteracaoFinanceira;
 use ChurchCRM\model\ChurchCRM\Base\DonationFund as BaseDonationFund;
 
 /**
@@ -15,4 +16,10 @@ use ChurchCRM\model\ChurchCRM\Base\DonationFund as BaseDonationFund;
  */
 class DonationFund extends BaseDonationFund
 {
+    use AuditaAlteracaoFinanceira;
+
+    protected function rotuloNaAuditoria(): string
+    {
+        return gettext('Fundo de contribuição');
+    }
 }

@@ -4,7 +4,7 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Sara\Privacidade\RegistroDeAcesso;
 use ChurchCRM\Utils\InputUtils;
 
-/** @var array{de: ?\DateTimeImmutable, ate: ?\DateTimeImmutable, tipo: string, usuario: int, pessoa: int} $filtros */
+/** @var array{de: ?\DateTimeImmutable, ate: ?\DateTimeImmutable, tipo: string, acao: string, usuario: ?int, pessoa: int} $filtros */
 /** @var int $pagina */
 /** @var array{linhas: list<array{acesso: \ChurchCRM\model\ChurchCRM\AcessoSensivel, usuario: string, pessoa: string}>, total: int} $resultado */
 /** @var array<int, string> $usuarios */
@@ -31,8 +31,8 @@ $link = static fn (int $p): string => $raiz . '/v2/privacidade/acessos?' . http_
                 <label class="form-label" for="acessosAte"><?= gettext('Até') ?></label>
                 <input type="date" class="form-control" id="acessosAte" name="ate" value="<?= $filtros['ate']?->format('Y-m-d') ?>">
             </div>
-            <div class="col-sm-6 col-lg-2">
-                <label class="form-label" for="acessosTipo"><?= gettext('Dado') ?></label>
+            <div class="col-sm-6 col-lg-4">
+                <label class="form-label" for="acessosTipo"><?= gettext('Tipo') ?></label>
                 <select class="form-select" id="acessosTipo" name="tipo">
                     <option value=""><?= gettext('Todos') ?></option>
                     <?php foreach ($tiposDeAcesso as $chave => $rotulo) : ?>
@@ -40,22 +40,31 @@ $link = static fn (int $p): string => $raiz . '/v2/privacidade/acessos?' . http_
                     <?php endforeach; ?>
                 </select>
             </div>
-            <div class="col-sm-6 col-lg-3">
-                <label class="form-label" for="acessosUsuario"><?= gettext('Quem acessou') ?></label>
+            <div class="col-sm-6 col-lg-4">
+                <label class="form-label" for="acessosAcao"><?= gettext('Ação') ?></label>
+                <select class="form-select" id="acessosAcao" name="acao">
+                    <option value=""><?= gettext('Todas') ?></option>
+                    <?php foreach ($acoes as $chave => $rotulo) : ?>
+                        <option value="<?= $chave ?>"<?= $filtros['acao'] === $chave ? ' selected' : '' ?>><?= InputUtils::escapeHTML($rotulo) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <div class="col-sm-6 col-lg-4">
+                <label class="form-label" for="acessosUsuario"><?= gettext('Usuário') ?></label>
                 <select class="form-select" id="acessosUsuario" name="usuario">
-                    <option value="0"><?= gettext('Todos') ?></option>
+                    <option value=""><?= gettext('Todos') ?></option>
                     <?php foreach ($usuarios as $id => $nome) : ?>
                         <option value="<?= $id ?>"<?= $filtros['usuario'] === $id ? ' selected' : '' ?>><?= InputUtils::escapeHTML($nome) ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>
-            <div class="col-sm-8 col-lg-3">
+            <div class="col-sm-6 col-lg-4">
                 <label class="form-label" for="acessosPessoa"><?= gettext('Sobre a pessoa') ?></label>
                 <select class="form-select person-search" id="acessosPessoa" name="pessoa" data-placeholder="<?= gettext('Digite um nome') ?>">
                     <?php if ($pessoaFiltrada !== null) : ?><option value="<?= (int) $pessoaFiltrada->getId() ?>" selected><?= InputUtils::escapeHTML($pessoaFiltrada->getFullName()) ?></option><?php endif; ?>
                 </select>
             </div>
-            <div class="col-12 d-flex gap-2 justify-content-end">
+            <div class="col-sm-12 col-lg-4 d-flex gap-2 justify-content-end">
                 <a class="btn btn-link" href="<?= $raiz ?>/v2/privacidade/acessos"><?= gettext('Limpar') ?></a>
                 <button type="submit" class="btn btn-primary"><?= gettext('Filtrar') ?></button>
             </div>
@@ -68,7 +77,7 @@ $link = static fn (int $p): string => $raiz . '/v2/privacidade/acessos?' . http_
         <h3 class="card-title"><?= sprintf(ngettext('%s registro', '%s registros', $resultado['total']), number_format($resultado['total'], 0, ',', '.')) ?></h3>
     </div>
     <?php if ($resultado['linhas'] === []) : ?>
-        <div class="card-body text-body-secondary"><?= gettext('Nenhum acesso com esses filtros.') ?></div>
+        <div class="card-body text-body-secondary"><?= gettext('Nenhum registro com esses filtros.') ?></div>
     <?php else : ?>
         <div class="table-responsive">
             <table class="table table-vcenter card-table" id="privacidadeAcessos">
@@ -77,8 +86,9 @@ $link = static fn (int $p): string => $raiz . '/v2/privacidade/acessos?' . http_
                         <th><?= gettext('Quando') ?></th>
                         <th><?= gettext('Quem') ?></th>
                         <th><?= gettext('Fez') ?></th>
-                        <th><?= gettext('Dado') ?></th>
+                        <th><?= gettext('Tipo') ?></th>
                         <th><?= gettext('Sobre') ?></th>
+                        <th><?= gettext('Detalhe') ?></th>
                         <th><?= gettext('IP') ?></th>
                     </tr>
                 </thead>
@@ -90,6 +100,7 @@ $link = static fn (int $p): string => $raiz . '/v2/privacidade/acessos?' . http_
                             <td><?= InputUtils::escapeHTML($acoes[(string) $acesso->getAcao()] ?? (string) $acesso->getAcao()) ?></td>
                             <td><?= InputUtils::escapeHTML($tiposDeAcesso[(string) $acesso->getTipo()] ?? (string) $acesso->getTipo()) ?></td>
                             <td><?= InputUtils::escapeHTML($pessoa) ?></td>
+                            <td class="small"><?= InputUtils::escapeHTML((string) $acesso->getDetalhe()) ?></td>
                             <td class="text-body-secondary small"><?= InputUtils::escapeHTML((string) $acesso->getIp()) ?></td>
                         </tr>
                     <?php endforeach; ?>
@@ -107,7 +118,7 @@ $link = static fn (int $p): string => $raiz . '/v2/privacidade/acessos?' . http_
         <?php endif; ?>
     <?php endif; ?>
 </div>
-<p class="text-body-secondary small mt-3"><?= gettext('Ficam registradas a leitura e as mudanças de anotações pastorais, e cada exportação e anonimização de dados de uma pessoa. O registro não pode ser editado por aqui.') ?></p>
+<p class="text-body-secondary small mt-3"><?= gettext('Ficam registradas a leitura e as mudanças de anotações pastorais, a leitura da ficha de saúde da Revisão de Vidas, cada criação, mudança e exclusão no financeiro, cada exportação de dados de membros (planilhas, diretório, etiquetas) e cada vez que alguém entra como outra pessoa e sai. O registro não pode ser editado nem apagado por aqui.') ?></p>
 <script src="<?= SystemURLs::assetVersioned('/skin/v2/sara-privacidade.min.js') ?>"></script>
 <?php
 require SystemURLs::getDocumentRoot() . '/Include/Footer.php';

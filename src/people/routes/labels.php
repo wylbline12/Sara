@@ -18,6 +18,7 @@ use ChurchCRM\Service\LabelSheetService;
 use ChurchCRM\Service\MailingLabelService;
 use ChurchCRM\Service\PeopleReportService;
 use ChurchCRM\Slim\Middleware\Request\Auth\StaffRoleAuthMiddleware;
+use ChurchCRM\Sara\Privacidade\RegistroDeAcesso;
 use ChurchCRM\Utils\CsvExporter;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\PdfResponse;
@@ -104,6 +105,7 @@ $app->group('/labels', function (RouteCollectorProxy $group): void {
 
         if (strtoupper($text('filetype')) === 'CSV') {
             ['headers' => $headers, 'rows' => $rows] = MailingLabelService::csv($labels, $bulk);
+            RegistroDeAcesso::exportacao(sprintf(gettext('Etiquetas de endereço em planilha: %d'), count($labels)));
             $exporter = new CsvExporter();
             $exporter->insertHeaders($headers);
             $exporter->insertRows($rows);
@@ -124,6 +126,8 @@ $app->group('/labels', function (RouteCollectorProxy $group): void {
             $fontName,
             $fontSize
         );
+
+        RegistroDeAcesso::exportacao(sprintf(gettext('Etiquetas de endereço em PDF: %d'), count($labels)));
 
         return respondWithLabelPdf($response, $pdf, 'Labels');
     });

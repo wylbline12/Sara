@@ -11,6 +11,7 @@ use ChurchCRM\model\ChurchCRM\OrcamentoQuery;
 use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\model\ChurchCRM\VolunteerMinistryQuery;
 use ChurchCRM\Sara\Contribuicao\ContribuicaoService;
+use ChurchCRM\Sara\Privacidade\RegistroDeAcesso;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Propel;
 
@@ -282,7 +283,17 @@ class FinanceiroService
             $consulta->filterById((int) $lancamento->getId());
         }
 
-        return $consulta->update(['Status' => self::CANCELADO, 'AtualizadoEm' => (new \DateTimeImmutable())->format('Y-m-d H:i:s')]);
+        $canceladas = $consulta->update(['Status' => self::CANCELADO, 'AtualizadoEm' => (new \DateTimeImmutable())->format('Y-m-d H:i:s')]);
+        RegistroDeAcesso::registrar(
+            RegistroDeAcesso::TIPO_FINANCEIRO,
+            RegistroDeAcesso::EDITAR,
+            (int) $lancamento->getIgrejaId(),
+            null,
+            (int) $lancamento->getId(),
+            sprintf(ngettext('Conta #%d: %d parcela cancelada', 'Conta #%d: %d parcelas canceladas', $canceladas), (int) $lancamento->getId(), $canceladas)
+        );
+
+        return $canceladas;
     }
 
     public function conciliar(Lancamento $lancamento, bool $conferido): void

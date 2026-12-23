@@ -9,6 +9,8 @@ use ChurchCRM\model\ChurchCRM\FinanceAuditQuery;
 use ChurchCRM\model\ChurchCRM\Pledge;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
+use ChurchCRM\Sara\Igreja\IgrejaContexto;
+use ChurchCRM\Sara\Privacidade\RegistroDeAcesso;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Connection\ConnectionInterface;
 
@@ -42,8 +44,26 @@ class FinanceAuditService
             ->setBefore($before === null ? null : json_encode($before, JSON_THROW_ON_ERROR))
             ->setAfter($after === null ? null : json_encode($after, JSON_THROW_ON_ERROR))
             ->save($con);
+        RegistroDeAcesso::registrar(
+            RegistroDeAcesso::TIPO_FINANCEIRO,
+            self::acaoNaAuditoria($action),
+            IgrejaContexto::id(),
+            null,
+            (int) $entry->getId(),
+            sprintf(gettext('Contribuições e promessas, grupo %s: %s'), $entityId, $action),
+            (int) $entry->getActorPerId()
+        );
 
         return $entry;
+    }
+
+    private static function acaoNaAuditoria(string $action): string
+    {
+        return match (array_slice(explode('.', $action), -1)[0]) {
+            'create' => RegistroDeAcesso::CRIAR,
+            'delete' => RegistroDeAcesso::EXCLUIR,
+            default => RegistroDeAcesso::EDITAR,
+        };
     }
 
     /**

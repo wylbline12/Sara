@@ -11,6 +11,7 @@ use ChurchCRM\Plugins\ExternalBackup\ExternalBackupPlugin;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\SchemaRebuildLock;
+use ChurchCRM\Sara\Privacidade\RegistroDeAcesso;
 use ChurchCRM\Utils\CsvExporter;
 use ChurchCRM\Utils\LoggerUtils;
 use Propel\Runtime\Propel;
@@ -434,6 +435,7 @@ function exportChMeetings(Request $request, Response $response, array $args): Re
         $list[] = $chPerson;
     }
 
+    RegistroDeAcesso::exportacao(sprintf(ngettext('Exportação para o ChMeetings: %d pessoa', 'Exportação para o ChMeetings: %d pessoas', count($list)), count($list)));
     // Use CsvExporter for RFC 4180 compliance and formula injection prevention
     CsvExporter::create(
         $header_data,
