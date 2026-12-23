@@ -128,7 +128,13 @@ class Bootstrapper
         SystemURLs::checkAllowedURL($bLockURL, $URL);
         self::initPropel();
 
-        // Checked before the session starts: the request doing the rebuild may hold this visitor's session.
+        // The session starts before the first database connection. PHP holds one
+        // visitor's requests in line on the session lock; connecting first left every
+        // waiting request holding a connection, and a page's parallel API calls went
+        // past the host's connection limit (MySQL 2002 on shared hosting). A visitor
+        // whose own request is rebuilding the schema waits on that lock until it ends.
+        self::initSession();
+
         $isDatabaseEmpty = self::isDatabaseEmpty();
         if (SchemaRebuildLock::isHeld()) {
             self::gettingReady();
@@ -142,8 +148,6 @@ class Bootstrapper
 
             return;
         }
-        self::initSession();
-
         // A rebuild can start after the check above and take the tables away.
         try {
             self::initFromDatabase($installedByWizard, $schemaInstalled);
