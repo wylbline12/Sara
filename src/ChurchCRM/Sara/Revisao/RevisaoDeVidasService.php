@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace ChurchCRM\Sara\Revisao;
 
 use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\CandidatoDaRevisao;
 use ChurchCRM\model\ChurchCRM\CandidatoDaRevisaoQuery;
+use ChurchCRM\model\ChurchCRM\ContatoWhatsAppQuery;
 use ChurchCRM\model\ChurchCRM\DonationFundQuery;
 use ChurchCRM\model\ChurchCRM\HistoricoDaRevisao;
 use ChurchCRM\model\ChurchCRM\HistoricoDaRevisaoQuery;
@@ -17,6 +19,7 @@ use ChurchCRM\model\ChurchCRM\RevisaoDeVidasQuery;
 use ChurchCRM\model\ChurchCRM\TarefaDaRevisao;
 use ChurchCRM\model\ChurchCRM\TarefaDaRevisaoQuery;
 use ChurchCRM\model\ChurchCRM\User;
+use ChurchCRM\Sara\Aplicativo\WhatsApp\WhatsAppService;
 use ChurchCRM\Sara\Rede\RedeDeDiscipulado;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\LoggerUtils;
@@ -26,7 +29,8 @@ use Propel\Runtime\ActiveQuery\Criteria;
  * Revisão de Vidas: o encontro de três dias num sítio. Cada pessoa convidada passa por um funil
  * de consolidação acompanhada por um líder, do primeiro contato até a inscrição. Cada etapa cria
  * a tarefa seguinte do líder, e a rotina diária cria lembretes (última chamada, véspera, conversa
- * depois do encontro, contato parado) e avisa por e-mail as tarefas que venceram.
+ * depois do encontro, contato parado) e avisa por e-mail as tarefas que venceram. Cada tarefa nova
+ * também vai para o WhatsApp do líder, quando ele aceitou receber avisos no portal.
  */
 final class RevisaoDeVidasService
 {
@@ -36,6 +40,10 @@ final class RevisaoDeVidasService
     public const DIAS_PARADO = 7;
     /** A partir de quantos dias antes do encontro começa a última chamada. */
     public const DIAS_ULTIMA_CHAMADA = 14;
+
+    public function __construct(private readonly WhatsAppService $whatsapp = new WhatsAppService())
+    {
+    }
 
     public static function nomeDaEtapa(string $etapa): string
     {
@@ -450,13 +458,14 @@ final class RevisaoDeVidasService
         if ($titulo === '' || $data === '') {
             throw new \InvalidArgumentException(gettext('Escreva a tarefa e o dia.'));
         }
-        (new TarefaDaRevisao())
+        $tarefa = (new TarefaDaRevisao())
             ->setCandidatoId((int) $candidato->getId())
             ->setResponsavelId($candidato->getLiderId())
             ->setTitulo($titulo)
             ->setVenceEm($data)
-            ->setCriadaEm(new \DateTimeImmutable())
-            ->save();
+            ->setCriadaEm(new \DateTimeImmutable());
+        $tarefa->save();
+        $this->avisarLiderPeloWhatsApp($tarefa, $candidato);
     }
 
     /** Conclui uma tarefa de um candidato que o usuário pode ver. */
@@ -614,18 +623,50 @@ final class RevisaoDeVidasService
         if ($existe !== null) {
             if ($existe->getConcluidaEm() !== null && str_starts_with($chave, 'etapa-')) {
                 $existe->setConcluidaEm(null)->setAvisadaEm(null)->setVenceEm($vence)->setResponsavelId($candidato->getLiderId())->save();
+                $this->avisarLiderPeloWhatsApp($existe, $candidato);
             }
 
             return;
         }
-        (new TarefaDaRevisao())
+        $tarefa = (new TarefaDaRevisao())
             ->setCandidatoId((int) $candidato->getId())
             ->setResponsavelId($candidato->getLiderId())
             ->setTitulo($titulo)
             ->setChave($chave)
             ->setVenceEm($vence)
-            ->setCriadaEm(new \DateTimeImmutable())
-            ->save();
+            ->setCriadaEm(new \DateTimeImmutable());
+        $tarefa->save();
+        $this->avisarLiderPeloWhatsApp($tarefa, $candidato);
+    }
+
+    /**
+     * Põe na fila do WhatsApp o aviso da tarefa nova para o líder que aceitou receber avisos no portal.
+     * Uma falha aqui nunca impede a tarefa de ser criada.
+     */
+    private function avisarLiderPeloWhatsApp(TarefaDaRevisao $tarefa, CandidatoDaRevisao $candidato): void
+    {
+        $liderId = (int) $tarefa->getResponsavelId();
+        if ($liderId <= 0 || !WhatsAppService::avisosConfigurados()) {
+            return;
+        }
+
+        try {
+            $contato = ContatoWhatsAppQuery::create()->findOneByPessoaId($liderId);
+            if ($contato === null) {
+                return;
+            }
+            $pessoa = (string) PersonQuery::create()->findPk((int) $candidato->getPessoaId())?->getFullName();
+            $this->whatsapp->enfileirarAviso(
+                '+' . $contato->getTelefone(),
+                gettext('Nova tarefa da Revisão de Vidas'),
+                sprintf(gettext('%s: %s, até %s'), (string) $tarefa->getTitulo(), $pessoa, (string) $tarefa->getVenceEm('d/m/Y')),
+                rtrim(SystemURLs::getURL(), '/') . '/v2/revisao/tarefas',
+                'revisao-tarefa:' . $tarefa->getId(),
+                $liderId
+            );
+        } catch (\Throwable $erro) {
+            LoggerUtils::getAppLogger()->warning('Aviso de tarefa da Revisão de Vidas não foi para o WhatsApp: ' . $erro->getMessage());
+        }
     }
 
     public function registrar(CandidatoDaRevisao $candidato, string $tipo, string $nota, int $autorId): void

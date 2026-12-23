@@ -396,8 +396,8 @@ class   SystemConfig
             // SARA: the AI assistant calls Claude with this installation's own Anthropic API key.
             'bAssistenteAtivo'                      => new ConfigItem('bAssistenteAtivo', 'boolean', '0', gettext('Liga o assistente que escreve resumos de pregação, legendas e revisa escalas. Os textos enviados a ele vão para a Anthropic, que processa o pedido.')),
             'sAssistenteChaveApi'                   => new ConfigItem('sAssistenteChaveApi', 'password', '', gettext('A chave de API criada em console.anthropic.com. O uso é cobrado na conta dona da chave.')),
-            // SARA: the WhatsApp Business account the reminders go out through (Meta Cloud API).
-            'bWhatsAppAtivo'                        => new ConfigItem('bWhatsAppAtivo', 'boolean', '0', gettext('Envia os avisos de escala também pelo WhatsApp, para quem aceitar recebê-los no portal.')),
+            // SARA: the church's WhatsApp Business account (Meta Cloud API): schedule reminders, Revisão task reminders, sign-up confirmations.
+            'bWhatsAppAtivo'                        => new ConfigItem('bWhatsAppAtivo', 'boolean', '0', gettext('Envia mensagens pela conta do WhatsApp Business da igreja: avisos de escala e tarefas da Revisão de Vidas para quem aceitou no portal, e a confirmação de quem se inscreve na Revisão pelo link. A Meta cobra por mensagem.')),
             'sWhatsAppNumeroId'                     => new ConfigItem('sWhatsAppNumeroId', 'text', '', gettext('O "Phone number ID" do número da igreja, na página do WhatsApp do painel de desenvolvedor da Meta.')),
             'sWhatsAppToken'                        => new ConfigItem('sWhatsAppToken', 'password', '', gettext('O token de acesso permanente de um usuário do sistema da conta empresarial.')),
             'sWhatsAppModelo'                       => new ConfigItem('sWhatsAppModelo', 'text', 'aviso_escala', gettext('O nome do modelo de mensagem aprovado pela Meta, com três variáveis: título, detalhes e link.')),

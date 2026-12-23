@@ -6,8 +6,10 @@ use ChurchCRM\model\ChurchCRM\EventTypeQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerNotification;
 use ChurchCRM\model\ChurchCRM\VolunteerNotificationQuery;
 use ChurchCRM\model\ChurchCRM\ContatoWhatsAppQuery;
+use ChurchCRM\model\ChurchCRM\WhatsAppNaFilaQuery;
 use ChurchCRM\Sara\Aplicativo\WhatsApp\AvisosPorWhatsApp;
 use ChurchCRM\Sara\Aplicativo\WhatsApp\FalhaNoWhatsApp;
+use ChurchCRM\Sara\Aplicativo\WhatsApp\WhatsAppService;
 use ChurchCRM\Sara\Escala\RegrasDaIgreja;
 use ChurchCRM\Sara\Igreja\IgrejaContexto;
 use ChurchCRM\Service\FlashService;
@@ -103,10 +105,12 @@ $ministrySettingsHandler = function (Request $request, Response $response): Resp
         // the same command src/cli/timerjobs.php documents.
         'sTimerJobsHint' => '0,15,30,45 * * * * /usr/bin/php /path/to/churchcrm/cli/timerjobs.php',
         'aWhatsApp' => [
-            'configurado' => AvisosPorWhatsApp::configurado(),
+            'configurado' => WhatsAppService::avisosConfigurados(),
             'contatos' => ContatoWhatsAppQuery::create()
                 ->_if(IgrejaContexto::filtro() !== null)->filterByIgrejaId(IgrejaContexto::filtro(), Criteria::IN)->_endif()
                 ->count(),
+            'naFila' => WhatsAppNaFilaQuery::create()->filterBySituacao(WhatsAppService::PENDENTE)->count(),
+            'falharam' => WhatsAppNaFilaQuery::create()->filterBySituacao(WhatsAppService::FALHOU)->count(),
         ],
     ] + dadosDosConflitos());
 };

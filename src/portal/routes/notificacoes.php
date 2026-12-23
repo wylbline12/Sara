@@ -7,6 +7,7 @@ use ChurchCRM\Portal\Auth\PortalContext;
 use ChurchCRM\Portal\PortalExtension;
 use ChurchCRM\Sara\Aplicativo\NotificacoesPush;
 use ChurchCRM\Sara\Aplicativo\WhatsApp\AvisosPorWhatsApp;
+use ChurchCRM\Sara\Aplicativo\WhatsApp\WhatsAppService;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\LoggerUtils;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -72,7 +73,7 @@ $group->group('/notificacoes', function (RouteCollectorProxy $notificacoes): voi
 
     $notificacoes->post('/whatsapp', function (Request $request, Response $response) use ($pessoa, $voltar): Response {
         $person = $pessoa($request);
-        if (!AvisosPorWhatsApp::configurado()) {
+        if (!WhatsAppService::avisosConfigurados()) {
             throw new HttpNotFoundException($request);
         }
         if (LoginAsPerson::isActive()) {
