@@ -1,6 +1,8 @@
 import { confirmAction } from "../common/confirm-action";
 import { escapeHtml } from "../utils/escape-html";
+import { itensDeConflito, rotuloDoConflito } from "./components/conflitos-entre-ministerios";
 import { justificativaDigitada, limparConflitos, mostrarConflitos } from "./components/conflitos-escala";
+import { type ConflitoEntreMinisterios, conflitosDaEquipe } from "./escala-api";
 /**
  * S4 — the occurrence / staffing view (#9709, design §5.5).
  *
@@ -438,10 +440,70 @@ function loadStaffing(): Promise<void> {
         renderOccurrenceStatus();
       }
       renderStaffing(data);
+      carregarConflitosDaEquipe();
     })
     .catch((error: unknown) => {
       staffing = null;
       renderState("requirements", "error", errorMessage(error, i18next.t("The staffing plan could not be loaded")));
+    });
+}
+
+/** Marca na lista quem também está escalado em outro ministério na mesma hora. */
+function marcarConflitosNasLinhas(conflitos: ConflitoEntreMinisterios[]): void {
+  for (const marca of document.querySelectorAll(".sara-conflito-marca")) {
+    marca.remove();
+  }
+  const porPessoa = new Map<number, ConflitoEntreMinisterios[]>();
+  for (const c of conflitos) {
+    porPessoa.set(c.pessoaId, [...(porPessoa.get(c.pessoaId) ?? []), c]);
+  }
+  for (const [pessoaId, daPessoa] of porPessoa) {
+    const bloqueia = daPessoa.some((c) => c.severidade === "bloqueio");
+    const dica = daPessoa
+      .map((c) => {
+        const outra = c.escalas.find((e) => e.ocorrenciaId !== occurrenceId) ?? c.escalas[1];
+        return `${rotuloDoConflito(c)}: ${outra.descricao}`;
+      })
+      .join("\n");
+    for (const linha of document.querySelectorAll<HTMLElement>(
+      `.volunteer-assignment-row[data-person-id="${pessoaId}"]`,
+    )) {
+      const status = linha.dataset.status;
+      if (status !== "pending" && status !== "accepted") {
+        continue;
+      }
+      const alvo = linha.querySelector("a") ?? linha.querySelector("td:nth-child(2)");
+      alvo?.insertAdjacentHTML(
+        "beforeend",
+        ` <i class="fa-solid ${bloqueia ? "fa-ban text-danger" : "fa-triangle-exclamation text-warning"} ms-1 sara-conflito-marca" title="${escapeAttribute(dica)}" aria-label="${escapeAttribute(dica)}"></i>`,
+      );
+    }
+  }
+}
+
+let consultaDeConflitos = 0;
+
+function carregarConflitosDaEquipe(): void {
+  const minha = ++consultaDeConflitos;
+  conflitosDaEquipe(occurrenceId)
+    .then(({ conflitos }) => {
+      if (minha !== consultaDeConflitos) {
+        return;
+      }
+      const lista = byId("occurrence-conflitos-list");
+      if (lista) {
+        lista.innerHTML = itensDeConflito(conflitos, occurrenceId);
+      }
+      const contador = byId("occurrence-conflitos-badge");
+      if (contador) {
+        contador.textContent = String(conflitos.length);
+      }
+      show(byId("occurrence-conflitos-card"), conflitos.length > 0);
+      marcarConflitosNasLinhas(conflitos);
+    })
+    .catch(() => {
+      // Aviso complementar: a escala continua utilizável sem ele.
+      show(byId("occurrence-conflitos-card"), false);
     });
 }
 

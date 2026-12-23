@@ -152,3 +152,27 @@ export function publicarGerador(
     body: JSON.stringify({ propostas }),
   });
 }
+
+export interface LadoDoConflito {
+  ocorrenciaId: number;
+  ministerioId: number;
+  descricao: string;
+  posicao: string;
+  status: string;
+  /** Quem pediu coordena esta ocorrência e pode abri-la. */
+  podeAbrir: boolean;
+}
+
+/** Uma pessoa já escalada em dois ministérios no mesmo horário, ou no mesmo dia sem horário. */
+export interface ConflitoEntreMinisterios {
+  pessoaId: number;
+  pessoa: string;
+  data: string;
+  severidade: "bloqueio" | "alerta";
+  mesmoHorario: boolean;
+  escalas: [LadoDoConflito, LadoDoConflito];
+}
+
+export function conflitosDaEquipe(ocorrenciaId: number): Promise<{ conflitos: ConflitoEntreMinisterios[] }> {
+  return request(`/occurrences/${ocorrenciaId}/conflitos-da-equipe`);
+}
