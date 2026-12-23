@@ -1,0 +1,14 @@
+{#
+  The app opened the copy of this page saved on the device, because there is no
+  connection. portal.min.js fills in when it was saved and shows the notice;
+  "Atualizar" reloads the live page once the connection is back.
+#}
+<div class="portal-aviso-offline" id="portal-aviso-offline" role="status" hidden
+     data-texto="{{ gettext('Sem internet. Você está vendo a cópia salva em %s.') }}"
+     data-texto-voltou="{{ gettext('A internet voltou.') }}">
+    <div class="portal-container portal-aviso-offline-inner">
+        <i class="fa-solid fa-wifi portal-aviso-offline-icone" aria-hidden="true"></i>
+        <p class="portal-aviso-offline-texto" data-aviso-texto></p>
+        <button class="portal-button portal-button-quiet" type="button" data-aviso-atualizar hidden>{{ gettext('Atualizar') }}</button>
+    </div>
+</div>

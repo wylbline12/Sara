@@ -39,6 +39,7 @@ import {
   type VolunteerDashboardPending,
   type VolunteerDashboardSwap,
 } from "./api";
+import { itensDeConflito } from "./components/conflitos-entre-ministerios";
 import { requirementStaffing, rollupStaffing, STAFFING_BADGE_CLASS, staffingTitle } from "./components/staffing-label";
 import { escapeAttribute, exportButtons, shortDate, shortDateTime } from "./components/ui";
 import { initMinistryCreate } from "./ministry-create";
@@ -49,9 +50,9 @@ interface DashboardConfig {
   isManager: boolean;
 }
 
-type Pane = "gaps" | "pending" | "swaps" | "upcoming";
+type Pane = "gaps" | "conflitos" | "pending" | "swaps" | "upcoming";
 
-const PANES: Pane[] = ["gaps", "pending", "swaps", "upcoming"];
+const PANES: Pane[] = ["gaps", "conflitos", "pending", "swaps", "upcoming"];
 
 let days = 28;
 
@@ -180,6 +181,19 @@ function renderGaps(gaps: VolunteerDashboardGap[]): void {
     .join("");
 
   renderState("gaps", "loaded");
+}
+
+// ─── SARA: conflitos entre ministérios ───────────────────────────────────────
+
+function renderConflitos(conflitos: VolunteerDashboard["conflitos"]): void {
+  renderBadge("volunteer-conflitos-badge", conflitos.length);
+
+  const list = byId("volunteer-conflitos-list");
+  if (!list) {
+    return;
+  }
+  list.innerHTML = itensDeConflito(conflitos);
+  renderState("conflitos", conflitos.length === 0 ? "empty" : "loaded");
 }
 
 // ─── Panel 2: pending responses ──────────────────────────────────────────────
@@ -491,6 +505,7 @@ function renderFailedNotifications(count: number): void {
 
 function renderAll(dashboard: VolunteerDashboard): void {
   renderGaps(dashboard.gaps);
+  renderConflitos(dashboard.conflitos ?? []);
   renderPending(dashboard.pendingResponses);
   renderSwaps(dashboard.proposedSwaps);
   renderUpcoming(dashboard.upcoming, new Set(dashboard.scope.ministries.map((ministry) => ministry.id)));

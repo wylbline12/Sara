@@ -112,6 +112,17 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
     </div>
   </div>
 
+  <!-- SARA: quem desta escala também serve em outro ministério na mesma hora; components/conflitos-entre-ministerios.ts. -->
+  <div class="card mb-3 d-none" id="occurrence-conflitos-card">
+    <div class="card-header d-flex flex-wrap gap-2 align-items-center justify-content-between">
+      <h4 class="card-title mb-0">
+        <i class="fa-solid fa-people-arrows me-2 text-danger"></i><?= gettext('Conflitos entre ministérios') ?>
+      </h4>
+      <span class="badge bg-danger-lt text-danger" id="occurrence-conflitos-badge">0</span>
+    </div>
+    <div class="list-group list-group-flush" id="occurrence-conflitos-list"></div>
+  </div>
+
   <!-- Requirements and their assignment rows -->
   <div class="card mb-3">
     <div class="card-header d-flex flex-wrap gap-2 align-items-center justify-content-between">

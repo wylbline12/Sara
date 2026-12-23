@@ -3,6 +3,7 @@
 namespace ChurchCRM\dto;
 
 use ChurchCRM\model\ChurchCRM\Config;
+use ChurchCRM\model\ChurchCRM\ConfigQuery;
 
 class ConfigItem
 {
@@ -14,6 +15,7 @@ class ConfigItem
     private $url;
     private $data;
     private $dbConfigItem;
+    private bool $hasStoredRow = false;
     private $section;
     private $category;
     private $sanitizeInput;
@@ -42,11 +44,26 @@ class ConfigItem
     public function setDBConfigObject($dbConfigItem): void
     {
         $this->dbConfigItem = $dbConfigItem;
+        $this->hasStoredRow = true;
         $this->value = $dbConfigItem->getValue();
     }
 
-    public function getDBConfigObject()
+    /**
+     * A value read from the settings cache: the row exists, but is only loaded on a write.
+     */
+    public function setStoredValue($value): void
     {
+        $this->dbConfigItem = null;
+        $this->hasStoredRow = true;
+        $this->value = $value;
+    }
+
+    private function storedRow(): ?Config
+    {
+        if ($this->dbConfigItem === null && $this->hasStoredRow) {
+            $this->dbConfigItem = ConfigQuery::create()->findOneByName($this->getName());
+        }
+
         return $this->dbConfigItem;
     }
 
@@ -68,22 +85,19 @@ class ConfigItem
     {
         if ($value == $this->getDefault()) {
           //if the value is being set to the default value
-            if (isset($this->dbConfigItem)) { //and the item exists
-            //delete the item
-                $this->dbConfigItem->delete();
-                $this->dbConfigItem = null;
-            }
+            $this->storedRow()?->delete();
+            $this->dbConfigItem = null;
+            $this->hasStoredRow = false;
             $this->value = null;
         } else {
             //if the value is being set to a non-default value
-            if (!isset($this->dbConfigItem)) {
-                //create the item if it doesn't exist
+            if ($this->storedRow() === null) {
                 $this->dbConfigItem = new Config();
                 $this->dbConfigItem->setName($this->getName());
             }
-            //set the values, and save it
             $this->dbConfigItem->setValue($value);
             $this->dbConfigItem->save();
+            $this->hasStoredRow = true;
             $this->value = $value;
         }
     }

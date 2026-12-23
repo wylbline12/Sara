@@ -44,3 +44,45 @@
         display: none;
     }
 }
+
+// Item "Instalar aplicativo" do menu da conta: um <button> com a cara dos links do menu.
+button.portal-account-item {
+    inline-size: 100%;
+    border: 0;
+    background: none;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+// Aviso de que a página é a cópia salva no aparelho (sem internet).
+.portal-aviso-offline {
+    background-color: var(--tblr-warning-lt, #fff4e5);
+    color: var(--portal-text);
+    border-block-end: 1px solid var(--portal-border);
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+.portal-aviso-offline-inner {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding-block: 0.5rem;
+}
+
+.portal-aviso-offline-icone {
+    color: var(--tblr-warning, #f59f00);
+}
+
+.portal-aviso-offline-texto {
+    flex: 1;
+    margin: 0;
+    font-size: 0.875rem;
+}

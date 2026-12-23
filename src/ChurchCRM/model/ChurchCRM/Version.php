@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\model\ChurchCRM;
 
+use ChurchCRM\Sara\Sistema\CacheDeConfiguracoes;
 use ChurchCRM\Utils\ArrayUtils;
 use ChurchCRM\model\ChurchCRM\Base\Version as BaseVersion;
 use Propel\Runtime\Connection\ConnectionInterface;
@@ -41,5 +42,14 @@ class Version extends BaseVersion
         //then save this version
 
         return true;
+    }
+
+    /**
+     * An upgrade script may rewrite config_cfg with plain SQL, out of reach of the
+     * Config hooks; each upgrade step ends by saving its version row.
+     */
+    public function postSave(?ConnectionInterface $con = null): void
+    {
+        CacheDeConfiguracoes::invalidar();
     }
 }
