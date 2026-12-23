@@ -2933,12 +2933,14 @@ CREATE TABLE IF NOT EXISTS `acesso_sensivel_acs` (
   `acs_Acao`           varchar(20)    NOT NULL,
   `acs_per_ID`         mediumint(9) unsigned   DEFAULT NULL,
   `acs_Registro`       int(11)                 DEFAULT NULL,
+  `acs_Detalhe`        varchar(255)   NOT NULL DEFAULT '',
   `acs_IP`             varchar(45)    NOT NULL DEFAULT '',
   `acs_Em`             datetime       NOT NULL,
   PRIMARY KEY (`acs_ID`),
   KEY `acs_pessoa` (`acs_per_ID`, `acs_Em`),
   KEY `acs_usuario` (`acs_usr_ID`, `acs_Em`),
-  KEY `acs_em` (`acs_Em`)
+  KEY `acs_em` (`acs_Em`),
+  KEY `acs_tipo` (`acs_Tipo`, `acs_Em`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `centro_custo_ccu` (

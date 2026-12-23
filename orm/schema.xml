@@ -3494,6 +3494,7 @@
         <column name="acs_Acao" phpName="Acao" type="VARCHAR" size="20" required="true"/>
         <column name="acs_per_ID" phpName="PessoaId" type="SMALLINT" sqlType="mediumint(9) unsigned"/>
         <column name="acs_Registro" phpName="RegistroId" type="INTEGER"/>
+        <column name="acs_Detalhe" phpName="Detalhe" type="VARCHAR" size="255" required="true" defaultValue=""/>
         <column name="acs_IP" phpName="Ip" type="VARCHAR" size="45" required="true" defaultValue=""/>
         <column name="acs_Em" phpName="Em" type="TIMESTAMP" required="true"/>
         <index name="acs_pessoa">
@@ -3505,6 +3506,10 @@
             <index-column name="acs_Em"/>
         </index>
         <index name="acs_em">
+            <index-column name="acs_Em"/>
+        </index>
+        <index name="acs_tipo">
+            <index-column name="acs_Tipo"/>
             <index-column name="acs_Em"/>
         </index>
         <vendor type="mysql">

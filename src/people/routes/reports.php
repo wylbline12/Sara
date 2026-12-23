@@ -15,6 +15,7 @@ use ChurchCRM\Service\FamilyStatusReportService;
 use ChurchCRM\Service\PeopleReportService;
 use ChurchCRM\Slim\Middleware\Request\Auth\EditRecordsRoleAuthMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\StaffRoleAuthMiddleware;
+use ChurchCRM\Sara\Privacidade\RegistroDeAcesso;
 use ChurchCRM\Utils\CsvExporter;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\PdfResponse;
@@ -310,6 +311,8 @@ function postPeopleDirectory(Request $request, Response $response): Response
         ],
     ]);
 
+    RegistroDeAcesso::exportacao($cartDirectory ? gettext('Diretório de membros em PDF, do carrinho') : gettext('Diretório de membros em PDF'));
+
     return PdfResponse::create($response, $pdf, 'Directory-' . date(SystemConfig::getValue('sDateFilenameFormat')));
 }
 
@@ -378,6 +381,7 @@ function getPeopleReportCsv(Request $request, Response $response, array $args): 
 
     $rows = $missing === [] ? $service->run($slug, $values) : [];
 
+    RegistroDeAcesso::exportacao(sprintf(ngettext('Relatório de pessoas "%s" em planilha: %d linha', 'Relatório de pessoas "%s" em planilha: %d linhas', count($rows)), $slug, count($rows)));
     $exporter = new CsvExporter();
     $exporter->insertHeaders(array_values($report['columns']));
     foreach ($rows as $row) {

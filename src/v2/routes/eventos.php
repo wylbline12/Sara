@@ -10,6 +10,7 @@ use ChurchCRM\model\ChurchCRM\LoteDeInscricaoQuery;
 use ChurchCRM\Sara\Contribuicao\ContribuicaoService;
 use ChurchCRM\Sara\Eventos\InscricaoService;
 use ChurchCRM\Sara\Igreja\IgrejaContexto;
+use ChurchCRM\Sara\Privacidade\RegistroDeAcesso;
 use ChurchCRM\Sara\Site\SiteRenderer;
 use ChurchCRM\Service\FlashService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
@@ -205,6 +206,7 @@ function baixarInscritos(Request $request, Response $response, array $args): Res
     rewind($saida);
     $response->getBody()->write((string) stream_get_contents($saida));
     $nome = 'inscritos-' . (int) $evento->getId() . '.csv';
+    RegistroDeAcesso::exportacao(sprintf(gettext('Inscritos do evento #%d em planilha'), (int) $evento->getId()));
 
     return $response
         ->withHeader('Content-Type', 'text/csv; charset=utf-8')

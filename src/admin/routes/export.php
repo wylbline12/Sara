@@ -3,6 +3,7 @@
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\CsvExportService;
+use ChurchCRM\Sara\Privacidade\RegistroDeAcesso;
 use ChurchCRM\Utils\CsvExporter;
 use ChurchCRM\view\PageHeader;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -59,6 +60,7 @@ $app->post('/export/csv', function (Request $request, Response $response): Respo
         throw new HttpBadRequestException($request, $e->getMessage());
     }
 
+    RegistroDeAcesso::exportacao(sprintf(ngettext('Planilha de pessoas: %d linha', 'Planilha de pessoas: %d linhas', count($rows)), count($rows)));
     $exporter = new CsvExporter();
     $exporter->insertHeaders($headers);
     $exporter->insertRows($rows);

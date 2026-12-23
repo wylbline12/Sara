@@ -251,7 +251,7 @@ function verCandidatoDaRevisao(Request $request, Response $response, array $args
     $evento = $servico->evento((int) $candidato->getRevisaoId()) ?? throw new HttpNotFoundException($request);
     $pessoa = PersonQuery::create()->findPk((int) $candidato->getPessoaId());
     $historico = $servico->historicoDo($candidato);
-    $ficha = (new FichaDaRevisaoService($servico))->fichaDo($candidato);
+    $ficha = (new FichaDaRevisaoService($servico))->lerFichaDo($candidato);
     $pagamentos = new PagamentoDaRevisaoService($servico);
     $posEncontro = new PosEncontroDaRevisaoService($servico);
     $encaminhar = PosEncontroDaRevisaoService::podeEncaminhar((string) $candidato->getEtapa(), (bool) $candidato->getDesistiu(), $candidato->getCheckinEm() !== null, (string) $evento->getInicio('Y-m-d'), hojeDaRevisao());
