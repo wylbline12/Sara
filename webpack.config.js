@@ -203,6 +203,7 @@ module.exports = {
     'sara-gabinete': './webpack/gabinete/gabinete.js',
     'sara-financeiro': './webpack/financeiro/financeiro.js',
     'sara-indicadores': './webpack/indicadores/indicadores.js',
+    'sara-painel': './webpack/painel/painel.ts',
     'sara-privacidade': './webpack/privacidade/privacidade.js',
     'sara-filtros-pessoas': './webpack/pessoas/filtros-pessoas.ts',
     'sara-celulas': './webpack/celulas/celulas.js',

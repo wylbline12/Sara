@@ -2,6 +2,7 @@
 
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Sara\Painel\LayoutDoPainel;
 use ChurchCRM\Sara\Painel\PainelService;
 use ChurchCRM\Sara\PrimeirosPassos\PrimeirosPassosService;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -26,12 +27,18 @@ function verPainel(Request $request, Response $response): Response
         }
     }
 
+    $salvo = LayoutDoPainel::doUsuario($usuario, $papel);
+    $layout = LayoutDoPainel::aplicar(PainelService::padrao($usuario, $papel), $salvo['ordem'], $salvo['ocultos']);
+    $definicoes = PainelService::definicoes();
+
     return (new PhpRenderer('templates/painel/'))->render($response, 'painel.php', [
         'sRootPath'  => SystemURLs::getRootPath(),
         'sPageTitle' => gettext('Início'),
         'papeis'     => PainelService::papeisDe($usuario),
         'papel'      => $papel,
         'primeirosPassos' => $primeirosPassos,
-        'painel'     => (new PainelService())->montar($usuario, $papel),
+        'cartoes'    => (new PainelService())->cartoes($usuario, $layout['visiveis']),
+        'ocultos'    => array_map(static fn (string $c): array => ['codigo' => $c, 'titulo' => $definicoes[$c]['titulo']], $layout['ocultos']),
+        'personalizado' => $salvo['ordem'] !== [] || $salvo['ocultos'] !== [],
     ]);
 }
