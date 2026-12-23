@@ -6,6 +6,7 @@ use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\User;
+use ChurchCRM\Sara\Onboarding\Onboarding;
 use ChurchCRM\Utils\RedirectUtils;
 
 /**
@@ -64,12 +65,23 @@ class DashboardLandingService
         return self::tabsFor($user)[self::keyFor($user)][0];
     }
 
-    /** Where sign-in lands: the Setup Dashboard for an administrator until the church is set up and while the setup window is open. */
+    /**
+     * Where sign-in lands for an administrator: the Setup Dashboard until the church has a name, then
+     * the onboarding assistant until it is finished, then the Setup Dashboard while its window is open.
+     */
     public static function signInPathFor(User $user): string
     {
-        $setup = InstallSetupService::needsChurchSetup() || InstallSetupService::isWindowOpen();
+        if (!$user->isAdmin()) {
+            return self::pathFor($user);
+        }
+        if (InstallSetupService::needsChurchSetup()) {
+            return self::SETUP_PATH;
+        }
+        if (Onboarding::abrirNaEntrada($user)) {
+            return Onboarding::CAMINHO;
+        }
 
-        return $user->isAdmin() && $setup ? self::SETUP_PATH : self::pathFor($user);
+        return InstallSetupService::isWindowOpen() ? self::SETUP_PATH : self::pathFor($user);
     }
 
     public static function urlFor(User $user): string
