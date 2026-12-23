@@ -16,6 +16,8 @@ before(() => {
 describe("Settings Panel — load and Save", () => {
     beforeEach(() => cy.setupAdminSession());
 
+    const ministryValues = /\/admin\/api\/system\/config\?names=[^/]*iVolunteerReminderLeadHours/;
+
     const openPanel = () => {
         cy.visit("/admin/ministry-settings");
         cy.get("#ministrySettingsPanel", { timeout: 10000 }).should("be.visible");
@@ -30,7 +32,7 @@ describe("Settings Panel — load and Save", () => {
     // room and keep the disabled checks on the usual 5s.
     it("Ministry Settings: fields and Save stay disabled until every value has loaded", { defaultCommandTimeout: 30000 }, () => {
         const held = [];
-        cy.intercept("GET", "**/admin/api/system/config/iVolunteerReminderLeadHours", (req) =>
+        cy.intercept("GET", ministryValues, (req) =>
             new Promise((release) => held.push(release)).then(() => req.continue()),
         );
         cy.intercept("POST", "**/admin/api/system/config/*").as("saveConfig");
@@ -52,7 +54,7 @@ describe("Settings Panel — load and Save", () => {
     });
 
     it("Ministry Settings: a value that fails to load keeps the panel disabled and says so", () => {
-        cy.intercept("GET", "**/admin/api/system/config/iVolunteerReminderLeadHours", {
+        cy.intercept("GET", ministryValues, {
             statusCode: 500,
             body: { message: "simulated failure" },
         });
@@ -63,6 +65,23 @@ describe("Settings Panel — load and Save", () => {
             .and("contain.text", "Could not load the current settings");
         cy.get("#ministrySettingsPanel .settings-panel-save").should("be.disabled");
         cy.get("#ministrySettingsPanel input[name='iVolunteerSchedulingHorizonWeeks']").should("be.disabled");
+    });
+
+    it("Settings: each panel loads its values in one request", () => {
+        cy.intercept("GET", "**/admin/api/system/config/*").as("singleValue");
+        cy.intercept("GET", /\/admin\/api\/system\/config\?names=/).as("panelValues");
+
+        cy.visit("/admin/settings");
+        cy.get("#assistenteSettings .settings-panel-fields", { timeout: 10000 }).should("not.be.disabled");
+        cy.get("#reportingSettings .settings-panel-fields").should("not.be.disabled");
+        cy.get(".settings-panel-load-error").should("not.exist");
+        cy.get("@singleValue.all").should("have.length", 0);
+        cy.get("@panelValues.all").then((calls) => {
+            expect(calls.length).to.be.at.least(2);
+            for (const call of calls) {
+                expect(call.response.statusCode).to.eq(200);
+            }
+        });
     });
 
     it("Ministry Settings: Save re-enables the button after a successful save", () => {
