@@ -1,6 +1,28 @@
 /// <reference types="cypress" />
 
 describe("API Private Admin System Config", () => {
+    describe("Several settings in one request", () => {
+        it("GET returns each value by name and never a password", () => {
+            cy.makePrivateAdminAPICall(
+                "GET",
+                "/admin/api/system/config?names=iPersonInitialStyle,sTwoFASecretKey,bAssistenteAtivo",
+                null,
+                200,
+            ).then((resp) => {
+                expect(resp.body.values).to.have.all.keys("iPersonInitialStyle", "sTwoFASecretKey", "bAssistenteAtivo");
+                expect(resp.body.values.sTwoFASecretKey).to.eq("");
+            });
+        });
+
+        it("GET with an unknown name is 404", () => {
+            cy.makePrivateAdminAPICall("GET", "/admin/api/system/config?names=iPersonInitialStyle,sNoSuchSetting", null, 404);
+        });
+
+        it("GET without names is 400", () => {
+            cy.makePrivateAdminAPICall("GET", "/admin/api/system/config", null, 400);
+        });
+    });
+
     it("GET password-type config never returns the stored value", () => {
         cy.makePrivateAdminAPICall(
             "GET",

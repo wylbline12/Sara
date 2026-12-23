@@ -381,41 +381,50 @@ import { escapeAttribute } from "./utils/escape-html";
 
     // Fetch current values from the API and fill each input. Save posts every
     // field, so the fields and Save stay disabled until all of them are filled.
+    // All values come in one request: shared hosting caps concurrent PHP
+    // processes, and one request per setting made the last panels on a page fail.
     fetchAndApplyValues() {
       // Password fields never show their current value
       const configs = this.options.settings.map((s) => this.getSettingConfig(s));
-      const loads = configs
-        .filter((cfg) => !["password", "persons", "heading", "state"].includes(cfg.type))
-        .map((cfg) =>
-          fetchJSON(`${window.CRM.root}${this.options.configApiPath}/${cfg.name}`).then((data) => {
-            // For ajax selects, load options from the remote URL first
-            if (cfg.type === "ajax" && cfg.ajaxUrl) {
-              return this.loadAjaxOptions(cfg.name, cfg.ajaxUrl, data.value);
-            }
-            if (cfg.type === "country") {
-              return this.loadCountryOptions(cfg.name, data.value);
-            }
-            this.applyValue(cfg.name, data.value);
-            this.savedValues[cfg.name] = data.value != null ? String(data.value) : "";
-          }),
-        );
+      const loaded = configs.filter((cfg) => !["password", "persons", "heading"].includes(cfg.type));
+      const values = loaded.length
+        ? fetchJSON(
+            `${window.CRM.root}${this.options.configApiPath}?names=${encodeURIComponent(loaded.map((cfg) => cfg.name).join(","))}`,
+          ).then((data) => data.values || {})
+        : Promise.resolve({});
 
-      // State lists depend on the country control, so they load after countries.
-      const stateLoads = () =>
-        Promise.all(
-          configs
-            .filter((cfg) => cfg.type === "state")
-            .map((cfg) =>
-              fetchJSON(`${window.CRM.root}${this.options.configApiPath}/${cfg.name}`).then((data) => {
-                const stored = data.value != null ? String(data.value) : "";
-                this.savedValues[cfg.name] = stored;
-                return this.syncState(cfg, stored, false);
-              }),
+      return values
+        .then((stored) => {
+          const loads = loaded
+            .filter((cfg) => cfg.type !== "state")
+            .map((cfg) => {
+              const value = stored[cfg.name];
+              // For ajax selects, load options from the remote URL first
+              if (cfg.type === "ajax" && cfg.ajaxUrl) {
+                return this.loadAjaxOptions(cfg.name, cfg.ajaxUrl, value);
+              }
+              if (cfg.type === "country") {
+                return this.loadCountryOptions(cfg.name, value);
+              }
+              this.applyValue(cfg.name, value);
+              this.savedValues[cfg.name] = value != null ? String(value) : "";
+              return null;
+            });
+
+          // State lists depend on the country control, so they load after countries.
+          return Promise.all(loads).then(() =>
+            Promise.all(
+              loaded
+                .filter((cfg) => cfg.type === "state")
+                .map((cfg) => {
+                  const value = stored[cfg.name];
+                  const saved = value != null ? String(value) : "";
+                  this.savedValues[cfg.name] = saved;
+                  return this.syncState(cfg, saved, false);
+                }),
             ),
-        );
-
-      return Promise.all(loads)
-        .then(stateLoads)
+          );
+        })
         .then(() => {
           this.container.querySelector(".settings-panel-fields").disabled = false;
           const saveBtn = this.container.querySelector(".settings-panel-save");

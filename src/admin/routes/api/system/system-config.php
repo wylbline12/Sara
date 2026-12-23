@@ -10,12 +10,51 @@ use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Routing\RouteCollectorProxy;
 
+$app->get('/api/system/config', 'getConfigValuesByNameAPI')->add(AdminRoleAuthMiddleware::class);
+
 $app->group('/api/system/config/{configName}', function (RouteCollectorProxy $group): void {
     $group->get('', 'getConfigValueByNameAPI');
     $group->post('', 'setConfigValueByNameAPI');
     $group->get('/', 'getConfigValueByNameAPI');
     $group->post('/', 'setConfigValueByNameAPI');
 })->add(AdminRoleAuthMiddleware::class);
+
+/**
+ * @OA\Get(
+ *     path="/admin/api/system/config",
+ *     operationId="getSystemConfigValues",
+ *     summary="Get the current values of several system settings",
+ *     description="Takes a comma-separated list of setting names. Each value is the stored value, or the shipped default when none is stored. Password settings always return an empty value.",
+ *     tags={"Admin"},
+ *     security={{"ApiKeyAuth":{}}},
+ *     @OA\Parameter(name="names", in="query", required=true, @OA\Schema(type="string"), example="iSMTPTimeout,sPDFTempDir"),
+ *     @OA\Response(response=200, description="Setting values by name",
+ *         @OA\JsonContent(@OA\Property(property="values", type="object", example={"iSMTPTimeout": "10"}))
+ *     ),
+ *     @OA\Response(response=400, description="No setting names given"),
+ *     @OA\Response(response=401, description="Unauthorized"),
+ *     @OA\Response(response=403, description="Admin role required"),
+ *     @OA\Response(response=404, description="A configuration item was not found")
+ * )
+ */
+function getConfigValuesByNameAPI(Request $request, Response $response): Response
+{
+    $names = array_values(array_unique(array_filter(array_map('trim', explode(',', (string) ($request->getQueryParams()['names'] ?? ''))))));
+    if ($names === []) {
+        return SlimUtils::renderErrorJSON($response, gettext('No setting names given'), [], 400, null, $request);
+    }
+
+    $values = [];
+    foreach ($names as $configName) {
+        $configItem = SystemConfig::getConfigItem($configName);
+        if ($configItem === null) {
+            return SlimUtils::renderErrorJSON($response, gettext('Configuration item not found'), [], 404, null, $request);
+        }
+        $values[$configName] = $configItem->getType() === 'password' ? '' : SystemConfig::getValue($configName);
+    }
+
+    return SlimUtils::renderJSON($response, ['values' => $values]);
+}
 
 /**
  * @OA\Get(
