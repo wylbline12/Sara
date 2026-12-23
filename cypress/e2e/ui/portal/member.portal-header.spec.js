@@ -156,7 +156,7 @@ describe("Member Portal header", () => {
         it("Offers Email History, Sign-in and devices and Sign out, but neither Change Password nor Admin Console, to a member", () => {
             cy.get("#portal-account-toggle").click();
 
-            cy.get('#portal-account-menu [role="menuitem"]')
+            cy.get('#portal-account-menu [role="menuitem"]:not([hidden])')
                 .then(($items) => [...$items].map((el) => el.textContent.trim()))
                 .should("deep.equal", ["Email History", "Sign-in and devices", "Sign out"]);
             cy.get("#portal-account-menu")
@@ -219,6 +219,22 @@ describe("Member Portal header", () => {
             cy.get("#portal-nav .portal-nav-link").should("have.length.greaterThan", 0);
             cy.get("#portal-nav .portal-nav-link.is-active").should("not.exist");
             cy.get('#portal-nav [aria-current="page"]').should("not.exist");
+        });
+
+        it("Offers to install the app only once the browser can, and asks the browser when clicked", () => {
+            cy.get("#portalAccountInstalar").should("not.be.visible");
+
+            cy.window().then((win) => {
+                const pedido = new win.Event("beforeinstallprompt", { cancelable: true });
+                pedido.prompt = cy.stub().as("prompt").resolves();
+                pedido.userChoice = Promise.resolve({ outcome: "accepted" });
+                win.dispatchEvent(pedido);
+            });
+
+            cy.get("#portal-account-toggle").click();
+            cy.get("#portalAccountInstalar").should("be.visible").and("contain.text", "Instalar aplicativo").click();
+            cy.get("@prompt").should("have.been.calledOnce");
+            cy.get("#portalAccountInstalar").should("not.be.visible");
         });
 
         it("Signs the member out from the menu", () => {

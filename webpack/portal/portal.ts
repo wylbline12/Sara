@@ -87,7 +87,8 @@ function wireAccountMenu(): void {
     return;
   }
 
-  const items = (): HTMLElement[] => Array.from(menu.querySelectorAll<HTMLElement>('[role="menuitem"]'));
+  const items = (): HTMLElement[] =>
+    Array.from(menu.querySelectorAll<HTMLElement>('[role="menuitem"]')).filter((item) => !item.hidden);
 
   const isOpen = (): boolean => !menu.hidden;
 
