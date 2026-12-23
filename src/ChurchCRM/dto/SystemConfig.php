@@ -17,6 +17,14 @@ class   SystemConfig
      */
     private static ?array $configs = null;
 
+    /**
+     * Stored plugin.* rows (name => value), so a plugin check reads memory
+     * instead of the database. Null when the database was never read.
+     *
+     * @var array<string, string|null>|null
+     */
+    private static ?array $pluginValues = null;
+
     private static function getSupportedLocales(): array
     {
         $localesFile = file_get_contents(SystemURLs::getDocumentRoot() . '/locale/locales.json');
@@ -404,9 +412,45 @@ class   SystemConfig
     public static function init($configs = null, bool $pruneUnknown = false): void
     {
         self::$configs = self::buildConfigs();
+        self::$pluginValues = $configs === null ? null : [];
         if (!empty($configs)) {
             self::scrapeDBConfigs($configs, $pruneUnknown);
         }
+    }
+
+    /**
+     * Initialise from stored values (name => value) instead of Config rows, as the
+     * settings cache keeps them. A write still loads its row from the database.
+     *
+     * @param array<string, string|null> $values
+     */
+    public static function initFromStoredValues(array $values): void
+    {
+        self::$configs = self::buildConfigs();
+        self::$pluginValues = [];
+        foreach ($values as $name => $value) {
+            $name = (string) $name;
+            if (isset(self::$configs[$name])) {
+                self::$configs[$name]->setStoredValue($value);
+            } elseif (str_starts_with($name, 'plugin.')) {
+                self::$pluginValues[$name] = $value;
+            }
+        }
+    }
+
+    /**
+     * Keeps the in-memory plugin.* values in step with a row written this request.
+     */
+    public static function rememberStoredRow(string $name, ?string $value): void
+    {
+        if (self::$pluginValues !== null && str_starts_with($name, 'plugin.')) {
+            self::$pluginValues[$name] = $value;
+        }
+    }
+
+    public static function forgetStoredRow(string $name): void
+    {
+        unset(self::$pluginValues[$name]);
     }
 
     public static function isInitialized(): bool
@@ -423,6 +467,8 @@ class   SystemConfig
             if (isset(self::$configs[$config->getName()])) {
                 //if the current config set defined by code contains the current config retrieved from the db, then cache it
                 self::$configs[$config->getName()]->setDBConfigObject($config);
+            } elseif (str_starts_with($config->getName(), 'plugin.')) {
+                self::$pluginValues[$config->getName()] = $config->getValue();
             } elseif ($pruneUnknown) {
                 //there's a config item in the DB that doesn't exist in the current code.
                 //don't delete dynamic keys like plugin.* configs - they're managed by plugins
@@ -540,7 +586,10 @@ class   SystemConfig
         if (!isset(self::$configs[$name])) {
             // For dynamic config keys (like plugin.*), query the database directly
             if (strpos($name, 'plugin.') === 0) {
-                $dbConfig = \ChurchCRM\model\ChurchCRM\ConfigQuery::create()->findOneByName($name);
+                if (self::$pluginValues !== null) {
+                    return self::$pluginValues[$name] ?? '';
+                }
+                $dbConfig = ConfigQuery::create()->findOneByName($name);
                 return $dbConfig ? $dbConfig->getValue() : '';
             }
             throw new \Exception(gettext('An invalid configuration name has been requested') . ': ' . $name);

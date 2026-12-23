@@ -2,6 +2,8 @@
 
 namespace ChurchCRM\Utils;
 
+use ChurchCRM\Sara\Sistema\CacheDeConfiguracoes;
+
 // Sourced from http://stackoverflow.com/questions/147821/loading-sql-files-from-within-php
 class SQLUtils
 {
@@ -67,6 +69,8 @@ class SQLUtils
      */
     public static function sqlImport(string $fileName, $connection): void
     {
+        // Install, upgrade and restore rewrite config_cfg without the ORM.
+        CacheDeConfiguracoes::invalidar();
         $delimiter = ';';
         $fileHandle = fopen($fileName, 'r');
         $isFirstRow = true;

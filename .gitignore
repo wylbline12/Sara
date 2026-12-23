@@ -99,3 +99,6 @@ src/locale/textdomain/
 # Dev tooling scratch output
 /.dev-container-probe
 /pr-screenshots/
+
+# Cache de configurações gravado ao lado do site (CacheDeConfiguracoes)
+/emauz-cache/

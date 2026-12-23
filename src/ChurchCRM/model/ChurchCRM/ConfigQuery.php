@@ -3,6 +3,8 @@
 namespace ChurchCRM\model\ChurchCRM;
 
 use ChurchCRM\model\ChurchCRM\Base\ConfigQuery as BaseConfigQuery;
+use ChurchCRM\Sara\Sistema\CacheDeConfiguracoes;
+use Propel\Runtime\Connection\ConnectionInterface;
 
 /**
  * Skeleton subclass for performing query and update operations on the 'config_cfg' table.
@@ -15,4 +17,21 @@ use ChurchCRM\model\ChurchCRM\Base\ConfigQuery as BaseConfigQuery;
  */
 class ConfigQuery extends BaseConfigQuery
 {
+    protected function postUpdate(int $affectedRows, ConnectionInterface $con): ?int
+    {
+        if ($affectedRows > 0) {
+            CacheDeConfiguracoes::invalidar();
+        }
+
+        return null;
+    }
+
+    protected function postDelete(int $affectedRows, ConnectionInterface $con): ?int
+    {
+        if ($affectedRows > 0) {
+            CacheDeConfiguracoes::invalidar();
+        }
+
+        return null;
+    }
 }

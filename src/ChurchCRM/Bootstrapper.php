@@ -10,6 +10,7 @@ use ChurchCRM\model\ChurchCRM\ConfigQuery;
 use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\model\ChurchCRM\Version;
 use ChurchCRM\Portal\MemberLanguage;
+use ChurchCRM\Sara\Sistema\CacheDeConfiguracoes;
 use ChurchCRM\Service\DatabaseBelowMinimumException;
 use ChurchCRM\Service\DatabaseVersionService;
 use ChurchCRM\Service\SystemService;
@@ -127,6 +128,7 @@ class Bootstrapper
         self::$bootStrapLogger->debug("Starting ChurchCRM");
         SystemURLs::checkAllowedURL($bLockURL, $URL);
         self::initPropel();
+        CacheDeConfiguracoes::configurar((string) self::$databaseName, VersionUtils::getInstalledVersion());
 
         // The session starts before the first database connection. PHP holds one
         // visitor's requests in line on the session lock; connecting first left every
@@ -157,6 +159,32 @@ class Bootstrapper
         }
     }
 
+    /**
+     * Settings come from the cache when it holds a copy for the current generation;
+     * otherwise from config_cfg, and that read is kept for the next requests.
+     */
+    private static function initSystemConfig(): void
+    {
+        $stored = CacheDeConfiguracoes::ler();
+        if ($stored !== null) {
+            SystemConfig::initFromStoredValues($stored);
+
+            return;
+        }
+        $generation = CacheDeConfiguracoes::geracao();
+        $rows = ConfigQuery::create()->find();
+        $isCurrent = self::isDBCurrent();
+        SystemConfig::init($rows, $isCurrent);
+        if (!$isCurrent) {
+            return;
+        }
+        $values = [];
+        foreach ($rows as $row) {
+            $values[(string) $row->getName()] = $row->getValue();
+        }
+        CacheDeConfiguracoes::guardar($values, $generation);
+    }
+
     private static function initFromDatabase(bool $installedByWizard, bool $schemaInstalled): void
     {
         // Initialize SystemConfig with database values only once during bootstrap
@@ -164,7 +192,7 @@ class Bootstrapper
         // Rows of retired keys stay until the database is current, so the upgrade
         // scripts below can still read them.
         if (!SystemConfig::isInitialized()) {
-            SystemConfig::init(ConfigQuery::create()->find(), self::isDBCurrent());
+            self::initSystemConfig();
         }
 
         self::configureLogging();
