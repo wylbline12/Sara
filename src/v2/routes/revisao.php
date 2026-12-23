@@ -14,6 +14,7 @@ use ChurchCRM\Sara\Rede\EscopoDeRede;
 use ChurchCRM\Sara\Rede\RedeDeDiscipulado;
 use ChurchCRM\Sara\Revisao\FichaDaRevisaoService;
 use ChurchCRM\Sara\Revisao\IndicadoresDaRevisaoService;
+use ChurchCRM\Sara\Revisao\InscricaoPeloLinkService;
 use ChurchCRM\Sara\Revisao\LogisticaDaRevisaoService;
 use ChurchCRM\Sara\Revisao\PagamentoDaRevisaoService;
 use ChurchCRM\Sara\Revisao\PosEncontroDaRevisaoService;
@@ -213,6 +214,8 @@ function verFunilDaRevisao(Request $request, Response $response, array $args): R
         'inscritos' => $inscritos,
         'restantes' => RevisaoDeVidasService::vagasRestantes($evento->getVagas() === null ? null : (int) $evento->getVagas(), $inscritos),
         'podeGerir' => RevisaoDeVidasService::podeGerir(AuthenticationManager::getCurrentUser()),
+        'linkDeInscricao' => rtrim(SystemURLs::getURL(), '/') . '/revisao/inscricao/' . (int) $evento->getId(),
+        'inscricaoFechada' => (new InscricaoPeloLinkService($servico))->motivoDeFechadaDa($evento, hojeDaRevisao()),
     ] + fundosDaRevisao());
 }
 

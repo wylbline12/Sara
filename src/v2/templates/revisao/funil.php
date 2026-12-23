@@ -1,6 +1,7 @@
 <?php
 
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Sara\Revisao\ConversaDaRevisao;
 use ChurchCRM\Sara\Revisao\RevisaoDeVidasService;
 use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\InputUtils;
@@ -44,7 +45,27 @@ $encerrado = (bool) $evento->getEncerrado();
   </div>
   <?php endif; ?>
 
-  <?php if (!$encerrado) : ?>
+  <?php if (!$encerrado) :
+      $convite = sprintf(gettext('Inscrições abertas para a %s, %s! Faça a sua inscrição e preencha a ficha por aqui: %s'), (string) $evento->getNome(), sprintf(gettext('de %s a %s'), $evento->getInicio('d/m'), $evento->getFim('d/m')), $linkDeInscricao);
+  ?>
+  <div class="col-12">
+    <div class="card" id="linkDeInscricao">
+      <div class="card-header"><h3 class="card-title"><?= gettext('Link de inscrição') ?></h3></div>
+      <div class="card-body">
+        <p class="text-body-secondary small mb-2"><?= gettext('Divulgue este link como o de um evento. Quem abrir se inscreve e preenche a ficha; a pessoa entra no funil na etapa Ficha, com o discipulador dela para acompanhar.') ?></p>
+        <?php if ($inscricaoFechada !== null) : ?>
+          <p class="mb-2"><span class="badge bg-warning-lt"><?= InputUtils::escapeHTML($inscricaoFechada) ?></span></p>
+        <?php endif; ?>
+        <label class="form-label small" for="linkDeInscricaoUrl"><?= gettext('Link') ?></label>
+        <input class="form-control mb-2" id="linkDeInscricaoUrl" type="url" value="<?= InputUtils::escapeAttribute($linkDeInscricao) ?>" readonly>
+        <div class="d-flex flex-wrap gap-2">
+          <a class="btn btn-success" href="<?= InputUtils::escapeAttribute(ConversaDaRevisao::linkDoWhatsApp('', $convite)) ?>" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp me-1"></i><?= gettext('Divulgar pelo WhatsApp') ?></a>
+          <a class="btn btn-outline-secondary" href="<?= InputUtils::escapeAttribute($linkDeInscricao) ?>" target="_blank" rel="noopener"><?= gettext('Abrir o link') ?></a>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="col-12">
     <div class="card" id="indicar">
       <div class="card-header"><h3 class="card-title"><?= gettext('Indicar alguém para a Revisão') ?></h3></div>

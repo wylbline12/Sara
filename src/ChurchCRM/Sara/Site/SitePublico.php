@@ -22,7 +22,7 @@ use ChurchCRM\Utils\LoggerUtils;
  * palavra que não é do sistema mostra a página com esse endereço; /blog, /pregacoes, /ao-vivo,
  * /sitemap.xml e /robots.txt têm respostas próprias. Sem site publicado, nada muda, exceto os
  * questionários (/questionario/endereço), a contribuição online (/contribuir), a inscrição em eventos
- * (/inscricao, /ingresso), os formulários
+ * (/inscricao, /ingresso), a ficha e a inscrição da Revisão de Vidas (/revisao/ficha, /revisao/inscricao), os formulários
  * e a política de privacidade, que funcionam sem o site.
  */
 final class SitePublico
@@ -71,7 +71,7 @@ final class SitePublico
         if ($arquivoDoSistema === null && (str_starts_with($slug, 'inscricao/') || str_starts_with($slug, 'ingresso/'))) {
             return InscricaoNoSite::atender($slug, $metodo);
         }
-        if ($arquivoDoSistema === null && str_starts_with($slug, 'revisao/ficha/')) {
+        if ($arquivoDoSistema === null && (str_starts_with($slug, 'revisao/ficha/') || str_starts_with($slug, 'revisao/inscricao/'))) {
             return FichaNoSite::atender($slug, $metodo);
         }
         if ($metodo === 'POST' && $slug === 'formulario' && $arquivoDoSistema === null) {
