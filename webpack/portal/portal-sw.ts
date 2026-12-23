@@ -2,9 +2,13 @@
  * Service worker of the installable portal, served at /portal/app/sw.js with
  * the whole portal as its scope.
  *
- * Portal pages carry personal data and are sent `no-store`, so they are never
- * cached here: a page that cannot load shows the offline page instead. Only the
- * versioned bundles under /skin/ are kept, which makes the app open fast.
+ * Pages always come from the network. Each signed-in portal page the member
+ * opens is also kept on this device for a week and served only when there is
+ * no connection, marked so the page says it is the saved copy. Those copies are
+ * personal, so they are dropped when the member signs out or the session ends
+ * (a page redirects to sign-in), and never kept while an administrator views
+ * the portal as someone else. The versioned bundles under /skin/ and the
+ * theme's files are kept too, which makes the app open fast.
  */
 
 interface EventoDeEspera extends Event {
@@ -29,6 +33,10 @@ interface EventoDeClique extends EventoDeEspera {
   readonly notification: Aviso;
 }
 
+interface EventoDeMensagem extends EventoDeEspera {
+  readonly data: unknown;
+}
+
 interface Janela {
   readonly url: string;
   focus(): Promise<unknown>;
@@ -50,13 +58,20 @@ interface Trabalhador {
   addEventListener(tipo: "fetch", ouvinte: (evento: EventoDeBusca) => void): void;
   addEventListener(tipo: "push", ouvinte: (evento: EventoDePush) => void): void;
   addEventListener(tipo: "notificationclick", ouvinte: (evento: EventoDeClique) => void): void;
+  addEventListener(tipo: "message", ouvinte: (evento: EventoDeMensagem) => void): void;
 }
 
 const trabalhador = self as unknown as Trabalhador;
-const VERSAO = "sara-portal-3";
+const VERSAO = "sara-portal-4";
 const PAGINA_OFFLINE = new URL("app/offline", trabalhador.registration.scope).href;
 const ARQUIVOS = `${VERSAO}-arquivos`;
 const BASE = `${VERSAO}-base`;
+const PAGINAS = `${VERSAO}-paginas`;
+const ESCOPO = new URL(trabalhador.registration.scope);
+const VALIDADE_DA_COPIA = 7 * 24 * 60 * 60 * 1000;
+const LIMITE_DE_PAGINAS = 40;
+const SALVO_EM = "X-Sara-Salvo-Em";
+const SEM_COPIA = "data-sem-copia-offline";
 
 /** Keeps the offline page and the stylesheet it links, so it opens with no connection. */
 async function guardarPaginaOffline(): Promise<void> {
@@ -91,7 +106,90 @@ trabalhador.addEventListener("activate", (evento) => {
 });
 
 function ehArquivoDoSistema(url: URL): boolean {
-  return url.origin === location.origin && url.pathname.includes("/skin/") && url.search !== "";
+  return (
+    url.origin === location.origin &&
+    url.search !== "" &&
+    (url.pathname.includes("/skin/") || url.pathname.startsWith(`${ESCOPO.pathname}theme/`))
+  );
+}
+
+function ehTraducao(url: URL): boolean {
+  return url.origin === location.origin && url.pathname.includes("/locale/i18n/");
+}
+
+/** A page of the signed-in portal. Sign-in, public and app pages are never kept. */
+function paginaGuardavel(url: URL): boolean {
+  if (url.origin !== location.origin || !url.pathname.startsWith(ESCOPO.pathname)) {
+    return false;
+  }
+  const resto = url.pathname.slice(ESCOPO.pathname.length);
+  return !/^(app|login|register|email-confirm|privacidade|carteirinha\/validar|theme)(\/|$)/.test(resto);
+}
+
+async function apagarPaginas(): Promise<void> {
+  await caches.delete(PAGINAS);
+}
+
+async function guardarPagina(endereco: string, resposta: Response): Promise<void> {
+  const tipo = resposta.headers.get("Content-Type") ?? "";
+  if (resposta.status !== 200 || !tipo.includes("text/html")) {
+    return;
+  }
+  const html = await resposta.text();
+  if (html.includes(SEM_COPIA)) {
+    return;
+  }
+  const cabecalhos = new Headers(resposta.headers);
+  cabecalhos.set(SALVO_EM, String(Date.now()));
+  const cache = await caches.open(PAGINAS);
+  await cache.delete(endereco);
+  await cache.put(endereco, new Response(html, { status: 200, headers: cabecalhos }));
+
+  const chaves = await cache.keys();
+  const agora = Date.now();
+  let sobrando = chaves.length;
+  for (const chave of chaves) {
+    const guardada = await cache.match(chave);
+    const salvoEm = Number(guardada?.headers.get(SALVO_EM) ?? 0);
+    if (agora - salvoEm > VALIDADE_DA_COPIA || sobrando > LIMITE_DE_PAGINAS) {
+      await cache.delete(chave);
+      sobrando--;
+    }
+  }
+}
+
+/** The saved copy of a page, marked on <body> so the page says it is not live. */
+async function copiaSalva(endereco: string): Promise<Response | undefined> {
+  const guardada = await (await caches.open(PAGINAS)).match(endereco);
+  const salvoEm = Number(guardada?.headers.get(SALVO_EM) ?? 0);
+  if (!guardada || Date.now() - salvoEm > VALIDADE_DA_COPIA) {
+    return undefined;
+  }
+  const html = (await guardada.text()).replace("<body", `<body data-salvo-em="${salvoEm}"`);
+  return new Response(html, { status: 200, headers: guardada.headers });
+}
+
+async function navegar(evento: EventoDeBusca): Promise<Response> {
+  const pedido = evento.request;
+  const url = new URL(pedido.url);
+  url.hash = "";
+  try {
+    const resposta = await fetch(pedido);
+    if (resposta.redirected && !paginaGuardavel(new URL(resposta.url))) {
+      await apagarPaginas();
+    } else if (url.pathname.startsWith(`${ESCOPO.pathname}login`)) {
+      await apagarPaginas();
+    } else if (paginaGuardavel(url)) {
+      evento.waitUntil(guardarPagina(url.href, resposta.clone()));
+    }
+    return resposta;
+  } catch {
+    return (
+      (paginaGuardavel(url) ? await copiaSalva(url.href) : undefined) ??
+      (await caches.match(PAGINA_OFFLINE)) ??
+      Response.error()
+    );
+  }
 }
 
 trabalhador.addEventListener("fetch", (evento) => {
@@ -100,10 +198,23 @@ trabalhador.addEventListener("fetch", (evento) => {
     return;
   }
   if (pedido.mode === "navigate") {
-    evento.respondWith(fetch(pedido).catch(async () => (await caches.match(PAGINA_OFFLINE)) ?? Response.error()));
+    evento.respondWith(navegar(evento));
     return;
   }
   const url = new URL(pedido.url);
+  if (ehTraducao(url)) {
+    evento.respondWith(
+      fetch(pedido)
+        .then(async (resposta) => {
+          if (resposta.ok) {
+            await (await caches.open(ARQUIVOS)).put(pedido, resposta.clone());
+          }
+          return resposta;
+        })
+        .catch(async () => (await caches.match(pedido)) ?? Response.error()),
+    );
+    return;
+  }
   if (ehArquivoDoSistema(url)) {
     evento.respondWith(
       caches.open(ARQUIVOS).then(async (cache) => {
@@ -118,6 +229,12 @@ trabalhador.addEventListener("fetch", (evento) => {
         return resposta;
       }),
     );
+  }
+});
+
+trabalhador.addEventListener("message", (evento) => {
+  if ((evento.data as { tipo?: string } | null)?.tipo === "apagar-paginas") {
+    evento.waitUntil(apagarPaginas());
   }
 });
 

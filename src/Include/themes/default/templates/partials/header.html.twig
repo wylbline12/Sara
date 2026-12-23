@@ -16,7 +16,9 @@
     3. Change Password — a staff session only; members have no password
     4. Admin Console — back to the staff side from a staff session, or to the
        staff sign-in when a member session's person also has a staff account
-    5. Sign out
+    5. Install the app — shown by portal.min.js only where this browser can
+       install the portal and it is not installed yet
+    6. Sign out, which also drops the pages saved on this device for offline use
 #}
 <header class="portal-header">
     <div class="portal-container portal-header-inner">
@@ -81,6 +83,10 @@
                         <span>{{ gettext('Admin Console') }}</span>
                     </a>
                     {% endif %}
+                    <button class="portal-account-item" type="button" role="menuitem" id="portalAccountInstalar" data-inicio="{{ url('/portal/') }}" hidden>
+                        <i class="fa-solid fa-download" aria-hidden="true"></i>
+                        <span>{{ gettext('Instalar aplicativo') }}</span>
+                    </button>
                     <a class="portal-account-item" role="menuitem" href="{{ url('/session/end') }}" id="portalAccountSignOut">
                         <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>
                         <span>{{ gettext('Sign out') }}</span>
