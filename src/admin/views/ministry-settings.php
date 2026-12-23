@@ -30,7 +30,7 @@ use ChurchCRM\Utils\InputUtils;
 /** @var array<string, array{ativa: bool, severidade: string, valor: ?int}> $aRegras */
 /** @var list<array{id: int, a: string, b: string}> $aExclusividades */
 /** @var array<int, string> $aMinisterios */
-/** @var array{configurado: bool, contatos: int} $aWhatsApp */
+/** @var array{configurado: bool, contatos: int, naFila: int, falharam: int} $aWhatsApp */
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 ?>
@@ -251,12 +251,26 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         </div>
         <div class="card-body">
           <p class="text-body-secondary">
-            <?= gettext('Os avisos de escala vão também pelo WhatsApp oficial da igreja (WhatsApp Business, da Meta), para quem aceitar no portal, em Aparelhos. A Meta cobra por mensagem enviada.') ?>
+            <?= gettext('Os avisos de escala e as tarefas da Revisão de Vidas vão também pelo WhatsApp oficial da igreja (WhatsApp Business, da Meta), para quem aceitar no portal, em Aparelhos. Quem se inscreve na Revisão pelo link recebe a confirmação no celular que informou. A Meta cobra por mensagem enviada.') ?>
           </p>
           <p class="mb-1"><?= InputUtils::escapeHTML(sprintf(
               ngettext('%d pessoa aceitou receber pelo WhatsApp.', '%d pessoas aceitaram receber pelo WhatsApp.', $aWhatsApp['contatos']),
               $aWhatsApp['contatos']
           )) ?></p>
+          <p class="mb-1" id="whatsapp-fila"><?= InputUtils::escapeHTML(sprintf(
+              ngettext('%d mensagem esperando na fila.', '%d mensagens esperando na fila.', $aWhatsApp['naFila']),
+              $aWhatsApp['naFila']
+          )) ?>
+            <?php if ($aWhatsApp['falharam'] > 0) : ?>
+              <span class="text-danger"><?= InputUtils::escapeHTML(sprintf(
+                  ngettext('%d não foi entregue nos últimos 30 dias (veja o motivo no log do sistema).', '%d não foram entregues nos últimos 30 dias (veja o motivo no log do sistema).', $aWhatsApp['falharam']),
+                  $aWhatsApp['falharam']
+              )) ?></span>
+            <?php endif; ?>
+          </p>
+          <p class="mb-2">
+            <a href="<?= $sRootPath ?>/admin/settings#whatsappSettings" id="whatsapp-conta"><i class="fa-solid fa-gear me-1"></i><?= gettext('Conta do WhatsApp: ID do número, token e modelo') ?></a>
+          </p>
           <details class="mb-3" id="whatsapp-como-configurar">
             <summary><?= gettext('Como configurar') ?></summary>
             <ol class="mt-2 mb-0 small">
@@ -266,7 +280,10 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 {{2}}
 <?= gettext('Abrir') ?>: {{3}}</pre>
               </li>
-              <li><?= gettext('Quando a Meta aprovar o modelo, preencha o número e o token abaixo, ligue e envie um teste.') ?></li>
+              <li><?= gettext('Quando a Meta aprovar o modelo, preencha o ID do número, o token e o nome do modelo em Configurações → WhatsApp da igreja, ligue e envie um teste aqui.') ?></li>
+              <li><?= gettext('As mensagens saem pela fila, com as rotinas em segundo plano. Para que saiam a cada poucos minutos, agende no cron da hospedagem, com a chave de API de um usuário do sistema:') ?>
+                <pre class="mt-1 mb-0">curl -s -X POST -H "x-api-key: <?= InputUtils::escapeHTML(gettext('SUA_CHAVE')) ?>" <?= InputUtils::escapeHTML(rtrim(SystemURLs::getURL(), '/')) ?>/api/whatsapp/processar</pre>
+              </li>
             </ol>
           </details>
           <?php if ($aWhatsApp['configurado']) : ?>
@@ -284,7 +301,6 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         </div>
       </div>
 
-      <div id="whatsappSettingsPanel"></div>
     </div>
   </div>
 </div>
@@ -342,22 +358,6 @@ $(document).ready(function () {
         ],
         onSave: function () {
             // The page reads these settings server-side, so a saved change needs a fresh page.
-            setTimeout(function () { window.location.reload(); }, 1500);
-        }
-    });
-    new window.CRM.SettingsPanel().init({
-        container: '#whatsappSettingsPanel',
-        title: <?= InputUtils::jsonEncodeForScript(gettext('Conta do WhatsApp')) ?>,
-        icon: 'fa-brands fa-whatsapp',
-        columns: 1,
-        settings: [
-            { name: 'bWhatsAppAtivo', type: 'boolean', label: <?= InputUtils::jsonEncodeForScript(gettext('Enviar avisos pelo WhatsApp')) ?> },
-            { name: 'sWhatsAppNumeroId', type: 'text', label: <?= InputUtils::jsonEncodeForScript(gettext('ID do número')) ?>, dependsOn: 'bWhatsAppAtivo' },
-            { name: 'sWhatsAppToken', type: 'password', label: <?= InputUtils::jsonEncodeForScript(gettext('Token de acesso')) ?>, dependsOn: 'bWhatsAppAtivo' },
-            { name: 'sWhatsAppModelo', type: 'text', label: <?= InputUtils::jsonEncodeForScript(gettext('Nome do modelo')) ?>, dependsOn: 'bWhatsAppAtivo' },
-            { name: 'sWhatsAppIdioma', type: 'text', label: <?= InputUtils::jsonEncodeForScript(gettext('Idioma do modelo')) ?>, dependsOn: 'bWhatsAppAtivo' }
-        ],
-        onSave: function () {
             setTimeout(function () { window.location.reload(); }, 1500);
         }
     });

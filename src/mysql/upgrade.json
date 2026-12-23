@@ -653,6 +653,11 @@
     "scripts": ["/mysql/upgrade/7.9.1.6-sara-auditoria.sql"],
     "dbVersion": "7.9.1.6"
   },
+  "sara-7.9.1.7": {
+    "versions": ["7.9.1.6"],
+    "scripts": ["/mysql/upgrade/7.9.1.7-sara-whatsapp-fila.sql"],
+    "dbVersion": "7.9.1.7"
+  },
   "current": {
     "versions": ["7.9.0.46"],
     "scripts": [

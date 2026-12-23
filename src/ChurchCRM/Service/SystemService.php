@@ -183,6 +183,12 @@ class SystemService
             (new \ChurchCRM\Sara\Revisao\RevisaoDeVidasService())->rotina();
         });
 
+        // SARA: envia a fila do WhatsApp (lembretes de tarefa ao líder, confirmação de inscrição). Fica
+        // depois da Revisão de Vidas para que as tarefas criadas pela rotina já saiam nesta rodada.
+        self::runTimerJob('WhatsAppFila', static function (): void {
+            (new \ChurchCRM\Sara\Aplicativo\WhatsApp\WhatsAppService())->processar();
+        });
+
         // SARA: backup diário do banco, guardado fora do site, com rodízio.
         self::runTimerJob('BackupsGuardados', static function (): void {
             \ChurchCRM\Sara\Backup\BackupsGuardados::rotinaDiaria();

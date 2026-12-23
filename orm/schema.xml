@@ -2724,6 +2724,32 @@
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
     </table>
+    <table name="whatsapp_fila_whf" idMethod="native" phpName="WhatsAppNaFila" description="Mensagem do WhatsApp esperando o envio, que a rotina (cron) manda fora do pedido de quem a criou">
+        <column name="whf_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="whf_igr_ID" phpName="IgrejaId" type="INTEGER" required="true"/>
+        <column name="whf_per_ID" phpName="PessoaId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" description="Quem recebe, quando é uma pessoa cadastrada"/>
+        <column name="whf_Telefone" phpName="Telefone" type="VARCHAR" size="20" required="true" description="Só dígitos, com o código do país"/>
+        <column name="whf_Tipo" phpName="Tipo" type="CHAR" sqlType="enum('texto','modelo')" required="true"/>
+        <column name="whf_Conteudo" phpName="Conteudo" type="LONGVARCHAR" required="true" description="JSON: o texto, ou o modelo, o idioma e as variáveis"/>
+        <column name="whf_Origem" phpName="Origem" type="VARCHAR" size="60" required="true" defaultValue="" description="O que gerou a mensagem, como revisao-tarefa:12"/>
+        <column name="whf_Situacao" phpName="Situacao" type="CHAR" sqlType="enum('pendente','enviando','enviada','falhou')" required="true" defaultValue="pendente"/>
+        <column name="whf_Tentativas" phpName="Tentativas" type="TINYINT" required="true" defaultValue="0"/>
+        <column name="whf_Erro" phpName="Erro" type="VARCHAR" size="255" required="true" defaultValue=""/>
+        <column name="whf_MensagemId" phpName="MensagemId" type="VARCHAR" size="128" description="O id que o WhatsApp devolveu (wamid)"/>
+        <column name="whf_CriadaEm" phpName="CriadaEm" type="TIMESTAMP" required="true"/>
+        <column name="whf_TentarApos" phpName="TentarApos" type="TIMESTAMP" required="true"/>
+        <column name="whf_EnviadaEm" phpName="EnviadaEm" type="TIMESTAMP"/>
+        <index name="whf_proximas">
+            <index-column name="whf_Situacao"/>
+            <index-column name="whf_TentarApos"/>
+        </index>
+        <index name="whf_pessoa">
+            <index-column name="whf_per_ID"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
     <table name="consolidacao_csl" idMethod="native" phpName="Acompanhamento" description="Um visitante acompanhado até virar membro: etapa, responsável e próximo contato">
         <column name="csl_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
         <column name="csl_igr_ID" phpName="IgrejaId" type="INTEGER" required="true"/>

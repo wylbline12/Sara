@@ -4,29 +4,35 @@ declare(strict_types=1);
 
 namespace ChurchCRM\Sara\Revisao;
 
+use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\CandidatoDaRevisaoQuery;
 use ChurchCRM\model\ChurchCRM\FichaDaRevisao;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\RevisaoDeVidas;
+use ChurchCRM\Sara\Aplicativo\WhatsApp\WhatsAppService;
 use ChurchCRM\Sara\Brasil\Telefone;
 use ChurchCRM\Sara\Igreja\IgrejaContexto;
 use ChurchCRM\Sara\Pessoa\DadosPessoaisService;
 use ChurchCRM\Sara\Rede\EscopoDeRede;
 use ChurchCRM\Sara\Site\FormularioService;
+use ChurchCRM\Utils\LoggerUtils;
 use Propel\Runtime\ActiveQuery\Criteria;
 
 /**
  * A inscrição aberta da Revisão de Vidas, como a de um evento: a igreja divulga um link só e quem
  * quer ir se inscreve e preenche a ficha. A pessoa entra no funil já na etapa "ficha", com o
  * discipulador dela para acompanhar; quem não tem discipulador fica para a secretaria distribuir.
+ * Com o WhatsApp da igreja ligado, a confirmação vai para o celular que a pessoa informou.
  */
 final class InscricaoPeloLinkService
 {
     public const TIPO = 'link';
 
-    public function __construct(private readonly RevisaoDeVidasService $revisao = new RevisaoDeVidasService())
-    {
+    public function __construct(
+        private readonly RevisaoDeVidasService $revisao = new RevisaoDeVidasService(),
+        private readonly WhatsAppService $whatsapp = new WhatsAppService(),
+    ) {
     }
 
     /** Por que o link não aceita inscrições agora, ou null quando aceita. */
@@ -115,9 +121,36 @@ final class InscricaoPeloLinkService
             }
             $ficha = $fichas->linkDa($candidato);
             $fichas->preencher($ficha, $candidato, $dados, 0);
+            $this->confirmarPeloWhatsApp($evento, $pessoa, $contato['celular'], (string) $ficha->getCodigo(), (int) $candidato->getId());
 
             return $ficha;
         });
+    }
+
+    /** A confirmação da inscrição, com o link da ficha (pagamento e QR Code do check-in). Nunca impede a inscrição. */
+    private function confirmarPeloWhatsApp(RevisaoDeVidas $evento, Person $pessoa, string $celular, string $codigo, int $candidatoId): void
+    {
+        if (!WhatsAppService::avisosConfigurados()) {
+            return;
+        }
+
+        try {
+            $this->whatsapp->enfileirarAviso(
+                $celular,
+                sprintf(gettext('Inscrição recebida: %s'), (string) $evento->getNome()),
+                sprintf(
+                    gettext('Olá, %s! Recebemos sua ficha para a Revisão de Vidas de %s a %s. No link você acompanha o pagamento e o QR Code do check-in.'),
+                    (string) $pessoa->getFirstName(),
+                    (string) $evento->getInicio('d/m'),
+                    (string) $evento->getFim('d/m/Y')
+                ),
+                rtrim(SystemURLs::getURL(), '/') . '/revisao/ficha/' . $codigo,
+                'revisao-inscricao:' . $candidatoId,
+                (int) $pessoa->getId()
+            );
+        } catch (\Throwable $erro) {
+            LoggerUtils::getAppLogger()->warning('Confirmação da inscrição na Revisão não foi para o WhatsApp: ' . $erro->getMessage());
+        }
     }
 
     private function discipuladorDe(int $pessoaId): int

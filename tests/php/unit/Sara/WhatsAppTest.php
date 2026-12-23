@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use ChurchCRM\Sara\Aplicativo\WhatsApp\FalhaNoWhatsApp;
 use ChurchCRM\Sara\Aplicativo\WhatsApp\WhatsAppCloud;
+use ChurchCRM\Sara\Aplicativo\WhatsApp\WhatsAppService;
 use ChurchCRM\Sara\Brasil\Telefone;
 use GuzzleHttp\Client;
 use GuzzleHttp\Handler\MockHandler;
@@ -61,3 +62,41 @@ Assert::true($falha->numeroInvalido);
 $whatsapp = whatsappCom(new Response(401, [], '{"error":{"code":190,"message":"Invalid OAuth access token"}}'));
 $falha = Assert::exception(fn () => $whatsapp->enviarModelo('5511987654321', 'aviso_escala', 'pt_BR', ['a', 'b', 'c']), FalhaNoWhatsApp::class, '190: Invalid OAuth access token');
 Assert::false($falha->numeroInvalido);
+Assert::true($falha->contaRecusada);
+
+// Modelo aceito: devolve o id da mensagem no WhatsApp.
+Assert::same('wamid.9', whatsappCom(new Response(200, [], '{"messages":[{"id":"wamid.9"}]}'))->enviarModelo('5511987654321', 'aviso_escala', 'pt_BR', ['a', 'b', 'c']));
+
+// Texto livre: vai no corpo, com o limite de tamanho do WhatsApp.
+$historico = [];
+$id = whatsappCom(new Response(200, [], '{"messages":[{"id":"wamid.2"}]}'), $historico)->enviarTexto('5511987654321', '  ' . str_repeat('a', 5000));
+Assert::same('wamid.2', $id);
+$corpo = json_decode((string) $historico[0]['request']->getBody(), true);
+Assert::same('text', $corpo['type']);
+Assert::same('5511987654321', $corpo['to']);
+Assert::same(4096, mb_strlen($corpo['text']['body']));
+
+// Número sem WhatsApp não é problema da conta.
+$falha = Assert::exception(fn () => whatsappCom(new Response(400, [], '{"error":{"code":131026,"message":"x"}}'))->enviarTexto('5511987654321', 'oi'), FalhaNoWhatsApp::class);
+Assert::false($falha->contaRecusada);
+
+// Fila: 5 minutos, 30 minutos, 3 horas entre as tentativas.
+$agora = new DateTimeImmutable('2026-12-23 10:00:00');
+Assert::same('2026-12-23 10:05:00', WhatsAppService::proximaTentativa(1, $agora)->format('Y-m-d H:i:s'));
+Assert::same('2026-12-23 10:30:00', WhatsAppService::proximaTentativa(2, $agora)->format('Y-m-d H:i:s'));
+Assert::same('2026-12-23 13:00:00', WhatsAppService::proximaTentativa(3, $agora)->format('Y-m-d H:i:s'));
+
+// Volta para a fila até esgotar as tentativas; número sem WhatsApp desiste na hora.
+Assert::same(WhatsAppService::PENDENTE, WhatsAppService::situacaoDepoisDaFalha(1, false));
+Assert::same(WhatsAppService::PENDENTE, WhatsAppService::situacaoDepoisDaFalha(WhatsAppService::TENTATIVAS - 1, false));
+Assert::same(WhatsAppService::FALHOU, WhatsAppService::situacaoDepoisDaFalha(WhatsAppService::TENTATIVAS, false));
+Assert::same(WhatsAppService::FALHOU, WhatsAppService::situacaoDepoisDaFalha(1, true));
+
+// O conteúdo guardado na fila é conferido antes de enviar.
+Assert::same(['texto' => 'Olá'], WhatsAppService::conteudo(WhatsAppService::TEXTO, '{"texto":"Olá"}'));
+Assert::same(
+    ['modelo' => 'aviso_escala', 'idioma' => 'pt_BR', 'variaveis' => ['Título', '2', 'https://x']],
+    WhatsAppService::conteudo(WhatsAppService::MODELO, '{"modelo":"aviso_escala","idioma":"","variaveis":["Título",2,"https://x"]}')
+);
+Assert::exception(fn () => WhatsAppService::conteudo(WhatsAppService::TEXTO, '{"modelo":"x"}'), UnexpectedValueException::class);
+Assert::exception(fn () => WhatsAppService::conteudo(WhatsAppService::MODELO, 'não é json'), UnexpectedValueException::class);

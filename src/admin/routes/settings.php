@@ -82,6 +82,14 @@ $app->get('/settings', function (Request $request, Response $response): Response
         'iCalendarFeedMaxEvents' => gettext('Public Calendar Feed - Max Events'),
     ];
 
+    $whatsappLabels = [
+        'bWhatsAppAtivo' => gettext('Ligar o WhatsApp da igreja'),
+        'sWhatsAppNumeroId' => gettext('ID do número (Phone number ID)'),
+        'sWhatsAppToken' => gettext('Token de acesso'),
+        'sWhatsAppModelo' => gettext('Nome do modelo dos avisos'),
+        'sWhatsAppIdioma' => gettext('Idioma do modelo'),
+    ];
+
     $sections = [
         ['id' => 'quickSearchSettings', 'title' => gettext('Quick Search'), 'icon' => 'fa-solid fa-magnifying-glass', 'settings' => array_map(static function (array $setting) use ($searchLabels, $searchDependsOn): array {
             if (isset($searchLabels[$setting['name']])) {
@@ -121,6 +129,14 @@ $app->get('/settings', function (Request $request, Response $response): Response
 
             return $setting;
         }, SystemConfig::getSettingsConfig(['bAssistenteAtivo', 'sAssistenteChaveApi']))],
+        ['id' => 'whatsappSettings', 'title' => gettext('WhatsApp da igreja'), 'icon' => 'fa-brands fa-whatsapp', 'settings' => array_map(static function (array $setting) use ($whatsappLabels): array {
+            $setting['label'] = $whatsappLabels[$setting['name']];
+            if ($setting['name'] !== 'bWhatsAppAtivo') {
+                $setting['dependsOn'] = 'bWhatsAppAtivo';
+            }
+
+            return $setting;
+        }, SystemConfig::getSettingsConfig(array_keys($whatsappLabels)))],
         ['id' => 'reportingSettings', 'title' => gettext('Reporting'), 'icon' => 'fa-solid fa-file-pdf', 'settings' => array_map(static function (array $setting): array {
             $setting['label'] = gettext('PDF Temporary Directory');
 

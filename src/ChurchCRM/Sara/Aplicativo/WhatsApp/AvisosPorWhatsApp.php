@@ -24,15 +24,6 @@ class AvisosPorWhatsApp
     {
     }
 
-    /** Ligado e com número e token preenchidos. */
-    public static function configurado(): bool
-    {
-        return SystemConfig::getBooleanValue('bWhatsAppAtivo')
-            && trim((string) SystemConfig::getValue('sWhatsAppNumeroId')) !== ''
-            && trim((string) SystemConfig::getValue('sWhatsAppToken')) !== ''
-            && trim((string) SystemConfig::getValue('sWhatsAppModelo')) !== '';
-    }
-
     /** O celular da ficha da pessoa, pronto para o WhatsApp; null quando falta ou não é um número. */
     public static function celularDaFicha(Person $pessoa): ?string
     {
@@ -51,7 +42,7 @@ class AvisosPorWhatsApp
      */
     public function estadoNoPortal(Person $pessoa): ?array
     {
-        if (!self::configurado()) {
+        if (!WhatsAppService::avisosConfigurados()) {
             return null;
         }
         $contato = $this->contato((int) $pessoa->getId());
@@ -83,7 +74,7 @@ class AvisosPorWhatsApp
 
     public function aceitou(int $pessoaId): bool
     {
-        return self::configurado() && ContatoWhatsAppQuery::create()->filterByPessoaId($pessoaId)->exists();
+        return WhatsAppService::avisosConfigurados() && ContatoWhatsAppQuery::create()->filterByPessoaId($pessoaId)->exists();
     }
 
     /**
@@ -92,7 +83,7 @@ class AvisosPorWhatsApp
      */
     public function enviar(int $pessoaId, string $titulo, string $corpo, string $url): bool
     {
-        $contato = self::configurado() ? $this->contato($pessoaId) : null;
+        $contato = WhatsAppService::avisosConfigurados() ? $this->contato($pessoaId) : null;
         if ($contato === null) {
             return false;
         }
@@ -124,10 +115,7 @@ class AvisosPorWhatsApp
 
     private function entregar(string $telefone, string $titulo, string $corpo, string $url): void
     {
-        $provedor = $this->provedor ?? new WhatsAppCloud(
-            trim((string) SystemConfig::getValue('sWhatsAppNumeroId')),
-            trim((string) SystemConfig::getValue('sWhatsAppToken'))
-        );
+        $provedor = $this->provedor ?? WhatsAppService::provedorDaConta();
         $provedor->enviarModelo(
             $telefone,
             trim((string) SystemConfig::getValue('sWhatsAppModelo')),
