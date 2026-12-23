@@ -2,7 +2,10 @@
 
 namespace ChurchCRM\model\ChurchCRM;
 
+use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\Base\Config as BaseConfig;
+use ChurchCRM\Sara\Sistema\CacheDeConfiguracoes;
+use Propel\Runtime\Connection\ConnectionInterface;
 
 /**
  * Skeleton subclass for representing a row from the 'config_cfg' table.
@@ -15,4 +18,15 @@ use ChurchCRM\model\ChurchCRM\Base\Config as BaseConfig;
  */
 class Config extends BaseConfig
 {
+    public function postSave(?ConnectionInterface $con = null): void
+    {
+        SystemConfig::rememberStoredRow((string) $this->getName(), $this->getValue());
+        CacheDeConfiguracoes::invalidar();
+    }
+
+    public function postDelete(?ConnectionInterface $con = null): void
+    {
+        SystemConfig::forgetStoredRow((string) $this->getName());
+        CacheDeConfiguracoes::invalidar();
+    }
 }
