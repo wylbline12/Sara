@@ -10,6 +10,7 @@ use ChurchCRM\model\ChurchCRM\ConfigQuery;
 use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\model\ChurchCRM\Version;
 use ChurchCRM\Portal\MemberLanguage;
+use ChurchCRM\Sara\Sistema\LimitesPublicos;
 use ChurchCRM\Service\DatabaseBelowMinimumException;
 use ChurchCRM\Service\DatabaseVersionService;
 use ChurchCRM\Service\SystemService;
@@ -126,6 +127,8 @@ class Bootstrapper
 
         self::$bootStrapLogger->debug("Starting ChurchCRM");
         SystemURLs::checkAllowedURL($bLockURL, $URL);
+        // Antes da sessão e do banco: um pedido acima do limite não abre conexão.
+        LimitesPublicos::aplicar();
         self::initPropel();
 
         // The session starts before the first database connection. PHP holds one
