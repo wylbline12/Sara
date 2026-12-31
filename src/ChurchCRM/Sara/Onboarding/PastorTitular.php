@@ -8,16 +8,14 @@ use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Sara\Igreja\IgrejaContexto;
 use ChurchCRM\Utils\EmailAddress;
 
-/** A pessoa que é o pastor titular da igreja; o id dela fica em config_cfg (iPastorTitular). */
+/** Os pastores e pastoras da igreja; os ids ficam em config_cfg (sPastoresIds) e o primeiro é o titular (iPastorTitular). */
 final class PastorTitular
 {
     public const CONFIG = 'iPastorTitular';
 
     public static function pessoa(): ?Person
     {
-        $id = SystemConfig::getIntValue(self::CONFIG);
-
-        return $id > 0 ? PersonQuery::create()->findPk($id) : null;
+        return self::pessoas()[0] ?? null;
     }
 
     /**
@@ -45,31 +43,116 @@ final class PastorTitular
         return $erros;
     }
 
+    public const LISTA = 'sPastoresIds';
+    public const NOVAS_LINHAS = 2;
+
+    /** @return list<int> ids dos pastores e pastoras, na ordem; o primeiro é o titular */
+    public static function ids(): array
+    {
+        $lista = array_values(array_unique(array_filter(array_map('intval', explode(',', SystemConfig::getValue(self::LISTA))), static fn (int $id): bool => $id > 0)));
+        if ($lista === [] && SystemConfig::getIntValue(self::CONFIG) > 0) {
+            $lista = [SystemConfig::getIntValue(self::CONFIG)];
+        }
+
+        return $lista;
+    }
+
+    /** @return list<Person> */
+    public static function pessoas(): array
+    {
+        $ids = self::ids();
+        if ($ids === []) {
+            return [];
+        }
+        $porId = [];
+        foreach (PersonQuery::create()->filterById($ids)->find() as $pessoa) {
+            $porId[$pessoa->getId()] = $pessoa;
+        }
+
+        return array_values(array_filter(array_map(static fn (int $id): ?Person => $porId[$id] ?? null, $ids)));
+    }
+
+    /** @return list<string> as funções que a pessoa pode ter */
+    public static function funcoes(): array
+    {
+        return ['pastor' => gettext('Pastor'), 'pastora' => gettext('Pastora')];
+    }
+
     /**
-     * Cria o pastor, ou atualiza o que já foi escolhido.
+     * Lê as linhas do formulário. Linha nova e vazia é ignorada; linha existente pode sair da lista
+     * (a pessoa continua no cadastro).
      *
-     * @param array<string, mixed> $dados
+     * @param mixed $linhas pastores[n][id|funcao|nome|sobrenome|email|celular|remover]
+     *
+     * @return array{salvar: list<array<string, mixed>>, remover: list<int>, erros: list<string>}
+     */
+    public static function ler(mixed $linhas): array
+    {
+        $salvar = [];
+        $remover = [];
+        $erros = [];
+        foreach ((array) $linhas as $linha) {
+            $linha = (array) $linha;
+            $id = (int) ($linha['id'] ?? 0);
+            if ($id > 0 && ($linha['remover'] ?? '') === '1') {
+                $remover[] = $id;
+                continue;
+            }
+            $vazia = trim((string) ($linha['nome'] ?? '')) === '' && trim((string) ($linha['sobrenome'] ?? '')) === ''
+                && trim((string) ($linha['email'] ?? '')) === '' && trim((string) ($linha['celular'] ?? '')) === '';
+            if ($id === 0 && $vazia) {
+                continue;
+            }
+            $erros = [...$erros, ...self::validar($linha)];
+            $funcao = array_key_exists((string) ($linha['funcao'] ?? ''), self::funcoes()) ? (string) $linha['funcao'] : 'pastor';
+            $salvar[] = [
+                'id'        => $id,
+                'funcao'    => $funcao,
+                'nome'      => trim((string) ($linha['nome'] ?? '')),
+                'sobrenome' => trim((string) ($linha['sobrenome'] ?? '')),
+                'email'     => trim((string) ($linha['email'] ?? '')),
+                'celular'   => trim((string) ($linha['celular'] ?? '')),
+            ];
+        }
+        if ($erros === [] && $salvar === []) {
+            $erros[] = gettext('Informe pelo menos um pastor ou pastora.');
+        }
+
+        return ['salvar' => $salvar, 'remover' => $remover, 'erros' => array_values(array_unique($erros))];
+    }
+
+    /**
+     * Grava todos os pastores e pastoras; o primeiro da lista é o titular.
+     *
+     * @param mixed $linhas
      *
      * @return list<string> erros; [] quando gravou
      */
-    public static function salvar(array $dados, int $autorId): array
+    public static function salvarLista(mixed $linhas, int $autorId): array
     {
-        $erros = self::validar($dados);
-        if ($erros !== []) {
-            return $erros;
+        $lido = self::ler($linhas);
+        if ($lido['erros'] !== []) {
+            return $lido['erros'];
         }
-        $email = trim((string) ($dados['email'] ?? ''));
-        $celular = trim((string) ($dados['celular'] ?? ''));
-        $pessoa = self::pessoa() ?? (new Person())
-            ->setIgrejaId(IgrejaContexto::id())
-            ->setEnteredBy($autorId)
-            ->setDateEntered(new \DateTime());
-        $pessoa->setFirstName(trim((string) $dados['nome']))
-            ->setLastName(trim((string) $dados['sobrenome']))
-            ->setEmail($email !== '' ? $email : null)
-            ->setCellPhone($celular !== '' ? $celular : null)
-            ->save();
-        SystemConfig::setValue(self::CONFIG, (string) $pessoa->getId());
+        $ids = array_values(array_diff(self::ids(), $lido['remover']));
+        foreach ($lido['salvar'] as $dados) {
+            $pessoa = $dados['id'] > 0 && in_array($dados['id'], self::ids(), true) ? PersonQuery::create()->findPk($dados['id']) : null;
+            $pessoa ??= (new Person())
+                ->setIgrejaId(IgrejaContexto::id())
+                ->setEnteredBy($autorId)
+                ->setDateEntered(new \DateTime());
+            $pessoa->setFirstName($dados['nome'])
+                ->setLastName($dados['sobrenome'])
+                ->setTitle(self::funcoes()[$dados['funcao']])
+                ->setGender($dados['funcao'] === 'pastora' ? 2 : 1)
+                ->setEmail($dados['email'] !== '' ? $dados['email'] : null)
+                ->setCellPhone($dados['celular'] !== '' ? $dados['celular'] : null)
+                ->save();
+            $ids[] = $pessoa->getId();
+        }
+        $ids = array_values(array_unique($ids));
+        SystemConfig::setValue(self::LISTA, implode(',', $ids));
+        SystemConfig::setValue(self::CONFIG, (string) ($ids[0] ?? 0));
 
         return [];
     }
