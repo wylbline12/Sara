@@ -46,7 +46,7 @@ class OnboardingController
         $erros = match ($passo) {
             'igreja' => self::salvarIgreja($dados, $request->getUploadedFiles()['logo'] ?? null),
             'cultos' => CultosSemanais::salvar($dados['cultos'] ?? []),
-            'pastor' => PastorTitular::salvar($dados, (int) AuthenticationManager::getCurrentUser()->getId()),
+            'pastor' => PastorTitular::salvarLista($dados['pastores'] ?? [], (int) AuthenticationManager::getCurrentUser()->getId()),
             'email'  => ServidorDeEmail::salvar($dados),
             'cores'  => self::salvarCores($dados),
         };
@@ -147,7 +147,6 @@ class OnboardingController
         $titulos = Onboarding::titulos();
         $cores = IdentidadeVisual::coresDa($igreja);
         $primaria = $cores['primaria'] ?? IdentidadeVisual::PRIMARIA_PADRAO;
-        $pastor = PastorTitular::pessoa();
 
         return (new PhpRenderer(SystemURLs::getDocumentRoot() . '/v2/templates/onboarding/'))->render($response, 'passo.php', [
             'sRootPath'           => SystemURLs::getRootPath(),
@@ -169,12 +168,16 @@ class OnboardingController
             'cultos'              => $enviado !== [] ? array_values((array) ($enviado['cultos'] ?? [])) : CultosSemanais::lista(),
             'dias'                => CultosSemanais::dias(),
             'novasLinhas'         => CultosSemanais::NOVAS_LINHAS,
-            'pastor'              => [
-                'nome'      => (string) $pastor?->getFirstName(),
-                'sobrenome' => (string) $pastor?->getLastName(),
-                'email'     => (string) $pastor?->getEmail(),
-                'celular'   => (string) $pastor?->getCellPhone(),
-            ],
+            'pastores'            => $enviado !== [] ? array_values((array) ($enviado['pastores'] ?? [])) : array_map(static fn ($p): array => [
+                'id'        => $p->getId(),
+                'funcao'    => $p->getGender() === 2 ? 'pastora' : 'pastor',
+                'nome'      => (string) $p->getFirstName(),
+                'sobrenome' => (string) $p->getLastName(),
+                'email'     => (string) $p->getEmail(),
+                'celular'   => (string) $p->getCellPhone(),
+            ], PastorTitular::pessoas()),
+            'funcoes'             => PastorTitular::funcoes(),
+            'novasLinhasPastor'   => PastorTitular::NOVAS_LINHAS,
             'email'               => ServidorDeEmail::valores(),
             'cores'               => [
                 'primaria'   => $primaria,

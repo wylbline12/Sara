@@ -60,3 +60,19 @@ Assert::same([], ServidorDeEmail::ler(['servidor' => 'localhost:1025', 'criptogr
 Assert::same([], PastorTitular::validar(['nome' => 'João', 'sobrenome' => 'Silva', 'email' => '', 'celular' => '']));
 Assert::count(2, PastorTitular::validar(['nome' => 'J', 'sobrenome' => '', 'email' => '']));
 Assert::count(1, PastorTitular::validar(['nome' => 'João', 'sobrenome' => 'Silva', 'email' => 'não é e-mail']));
+
+// Vários pastores: linha nova vazia é ignorada, linha existente pode sair da lista, função cai em "pastor" se inválida.
+$pastores = PastorTitular::ler([
+    ['id' => '0', 'funcao' => 'pastor', 'nome' => 'João', 'sobrenome' => 'Silva', 'email' => '', 'celular' => ''],
+    ['id' => '0', 'funcao' => 'pastora', 'nome' => 'Maria', 'sobrenome' => 'Silva', 'email' => 'maria@igreja.com.br', 'celular' => ''],
+    ['id' => '0', 'funcao' => 'pastor', 'nome' => '', 'sobrenome' => '', 'email' => '', 'celular' => ''],
+    ['id' => '9', 'funcao' => 'pastor', 'nome' => 'Pedro', 'sobrenome' => 'Souza', 'remover' => '1'],
+    ['id' => '0', 'funcao' => 'xyz', 'nome' => 'Ana', 'sobrenome' => 'Lima'],
+]);
+Assert::same([], $pastores['erros']);
+Assert::count(3, $pastores['salvar']);
+Assert::same([9], $pastores['remover']);
+Assert::same('pastora', $pastores['salvar'][1]['funcao']);
+Assert::same('pastor', $pastores['salvar'][2]['funcao']);
+Assert::count(1, PastorTitular::ler([['id' => '0', 'nome' => '', 'sobrenome' => '']])['erros'], 'sem nenhum pastor pede pelo menos um');
+Assert::true(PastorTitular::ler([['id' => '0', 'nome' => 'A', 'sobrenome' => 'Silva']])['erros'] !== [], 'nome curto demais');

@@ -9,7 +9,7 @@ use ChurchCRM\Sara\Identidade\IdentidadeVisual;
 use ChurchCRM\Sara\Igreja\IgrejaContexto;
 
 /**
- * O assistente de configuração inicial: dados da igreja, cultos semanais, pastor titular, e-mail e
+ * O assistente de configuração inicial: dados da igreja, cultos semanais, pastores, e-mail e
  * cores. O fim do assistente fica em config_cfg (bOnboardingCompleto); depois disso ele não abre
  * mais sozinho na entrada.
  */
@@ -25,7 +25,7 @@ final class Onboarding
         return [
             'igreja' => gettext('Dados da igreja'),
             'cultos' => gettext('Cultos e eventos semanais'),
-            'pastor' => gettext('Pastor titular'),
+            'pastor' => gettext('Pastores'),
             'email'  => gettext('Envio de e-mails'),
             'cores'  => gettext('Cores da igreja'),
         ];
@@ -75,7 +75,7 @@ final class Onboarding
         return [
             'igreja' => trim((string) $igreja?->getCidade()) !== '',
             'cultos' => CultosSemanais::lista() !== [],
-            'pastor' => PastorTitular::pessoa() !== null,
+            'pastor' => PastorTitular::ids() !== [],
             'email'  => SystemConfig::isEmailEnabled(),
             'cores'  => IdentidadeVisual::coresDa($igreja)['primaria'] !== null,
         ];
